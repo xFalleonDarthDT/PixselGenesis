@@ -1,0 +1,6 @@
+{
+  "name": "Pixel Anime Chronicles: Retro Idle RPG",
+  "description": "An epic pixel anime auto-battle RPG inspired by legendary anime squad builders with gacha summon, hero roster management, dynamic wave battles, ultimate skills, guild, and pets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
