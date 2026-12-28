@@ -1,89 +1,122 @@
 import React, { useState } from 'react';
 import { soundManager } from '../utils/audio';
-import { Shield, Users, Award, Gift, Sparkles } from 'lucide-react';
+import { PixelGuildCastle, PixelGiftBox, PixelCoin, PixelCrown } from './PixelArt';
 
 interface GuildModalProps {
   gold: number;
-  onDonate: (amount: number) => void;
+  onDonate: (amount: number) => boolean;
 }
 
 export const GuildModal: React.FC<GuildModalProps> = ({ gold, onDonate }) => {
-  const [donated, setDonated] = useState(false);
+  const [guildXp, setGuildXp] = useState(84500);
+  const [bossHp, setBossHp] = useState(1450000);
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const handleDonate = () => {
+    const ok = onDonate(5000);
+    if (ok) {
+      soundManager.playSummon();
+      setGuildXp((prev) => Math.min(100000, prev + 2500));
+      setBossHp((prev) => Math.max(0, prev - 45000));
+      setFeedback('Спасибо! Гильдия получила опыт и нанесла удар боссу.');
+    } else {
+      soundManager.playClick();
+      setFeedback('Недостаточно золота (нужно 5,000).');
+    }
+    setTimeout(() => setFeedback(null), 2000);
+  };
 
   return (
-    <div className="flex-1 bg-[#160e26] p-6 overflow-y-auto flex flex-col gap-6 select-none">
-      <div className="flex items-center justify-between border-b border-purple-500/30 pb-4">
-        <div>
-          <h2 className="font-heading font-bold text-2xl text-white flex items-center gap-2">
-            <Shield className="w-6 h-6 text-purple-400" />
-            <span>Гильдия «Аниме Легенды»</span>
-          </h2>
-          <p className="text-xs text-purple-300">Объединяйте усилия с другими игроками, побеждайте рейдовых боссов и получайте бонусы.</p>
+    <div className="flex-1 bg-[#140a21] p-5 md:p-6 overflow-y-auto flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b-4 border-[#2f1d4d] pb-3">
+        <div className="flex items-center gap-3">
+          <PixelGuildCastle size={34} />
+          <div>
+            <h2 className="font-heading font-bold text-2xl text-white pixel-text-shadow">
+              Гильдия «Аниме Легенды»
+            </h2>
+            <p className="text-xs text-purple-200">
+              Объединяйте силы с союзниками и побеждайте рейдовых боссов.
+            </p>
+          </div>
         </div>
+        {feedback && (
+          <div className="pixel-panel bg-[#24163b] px-4 py-1.5 text-xs font-bold text-amber-300">
+            {feedback}
+          </div>
+        )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Guild Info Card */}
-        <div className="bg-[#1e1333] p-6 rounded-2xl border-2 border-purple-500/40 flex flex-col gap-4 shadow-xl md:col-span-1">
-          <div className="text-center bg-[#140b21] p-4 rounded-xl border border-purple-500/30">
-            <div className="text-4xl mb-2">🏯</div>
-            <h3 className="font-heading font-bold text-lg text-white">Уровень гильдии: 8</h3>
-            <span className="text-xs text-purple-300 font-mono">Участники: 28 / 30</span>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="pixel-panel bg-[#1f1234] p-5 flex flex-col gap-4 md:col-span-1">
+          <div className="bg-[#140a21] border-2 border-[#3b2560] p-4 flex flex-col items-center text-center gap-2">
+            <PixelGuildCastle size={64} />
+            <h3 className="font-heading font-bold text-xl text-white">Уровень гильдии: 8</h3>
+            <span className="text-xs font-pixel text-purple-200 tabular-nums">28 / 30 УЧАСТНИКОВ</span>
           </div>
 
-          <div className="flex flex-col gap-2">
-            <div className="flex justify-between text-xs text-purple-300">
+          <div className="flex flex-col gap-1.5">
+            <div className="flex justify-between text-xs text-purple-200 tabular-nums">
               <span>Опыт гильдии</span>
-              <span className="font-mono text-cyan-300">84,500 / 100,000</span>
+              <span className="font-bold text-cyan-300">{guildXp.toLocaleString()} / 100,000</span>
             </div>
-            <div className="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden border border-purple-500/30">
-              <div className="bg-gradient-to-r from-purple-500 to-indigo-500 h-full w-[84%]" />
+            <div className="w-full h-3 bg-[#0b0514] p-[2px]">
+              <div
+                className="h-full bg-gradient-to-r from-purple-500 to-cyan-400 transition-all duration-300"
+                style={{ width: `${Math.min(100, (guildXp / 100000) * 100)}%` }}
+              />
             </div>
           </div>
 
-          <div className="bg-[#140b21] p-3.5 rounded-xl border border-purple-500/30 text-xs text-purple-200">
-            <span className="font-bold text-amber-300 block mb-1">🎁 Активный бафф гильдии:</span>
-            <span>+15% к урону всех героев в битвах и рейдах!</span>
+          <div className="bg-[#140a21] border-2 border-[#3b2560] p-3 text-xs text-purple-100 flex items-start gap-2.5">
+            <PixelGiftBox size={24} />
+            <div>
+              <span className="font-bold text-amber-300 block">Активный бафф гильдии</span>
+              <span>+15% к урону всех героев в битвах и рейдах.</span>
+            </div>
           </div>
         </div>
 
-        {/* Guild Boss & Donations */}
-        <div className="bg-[#1e1333] p-6 rounded-2xl border-2 border-purple-500/40 flex flex-col justify-between gap-6 shadow-xl md:col-span-2">
+        <div className="pixel-panel-purple bg-[#1f1234] p-5 flex flex-col justify-between gap-6 md:col-span-2">
           <div>
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <h3 className="font-heading font-bold text-xl text-white flex items-center gap-2">
-                <Award className="w-5 h-5 text-amber-400" />
-                <span>Рейдовый Босс Гильдии: Дракон Бездны</span>
+                <PixelCrown size={22} />
+                <span>Рейдовый Босс: Дракон Бездны</span>
               </h3>
-              <span className="bg-rose-950 text-rose-300 border border-rose-500/40 px-2.5 py-1 rounded text-xs font-mono font-bold">
-                ОЗ: 1,450,000 / 2,000,000
+              <span className="bg-[#2c0d1b] text-rose-300 border-2 border-rose-500/50 px-2.5 py-1 text-xs font-pixel tabular-nums">
+                {bossHp.toLocaleString()} / 2,000,000
               </span>
             </div>
 
-            <div className="w-full bg-slate-900 h-3 rounded-full overflow-hidden border border-rose-500/30 mb-6">
-              <div className="bg-gradient-to-r from-rose-600 to-red-500 h-full w-[72%]" />
+            <div className="w-full h-4 bg-[#0b0514] p-[2px] mb-4">
+              <div
+                className="h-full bg-gradient-to-r from-rose-600 to-red-400 transition-all duration-300"
+                style={{ width: `${Math.max(0, (bossHp / 2000000) * 100)}%` }}
+              />
             </div>
 
-            <p className="text-xs text-purple-200 leading-relaxed">
-              Наносите урон рейдовому боссу вместе со всеми членами гильдии, чтобы получить уникальные сундуки с сокровищами и легендарное оружие в конце недели!
+            <p className="text-sm text-purple-100 leading-relaxed">
+              Наносите урон рейдовому боссу вместе со всеми участниками гильдии, чтобы открывать
+              сундуки с кристаллами и редким снаряжением в конце недели.
             </p>
           </div>
 
-          <div className="flex items-center justify-between pt-4 border-t border-purple-500/30">
-            <div>
-              <span className="text-xs text-purple-300 block">Пожертвование золота гильдии</span>
-              <span className="font-mono text-amber-300 font-bold">🪙 5,000 золота</span>
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t-2 border-[#3b2560]">
+            <div className="flex items-center gap-2 tabular-nums">
+              <span className="text-sm text-purple-200">Взнос:</span>
+              <PixelCoin size={18} />
+              <span className="font-pixel text-xs text-amber-300">5,000</span>
             </div>
             <button
-              onClick={() => {
-                soundManager.playClick();
-                onDonate(5000);
-                setDonated(true);
-              }}
-              className="flex items-center gap-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-heading font-bold px-6 py-2.5 rounded-xl border border-purple-400 shadow transition-transform hover:scale-105"
+              onClick={handleDonate}
+              className={`pixel-btn px-6 py-2.5 font-heading font-bold text-base cursor-pointer ${
+                gold >= 5000
+                  ? 'bg-gradient-to-b from-[#8b5cf6] to-[#5b21b6] text-white pixel-text-shadow'
+                  : 'bg-[#3b2d52] text-purple-200'
+              }`}
             >
-              <Sparkles className="w-4 h-4 text-yellow-300" />
-              <span>Пожертвовать</span>
+              Пожертвовать
             </button>
           </div>
         </div>

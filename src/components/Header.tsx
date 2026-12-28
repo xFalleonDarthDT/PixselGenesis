@@ -1,18 +1,28 @@
 import React from 'react';
-import { Trophy, Gift, Volume2, VolumeX, Sparkles, Github } from 'lucide-react';
+import { Volume2, VolumeX, Github } from 'lucide-react';
 import { soundManager } from '../utils/audio';
+import { TabType } from '../types';
+import {
+  PixelTrophy,
+  PixelFlame,
+  PixelGiftBox,
+  PixelDiamond,
+  PixelCoin,
+  PixelRuby,
+} from './PixelArt';
 
 interface HeaderProps {
   playerLevel: number;
   playerXp: number;
   diamonds: number;
+  rubies: number;
   gold: number;
   wave: number;
-  maxWave: number;
+  bestWave: number;
   bossIn: number;
   soundEnabled: boolean;
   setSoundEnabled: (val: boolean) => void;
-  setActiveTab: (tab: any) => void;
+  setActiveTab: (tab: TabType) => void;
   onOpenGithub: () => void;
 }
 
@@ -20,109 +30,133 @@ export const Header: React.FC<HeaderProps> = ({
   playerLevel,
   playerXp,
   diamonds,
+  rubies,
   gold,
   wave,
-  maxWave,
+  bestWave,
   bossIn,
   soundEnabled,
   setSoundEnabled,
   setActiveTab,
-  onOpenGithub
+  onOpenGithub,
 }) => {
   return (
-    <header className="bg-[#1a122c] border-b-4 border-[#3b235c] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-lg z-30 relative">
-      {/* Left: Player Level & XP & Ranks */}
-      <div className="flex items-center gap-3">
-        <div className="flex items-center gap-2 bg-[#261b3d] px-3 py-1.5 rounded-lg border-2 border-[#5c3c8c]">
-          <div className="bg-amber-500 text-slate-950 font-pixel text-xs px-2 py-0.5 rounded font-bold">
-            {playerLevel}
+    <header className="bg-[#180d28] border-b-4 border-[#0b0514] px-3 py-2 flex items-center justify-between gap-2 z-30 relative shrink-0 overflow-x-auto">
+      {/* Left: Level/XP + Ranks */}
+      <div className="flex items-center gap-2 shrink-0">
+        <div className="pixel-panel bg-[#24163b] px-2.5 py-1 flex items-center gap-2">
+          <div className="flex flex-col leading-none">
+            <span className="text-[9px] text-amber-300 font-bold tracking-wide">Уровень</span>
+            <span className="font-pixel text-sm text-white pixel-text-shadow tabular-nums">{playerLevel}</span>
           </div>
-          <div className="flex flex-col">
-            <span className="text-[10px] text-purple-300 font-bold uppercase tracking-wider">PLAYER XP</span>
-            <div className="w-24 bg-slate-800 h-2 rounded-full overflow-hidden border border-purple-500/30">
-              <div 
-                className="bg-gradient-to-r from-amber-500 to-yellow-300 h-full transition-all duration-300"
-                style={{ width: `${playerXp}%` }}
+          <div className="flex flex-col gap-0.5">
+            <div className="flex items-center justify-between gap-2 text-[9px] font-pixel text-purple-100">
+              <span>XP</span>
+              <span className="text-amber-300 tabular-nums">{playerXp}/100</span>
+            </div>
+            <div className="w-24 h-2.5 bg-[#0b0514] p-[2px]">
+              <div
+                className="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all duration-300"
+                style={{ width: `${Math.min(100, playerXp)}%` }}
               />
             </div>
           </div>
-          <span className="text-xs font-mono font-semibold text-amber-300">{playerXp}/100</span>
         </div>
 
-        <button 
-          onClick={() => { soundManager.playClick(); setActiveTab('ranks'); }}
-          className="flex items-center gap-1.5 bg-[#2d1b4e] hover:bg-[#3d2768] text-amber-400 px-3 py-1.5 rounded-lg border-2 border-amber-500/50 font-heading text-sm font-bold transition-all shadow"
+        <button
+          onClick={() => {
+            soundManager.playClick();
+            setActiveTab('ranks');
+          }}
+          className="pixel-panel pixel-btn bg-gradient-to-b from-[#e69f28] to-[#b56d12] px-2.5 py-1 flex flex-col items-center justify-center min-w-[58px] cursor-pointer"
+          aria-label="Ранги"
         >
-          <Trophy className="w-4 h-4 text-amber-400" />
-          <span>Ранги</span>
+          <PixelTrophy size={20} />
+          <span className="font-heading font-bold text-[11px] text-white pixel-text-shadow leading-none mt-0.5">
+            Ранги
+          </span>
         </button>
       </div>
 
-      {/* Center: Wave & Boss Info Badge */}
-      <div className="flex items-center gap-4 bg-gradient-to-r from-[#291745] via-[#37205c] to-[#291745] px-6 py-1.5 rounded-xl border-2 border-purple-500/60 shadow-inner">
-        <div className="text-center">
-          <span className="text-[10px] text-purple-300 uppercase tracking-widest block font-bold">АКТИВНАЯ БИТВА</span>
-          <div className="font-pixel text-sm md:text-base text-yellow-300">
-            Волна {wave} <span className="text-xs text-purple-300">/ {maxWave}</span>
-          </div>
+      {/* Center: Wave & Boss Plaque */}
+      <div className="pixel-panel bg-gradient-to-b from-[#2f1c4d] to-[#1a0f2e] px-5 py-1 flex flex-col items-center shrink-0 min-w-[230px]">
+        <div className="font-pixel text-base md:text-lg text-[#ffd84d] pixel-text-shadow tracking-wide">
+          Волна {wave}
         </div>
-        <div className="hidden sm:flex items-center gap-3 text-xs text-purple-200 border-l border-purple-500/40 pl-4">
-          <div className="flex items-center gap-1">
-            <span>Лучшие:</span>
-            <span className="font-bold text-amber-400">2</span>
-          </div>
-          <div className="flex items-center gap-1 bg-rose-950/60 px-2 py-0.5 rounded border border-rose-500/40 text-rose-300">
-            <Sparkles className="w-3 h-3 animate-spin" />
-            <span>Босс через {bossIn}</span>
-          </div>
+        <div className="flex items-center gap-4 text-[11px] font-bold text-purple-100 mt-0.5 tabular-nums whitespace-nowrap">
+          <span>
+            Лучшие <span className="text-amber-300">{bestWave}</span>
+          </span>
+          <span className="flex items-center gap-1 text-rose-300">
+            <span>{bossIn === 0 ? 'БОСС!' : `Босс через ${bossIn}`}</span>
+            <PixelFlame size={14} />
+          </span>
         </div>
       </div>
 
-      {/* Right: Rewards, Currencies & GitHub sync */}
-      <div className="flex items-center gap-3">
-        <button 
-          onClick={() => { soundManager.playClick(); setActiveTab('event'); }}
-          className="flex items-center gap-1.5 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white px-3 py-1.5 rounded-lg border-2 border-rose-400 font-heading text-xs font-bold shadow animate-pulse"
+      {/* Right: Rewards, Currencies, Audio, GitHub */}
+      <div className="flex items-center gap-2 shrink-0">
+        <button
+          onClick={() => {
+            soundManager.playClick();
+            setActiveTab('event');
+          }}
+          className="pixel-panel pixel-btn bg-gradient-to-b from-[#27994c] to-[#176632] px-2.5 py-1 flex flex-col items-center justify-center min-w-[66px] cursor-pointer"
+          aria-label="Награды"
         >
-          <Gift className="w-4 h-4 text-yellow-200" />
-          <span className="hidden md:inline">НАГРАДЫ</span>
+          <PixelGiftBox size={20} />
+          <span className="font-heading font-bold text-[10px] text-white pixel-text-shadow leading-none mt-0.5">
+            НАГРАДЫ
+          </span>
         </button>
 
-        {/* Currencies */}
-        <div className="flex items-center gap-3 bg-[#261b3d] px-3 py-1.5 rounded-lg border-2 border-[#5c3c8c]">
-          <div className="flex items-center gap-1" title="Алмазы">
-            <span className="text-base">💎</span>
-            <span className="font-mono text-xs font-bold text-cyan-300">{diamonds.toLocaleString()}</span>
+        <div className="pixel-panel bg-[#24163b] px-3 py-1.5 flex items-center gap-3 tabular-nums">
+          <div className="flex items-center gap-1" title="Рубины">
+            <PixelRuby size={18} />
+            <span className="font-pixel text-[11px] text-rose-200 pixel-text-shadow">{rubies}</span>
           </div>
-          <div className="w-[1px] h-4 bg-purple-500/30" />
-          <div className="flex items-center gap-1" title="Золото">
-            <span className="text-base">🪙</span>
-            <span className="font-mono text-xs font-bold text-amber-300">{gold.toLocaleString()}</span>
+          <div className="w-[2px] h-4 bg-[#4a3173]" />
+          <div className="flex items-center gap-1.5" title="Алмазы">
+            <PixelDiamond size={18} />
+            <span className="font-pixel text-[11px] text-cyan-200 pixel-text-shadow">
+              {diamonds.toLocaleString()}
+            </span>
+          </div>
+          <div className="w-[2px] h-4 bg-[#4a3173] hidden sm:block" />
+          <div className="hidden sm:flex items-center gap-1.5" title="Золото">
+            <PixelCoin size={18} />
+            <span className="font-pixel text-[11px] text-amber-200 pixel-text-shadow">
+              {gold.toLocaleString()}
+            </span>
           </div>
         </div>
 
-        {/* Sound toggle */}
-        <button 
+        <button
           onClick={() => {
             const next = !soundEnabled;
             setSoundEnabled(next);
             soundManager.soundEnabled = next;
             soundManager.playClick();
           }}
-          className="p-2 bg-[#2d1b4e] hover:bg-[#3d2768] text-purple-200 rounded-lg border-2 border-purple-500/40 transition-colors"
-          title={soundEnabled ? "Выключить звук" : "Включить звук"}
+          className="pixel-panel-purple pixel-btn bg-[#2d1c48] p-2 cursor-pointer"
+          aria-label={soundEnabled ? 'Выключить звук' : 'Включить звук'}
+          title={soundEnabled ? 'Выключить звук' : 'Включить звук'}
         >
-          {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-rose-400" />}
+          {soundEnabled ? (
+            <Volume2 className="w-4 h-4 text-emerald-300" />
+          ) : (
+            <VolumeX className="w-4 h-4 text-rose-300" />
+          )}
         </button>
 
-        {/* GitHub Export / Sync Action */}
-        <button 
+        <button
           onClick={onOpenGithub}
-          className="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-purple-200 px-3 py-1.5 rounded-lg border-2 border-slate-600 font-heading text-xs font-bold transition-colors"
-          title="Синхронизировать с GitHub"
+          className="pixel-panel-purple pixel-btn bg-[#2d1c48] px-2.5 py-2 flex items-center gap-1.5 text-purple-100 text-xs font-bold cursor-pointer"
+          aria-label="GitHub"
+          title="GitHub"
         >
-          <Github className="w-4 h-4 text-purple-300" />
-          <span className="hidden lg:inline">GitHub</span>
+          <Github className="w-4 h-4" />
+          <span className="hidden xl:inline">GitHub</span>
         </button>
       </div>
     </header>

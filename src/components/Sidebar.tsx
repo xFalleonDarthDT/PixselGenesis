@@ -1,27 +1,71 @@
 import React from 'react';
-import { Swords, Users, Backpack, Cat, Shield, Store, Lock, Sparkles } from 'lucide-react';
 import { TabType } from '../types';
 import { soundManager } from '../utils/audio';
+import {
+  PixelDualSwords,
+  PixelBannerUsers,
+  PixelBackpack,
+  PixelEgg,
+  PixelGuildCastle,
+  PixelLock,
+  PixelShopStall,
+} from './PixelArt';
 
 interface SidebarProps {
   activeTab: TabType;
   setActiveTab: (tab: TabType) => void;
-  playerLevel: number;
+  hasUpgradeAlert?: boolean;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, playerLevel }) => {
-  const menuItems = [
-    { id: 'battle' as TabType, label: 'ИГРАТЬ', icon: <Swords className="w-5 h-5 text-amber-400" />, color: 'from-amber-600 to-orange-600', activeColor: 'border-amber-400 bg-amber-950/60' },
-    { id: 'heroes' as TabType, label: 'Герои', icon: <Users className="w-5 h-5 text-cyan-400" />, color: 'from-blue-600 to-indigo-600', activeColor: 'border-cyan-400 bg-cyan-950/60' },
-    { id: 'inventory' as TabType, label: 'Сумка', icon: <Backpack className="w-5 h-5 text-emerald-400" />, color: 'from-emerald-600 to-teal-600', activeColor: 'border-emerald-400 bg-emerald-950/60' },
-    { id: 'pets' as TabType, label: 'Питомцы', icon: <Cat className="w-5 h-5 text-pink-400" />, color: 'from-pink-600 to-rose-600', activeColor: 'border-pink-400 bg-pink-950/60' },
-    { id: 'guild' as TabType, label: 'Гильдия', icon: <Shield className="w-5 h-5 text-purple-400" />, color: 'from-purple-600 to-indigo-700', activeColor: 'border-purple-400 bg-purple-950/60' },
-    { id: 'ranks' as TabType, label: 'Ранги', icon: <Sparkles className="w-5 h-5 text-yellow-400" />, color: 'from-yellow-600 to-amber-700', activeColor: 'border-yellow-400 bg-yellow-950/60' },
-    { id: 'shop' as TabType, label: 'Магазин', icon: <Store className="w-5 h-5 text-rose-400" />, color: 'from-rose-600 to-red-700', activeColor: 'border-rose-400 bg-rose-950/60' },
+export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, hasUpgradeAlert = false }) => {
+  const menuItems: Array<{
+    id: TabType;
+    label: string;
+    icon: React.ReactNode;
+    bg: string;
+    badge?: boolean;
+  }> = [
+    {
+      id: 'battle',
+      label: 'ИГРАТЬ',
+      icon: <PixelDualSwords size={26} />,
+      bg: 'from-[#f97316] to-[#c2410c]',
+    },
+    {
+      id: 'heroes',
+      label: 'Герои',
+      icon: <PixelBannerUsers size={26} />,
+      bg: 'from-[#5b5ce6] to-[#3730a3]',
+      badge: hasUpgradeAlert,
+    },
+    {
+      id: 'inventory',
+      label: 'Сумка',
+      icon: <PixelBackpack size={26} />,
+      bg: 'from-[#f59e0b] to-[#b45309]',
+    },
+    {
+      id: 'pets',
+      label: 'ПИТОМЦЫ',
+      icon: <PixelEgg size={26} />,
+      bg: 'from-[#fbbf24] to-[#c2410c]',
+    },
+    {
+      id: 'guild',
+      label: 'Гильдия',
+      icon: <PixelGuildCastle size={26} />,
+      bg: 'from-[#10b981] to-[#047857]',
+    },
+    {
+      id: 'shop',
+      label: 'Магазин',
+      icon: <PixelShopStall size={26} />,
+      bg: 'from-[#ec4899] to-[#be185d]',
+    },
   ];
 
   return (
-    <aside className="w-20 md:w-28 bg-[#160f26] border-r-4 border-[#3b235c] flex flex-col items-center py-4 gap-3 z-20 shrink-0">
+    <aside className="w-[78px] md:w-[92px] bg-[#140a21]/95 border-r-4 border-[#0b0514] flex flex-col items-center py-2.5 gap-2 z-20 shrink-0 overflow-y-auto">
       {menuItems.map((item) => {
         const isActive = activeTab === item.id;
         return (
@@ -31,29 +75,38 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, playe
               soundManager.playClick();
               setActiveTab(item.id);
             }}
-            className={`w-16 md:w-24 py-3 px-1 rounded-xl flex flex-col items-center gap-1.5 border-2 transition-all duration-200 group ${
-              isActive 
-                ? `${item.activeColor} shadow-lg scale-105` 
-                : 'border-[#3b235c] bg-[#221838] hover:bg-[#2e204c] text-purple-300'
+            aria-label={item.label}
+            aria-current={isActive ? 'page' : undefined}
+            className={`relative w-[64px] md:w-[74px] py-1.5 px-1 pixel-btn bg-gradient-to-b ${item.bg} flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+              isActive
+                ? 'ring-2 ring-[#ffd84d] scale-[1.04]'
+                : 'opacity-90 hover:opacity-100'
             }`}
           >
-            <div className={`p-2 rounded-lg bg-gradient-to-br ${item.color} shadow group-hover:scale-110 transition-transform`}>
+            {item.badge && (
+              <span className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 bg-rose-500 border-2 border-[#0b0514]" />
+            )}
+            <div className="flex items-center justify-center drop-shadow-[0_2px_0_rgba(11,5,20,0.8)]">
               {item.icon}
             </div>
-            <span className={`text-[11px] font-heading font-bold text-center tracking-tight ${isActive ? 'text-white' : 'text-purple-300'}`}>
+            <span className="font-heading font-bold text-[10px] md:text-[11px] text-white pixel-text-shadow leading-tight whitespace-nowrap">
               {item.label}
             </span>
           </button>
         );
       })}
 
-      {/* Locked Level 50 Exchange Button */}
-      <div className="mt-auto w-16 md:w-24 py-3 px-1 rounded-xl flex flex-col items-center gap-1 border-2 border-dashed border-purple-900 bg-[#120c1f]/80 text-purple-500 cursor-not-allowed">
-        <div className="p-2 rounded-lg bg-slate-800 text-slate-500">
-          <Lock className="w-4 h-4" />
-        </div>
-        <span className="text-[9px] font-heading font-bold text-center leading-tight">
-          Уровень 50 ОБМЕН
+      {/* Locked Exchange slot matching reference */}
+      <div
+        className="mt-auto w-[64px] md:w-[74px] py-2 px-1 border-[3px] border-[#2d233a] bg-[#1a1324] flex flex-col items-center justify-center gap-0.5 text-slate-400 cursor-not-allowed opacity-80"
+        title="Откроется на 50 уровне"
+      >
+        <PixelLock size={22} />
+        <span className="font-heading font-bold text-[9px] text-amber-200/80 leading-tight text-center">
+          Ур. 50
+        </span>
+        <span className="font-heading font-bold text-[9px] text-slate-300 leading-tight">
+          ОБМЕН
         </span>
       </div>
     </aside>

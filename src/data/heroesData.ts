@@ -1,11 +1,12 @@
 import { Hero, Enemy, Item, Pet } from '../types';
+import { buildWaveEnemies } from '../game/combat';
 
 export const INITIAL_HEROES: Hero[] = [
   {
     id: 'hero_1',
     name: 'Рыжеволосый капитан',
     title: 'Пламенный Клинок',
-    element: 'fire',
+    element: 'light',
     stars: 5,
     level: 1,
     maxLevel: 100,
@@ -14,9 +15,9 @@ export const INITIAL_HEROES: Hero[] = [
     atk: 145,
     def: 60,
     speed: 110,
-    energy: 0,
+    energy: 35,
     maxEnergy: 100,
-    avatar: '🔥⚔️',
+    spriteKey: 'captain',
     skillName: 'Пиксельный Огненный Шторм',
     skillDescription: 'Обрушивает шквал из 6 огненных клинков на врагов, нанося 350% урона.',
     unlocked: true,
@@ -35,9 +36,9 @@ export const INITIAL_HEROES: Hero[] = [
     atk: 95,
     def: 120,
     speed: 90,
-    energy: 20,
+    energy: 50,
     maxEnergy: 100,
-    avatar: '🛡️✨',
+    spriteKey: 'knight',
     skillName: 'Несокрушимая Защита',
     skillDescription: 'Создает божественный барьер для всей команды и провоцирует врагов.',
     unlocked: true,
@@ -56,9 +57,9 @@ export const INITIAL_HEROES: Hero[] = [
     atk: 160,
     def: 45,
     speed: 125,
-    energy: 10,
+    energy: 65,
     maxEnergy: 100,
-    avatar: '💣🌿',
+    spriteKey: 'alchemist',
     skillName: 'Взрывной Каскад',
     skillDescription: 'Бросает алхимические заряды по площади, нанося критический урон.',
     unlocked: true,
@@ -77,11 +78,11 @@ export const INITIAL_HEROES: Hero[] = [
     atk: 185,
     def: 40,
     speed: 140,
-    energy: 15,
+    energy: 40,
     maxEnergy: 100,
-    avatar: '🎯⚡',
+    spriteKey: 'sniper',
     skillName: 'Золотая Пуля',
-    skillDescription: 'Производит точный выстрел в уязвимую точку врага с гарантированным критом.',
+    skillDescription: 'Производит залп золотых трассеров в уязвимую точку врага.',
     unlocked: true,
     role: 'sniper'
   },
@@ -100,7 +101,7 @@ export const INITIAL_HEROES: Hero[] = [
     speed: 160,
     energy: 0,
     maxEnergy: 100,
-    avatar: '🥷💜',
+    spriteKey: 'kunoichi',
     skillName: 'Танец Теневых Клинков',
     skillDescription: 'Мгновенно перемещается за спину врагов и наносит смертельный удар.',
     unlocked: false,
@@ -108,38 +109,7 @@ export const INITIAL_HEROES: Hero[] = [
   }
 ];
 
-export const INITIAL_ENEMIES: Enemy[] = [
-  {
-    id: 'enemy_1',
-    name: 'Теневой Самурай',
-    level: 3,
-    hp: 450,
-    maxHp: 450,
-    atk: 80,
-    avatar: '👹⚔️',
-    isBoss: false
-  },
-  {
-    id: 'enemy_2',
-    name: 'Демон Они',
-    level: 3,
-    hp: 600,
-    maxHp: 600,
-    atk: 95,
-    avatar: '👺🔥',
-    isBoss: false
-  },
-  {
-    id: 'boss_1',
-    name: 'Верховный Повелитель Теней',
-    level: 5,
-    hp: 2500,
-    maxHp: 2500,
-    atk: 150,
-    avatar: '👑🐉',
-    isBoss: true
-  }
-];
+export const INITIAL_ENEMIES: Enemy[] = buildWaveEnemies(3);
 
 export const INITIAL_ITEMS: Item[] = [
   {
@@ -148,7 +118,7 @@ export const INITIAL_ITEMS: Item[] = [
     type: 'weapon',
     rarity: 'epic',
     stats: { atk: 120 },
-    icon: '🗡️',
+    spriteKey: 'flame_sword',
     count: 1,
     description: 'Легендарный клинок, излучающий тепло раскаленной лавы.'
   },
@@ -158,9 +128,9 @@ export const INITIAL_ITEMS: Item[] = [
     type: 'armor',
     rarity: 'rare',
     stats: { def: 85, hp: 200 },
-    icon: '🛡️',
+    spriteKey: 'mithril_armor',
     count: 1,
-    description: 'Легкие и прочные доспехи древних эльфийских мастеров.'
+    description: 'Легкие и прочные доспехи древних мастеров.'
   },
   {
     id: 'item_3',
@@ -168,7 +138,7 @@ export const INITIAL_ITEMS: Item[] = [
     type: 'shard',
     rarity: 'epic',
     stats: {},
-    icon: '💎',
+    spriteKey: 'mana_crystal',
     count: 15,
     description: 'Используется для пробуждения и усиления героев.'
   }
@@ -181,7 +151,7 @@ export const INITIAL_PETS: Pet[] = [
     level: 1,
     bonus: '+15% Атаке всей команды',
     unlocked: true,
-    avatar: '🐉'
+    spriteKey: 'dragon'
   },
   {
     id: 'pet_2',
@@ -189,7 +159,7 @@ export const INITIAL_PETS: Pet[] = [
     level: 1,
     bonus: '+10% Скорости атаки',
     unlocked: false,
-    avatar: '🐱‍👤'
+    spriteKey: 'samurai_cat'
   },
   {
     id: 'pet_3',
@@ -197,6 +167,6 @@ export const INITIAL_PETS: Pet[] = [
     level: 1,
     bonus: '+20% Регенерации ОЗ',
     unlocked: false,
-    avatar: '🦊🌿'
+    spriteKey: 'forest_spirit'
   }
 ];

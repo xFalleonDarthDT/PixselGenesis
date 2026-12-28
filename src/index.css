@@ -3,7 +3,7 @@
 @layer base {
   body {
     font-family: 'Rajdhani', 'Plus Jakarta Sans', sans-serif;
-    background-color: #120c1f;
+    background-color: #12091c;
     color: #f8fafc;
     overflow-x: hidden;
     user-select: none;
@@ -18,65 +18,189 @@
   font-family: 'Rajdhani', sans-serif;
 }
 
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.pixel-text-shadow {
+  text-shadow:
+    2px 2px 0 #0b0514,
+    -1px -1px 0 #0b0514,
+    1px -1px 0 #0b0514,
+    -1px 1px 0 #0b0514;
+}
+
+.pixel-panel {
+  border: 3px solid #d4a644;
+  box-shadow:
+    inset 0 0 0 2px #211433,
+    0 4px 0 0 #0b0514,
+    0 0 0 2px #0b0514;
+}
+
+.pixel-panel-purple {
+  border: 3px solid #8a64c7;
+  box-shadow:
+    inset 0 0 0 2px #1c102e,
+    0 4px 0 0 #0b0514,
+    0 0 0 2px #0b0514;
+}
+
+.pixel-btn {
+  border: 3px solid #0b0514;
+  box-shadow:
+    inset 0 -3px 0 0 rgba(0, 0, 0, 0.35),
+    inset 0 3px 0 0 rgba(255, 255, 255, 0.2),
+    0 3px 0 0 #0b0514;
+  transition: transform 80ms ease, filter 80ms ease;
+}
+
+.pixel-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.pixel-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.35),
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.15),
+    0 1px 0 0 #0b0514;
+}
+
 @keyframes floatUp {
   0% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate(-50%, 0) scale(1);
   }
-  50% {
-    transform: translateY(-25px) scale(1.2);
+  30% {
+    transform: translate(-50%, -18px) scale(1.22);
   }
   100% {
     opacity: 0;
-    transform: translateY(-50px) scale(0.9);
+    transform: translate(-50%, -52px) scale(0.95);
   }
 }
 
 .animate-float-up {
-  animation: floatUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: floatUp 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@keyframes slashEffect {
-  0% {
-    transform: scaleX(0) rotate(-45deg);
-    opacity: 0;
+@keyframes idleBob {
+  0%, 100% {
+    transform: translateY(0px);
   }
   50% {
-    transform: scaleX(1) rotate(-45deg);
+    transform: translateY(-4px);
+  }
+}
+
+.animate-idle-bob {
+  animation: idleBob 1.8s steps(4, end) infinite;
+}
+
+@keyframes heroLunge {
+  0% {
+    transform: translateX(0px) scale(1);
+  }
+  40% {
+    transform: translateX(26px) scale(1.06);
+  }
+  100% {
+    transform: translateX(0px) scale(1);
+  }
+}
+
+.animate-hero-lunge {
+  animation: heroLunge 0.28s steps(5, end) forwards;
+}
+
+@keyframes enemyHit {
+  0% {
+    transform: translateX(0px);
+    filter: brightness(2.6) contrast(1.4);
+  }
+  40% {
+    transform: translateX(12px);
+    filter: brightness(1.8);
+  }
+  100% {
+    transform: translateX(0px);
+    filter: brightness(1);
+  }
+}
+
+.animate-enemy-hit {
+  animation: enemyHit 0.22s steps(4, end) forwards;
+}
+
+@keyframes beamShoot {
+  0% {
+    transform: scaleX(0.15);
+    opacity: 1;
+  }
+  55% {
+    transform: scaleX(1);
     opacity: 1;
   }
   100% {
-    transform: scaleX(1.2) rotate(-45deg);
+    transform: scaleX(1.05);
     opacity: 0;
   }
 }
 
-.animate-slash {
-  animation: slashEffect 0.3s ease-out forwards;
+.animate-beam-shoot {
+  transform-origin: left center;
+  animation: beamShoot 0.34s ease-out forwards;
 }
 
-@keyframes pulseGlow {
-  0%, 100% {
-    filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.6));
+@keyframes bombArc {
+  0% {
+    transform: translate(0, 0) scale(0.8);
+    opacity: 1;
   }
   50% {
-    filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.9));
+    transform: translate(180px, -64px) scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(360px, 8px) scale(1.3);
+    opacity: 0;
   }
 }
 
-.animate-pulse-glow {
-  animation: pulseGlow 2s infinite;
+.animate-bomb-arc {
+  animation: bombArc 0.42s ease-out forwards;
 }
 
-/* Custom pixelated box shadow / border aesthetic */
-.pixel-box {
-  box-shadow: 
-    -2px 0 0 0 #451a03,
-    2px 0 0 0 #451a03,
-    0 -2px 0 0 #451a03,
-    0 2px 0 0 #451a03,
-    -4px 0 0 0 #1e1b4b,
-    4px 0 0 0 #1e1b4b,
-    0 -4px 0 0 #1e1b4b,
-    0 4px 0 0 #1e1b4b;
+@keyframes slashFlash {
+  0% {
+    opacity: 1;
+    transform: rotate(-35deg) scale(0.5);
+  }
+  50% {
+    opacity: 1;
+    transform: rotate(-35deg) scale(1.35);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-35deg) scale(1.6);
+  }
+}
+
+.animate-slash-flash {
+  animation: slashFlash 0.28s ease-out forwards;
+}
+
+@keyframes lanternGlow {
+  0%, 100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-lantern {
+  animation: lanternGlow 2.4s ease-in-out infinite;
 }

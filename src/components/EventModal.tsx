@@ -1,59 +1,65 @@
 import React, { useState } from 'react';
 import { soundManager } from '../utils/audio';
-import { Gift, CheckCircle2, Sparkles } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
+import { PixelGiftBox, PixelDiamond, PixelCoin, PixelDualSwords } from './PixelArt';
 
 interface EventModalProps {
+  claimed: boolean;
   onClaimReward: (diamonds: number, gold: number) => void;
 }
 
-export const EventModal: React.FC<EventModalProps> = ({ onClaimReward }) => {
-  const [claimed, setClaimed] = useState(false);
+export const EventModal: React.FC<EventModalProps> = ({ claimed, onClaimReward }) => {
+  const [justClaimed, setJustClaimed] = useState(claimed);
 
   return (
-    <div className="flex-1 bg-[#160e26] p-6 overflow-y-auto flex flex-col gap-6 select-none items-center justify-center">
-      <div className="bg-gradient-to-br from-rose-950 via-[#1e1333] to-purple-950 border-4 border-rose-500 rounded-3xl p-8 max-w-lg w-full flex flex-col items-center text-center gap-6 shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-rose-500 via-yellow-400 to-pink-500" />
-        
-        <div className="text-6xl animate-bounce">🎁🎄⚔️</div>
-        
+    <div className="flex-1 bg-[#140a21] p-6 overflow-y-auto flex items-center justify-center">
+      <div className="pixel-panel bg-gradient-to-b from-[#2f1c4d] to-[#1a0f2e] p-8 max-w-lg w-full flex flex-col items-center text-center gap-5">
+        <div className="flex items-center gap-4">
+          <PixelDualSwords size={38} />
+          <PixelGiftBox size={68} />
+          <PixelDualSwords size={38} />
+        </div>
+
         <div>
-          <span className="text-xs uppercase tracking-widest text-rose-300 font-bold bg-rose-950 px-3 py-1 rounded-full border border-rose-500/40">
-            Ограниченное событие · Осталось 4 дней
+          <span className="text-[10px] font-pixel text-rose-200 bg-[#4c1127] px-3 py-1 border-2 border-[#0b0514] inline-block">
+            ОГРАНИЧЕНО · 4 ДНЯ
           </span>
-          <h2 className="font-heading font-bold text-3xl text-white mt-3">Праздничный Пиксельмас!</h2>
-          <p className="text-sm text-purple-200 mt-2 leading-relaxed">
-            Зайдите в игру во время праздничного фестиваля Пиксельмас и получите эксклюзивный набор алмазов, золота и редких героев!
+          <h2 className="font-heading font-bold text-3xl text-white pixel-text-shadow mt-3">
+            Праздничный Пиксельмас
+          </h2>
+          <p className="text-sm text-purple-100 mt-2 leading-relaxed">
+            Заберите праздничный сундук фестиваля Пиксельмас с запасом алмазов и золота
+            для вашего пиксель-аниме отряда.
           </p>
         </div>
 
-        <div className="flex items-center gap-6 bg-[#140b21] px-6 py-3 rounded-2xl border border-purple-500/40">
+        <div className="flex items-center gap-6 bg-[#140a21] border-2 border-[#3b2560] px-6 py-3 tabular-nums">
           <div className="flex items-center gap-2">
-            <span className="text-2xl">💎</span>
-            <span className="font-mono font-bold text-lg text-cyan-300">+1,000</span>
+            <PixelDiamond size={24} />
+            <span className="font-pixel text-sm text-cyan-300">+1,000</span>
           </div>
-          <div className="w-[1px] h-6 bg-purple-500/30" />
+          <div className="w-[2px] h-6 bg-[#3b2560]" />
           <div className="flex items-center gap-2">
-            <span className="text-2xl">🪙</span>
-            <span className="font-mono font-bold text-lg text-amber-300">+25,000</span>
+            <PixelCoin size={24} />
+            <span className="font-pixel text-sm text-amber-300">+25,000</span>
           </div>
         </div>
 
-        {claimed ? (
-          <div className="flex items-center gap-2 bg-emerald-950 text-emerald-400 px-6 py-3 rounded-xl border border-emerald-500/50 font-heading font-bold">
+        {justClaimed ? (
+          <div className="flex items-center gap-2 bg-[#143322] text-emerald-300 px-6 py-3 border-2 border-emerald-500/60 font-heading font-bold text-base">
             <CheckCircle2 className="w-5 h-5" />
-            <span>Награда успешно получена!</span>
+            <span>Награда получена!</span>
           </div>
         ) : (
           <button
             onClick={() => {
               soundManager.playVictory();
               onClaimReward(1000, 25000);
-              setClaimed(true);
+              setJustClaimed(true);
             }}
-            className="flex items-center gap-2 bg-gradient-to-r from-rose-600 via-pink-600 to-purple-600 hover:from-rose-500 hover:to-purple-500 text-white font-heading font-bold text-base px-8 py-3.5 rounded-2xl border-2 border-yellow-300 shadow-xl transition-transform hover:scale-105"
+            className="pixel-btn bg-gradient-to-b from-[#f43f5e] to-[#be123c] text-white pixel-text-shadow font-heading font-bold text-lg px-8 py-3 cursor-pointer"
           >
-            <Sparkles className="w-5 h-5 text-yellow-300 animate-spin" />
-            <span>Забрать праздничный набор</span>
+            Забрать награду
           </button>
         )}
       </div>

@@ -1,53 +1,72 @@
 import React from 'react';
-import { Trophy, Award } from 'lucide-react';
+import { PixelTrophy, PixelMedal } from './PixelArt';
 
-export const RanksModal: React.FC = () => {
+interface RanksModalProps {
+  playerLevel: number;
+  bestWave: number;
+}
+
+export const RanksModal: React.FC<RanksModalProps> = ({ playerLevel, bestWave }) => {
   const leaderboard = [
-    { rank: 1, name: 'Kirito_Blade', level: 98, wave: 142, power: '1,450,200' },
-    { rank: 2, name: 'Sasuke_Uchiha', level: 95, wave: 135, power: '1,320,100' },
-    { rank: 3, name: 'Tanjiro_Kamado', level: 92, wave: 128, power: '1,210,500' },
-    { rank: 4, name: 'Вы (Игрок)', level: 14, wave: 3, power: '18,400' },
-    { rank: 5, name: 'Natsu_Dragneel', level: 88, wave: 115, power: '1,050,000' }
+    { rank: 1, name: 'Kirito_Blade', level: 98, wave: 142 },
+    { rank: 2, name: 'Sasuke_Uchiha', level: 95, wave: 135 },
+    { rank: 3, name: 'Tanjiro_Kamado', level: 92, wave: 128 },
+    { rank: 4, name: 'Natsu_Dragneel', level: 88, wave: 115 },
+    { rank: 5, name: 'Вы (Игрок)', level: playerLevel, wave: bestWave },
   ];
 
   return (
-    <div className="flex-1 bg-[#160e26] p-6 overflow-y-auto flex flex-col gap-6 select-none">
-      <div className="flex items-center justify-between border-b border-purple-500/30 pb-4">
+    <div className="flex-1 bg-[#140a21] p-5 md:p-6 overflow-y-auto flex flex-col gap-5">
+      <div className="flex items-center gap-3 border-b-4 border-[#2f1d4d] pb-3">
+        <PixelTrophy size={30} />
         <div>
-          <h2 className="font-heading font-bold text-2xl text-white flex items-center gap-2">
-            <Trophy className="w-6 h-6 text-amber-400" />
-            <span>Рейтинг лучших игроков</span>
+          <h2 className="font-heading font-bold text-2xl text-white pixel-text-shadow">
+            Рейтинг лучших игроков
           </h2>
-          <p className="text-xs text-purple-300">Соревнуйтесь с сильнейшими воинами сервера и поднимайтесь на вершину славы.</p>
+          <p className="text-xs text-purple-200">
+            Проходите волны и поднимайтесь в таблице лидеров сервера.
+          </p>
         </div>
       </div>
 
-      <div className="bg-[#1e1333] rounded-2xl border-2 border-purple-500/40 overflow-hidden shadow-xl">
-        <div className="grid grid-cols-12 bg-[#140b21] p-4 text-xs font-heading font-bold text-purple-300 uppercase border-b border-purple-500/30">
+      <div className="pixel-panel-purple bg-[#1f1234] overflow-hidden">
+        <div className="grid grid-cols-12 bg-[#140a21] p-3.5 text-xs font-heading font-bold text-amber-300 border-b-2 border-[#3b2560]">
           <div className="col-span-2 text-center">Ранг</div>
           <div className="col-span-5">Игрок</div>
           <div className="col-span-2 text-center">Уровень</div>
-          <div className="col-span-3 text-right">Волна / Сила</div>
+          <div className="col-span-3 text-right">Лучшая волна</div>
         </div>
 
-        <div className="divide-y divide-purple-500/20">
-          {leaderboard.map(item => {
+        <div className="divide-y-2 divide-[#2f1d4d] tabular-nums">
+          {leaderboard.map((item) => {
             const isMe = item.name.includes('Вы');
             return (
-              <div 
-                key={item.rank} 
-                className={`grid grid-cols-12 p-4 items-center text-sm font-medium ${isMe ? 'bg-purple-950/60 border-l-4 border-amber-400' : 'hover:bg-[#251840]'}`}
+              <div
+                key={item.rank}
+                className={`grid grid-cols-12 px-3.5 py-3 items-center text-sm ${
+                  isMe ? 'bg-[#311d52]' : 'hover:bg-[#271840]'
+                }`}
               >
-                <div className="col-span-2 text-center font-pixel font-bold text-amber-400">
-                  {item.rank === 1 ? '🥇 1' : item.rank === 2 ? '🥈 2' : item.rank === 3 ? '🥉 3' : `#${item.rank}`}
+                <div className="col-span-2 flex items-center justify-center gap-1.5 font-pixel text-xs text-amber-300">
+                  {item.rank <= 3 ? (
+                    <PixelMedal rank={item.rank} size={24} />
+                  ) : (
+                    <span>#{item.rank}</span>
+                  )}
                 </div>
                 <div className="col-span-5 font-heading font-bold text-white flex items-center gap-2">
                   <span>{item.name}</span>
-                  {isMe && <span className="bg-amber-500 text-slate-950 text-[10px] px-1.5 py-0.5 rounded font-bold">ВЫ</span>}
+                  {isMe && (
+                    <span className="bg-amber-400 text-[#0b0514] text-[9px] font-pixel px-1.5 py-0.5 border border-[#0b0514]">
+                      ВЫ
+                    </span>
+                  )}
                 </div>
-                <div className="col-span-2 text-center font-mono text-cyan-300">{item.level}</div>
-                <div className="col-span-3 text-right font-mono text-amber-300 font-bold">
-                  Волна {item.wave}
+                <div className="col-span-2 text-center font-pixel text-xs text-cyan-300">
+                  {item.level}
+                </div>
+                <div className="col-span-3 text-right font-pixel text-xs text-amber-300">
+                  {item.wave}
                 </div>
               </div>
             );

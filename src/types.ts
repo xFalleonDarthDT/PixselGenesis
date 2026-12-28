@@ -1,5 +1,10 @@
 export type TabType = 'battle' | 'heroes' | 'inventory' | 'pets' | 'guild' | 'shop' | 'ranks' | 'event';
 
+export type HeroSpriteKey = 'captain' | 'knight' | 'alchemist' | 'sniper' | 'kunoichi';
+export type EnemySpriteKey = 'samurai' | 'oni' | 'boss';
+export type ItemSpriteKey = 'flame_sword' | 'mithril_armor' | 'mana_crystal';
+export type PetSpriteKey = 'dragon' | 'samurai_cat' | 'forest_spirit';
+
 export interface Hero {
   id: string;
   name: string;
@@ -15,7 +20,7 @@ export interface Hero {
   speed: number;
   energy: number;
   maxEnergy: number;
-  avatar: string;
+  spriteKey: HeroSpriteKey;
   skillName: string;
   skillDescription: string;
   unlocked: boolean;
@@ -29,7 +34,7 @@ export interface Enemy {
   hp: number;
   maxHp: number;
   atk: number;
-  avatar: string;
+  spriteKey: EnemySpriteKey;
   isBoss: boolean;
 }
 
@@ -43,7 +48,7 @@ export interface Item {
     hp?: number;
     def?: number;
   };
-  icon: string;
+  spriteKey: ItemSpriteKey;
   count: number;
   description: string;
 }
@@ -54,7 +59,7 @@ export interface Pet {
   level: number;
   bonus: string;
   unlocked: boolean;
-  avatar: string;
+  spriteKey: PetSpriteKey;
 }
 
 export interface FloatingText {
@@ -64,4 +69,13 @@ export interface FloatingText {
   y: number;
   color: string;
   isCrit?: boolean;
+}
+
+export interface Projectile {
+  id: string;
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  kind: 'beam' | 'bomb' | 'slash' | 'ult';
 }
