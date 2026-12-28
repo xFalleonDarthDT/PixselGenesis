@@ -2,9 +2,9 @@
 
 @layer base {
   body {
-    font-family: 'Rajdhani', 'Plus Jakarta Sans', sans-serif;
-    background-color: #12091c;
-    color: #f8fafc;
+    font-family: 'Plus Jakarta Sans', 'Rajdhani', sans-serif;
+    background-color: #0b1320;
+    color: #f1f5f9;
     overflow-x: hidden;
     user-select: none;
   }
@@ -25,182 +25,207 @@
 
 .pixel-text-shadow {
   text-shadow:
-    2px 2px 0 #0b0514,
-    -1px -1px 0 #0b0514,
-    1px -1px 0 #0b0514,
-    -1px 1px 0 #0b0514;
+    0 2px 0 rgba(7, 13, 24, 0.95),
+    1px 1px 0 rgba(7, 13, 24, 0.9),
+    -1px -1px 0 rgba(7, 13, 24, 0.7);
 }
 
-.pixel-panel {
-  border: 3px solid #d4a644;
+/* Frosted Alpine Indie RPG Panel System (distinct from Roblox purple/gold look) */
+.frost-panel {
+  border: 2px solid #5d8fb8;
   box-shadow:
-    inset 0 0 0 2px #211433,
-    0 4px 0 0 #0b0514,
-    0 0 0 2px #0b0514;
+    inset 0 1px 0 0 rgba(224, 242, 254, 0.2),
+    inset 0 -2px 0 0 rgba(5, 11, 20, 0.55),
+    0 4px 12px rgba(4, 9, 18, 0.45);
 }
 
-.pixel-panel-purple {
-  border: 3px solid #8a64c7;
+.frost-panel-amber {
+  border: 2px solid #e5a93c;
   box-shadow:
-    inset 0 0 0 2px #1c102e,
-    0 4px 0 0 #0b0514,
-    0 0 0 2px #0b0514;
+    inset 0 1px 0 0 rgba(254, 243, 199, 0.25),
+    inset 0 -2px 0 0 rgba(5, 11, 20, 0.55),
+    0 4px 12px rgba(4, 9, 18, 0.45);
 }
 
-.pixel-btn {
-  border: 3px solid #0b0514;
+.frost-btn {
+  border: 2px solid #09111e;
   box-shadow:
-    inset 0 -3px 0 0 rgba(0, 0, 0, 0.35),
-    inset 0 3px 0 0 rgba(255, 255, 255, 0.2),
-    0 3px 0 0 #0b0514;
-  transition: transform 80ms ease, filter 80ms ease;
+    inset 0 -3px 0 0 rgba(0, 0, 0, 0.32),
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.22),
+    0 2px 0 0 #09111e;
+  transition: transform 90ms ease, filter 90ms ease;
 }
 
-.pixel-btn:hover:not(:disabled) {
-  filter: brightness(1.1);
+.frost-btn:hover:not(:disabled) {
+  filter: brightness(1.09);
 }
 
-.pixel-btn:active:not(:disabled) {
+.frost-btn:active:not(:disabled) {
   transform: translateY(2px);
   box-shadow:
-    inset 0 -1px 0 0 rgba(0, 0, 0, 0.35),
-    inset 0 2px 0 0 rgba(255, 255, 255, 0.15),
-    0 1px 0 0 #0b0514;
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.3),
+    0 1px 0 0 #09111e;
 }
 
+/* Distinct character animations */
 @keyframes floatUp {
   0% {
     opacity: 1;
     transform: translate(-50%, 0) scale(1);
   }
-  30% {
-    transform: translate(-50%, -18px) scale(1.22);
+  28% {
+    transform: translate(-50%, -20px) scale(1.24);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -52px) scale(0.95);
+    transform: translate(-50%, -56px) scale(0.92);
   }
 }
-
 .animate-float-up {
-  animation: floatUp 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: floatUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes idleBob {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
 }
-
 .animate-idle-bob {
-  animation: idleBob 1.8s steps(4, end) infinite;
+  animation: idleBob 1.9s ease-in-out infinite;
 }
 
-@keyframes heroLunge {
-  0% {
-    transform: translateX(0px) scale(1);
-  }
-  40% {
-    transform: translateX(26px) scale(1.06);
-  }
-  100% {
-    transform: translateX(0px) scale(1);
-  }
+@keyframes idleHover {
+  0%, 100% { transform: translateY(-2px); }
+  50% { transform: translateY(-9px); }
+}
+.animate-idle-hover {
+  animation: idleHover 2.3s ease-in-out infinite;
 }
 
-.animate-hero-lunge {
-  animation: heroLunge 0.28s steps(5, end) forwards;
+@keyframes idleHeavy {
+  0%, 100% { transform: scaleY(1) translateY(0); }
+  50% { transform: scaleY(0.97) translateY(2px); }
+}
+.animate-idle-heavy {
+  animation: idleHeavy 2.6s ease-in-out infinite;
+}
+
+@keyframes lungeSlash {
+  0% { transform: translateX(0) scale(1); }
+  35% { transform: translateX(36px) scale(1.08); }
+  100% { transform: translateX(0) scale(1); }
+}
+.animate-lunge-slash {
+  animation: lungeSlash 0.3s cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+}
+
+@keyframes castFloat {
+  0% { transform: translateY(0) scale(1); filter: brightness(1); }
+  40% { transform: translateY(-14px) scale(1.08); filter: brightness(1.35) drop-shadow(0 0 12px rgba(125,211,252,0.85)); }
+  100% { transform: translateY(0) scale(1); filter: brightness(1); }
+}
+.animate-cast-float {
+  animation: castFloat 0.38s ease-out forwards;
+}
+
+@keyframes recoilShot {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-10px) rotate(-2deg); }
+  100% { transform: translateX(0); }
+}
+.animate-recoil-shot {
+  animation: recoilShot 0.22s ease-out forwards;
+}
+
+@keyframes punchDash {
+  0% { transform: translateX(0) scale(1); }
+  32% { transform: translateX(48px) scale(1.12); filter: brightness(1.3); }
+  100% { transform: translateX(0) scale(1); }
+}
+.animate-punch-dash {
+  animation: punchDash 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes shadowBlink {
+  0% { opacity: 1; transform: translateX(0); }
+  25% { opacity: 0.2; transform: translateX(52px); }
+  55% { opacity: 1; transform: translateX(68px) scale(1.08); filter: brightness(1.4); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+.animate-shadow-blink {
+  animation: shadowBlink 0.36s ease-out forwards;
 }
 
 @keyframes enemyHit {
-  0% {
-    transform: translateX(0px);
-    filter: brightness(2.6) contrast(1.4);
-  }
-  40% {
-    transform: translateX(12px);
-    filter: brightness(1.8);
-  }
-  100% {
-    transform: translateX(0px);
-    filter: brightness(1);
-  }
+  0% { transform: translateX(0); filter: brightness(2.4); }
+  35% { transform: translateX(14px); filter: brightness(1.7); }
+  100% { transform: translateX(0); filter: brightness(1); }
+}
+.animate-enemy-hit {
+  animation: enemyHit 0.24s ease-out forwards;
 }
 
-.animate-enemy-hit {
-  animation: enemyHit 0.22s steps(4, end) forwards;
+@keyframes screenShake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-5px, 3px); }
+  40% { transform: translate(5px, -3px); }
+  60% { transform: translate(-3px, -2px); }
+  80% { transform: translate(3px, 2px); }
+}
+.animate-screen-shake {
+  animation: screenShake 0.28s ease-out;
 }
 
 @keyframes beamShoot {
-  0% {
-    transform: scaleX(0.15);
-    opacity: 1;
-  }
-  55% {
-    transform: scaleX(1);
-    opacity: 1;
-  }
-  100% {
-    transform: scaleX(1.05);
-    opacity: 0;
-  }
+  0% { transform: scaleX(0.15); opacity: 1; }
+  55% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1.04); opacity: 0; }
 }
-
 .animate-beam-shoot {
   transform-origin: left center;
   animation: beamShoot 0.34s ease-out forwards;
 }
 
 @keyframes bombArc {
-  0% {
-    transform: translate(0, 0) scale(0.8);
-    opacity: 1;
-  }
-  50% {
-    transform: translate(180px, -64px) scale(1.1);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(360px, 8px) scale(1.3);
-    opacity: 0;
-  }
+  0% { transform: translate(0, 0) scale(0.9) rotate(0deg); opacity: 1; }
+  50% { transform: translate(170px, -68px) scale(1.15) rotate(180deg); opacity: 1; }
+  100% { transform: translate(340px, 6px) scale(1.4) rotate(360deg); opacity: 0; }
 }
-
 .animate-bomb-arc {
   animation: bombArc 0.42s ease-out forwards;
 }
 
 @keyframes slashFlash {
-  0% {
-    opacity: 1;
-    transform: rotate(-35deg) scale(0.5);
-  }
-  50% {
-    opacity: 1;
-    transform: rotate(-35deg) scale(1.35);
-  }
-  100% {
-    opacity: 0;
-    transform: rotate(-35deg) scale(1.6);
-  }
+  0% { opacity: 1; transform: rotate(-35deg) scale(0.45); }
+  50% { opacity: 1; transform: rotate(-35deg) scale(1.4); }
+  100% { opacity: 0; transform: rotate(-35deg) scale(1.7); }
 }
-
 .animate-slash-flash {
   animation: slashFlash 0.28s ease-out forwards;
 }
 
-@keyframes lanternGlow {
-  0%, 100% {
-    opacity: 0.72;
-  }
-  50% {
-    opacity: 1;
-  }
+@keyframes shockRing {
+  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.3); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.1); }
+}
+.animate-shock-ring {
+  animation: shockRing 0.38s ease-out forwards;
 }
 
-.animate-lantern {
-  animation: lanternGlow 2.4s ease-in-out infinite;
+@keyframes auroraShift {
+  0%, 100% { transform: translateX(-6%); opacity: 0.4; }
+  50% { transform: translateX(6%); opacity: 0.65; }
+}
+.animate-aurora-shift {
+  animation: auroraShift 9s ease-in-out infinite;
+}
+
+/* Optional vanilla CRT scanlines */
+.shader-crt-lines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(6, 12, 24, 0.2) 0px,
+    rgba(6, 12, 24, 0.2) 1px,
+    transparent 1px,
+    transparent 3px
+  );
 }

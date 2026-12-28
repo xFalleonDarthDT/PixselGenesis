@@ -1,102 +1,86 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Pet } from '../types';
 import { soundManager } from '../utils/audio';
-import { CheckCircle2 } from 'lucide-react';
 import { PetSprite, PixelEgg, PixelDiamond } from './PixelArt';
+import { CheckCircle2, Lock } from 'lucide-react';
 
 interface PetsModalProps {
   pets: Pet[];
-  onUnlockPet: (petId: string) => boolean;
   diamonds: number;
+  onUnlockPet: (petId: string) => boolean;
 }
 
-export const PetsModal: React.FC<PetsModalProps> = ({ pets, onUnlockPet, diamonds }) => {
-  const [feedback, setFeedback] = useState<string | null>(null);
-
-  const handleUnlock = (pet: Pet) => {
-    const ok = onUnlockPet(pet.id);
-    if (ok) {
-      soundManager.playSummon();
-      setFeedback(`Питомец «${pet.name}» присоединился к отряду!`);
-    } else {
-      soundManager.playClick();
-      setFeedback('Недостаточно алмазов (нужно 500).');
-    }
-    setTimeout(() => setFeedback(null), 1800);
-  };
-
+export const PetsModal: React.FC<PetsModalProps> = ({ pets, diamonds, onUnlockPet }) => {
   return (
-    <div className="flex-1 bg-[#140a21] p-5 md:p-6 overflow-y-auto flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-4 border-[#2f1d4d] pb-3">
-        <div className="flex items-center gap-3">
-          <PixelEgg size={30} />
-          <div>
-            <h2 className="font-heading font-bold text-2xl text-white pixel-text-shadow">
-              Питомцы и Духи
-            </h2>
-            <p className="text-xs text-purple-200">
-              Пиксельные спутники, усиливающие характеристики всего отряда.
-            </p>
-          </div>
+    <div className="flex-1 bg-[#0e1929] p-5 md:p-6 overflow-y-auto flex flex-col gap-5">
+      <div className="flex items-center gap-3 border-b-2 border-[#2a4365] pb-3">
+        <PixelEgg size={30} />
+        <div>
+          <h2 className="font-heading font-bold text-2xl text-white pixel-text-shadow">
+            Питомцы
+          </h2>
+          <p className="text-xs text-sky-200/85">
+            Верные спутники усиливают весь отряд на зимней арене.
+          </p>
         </div>
-        {feedback && (
-          <div className="pixel-panel bg-[#24163b] px-4 py-1.5 text-xs font-bold text-amber-300">
-            {feedback}
-          </div>
-        )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {pets.map((pet) => (
-          <div
-            key={pet.id}
-            className={`p-5 flex flex-col justify-between gap-4 ${
-              pet.unlocked
-                ? 'pixel-panel bg-[#1f1234]'
-                : 'pixel-panel-purple bg-[#1a102a]'
-            }`}
-          >
-            <div className="flex items-center gap-4">
-              <div className="w-20 h-20 bg-[#140a21] border-2 border-[#0b0514] flex items-center justify-center shrink-0">
-                <PetSprite spriteKey={pet.spriteKey} size={62} name={pet.name} />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {pets.map((pet) => {
+          const canUnlock = !pet.unlocked && diamonds >= 500;
+          return (
+            <div
+              key={pet.id}
+              className={`p-5 flex flex-col items-center text-center gap-3 ${
+                pet.unlocked ? 'frost-panel-amber bg-[#152840]' : 'frost-panel bg-[#122033]'
+              }`}
+            >
+              <div className="w-24 h-24 bg-[#08101c] border-2 border-[#3b5e85] flex items-center justify-center relative">
+                <PetSprite spriteKey={pet.spriteKey} name={pet.name} size={74} />
+                {!pet.unlocked && (
+                  <div className="absolute inset-0 bg-[#060c18]/55 flex items-center justify-center">
+                    <Lock className="w-6 h-6 text-slate-200" />
+                  </div>
+                )}
               </div>
+
               <div>
-                <h3 className="font-heading font-bold text-lg text-white leading-tight">
-                  {pet.name}
-                </h3>
-                <span className="text-[11px] font-pixel text-pink-300 mt-1 block tabular-nums">
-                  УР.{pet.level}
-                </span>
+                <h3 className="font-heading font-bold text-xl text-white">{pet.name}</h3>
+                <div className="text-xs font-pixel text-sky-300 mt-0.5 tabular-nums">
+                  Уровень {pet.level}
+                </div>
               </div>
-            </div>
 
-            <div className="bg-[#140a21] border-2 border-[#3b2560] p-3">
-              <span className="text-[10px] text-purple-300 font-bold block mb-1">
-                Пассивный бонус
-              </span>
-              <span className="text-sm text-amber-300 font-bold">{pet.bonus}</span>
-            </div>
-
-            {pet.unlocked ? (
-              <div className="flex items-center justify-center gap-2 py-2 bg-[#143322] text-emerald-300 border-2 border-emerald-500/60 text-xs font-bold">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Активен в отряде</span>
+              <div className="w-full bg-[#0b1524] border border-[#243b57] py-2 px-3 text-xs font-bold text-emerald-300">
+                {pet.bonus}
               </div>
-            ) : (
-              <button
-                onClick={() => handleUnlock(pet)}
-                className={`pixel-btn py-2.5 flex items-center justify-center gap-2 font-heading font-bold text-sm cursor-pointer ${
-                  diamonds >= 500
-                    ? 'bg-gradient-to-b from-[#ec4899] to-[#be185d] text-white pixel-text-shadow'
-                    : 'bg-[#3b2d52] text-purple-200'
-                }`}
-              >
-                <PixelDiamond size={16} />
-                <span>Открыть за 500</span>
-              </button>
-            )}
-          </div>
-        ))}
+
+              {pet.unlocked ? (
+                <div className="flex items-center gap-1.5 text-emerald-300 text-xs font-bold mt-auto">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Активен</span>
+                </div>
+              ) : (
+                <button
+                  disabled={!canUnlock}
+                  onClick={() => {
+                    if (onUnlockPet(pet.id)) {
+                      soundManager.playSummon();
+                    }
+                  }}
+                  className={`frost-btn w-full py-2 px-4 text-xs font-bold flex items-center justify-center gap-1.5 mt-auto cursor-pointer ${
+                    canUnlock
+                      ? 'bg-[#0284c7] text-white'
+                      : 'bg-[#1e2f45] text-slate-400 cursor-not-allowed'
+                  }`}
+                >
+                  <PixelDiamond size={14} />
+                  <span>Вылупить · 500</span>
+                </button>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

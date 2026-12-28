@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Hero, Enemy, FloatingText, Projectile } from '../types';
-import { soundManager } from '../utils/audio';
+import { ArenaTheme, AttackStyle, Enemy, FloatingText, Hero, Projectile, SnowDensity } from '../types';
+import { BG_WINTER_FESTIVAL, BATTLE_BG_SHRINE } from '../assets/sprites';
 import { calculateAttackDamage } from '../game/combat';
-import { BATTLE_BG_SHRINE } from '../assets/sprites';
+import { soundManager } from '../utils/audio';
+import { SnowOverlay } from './SnowOverlay';
 import {
   HeroSprite,
   EnemySprite,
@@ -10,588 +11,698 @@ import {
   PixelElementIcon,
   PixelGiftBox,
   PixelSummonOrb,
-  PixelBannerUsers,
-  PixelBolt,
-  PixelSword,
-  PixelShield,
+  PixelChristmasTree,
+  PixelSnowman,
+  PixelSnowflake,
+  PixelOrnament,
 } from './PixelArt';
-import { Play, Pause, FastForward } from 'lucide-react';
+import { Pause, Play, FastForward, Sparkles } from 'lucide-react';
 
 interface BattleArenaProps {
   heroes: Hero[];
   enemies: Enemy[];
   wave: number;
+  arenaTheme: ArenaTheme;
+  snowDensity: SnowDensity;
+  screenShake: boolean;
   onVictory: () => void;
   onOpenShop: () => void;
   onOpenEvent: () => void;
+  onTreeClick: () => void;
 }
 
 const HERO_POSITIONS = [
-  { x: 34, bottom: 13 }, // Captain front-top on wooden floor
-  { x: 26, bottom: 4 },  // Knight front-bottom on wooden floor
-  { x: 20, bottom: 15 }, // Alchemist back-top on wooden floor
-  { x: 13, bottom: 5 },  // Sniper back-bottom on wooden floor
-  { x: 41, bottom: 9 },  // Kunoichi vanguard
+  { left: 26, bottom: 13 }, // top-front warrior (ronin)
+  { left: 16, bottom: 15 }, // back mage (frost mage)
+  { left: 21, bottom: 5 },  // front tank (brawler)
+  { left: 9, bottom: 6 },   // back sniper
 ];
 
 const ENEMY_POSITIONS = [
-  { x: 63, bottom: 6 },
-  { x: 71, bottom: 15 },
-  { x: 78, bottom: 5 },
+  { right: 23, bottom: 14 }, // frost golem back-center
+  { right: 12, bottom: 5 },  // samurai right-front (clear of event button)
+  { right: 33, bottom: 5 },  // oni left-front
 ];
+
+const BOSS_POSITIONS = [
+  { right: 21, bottom: 6 },  // towering blizzard lord
+  { right: 34, bottom: 13 }, // frost golem guard
+];
+
+function getIdleClass(style: AttackStyle): string {
+  if (style === 'frost_beam' || style === 'bomb') return 'animate-idle-hover';
+  if (style === 'gauntlet' || style === 'shield_bash') return 'animate-idle-heavy';
+  return 'animate-idle-bob';
+}
+
+function getAttackAnimClass(style: AttackStyle): string {
+  switch (style) {
+    case 'frost_slash':
+    case 'slash':
+    case 'shield_bash':
+      return 'animate-lunge-slash';
+    case 'frost_beam':
+    case 'bomb':
+      return 'animate-cast-float';
+    case 'gauntlet':
+      return 'animate-punch-dash';
+    case 'bullet_volley':
+      return 'animate-recoil-shot';
+    case 'shadow_dash':
+      return 'animate-shadow-blink';
+    default:
+      return 'animate-lunge-slash';
+  }
+}
 
 export const BattleArena: React.FC<BattleArenaProps> = ({
   heroes,
   enemies,
   wave,
+  arenaTheme,
+  snowDensity,
+  screenShake,
   onVictory,
   onOpenShop,
   onOpenEvent,
+  onTreeClick,
 }) => {
-  const [isPaused, setIsPaused] = useState(false);
   const [speed, setSpeed] = useState<1 | 2 | 4>(1);
-  const [isAuto, setIsAuto] = useState(true);
+  const [autoMode, setAutoMode] = useState(true);
+  const [isPaused, setIsPaused] = useState(false);
 
-  const [heroHps, setHeroHps] = useState<Record<string, number>>({});
-  const [heroEnergies, setHeroEnergies] = useState<Record<string, number>>({});
-  const [enemyHps, setEnemyHps] = useState<Record<string, number>>({});
+  const [heroStates, setHeroStates] = useState<Hero[]>(heroes);
+  const [enemyStates, setEnemyStates] = useState<Enemy[]>(enemies);
   const [floatingTexts, setFloatingTexts] = useState<FloatingText[]>([]);
   const [projectiles, setProjectiles] = useState<Projectile[]>([]);
-  const [attackingHeroes, setAttackingHeroes] = useState<Record<string, number>>({});
-  const [hitEnemies, setHitEnemies] = useState<Record<string, number>>({});
-  const [bannerText, setBannerText] = useState<string | null>(null);
+  const [activeAttackHero, setActiveAttackHero] = useState<string | null>(null);
+  const [activeAttackStyle, setActiveAttackStyle] = useState<AttackStyle>('slash');
+  const [hitEnemyId, setHitEnemyId] = useState<string | null>(null);
+  const [shaking, setShaking] = useState(false);
+  const [treeBounce, setTreeBounce] = useState(false);
 
-  const waveClearedRef = useRef(false);
+  const victoryTriggeredRef = useRef(false);
+  const turnRef = useRef(0);
+  const timeoutIdsRef = useRef<number[]>([]);
 
-  // Sync HPs when wave or heroes change
+  const squadKey = heroes.map((h) => `${h.id}:${h.level}`).join('|');
+
+  const schedule = (fn: () => void, ms: number) => {
+    const id = window.setTimeout(fn, ms);
+    timeoutIdsRef.current.push(id);
+  };
+
   useEffect(() => {
-    waveClearedRef.current = false;
-    const nextHeroHps: Record<string, number> = {};
-    const nextHeroEnergies: Record<string, number> = {};
-    heroes.forEach((h) => {
-      nextHeroHps[h.id] = h.maxHp;
-      nextHeroEnergies[h.id] = h.energy;
-    });
-    setHeroHps(nextHeroHps);
-    setHeroEnergies(nextHeroEnergies);
+    return () => {
+      timeoutIdsRef.current.forEach((id) => window.clearTimeout(id));
+      timeoutIdsRef.current = [];
+    };
+  }, []);
 
-    const nextEnemyHps: Record<string, number> = {};
-    enemies.forEach((e) => {
-      nextEnemyHps[e.id] = e.hp;
-    });
-    setEnemyHps(nextEnemyHps);
-  }, [enemies, wave]);
-
-  const spawnFloatingText = (text: string, x: number, y: number, color: string, isCrit?: boolean) => {
-    const id = `${Date.now()}_${Math.random()}`;
-    setFloatingTexts((prev) => [...prev.slice(-12), { id, text, x, y, color, isCrit }]);
-    setTimeout(() => {
-      setFloatingTexts((prev) => prev.filter((item) => item.id !== id));
-    }, 800);
-  };
-
-  const spawnProjectile = (fromX: number, fromY: number, toX: number, toY: number, kind: Projectile['kind']) => {
-    const id = `${Date.now()}_${Math.random()}`;
-    setProjectiles((prev) => [...prev.slice(-8), { id, fromX, fromY, toX, toY, kind }]);
-    setTimeout(() => {
-      setProjectiles((prev) => prev.filter((p) => p.id !== id));
-    }, 420);
-  };
-
-  const triggerUltimate = (hero: Hero) => {
-    const currentEnergy = heroEnergies[hero.id] ?? 0;
-    if (currentEnergy < 100) return;
-
-    soundManager.playSummon();
-    setHeroEnergies((prev) => ({ ...prev, [hero.id]: 0 }));
-    setAttackingHeroes((prev) => ({ ...prev, [hero.id]: Date.now() }));
-    setBannerText(`${hero.name}: ${hero.skillName}!`);
-    setTimeout(() => setBannerText(null), 1100);
-
-    setEnemyHps((prev) => {
-      const next = { ...prev };
-      enemies.forEach((enemy, idx) => {
-        const hp = next[enemy.id] ?? enemy.hp;
-        if (hp <= 0) return;
-        const dmg = Math.round(hero.atk * 2.8);
-        next[enemy.id] = Math.max(0, hp - dmg);
-        const pos = ENEMY_POSITIONS[idx % ENEMY_POSITIONS.length];
-        spawnFloatingText(`${dmg}!`, pos.x, 100 - pos.bottom - 18, '#fde047', true);
-        spawnProjectile(26, 66, pos.x, 100 - pos.bottom - 8, 'ult');
-        setHitEnemies((p) => ({ ...p, [enemy.id]: Date.now() }));
-      });
-      return next;
-    });
-  };
-
-  // Combat loop
+  // Reset enemies when wave changes
   useEffect(() => {
-    if (isPaused) return;
-    const intervalMs = Math.max(260, Math.round(980 / speed));
+    victoryTriggeredRef.current = false;
+    setEnemyStates(enemies);
+    setHeroStates(heroes.map((h) => ({ ...h, hp: h.maxHp })));
+    setProjectiles([]);
+    setHitEnemyId(null);
+    setActiveAttackHero(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wave, enemies]);
 
-    const timer = setInterval(() => {
-      const liveEnemies = enemies.filter((e) => (enemyHps[e.id] ?? e.hp) > 0);
-      if (liveEnemies.length === 0) {
-        if (!waveClearedRef.current) {
-          waveClearedRef.current = true;
-          soundManager.playVictory();
-          setBannerText(`ВОЛНА ${wave} ПРОЙДЕНА!`);
-          setTimeout(() => {
-            setBannerText(null);
-            onVictory();
-          }, 650);
-        }
-        return;
-      }
+  // Sync upgraded hero stats / squad swaps smoothly
+  useEffect(() => {
+    setHeroStates((prev) =>
+      heroes.map((h) => {
+        const existing = prev.find((p) => p.id === h.id);
+        return existing ? { ...h, hp: Math.min(h.maxHp, existing.hp), energy: existing.energy } : h;
+      })
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [squadKey]);
 
-      const liveHeroes = heroes.filter((h) => (heroHps[h.id] ?? h.maxHp) > 0);
-      if (liveHeroes.length === 0) {
-        // Recover squad gently on wipe so idle play never deadlocks
-        const restored: Record<string, number> = {};
-        heroes.forEach((h) => (restored[h.id] = h.maxHp));
-        setHeroHps(restored);
-        return;
-      }
+  const addFloat = (text: string, x: number, y: number, color: string, isCrit = false) => {
+    const id = `${Date.now()}_${Math.random()}`;
+    setFloatingTexts((prev) => [...prev.slice(-10), { id, text, x, y, color, isCrit }]);
+    schedule(() => setFloatingTexts((prev) => prev.filter((t) => t.id !== id)), 820);
+  };
 
-      // Pick 1–2 hero attackers per tick for snappy visual cadence
-      const attackerIdx = Math.floor(Math.random() * liveHeroes.length);
-      const attacker = liveHeroes[attackerIdx];
-      const heroSlotIdx = heroes.findIndex((h) => h.id === attacker.id);
-      const hPos = HERO_POSITIONS[heroSlotIdx % HERO_POSITIONS.length];
+  const addProjectile = (p: Omit<Projectile, 'id'>) => {
+    const id = `${Date.now()}_${Math.random()}`;
+    setProjectiles((prev) => [...prev.slice(-10), { ...p, id }]);
+    schedule(() => setProjectiles((prev) => prev.filter((x) => x.id !== id)), 420);
+  };
 
-      const target = liveEnemies[Math.floor(Math.random() * liveEnemies.length)];
-      const eSlotIdx = enemies.findIndex((e) => e.id === target.id);
-      const ePos = ENEMY_POSITIONS[eSlotIdx % ENEMY_POSITIONS.length];
+  const triggerShake = () => {
+    if (!screenShake) return;
+    setShaking(true);
+    schedule(() => setShaking(false), 300);
+  };
 
-      // Auto-cast ultimate when ready
-      if (isAuto && (heroEnergies[attacker.id] ?? 0) >= 100) {
-        triggerUltimate(attacker);
-        return;
-      }
+  const performHeroAttack = (heroIndex: number, isUlt = false) => {
+    if (victoryTriggeredRef.current) return;
+    const hero = heroStates[heroIndex];
+    if (!hero || hero.hp <= 0) return;
 
-      const { damage, isCrit } = calculateAttackDamage(
-        attacker.atk,
-        15,
-        0.28,
-        Math.random(),
-        Math.random()
-      );
+    const livingEnemies = enemyStates.filter((e) => e.hp > 0);
+    if (livingEnemies.length === 0) return;
 
-      setAttackingHeroes((prev) => ({ ...prev, [attacker.id]: Date.now() }));
-      setHitEnemies((prev) => ({ ...prev, [target.id]: Date.now() }));
+    const target = livingEnemies[Math.floor(Math.random() * livingEnemies.length)];
+    const targetPosIdx = Math.max(0, enemyStates.findIndex((e) => e.id === target.id));
+    const hPos = HERO_POSITIONS[heroIndex] || HERO_POSITIONS[0];
+    const posList = enemies.some((e) => e.isBoss) ? BOSS_POSITIONS : ENEMY_POSITIONS;
+    const ePos = posList[targetPosIdx] || posList[0];
+
+    setActiveAttackHero(hero.id);
+    setActiveAttackStyle(hero.attackStyle);
+    schedule(() => setActiveAttackHero(null), 320);
+
+    const fromX = hPos.left + 6;
+    const fromY = 100 - hPos.bottom - 14;
+    const toX = 100 - ePos.right - 5;
+    const toY = 100 - ePos.bottom - 14;
+
+    // Distinct per-hero VFX and sound
+    if (isUlt) {
+      soundManager.playSummon();
+      triggerShake();
+      addProjectile({ fromX, fromY, toX, toY, kind: 'ult' });
+    } else if (hero.attackStyle === 'frost_beam') {
+      soundManager.playFrost();
+      addProjectile({ fromX, fromY, toX, toY, kind: 'frost_beam' });
+    } else if (hero.attackStyle === 'frost_slash') {
+      soundManager.playFrost();
+      addProjectile({ fromX, fromY, toX, toY, kind: 'frost_slash' });
+    } else if (hero.attackStyle === 'gauntlet') {
+      soundManager.playPunch();
+      triggerShake();
+      addProjectile({ fromX, fromY, toX, toY, kind: 'gauntlet' });
+    } else if (hero.attackStyle === 'bullet_volley') {
       soundManager.playSlash();
+      addProjectile({ fromX, fromY: fromY - 2, toX, toY: toY - 3, kind: 'beam' });
+      addProjectile({ fromX, fromY: fromY + 1, toX, toY: toY + 1, kind: 'beam' });
+      addProjectile({ fromX, fromY: fromY + 4, toX, toY: toY + 4, kind: 'beam' });
+    } else if (hero.attackStyle === 'bomb') {
+      soundManager.playPunch();
+      addProjectile({ fromX, fromY, toX, toY, kind: 'bomb' });
+    } else if (hero.attackStyle === 'shadow_dash') {
+      soundManager.playSlash();
+      addProjectile({ fromX, fromY, toX, toY, kind: 'shadow_dash' });
+    } else if (hero.attackStyle === 'shield_bash') {
+      soundManager.playBell();
+      addProjectile({ fromX, fromY, toX, toY, kind: 'slash' });
+      // Knight heals the squad slightly on hit
+      const healAmt = Math.round(hero.maxHp * 0.06);
+      setHeroStates((prev) =>
+        prev.map((h) => (h.hp > 0 ? { ...h, hp: Math.min(h.maxHp, h.hp + healAmt) } : h))
+      );
+      addFloat(`+${healAmt}`, fromX, fromY - 6, '#86efac', false);
+      addProjectile({ fromX: fromX - 4, fromY, toX: fromX + 4, toY: fromY, kind: 'heal' });
+    } else {
+      soundManager.playSlash();
+      addProjectile({ fromX, fromY, toX, toY, kind: 'slash' });
+    }
 
-      if (attacker.role === 'sniper') {
-        // Signature multi-beam golden volley like reference screenshot
-        for (let b = 0; b < 3; b++) {
-          setTimeout(() => {
-            spawnProjectile(
-              hPos.x + 6,
-              100 - hPos.bottom - 10 + (b - 1) * 3.5,
-              ePos.x - 2,
-              100 - ePos.bottom - 9 + (b - 1) * 3,
-              'beam'
-            );
-          }, b * 45);
-        }
-      } else if (attacker.role === 'mage') {
-        spawnProjectile(hPos.x + 4, 100 - hPos.bottom - 10, ePos.x - 2, 100 - ePos.bottom - 8, 'bomb');
-      } else {
-        spawnProjectile(hPos.x + 8, 100 - hPos.bottom - 10, ePos.x - 2, 100 - ePos.bottom - 8, 'slash');
+    const baseAtk = isUlt ? hero.atk * 2.55 : hero.atk * 1.12;
+    const { damage, isCrit } = calculateAttackDamage(
+      baseAtk,
+      18,
+      isUlt ? 0.52 : 0.25,
+      Math.random(),
+      Math.random()
+    );
+
+    if (isCrit && !isUlt) triggerShake();
+
+    const affectedIds = isUlt ? livingEnemies.map((e) => e.id) : [target.id];
+
+    setHitEnemyId(target.id);
+    schedule(() => setHitEnemyId(null), 240);
+
+    setEnemyStates((prev) => {
+      const updated = prev.map((e) =>
+        affectedIds.includes(e.id) ? { ...e, hp: Math.max(0, e.hp - damage) } : e
+      );
+      const allDead = updated.every((e) => e.hp <= 0);
+      if (allDead && !victoryTriggeredRef.current) {
+        victoryTriggeredRef.current = true;
+        soundManager.playVictory();
+        schedule(() => onVictory(), 460);
+      }
+      return updated;
+    });
+
+    if (isUlt) {
+      addFloat(`${hero.skillName}!`, 50, 22, '#bae6fd', true);
+      livingEnemies.forEach((e, idx) => {
+        const p = posList[idx] || posList[0];
+        addFloat(`${damage}!`, 100 - p.right - 4, 100 - p.bottom - 22, '#fef08a', true);
+      });
+    } else {
+      const color =
+        isCrit
+          ? '#fde047'
+          : hero.attackStyle === 'frost_beam' || hero.attackStyle === 'frost_slash'
+          ? '#7dd3fc'
+          : hero.attackStyle === 'shadow_dash'
+          ? '#d8b4fe'
+          : '#f8fafc';
+      addFloat(isCrit ? `${damage}!` : `${damage}`, toX, toY - 6, color, isCrit);
+    }
+
+    setHeroStates((prev) =>
+      prev.map((h) =>
+        h.id === hero.id
+          ? { ...h, energy: isUlt ? 0 : Math.min(h.maxEnergy, h.energy + 25) }
+          : h
+      )
+    );
+  };
+
+  // Main combat loop
+  useEffect(() => {
+    if (isPaused || !autoMode) return;
+
+    const intervalMs = Math.max(320, Math.round(980 / speed));
+    const timer = window.setInterval(() => {
+      if (victoryTriggeredRef.current) return;
+      const aliveHeroes = heroStates.filter((h) => h.hp > 0);
+      const aliveEnemies = enemyStates.filter((e) => e.hp > 0);
+      if (aliveHeroes.length === 0 || aliveEnemies.length === 0) return;
+
+      const idx = turnRef.current % heroStates.length;
+      turnRef.current += 1;
+
+      const actor = heroStates[idx];
+      if (actor && actor.hp > 0) {
+        performHeroAttack(idx, actor.energy >= actor.maxEnergy);
       }
 
-      setEnemyHps((prev) => ({
-        ...prev,
-        [target.id]: Math.max(0, (prev[target.id] ?? target.hp) - damage),
-      }));
-
-      setHeroEnergies((prev) => ({
-        ...prev,
-        [attacker.id]: Math.min(100, (prev[attacker.id] ?? 0) + 18),
-      }));
-
-      spawnFloatingText(
-        isCrit ? `${damage}!` : `${damage}`,
-        ePos.x + (Math.random() * 4 - 2),
-        100 - ePos.bottom - 16 - Math.random() * 5,
-        isCrit ? '#fde047' : '#ffffff',
-        isCrit
-      );
-
-      // Enemy counter attack
-      const enemyAttacker = liveEnemies[Math.floor(Math.random() * liveEnemies.length)];
-      const heroTarget = liveHeroes[Math.floor(Math.random() * liveHeroes.length)];
-      if (Math.random() < 0.6) {
-        const { damage: eDmg } = calculateAttackDamage(
-          enemyAttacker.atk,
-          heroTarget.def,
-          0.1,
-          Math.random(),
-          Math.random()
-        );
-        const htIdx = heroes.findIndex((h) => h.id === heroTarget.id);
-        const htPos = HERO_POSITIONS[htIdx % HERO_POSITIONS.length];
-        setHeroHps((prev) => ({
-          ...prev,
-          [heroTarget.id]: Math.max(0, (prev[heroTarget.id] ?? heroTarget.maxHp) - eDmg),
-        }));
-        spawnFloatingText(
-          `-${eDmg}`,
-          htPos.x + (Math.random() * 4 - 2),
-          100 - htPos.bottom - 15,
-          '#fb7185',
-          false
-        );
+      // Periodic enemy counterattack
+      if (turnRef.current % 3 === 0) {
+        const attacker = aliveEnemies[Math.floor(Math.random() * aliveEnemies.length)];
+        const victimIdx = Math.floor(Math.random() * heroStates.length);
+        const victim = heroStates[victimIdx];
+        if (attacker && victim) {
+          const { damage } = calculateAttackDamage(
+            attacker.atk * 0.55,
+            victim.def,
+            0.08,
+            Math.random(),
+            Math.random()
+          );
+          const pos = HERO_POSITIONS[victimIdx] || HERO_POSITIONS[0];
+          setHeroStates((prev) =>
+            prev.map((h) =>
+              h.id === victim.id ? { ...h, hp: Math.max(Math.round(h.maxHp * 0.14), h.hp - damage) } : h
+            )
+          );
+          addFloat(`-${damage}`, pos.left + 6, 100 - pos.bottom - 20, '#fda4af', false);
+        }
       }
     }, intervalMs);
 
-    return () => clearInterval(timer);
-  }, [isPaused, speed, isAuto, heroes, enemies, heroHps, enemyHps, heroEnergies, wave]);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPaused, autoMode, speed, heroStates, enemyStates]);
 
-  const squadCards = heroes.slice(0, 4);
+  const handleTreeClick = () => {
+    soundManager.playBell();
+    setTreeBounce(true);
+    schedule(() => setTreeBounce(false), 320);
+    onTreeClick();
+    addFloat('+150', 6, 56, '#fde047', true);
+  };
+
+  const bgSrc = arenaTheme === 'winter' ? BG_WINTER_FESTIVAL : BATTLE_BG_SHRINE;
+  const posList = enemies.some((e) => e.isBoss) ? BOSS_POSITIONS : ENEMY_POSITIONS;
 
   return (
-    <div className="relative flex-1 flex flex-col overflow-hidden bg-[#12091c]">
-      {/* Main Full-Bleed Shrine Battle Stage */}
+    <div
+      className={`flex-1 flex flex-col relative overflow-hidden isolate bg-[#0a1322] ${
+        shaking ? 'animate-screen-shake' : ''
+      }`}
+    >
+      {/* Battle Stage */}
       <div className="relative flex-1 overflow-hidden">
-        {/* Generated Pixel-Art Night Shrine Courtyard Background */}
+        {/* Background */}
         <img
-          src={BATTLE_BG_SHRINE}
-          alt="Ночной храм"
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover object-bottom pixelated select-none pointer-events-none"
+          src={bgSrc}
+          alt={arenaTheme === 'winter' ? 'Площадь зимнего фестиваля' : 'Ночной храм'}
+          className="absolute inset-0 w-full h-full object-cover object-center pixelated select-none pointer-events-none"
         />
-        {/* Subtle warm lantern shimmer + bottom readability gradient */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#130722]/45 via-transparent to-[#0b0514]/45 pointer-events-none" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(255,190,92,0.08),transparent_55%)] animate-lantern pointer-events-none" />
+        {/* Subtle readability vignette at bottom & top */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              arenaTheme === 'winter'
+                ? 'linear-gradient(180deg, rgba(8,18,34,0.45) 0%, rgba(8,18,34,0.06) 45%, rgba(7,14,26,0.52) 100%)'
+                : 'linear-gradient(180deg, rgba(20,9,24,0.4) 0%, rgba(20,9,24,0.08) 50%, rgba(14,7,18,0.58) 100%)',
+          }}
+        />
 
-        {/* Top Battle Controls Bar (centered like reference) */}
-        <div className="relative z-20 flex items-center justify-center gap-2 pt-3 px-4">
+        {/* Crisp Pixel Snowfall */}
+        <SnowOverlay density={snowDensity} />
+
+        {/* Top Battle Controls */}
+        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2">
           <button
             onClick={() => {
               soundManager.playClick();
               setIsPaused((p) => !p);
             }}
-            className={`pixel-btn px-5 py-1.5 font-pixel text-[11px] flex items-center gap-2 cursor-pointer ${
-              isPaused
-                ? 'bg-gradient-to-b from-[#eab308] to-[#b45309] text-[#0b0514]'
-                : 'bg-gradient-to-b from-[#7c52b8] to-[#4e2d7f] text-white pixel-text-shadow'
+            className={`frost-btn px-4 py-1.5 flex items-center gap-1.5 font-heading font-bold text-sm cursor-pointer ${
+              isPaused ? 'bg-[#e5a93c] text-[#09111e]' : 'bg-[#1a304d] text-white'
             }`}
           >
-            {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-            <span>{isPaused ? 'ИГРАТЬ' : 'ПАУЗА'}</span>
+            {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+            <span>{isPaused ? 'ПРОДОЛЖИТЬ' : 'ПАУЗА'}</span>
           </button>
 
           <button
             onClick={() => {
               soundManager.playClick();
-              setSpeed((prev) => (prev === 1 ? 2 : prev === 2 ? 4 : 1));
+              setSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1));
             }}
-            className="pixel-btn bg-gradient-to-b from-[#2f80c4] to-[#1d4e7a] px-5 py-1.5 font-pixel text-[11px] text-white pixel-text-shadow flex items-center gap-1.5 cursor-pointer tabular-nums"
-            aria-label={`Скорость ${speed}x`}
+            className="frost-btn bg-[#0284c7] px-4 py-1.5 flex items-center gap-1.5 font-heading font-bold text-sm text-white cursor-pointer tabular-nums"
           >
-            <FastForward className="w-3.5 h-3.5" />
+            <FastForward className="w-4 h-4" />
             <span>{speed}x</span>
           </button>
 
           <button
             onClick={() => {
               soundManager.playClick();
-              setIsAuto((prev) => !prev);
+              setAutoMode((a) => !a);
             }}
-            className={`pixel-btn px-4 py-1.5 font-heading font-bold text-sm tracking-wide cursor-pointer ${
-              isAuto
-                ? 'bg-gradient-to-b from-[#2ca85c] to-[#196b38] text-white pixel-text-shadow'
-                : 'bg-gradient-to-b from-[#475569] to-[#334155] text-slate-200'
+            className={`frost-btn px-4 py-1.5 flex items-center gap-1.5 font-heading font-bold text-sm cursor-pointer ${
+              autoMode ? 'bg-[#16a34a] text-white' : 'bg-[#2a3b52] text-slate-200'
             }`}
           >
-            {isAuto ? 'Автоматический' : 'Ручной'}
+            <Sparkles className="w-4 h-4" />
+            <span>{autoMode ? 'Автоматический' : 'Ручной'}</span>
           </button>
         </div>
 
-        {/* Right Floating Players Widget */}
-        <div className="hidden md:flex absolute top-3 right-3 z-20 pixel-panel-purple bg-[#26163e]/95 px-3 py-1.5 items-center gap-2.5">
-          <PixelBannerUsers size={22} />
-          <div className="flex flex-col leading-none">
-            <span className="font-heading font-bold text-xs text-white tracking-wide">ИГРОКИ</span>
-            <span className="text-[9px] text-purple-200">+0% Бонус друзей</span>
-          </div>
-          <div className="bg-[#3d2463] border-2 border-[#d4a644] px-2 py-0.5 font-pixel text-xs text-amber-200 tabular-nums">
-            14
-          </div>
-        </div>
-
-        {/* Event Banner Callout (Ultimate / Wave Clear) */}
-        {bannerText && (
-          <div className="absolute top-16 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
-            <div className="pixel-panel bg-[#1e1033]/95 px-6 py-2 font-pixel text-xs md:text-sm text-[#ffd84d] pixel-text-shadow whitespace-nowrap">
-              {bannerText}
+        {/* Left Interactive New Year Decorations (Winter Arena) */}
+        {arenaTheme === 'winter' && (
+          <div className="absolute left-2 bottom-[2%] z-20 flex items-end gap-1 pointer-events-none">
+            <button
+              onClick={handleTreeClick}
+              title="Нажми на ёлку за праздничным бонусом"
+              aria-label="Новогодняя ёлка — бонус золота"
+              className={`pointer-events-auto cursor-pointer transition-transform ${
+                treeBounce ? 'scale-110 -translate-y-1' : 'hover:scale-105'
+              }`}
+            >
+              <PixelChristmasTree size={92} />
+            </button>
+            <div className="hidden md:block -ml-4 mb-1">
+              <PixelSnowman size={52} />
             </div>
           </div>
         )}
 
-        {/* Heroes On Stage (Real Transparent Pixel Sprites!) */}
-        {heroes.map((hero, idx) => {
-          const pos = HERO_POSITIONS[idx % HERO_POSITIONS.length];
-          const currentHp = heroHps[hero.id] ?? hero.maxHp;
-          const hpPct = Math.max(0, Math.min(100, (currentHp / hero.maxHp) * 100));
-          const isAttacking = attackingHeroes[hero.id] && Date.now() - attackingHeroes[hero.id] < 320;
-          const isDead = currentHp <= 0;
+        {/* Right Event Callout (Festive New Year Button) */}
+        <div className="absolute right-3 bottom-4 z-40 flex flex-col items-end gap-2">
+          <button
+            onClick={() => {
+              soundManager.playBell();
+              onOpenEvent();
+            }}
+            className="frost-panel-amber bg-[#11243b]/95 hover:bg-[#193352] px-3 py-2 flex flex-col items-center gap-1 cursor-pointer transition-transform hover:scale-105"
+          >
+            <div className="flex items-center gap-1">
+              <PixelOrnament color="red" size={14} />
+              <span className="text-[10px] font-bold text-amber-300 whitespace-nowrap">Новый год</span>
+              <PixelOrnament color="gold" size={14} />
+            </div>
+            <PixelGiftBox size={38} />
+            <span className="font-heading font-bold text-sm text-white leading-none">Пикселмас</span>
+            <span className="text-[9px] font-pixel text-rose-300">ПОДАРОК!</span>
+          </button>
+        </div>
+
+        {/* Heroes Formation (Grounded on cobblestone plaza) */}
+        {heroStates.map((hero, idx) => {
+          const pos = HERO_POSITIONS[idx] || HERO_POSITIONS[0];
+          const isAttacking = activeAttackHero === hero.id;
+          const hpPct = Math.max(0, Math.min(100, (hero.hp / hero.maxHp) * 100));
+          const idleClass = getIdleClass(hero.attackStyle);
+          const attackClass = getAttackAnimClass(activeAttackStyle);
 
           return (
             <div
               key={hero.id}
-              className={`absolute -translate-x-1/2 transition-opacity duration-300 ${
-                isDead ? 'opacity-30 grayscale' : 'opacity-100'
-              }`}
-              style={{
-                left: `${pos.x}%`,
-                bottom: `${pos.bottom}%`,
-                zIndex: Math.round(100 - pos.bottom),
+              onClick={() => {
+                if (!autoMode || hero.energy >= hero.maxEnergy) {
+                  performHeroAttack(idx, hero.energy >= hero.maxEnergy);
+                }
               }}
+              style={{
+                left: `${pos.left}%`,
+                bottom: `${pos.bottom}%`,
+                zIndex: 25 - Math.round(pos.bottom),
+              }}
+              className="absolute flex flex-col items-center cursor-pointer select-none"
             >
-              {/* HP Bar + Element Icon */}
-              <div className="flex items-center justify-center gap-1 mb-0.5">
+              {/* HP Bar */}
+              <div className="mb-1 flex items-center gap-1">
                 <PixelElementIcon element={hero.element} size={13} />
-                <div className="relative w-16 h-3 bg-[#0b0514] border border-[#0b0514] p-[1px]">
+                <div className="w-16 h-2.5 bg-[#07101d] border border-[#07101d] p-[1px]">
                   <div
-                    className="h-full bg-gradient-to-b from-[#4ade80] to-[#16a34a] transition-all duration-200"
+                    className="h-full bg-gradient-to-r from-emerald-500 to-lime-300 transition-all duration-150"
                     style={{ width: `${hpPct}%` }}
                   />
-                  <span className="absolute inset-0 flex items-center justify-center font-pixel text-[7px] text-white pixel-text-shadow tabular-nums leading-none">
-                    {currentHp}
-                  </span>
                 </div>
               </div>
+              <span className="text-[9px] font-pixel text-white pixel-text-shadow tabular-nums mb-0.5 leading-none">
+                {hero.hp}
+              </span>
 
-              {/* Character Sprite */}
-              <div className={isAttacking ? 'animate-hero-lunge' : 'animate-idle-bob'}>
-                <HeroSprite
-                  spriteKey={hero.spriteKey}
-                  name={hero.name}
-                  size={hero.spriteKey === 'knight' ? 124 : 128}
-                />
+              {/* Sprite with unique per-hero idle/attack animation */}
+              <div className={isAttacking ? attackClass : idleClass}>
+                <HeroSprite spriteKey={hero.spriteKey} name={hero.name} size={118} />
               </div>
-
-              {/* Ground Contact Shadow */}
-              <div className="w-16 h-2.5 bg-[#0b0514]/55 rounded-full mx-auto -mt-2 blur-[1px]" />
+              {/* Ground contact shadow */}
+              <div className="w-16 h-3 -mt-3 rounded-full bg-[#040a14]/65 blur-[2px] pointer-events-none" />
             </div>
           );
         })}
 
-        {/* Enemies On Stage */}
-        {enemies.map((enemy, idx) => {
-          const pos = ENEMY_POSITIONS[idx % ENEMY_POSITIONS.length];
-          const currentHp = enemyHps[enemy.id] ?? enemy.hp;
-          const hpPct = Math.max(0, Math.min(100, (currentHp / enemy.maxHp) * 100));
-          const isHit = hitEnemies[enemy.id] && Date.now() - hitEnemies[enemy.id] < 260;
-          const isDead = currentHp <= 0;
+        {/* Enemies Formation */}
+        {enemyStates.map((enemy, idx) => {
+          if (enemy.hp <= 0) return null;
+          const pos = posList[idx] || posList[0];
+          const isHit = hitEnemyId === enemy.id;
+          const hpPct = Math.max(0, Math.min(100, (enemy.hp / enemy.maxHp) * 100));
+          const spriteSize = enemy.isBoss ? 170 : 122;
 
           return (
             <div
               key={enemy.id}
-              className={`absolute -translate-x-1/2 transition-all duration-300 ${
-                isDead ? 'opacity-0 scale-75 pointer-events-none' : 'opacity-100'
-              }`}
               style={{
-                left: `${pos.x}%`,
+                right: `${pos.right}%`,
                 bottom: `${pos.bottom}%`,
-                zIndex: Math.round(100 - pos.bottom),
+                zIndex: 25 - Math.round(pos.bottom),
               }}
+              className="absolute flex flex-col items-center select-none pointer-events-none"
             >
-              {/* Enemy HP Bar */}
-              <div className="flex items-center justify-center gap-1 mb-0.5">
-                <div className="relative w-20 h-3 bg-[#0b0514] border border-[#0b0514] p-[1px]">
-                  <div
-                    className={`h-full transition-all duration-200 ${
-                      enemy.isBoss
-                        ? 'bg-gradient-to-b from-[#f43f5e] to-[#9f1239]'
-                        : 'bg-gradient-to-b from-[#ef4444] to-[#991b1b]'
-                    }`}
-                    style={{ width: `${hpPct}%` }}
-                  />
-                  <span className="absolute inset-0 flex items-center justify-center font-pixel text-[7px] text-white pixel-text-shadow tabular-nums leading-none">
-                    {currentHp}
-                  </span>
-                </div>
+              <div className="flex items-center gap-1 mb-0.5">
+                {enemy.isBoss && <PixelSnowflake size={14} />}
+                <span
+                  className={`text-[10px] font-heading font-bold pixel-text-shadow whitespace-nowrap ${
+                    enemy.isBoss ? 'text-cyan-200 text-sm' : 'text-rose-100'
+                  }`}
+                >
+                  {enemy.name}
+                </span>
               </div>
-
-              <div className={isHit ? 'animate-enemy-hit' : 'animate-idle-bob'}>
-                <EnemySprite
-                  spriteKey={enemy.spriteKey}
-                  name={enemy.name}
-                  size={enemy.isBoss ? 164 : 132}
+              <div className={`${enemy.isBoss ? 'w-28 h-3' : 'w-16 h-2.5'} bg-[#07101d] border border-[#07101d] p-[1px] mb-1`}>
+                <div
+                  className={`h-full transition-all duration-150 ${
+                    enemy.isBoss
+                      ? 'bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-500'
+                      : 'bg-gradient-to-r from-rose-600 to-orange-400'
+                  }`}
+                  style={{ width: `${hpPct}%` }}
                 />
               </div>
 
-              <div className="w-18 h-2.5 bg-[#0b0514]/55 rounded-full mx-auto -mt-2 blur-[1px]" />
+              <div className={isHit ? 'animate-enemy-hit' : enemy.isBoss ? 'animate-idle-heavy' : 'animate-idle-bob'}>
+                <EnemySprite spriteKey={enemy.spriteKey} name={enemy.name} size={spriteSize} />
+              </div>
+              <div
+                className={`${
+                  enemy.isBoss ? 'w-28 h-4' : 'w-16 h-3'
+                } -mt-3 rounded-full bg-[#040a14]/70 blur-[2px]`}
+              />
             </div>
           );
         })}
 
-        {/* Active Pixel Projectiles (Signature Golden Beams, Bombs, Slashes) */}
-        {projectiles.map((proj) => {
-          if (proj.kind === 'beam' || proj.kind === 'ult') {
-            const widthPct = Math.max(12, proj.toX - proj.fromX);
+        {/* Combat Projectiles & Unique Skill VFX */}
+        {projectiles.map((p) => {
+          const dx = p.toX - p.fromX;
+          const dist = Math.max(12, Math.abs(dx));
+
+          if (p.kind === 'frost_beam') {
             return (
               <div
-                key={proj.id}
-                className="absolute pointer-events-none animate-beam-shoot z-30"
-                style={{
-                  left: `${proj.fromX}%`,
-                  top: `${proj.fromY}%`,
-                  width: `${widthPct}%`,
-                  height: proj.kind === 'ult' ? '14px' : '8px',
-                }}
-              >
-                <div
-                  className={`w-full h-full border-y-2 border-[#0b0514] ${
-                    proj.kind === 'ult'
-                      ? 'bg-gradient-to-r from-amber-300 via-yellow-100 to-orange-400 shadow-[0_0_16px_rgba(250,204,21,0.95)]'
-                      : 'bg-gradient-to-r from-[#f59e0b] via-[#fde047] to-[#fef9c3] shadow-[0_0_10px_rgba(250,204,21,0.8)]'
-                  }`}
-                />
-              </div>
-            );
-          }
-          if (proj.kind === 'bomb') {
-            return (
-              <div
-                key={proj.id}
-                className="absolute w-4 h-4 bg-amber-400 border-2 border-[#0b0514] pointer-events-none animate-bomb-arc z-30"
-                style={{ left: `${proj.fromX}%`, top: `${proj.fromY}%` }}
+                key={p.id}
+                style={{ left: `${p.fromX}%`, top: `${p.fromY}%`, width: `${dist}%` }}
+                className="absolute h-3 bg-gradient-to-r from-white via-cyan-300 to-sky-500 shadow-[0_0_16px_#67e8f9] animate-beam-shoot pointer-events-none z-30"
               />
             );
           }
+
+          if (p.kind === 'beam') {
+            return (
+              <div
+                key={p.id}
+                style={{ left: `${p.fromX}%`, top: `${p.fromY}%`, width: `${dist}%` }}
+                className="absolute h-1.5 bg-gradient-to-r from-amber-100 via-yellow-300 to-orange-500 shadow-[0_0_8px_#facc15] animate-beam-shoot pointer-events-none z-30"
+              />
+            );
+          }
+
+          if (p.kind === 'frost_slash') {
+            return (
+              <div
+                key={p.id}
+                style={{ left: `${p.toX}%`, top: `${p.toY - 4}%` }}
+                className="absolute w-16 h-3 bg-gradient-to-r from-white via-sky-200 to-cyan-500 shadow-[0_0_14px_#38bdf8] animate-slash-flash pointer-events-none z-30"
+              />
+            );
+          }
+
+          if (p.kind === 'slash') {
+            return (
+              <div
+                key={p.id}
+                style={{ left: `${p.toX}%`, top: `${p.toY - 3}%` }}
+                className="absolute w-14 h-2.5 bg-gradient-to-r from-amber-100 via-orange-400 to-rose-500 shadow-[0_0_10px_#fb923c] animate-slash-flash pointer-events-none z-30"
+              />
+            );
+          }
+
+          if (p.kind === 'gauntlet') {
+            return (
+              <div
+                key={p.id}
+                style={{ left: `${p.toX + 2}%`, top: `${p.toY + 2}%` }}
+                className="absolute w-20 h-20 rounded-full border-4 border-amber-300 shadow-[0_0_20px_#f59e0b] animate-shock-ring pointer-events-none z-30"
+              />
+            );
+          }
+
+          if (p.kind === 'bomb') {
+            return (
+              <div
+                key={p.id}
+                style={{ left: `${p.fromX}%`, top: `${p.fromY}%` }}
+                className="absolute w-5 h-5 bg-amber-300 border-2 border-[#09111e] animate-bomb-arc pointer-events-none z-30"
+              />
+            );
+          }
+
+          if (p.kind === 'shadow_dash') {
+            return (
+              <div
+                key={p.id}
+                style={{ left: `${p.toX}%`, top: `${p.toY - 6}%` }}
+                className="absolute w-20 h-3 bg-gradient-to-r from-fuchsia-200 via-purple-400 to-indigo-700 shadow-[0_0_16px_#c084fc] animate-slash-flash pointer-events-none z-30"
+              />
+            );
+          }
+
+          if (p.kind === 'heal') {
+            return (
+              <div
+                key={p.id}
+                style={{ left: `${p.fromX + 3}%`, top: `${p.fromY + 2}%` }}
+                className="absolute w-16 h-16 rounded-full border-4 border-emerald-300 animate-shock-ring pointer-events-none z-30"
+              />
+            );
+          }
+
+          // Ultimate skill burst ring
           return (
             <div
-              key={proj.id}
-              className="absolute pointer-events-none animate-slash-flash z-30"
-              style={{ left: `${proj.toX - 3}%`, top: `${proj.toY - 4}%` }}
-            >
-              <div className="w-16 h-2.5 bg-gradient-to-r from-transparent via-yellow-200 to-amber-400 border border-[#0b0514]" />
-            </div>
+              key={p.id}
+              style={{ left: `${p.toX}%`, top: `${p.toY}%` }}
+              className="absolute w-28 h-28 rounded-full border-[6px] border-cyan-200 bg-sky-400/20 shadow-[0_0_32px_#7dd3fc] animate-shock-ring pointer-events-none z-30"
+            />
           );
         })}
 
-        {/* Floating Pixel Damage Numbers */}
+        {/* Floating Damage / Bonus Numbers */}
         {floatingTexts.map((ft) => (
           <div
             key={ft.id}
-            className={`absolute pointer-events-none z-40 font-pixel animate-float-up pixel-text-shadow tabular-nums ${
-              ft.isCrit ? 'text-base md:text-lg' : 'text-xs md:text-sm'
-            }`}
             style={{
               left: `${ft.x}%`,
               top: `${ft.y}%`,
               color: ft.color,
             }}
+            className={`absolute font-pixel pointer-events-none z-40 pixel-text-shadow animate-float-up whitespace-nowrap ${
+              ft.isCrit ? 'text-sm md:text-base' : 'text-[11px]'
+            }`}
           >
             {ft.text}
           </div>
         ))}
-
-        {/* Right Bottom Floating Event Banner (Пиксельмас) matching screenshot */}
-        <button
-          onClick={() => {
-            soundManager.playClick();
-            onOpenEvent();
-          }}
-          className="absolute right-3 bottom-3 z-20 pixel-btn bg-gradient-to-b from-[#38bdf8] to-[#0369a1] px-3 py-2 flex flex-col items-center gap-0.5 min-w-[116px] cursor-pointer"
-          aria-label="Событие Пиксельмас"
-        >
-          <span className="text-[9px] font-bold text-yellow-200 leading-none">Осталось 4 дня</span>
-          <PixelGiftBox size={38} />
-          <span className="font-heading font-bold text-sm text-white pixel-text-shadow leading-none mt-0.5">
-            Пиксельмас
-          </span>
-          <span className="text-[9px] font-bold text-rose-200 bg-[#0b0514]/50 px-1.5 py-0.5 mt-0.5">
-            Ограничено!
-          </span>
-        </button>
       </div>
 
-      {/* Bottom 4-Hero Squad Bar + Summon Button (Matches Reference Screenshot!) */}
-      <div className="bg-[#12081f] border-t-4 border-[#0b0514] px-2.5 py-2 flex items-stretch gap-2 shrink-0 z-20 overflow-x-auto">
-        <div className="flex-1 grid grid-cols-2 lg:grid-cols-4 gap-2 min-w-[520px]">
-          {squadCards.map((hero) => {
-            const currentHp = heroHps[hero.id] ?? hero.maxHp;
-            const currentEnergy = heroEnergies[hero.id] ?? hero.energy;
-            const hpPct = Math.max(0, Math.min(100, (currentHp / hero.maxHp) * 100));
-            const canUlt = currentEnergy >= 100 && currentHp > 0;
+      {/* Bottom Squad Bar */}
+      <div className="bg-[#0b1524]/95 border-t-2 border-[#35547a] px-3 py-2 flex items-center gap-2.5 z-40 shrink-0 overflow-x-auto">
+        <div className="flex-1 grid grid-cols-4 gap-2 min-w-[600px]">
+          {heroStates.slice(0, 4).map((hero, idx) => {
+            const hpPct = Math.max(0, Math.min(100, (hero.hp / hero.maxHp) * 100));
+            const enPct = Math.max(0, Math.min(100, (hero.energy / hero.maxEnergy) * 100));
+            const readyUlt = hero.energy >= hero.maxEnergy;
 
             return (
               <button
                 key={hero.id}
-                onClick={() => {
-                  if (canUlt) triggerUltimate(hero);
-                  else soundManager.playClick();
-                }}
-                className={`flex items-center gap-2 p-1.5 text-left transition-transform cursor-pointer ${
-                  canUlt
-                    ? 'pixel-panel bg-gradient-to-b from-[#3d2266] to-[#23123d] ring-2 ring-yellow-300'
-                    : 'pixel-panel-purple bg-gradient-to-b from-[#2b1a46] to-[#1a0f2e]'
+                onClick={() => performHeroAttack(idx, readyUlt)}
+                className={`p-1.5 flex items-center gap-2 text-left cursor-pointer transition-colors ${
+                  readyUlt
+                    ? 'frost-panel-amber bg-[#1c3350]'
+                    : 'frost-panel bg-[#122236] hover:bg-[#192f4a]'
                 }`}
-                aria-label={`${hero.name}, здоровье ${currentHp} из ${hero.maxHp}`}
               >
-                {/* Pixel Portrait Frame */}
-                <div className="w-[58px] h-[58px] bg-[#160c26] border-2 border-[#0b0514] flex items-center justify-center shrink-0 overflow-hidden">
-                  <HeroSprite spriteKey={hero.spriteKey} name={hero.name} size={56} />
+                <div className="w-12 h-12 bg-[#08101c] border-2 border-[#3b5e85] flex items-center justify-center shrink-0 overflow-hidden">
+                  <HeroSprite spriteKey={hero.spriteKey} name={hero.name} size={46} />
                 </div>
-
-                {/* Info Column */}
-                <div className="flex-1 min-w-0 flex flex-col justify-between gap-0.5">
+                <div className="flex-1 min-w-0 flex flex-col gap-0.5">
                   <div className="flex items-center justify-between gap-1">
                     <span className="font-heading font-bold text-xs text-white truncate">
                       {hero.name}
                     </span>
-                    <span className="text-[9px] font-pixel text-amber-200 shrink-0 tabular-nums">
+                    <span className="font-pixel text-[8px] text-sky-200 tabular-nums shrink-0">
                       Ур.{hero.level}
                     </span>
                   </div>
-
-                  {/* Role + Element + Stars */}
-                  <div className="flex items-center gap-1">
-                    {hero.role === 'tank' ? (
-                      <PixelShield size={12} />
-                    ) : (
-                      <PixelSword size={12} />
-                    )}
-                    <PixelElementIcon element={hero.element} size={12} />
-                    <div className="flex items-center gap-[1px] ml-0.5">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <PixelStar key={i} size={10} filled={i < hero.stars} />
-                      ))}
-                    </div>
+                  <div className="flex items-center gap-0.5">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <PixelStar key={i} size={10} filled={i < hero.stars} />
+                    ))}
                   </div>
-
-                  {/* HP Bar */}
-                  <div className="relative w-full h-4 bg-[#0b0514] border border-[#0b0514] p-[1px]">
+                  <div className="w-full h-2 bg-[#07101d]">
                     <div
-                      className="h-full bg-gradient-to-r from-[#22c55e] to-[#4ade80] transition-all duration-200"
+                      className="h-full bg-gradient-to-r from-emerald-500 to-lime-300 transition-all duration-150"
                       style={{ width: `${hpPct}%` }}
                     />
-                    <span className="absolute inset-0 flex items-center justify-center font-pixel text-[8px] leading-none text-white pixel-text-shadow tabular-nums">
-                      {currentHp} / {hero.maxHp}
-                    </span>
                   </div>
-
-                  {/* Energy / Ult Bar */}
-                  <div className="relative w-full h-3 bg-[#0b0514] border border-[#0b0514] p-[1px]">
+                  <div className="w-full h-1.5 bg-[#07101d]">
                     <div
-                      className={`h-full transition-all duration-200 ${
-                        canUlt
-                          ? 'bg-gradient-to-r from-[#facc15] to-[#f97316]'
-                          : 'bg-gradient-to-r from-[#0284c7] to-[#38bdf8]'
+                      className={`h-full transition-all duration-150 ${
+                        readyUlt ? 'bg-amber-300' : 'bg-sky-400'
                       }`}
-                      style={{ width: `${Math.min(100, currentEnergy)}%` }}
+                      style={{ width: `${enPct}%` }}
                     />
-                    {canUlt && (
-                      <span className="absolute inset-0 flex items-center justify-center gap-0.5 font-pixel text-[7px] leading-none text-[#0b0514] font-bold">
-                        <PixelBolt size={9} />
-                        УЛЬТА
-                      </span>
-                    )}
                   </div>
                 </div>
               </button>
@@ -599,17 +710,16 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           })}
         </div>
 
-        {/* Bottom-Right Summon Button */}
+        {/* Summon CTA */}
         <button
           onClick={() => {
             soundManager.playClick();
             onOpenShop();
           }}
-          className="pixel-btn bg-gradient-to-b from-[#facc15] to-[#d97706] px-4 py-1.5 min-w-[118px] flex flex-col items-center justify-center gap-0.5 shrink-0 cursor-pointer"
-          aria-label="Призвать героев"
+          className="frost-panel-amber frost-btn bg-gradient-to-b from-[#e5a93c] to-[#b45309] px-4 py-1.5 flex flex-col items-center justify-center gap-0.5 shrink-0 cursor-pointer"
         >
-          <PixelSummonOrb size={36} />
-          <span className="font-heading font-bold text-sm text-[#1e1033] leading-none">
+          <PixelSummonOrb size={28} />
+          <span className="font-heading font-bold text-xs text-[#09111e] leading-none">
             Призвать
           </span>
         </button>

@@ -1,0 +1,78 @@
+{
+  "entities": {
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII player ranking entry for the live leaderboard.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player-chosen public nickname shown in the leaderboard.",
+          "minLength": 2,
+          "maxLength": 24
+        },
+        "bestWave": {
+          "type": "integer",
+          "description": "Highest wave reached by the player."
+        },
+        "playerLevel": {
+          "type": "integer",
+          "description": "Current player level."
+        },
+        "power": {
+          "type": "integer",
+          "description": "Total squad combat power."
+        },
+        "avatarHeroKey": {
+          "type": "string",
+          "description": "Sprite key of the player's featured hero avatar.",
+          "enum": [
+            "captain",
+            "knight",
+            "alchemist",
+            "sniper",
+            "kunoichi",
+            "frost_mage",
+            "aurora_ronin",
+            "festival_brawler"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the entry was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the entry was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "bestWave",
+        "playerLevel",
+        "power",
+        "avatarHeroKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/leaderboard/{userId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "Public leaderboard entries keyed by Firebase Auth UID (zero PII stored)."
+    }
+  }
+}

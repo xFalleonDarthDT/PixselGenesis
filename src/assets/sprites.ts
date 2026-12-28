@@ -1,19 +1,36 @@
+import bgWinterFestival from './images/bg_winter_festival_1798499648616.jpg';
 import battleBgShrine from './images/battle_bg_shrine_1798496641890.jpg';
+
 import heroFlameCaptain from './sprites/hero_flame_captain.png';
 import heroHolyKnight from './sprites/hero_holy_knight.png';
 import heroClayAlchemist from './sprites/hero_clay_alchemist.png';
 import heroGoldSniper from './sprites/hero_gold_sniper.png';
-import enemyShadowSamurai from './sprites/enemy_shadow_samurai.png';
+import heroFrostMage from './sprites/hero_frost_mage.png';
+import heroAuroraRonin from './sprites/hero_aurora_ronin.png';
+import heroFestivalBrawler from './sprites/hero_festival_brawler.png';
 
+import enemyShadowSamurai from './sprites/enemy_shadow_samurai.png';
+import enemyFrostGolem from './sprites/enemy_frost_golem.png';
+import bossBlizzardLord from './sprites/boss_blizzard_lord.png';
+
+export const BG_WINTER_FESTIVAL = bgWinterFestival;
 export const BATTLE_BG_SHRINE = battleBgShrine;
 
-export const HERO_SPRITES: Record<string, string> = {
-  hero_1: heroFlameCaptain,
-  hero_2: heroHolyKnight,
-  hero_3: heroClayAlchemist,
-  hero_4: heroGoldSniper,
+export const HERO_SPRITE_MAP = {
+  captain: heroFlameCaptain,
+  knight: heroHolyKnight,
+  alchemist: heroClayAlchemist,
+  sniper: heroGoldSniper,
+  kunoichi: heroFlameCaptain,
+  frost_mage: heroFrostMage,
+  aurora_ronin: heroAuroraRonin,
+  festival_brawler: heroFestivalBrawler,
 };
 
-export const ENEMY_SPRITES: Record<string, string> = {
+export const ENEMY_SPRITE_MAP = {
   samurai: enemyShadowSamurai,
+  oni: enemyShadowSamurai,
+  boss: bossBlizzardLord,
+  golem: enemyFrostGolem,
+  blizzard_lord: bossBlizzardLord,
 };

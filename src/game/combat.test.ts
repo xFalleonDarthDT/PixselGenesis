@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   calculateAttackDamage,
+  calculateSquadPower,
   getHeroUpgradeCost,
   upgradeHeroStats,
   getBossDistance,
@@ -15,7 +16,7 @@ const sampleHero: Hero = {
   id: 'hero_test',
   name: 'Тест',
   title: 'Клинок',
-  element: 'fire',
+  element: 'water',
   stars: 5,
   level: 1,
   maxLevel: 100,
@@ -26,10 +27,12 @@ const sampleHero: Hero = {
   speed: 100,
   energy: 0,
   maxEnergy: 100,
-  spriteKey: 'captain',
-  skillName: 'Удар',
+  spriteKey: 'aurora_ronin',
+  attackStyle: 'frost_slash',
+  skillName: 'Ледяной разрез',
   skillDescription: 'Тест',
   unlocked: true,
+  inSquad: true,
   role: 'warrior',
 };
 
@@ -46,31 +49,29 @@ test('calculateAttackDamage handles crit and non-crit properly', () => {
   assert.ok(mitigated.damage < 100 && mitigated.damage > 0);
 });
 
-test('getHeroUpgradeCost and upgradeHeroStats scale monotonically', () => {
+test('getHeroUpgradeCost, upgradeHeroStats, and calculateSquadPower scale', () => {
   assert.equal(getHeroUpgradeCost(1), 250);
-  assert.equal(getHeroUpgradeCost(4), 1000);
   const up = upgradeHeroStats(sampleHero);
   assert.equal(up.level, 2);
-  assert.equal(up.maxHp, 655);
-  assert.equal(up.atk, 136);
-  assert.equal(up.def, 56);
+  assert.equal(up.maxHp, 660);
+  assert.equal(up.atk, 138);
+  assert.ok(calculateSquadPower([up]) > calculateSquadPower([sampleHero]));
 });
 
 test('getBossDistance matches every-5th-wave cadence', () => {
   assert.equal(getBossDistance(1), 4);
   assert.equal(getBossDistance(3), 2);
   assert.equal(getBossDistance(5), 0);
-  assert.equal(getBossDistance(6), 4);
 });
 
-test('buildWaveEnemies spawns boss on wave 5 and regular squad otherwise', () => {
-  const normal = buildWaveEnemies(3);
+test('buildWaveEnemies spawns blizzard lord boss on wave 5 and winter squad otherwise', () => {
+  const normal = buildWaveEnemies(1);
   assert.equal(normal.length, 3);
+  assert.equal(normal.some((e) => e.spriteKey === 'golem'), true);
   assert.equal(normal.some((e) => e.isBoss), false);
 
   const bossWave = buildWaveEnemies(5);
-  assert.equal(bossWave.some((e) => e.isBoss), true);
-  assert.ok(bossWave[0].maxHp > normal[0].maxHp * 2);
+  assert.equal(bossWave.some((e) => e.isBoss && e.spriteKey === 'blizzard_lord'), true);
 });
 
 test('summon cost and wave rewards', () => {

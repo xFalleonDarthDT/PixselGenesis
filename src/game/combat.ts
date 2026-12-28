@@ -28,15 +28,23 @@ export function getHeroUpgradeCost(level: number): number {
 
 export function upgradeHeroStats(hero: Hero): Hero {
   const nextLevel = hero.level + 1;
-  const nextMaxHp = hero.maxHp + 55;
+  const nextMaxHp = hero.maxHp + 60;
   return {
     ...hero,
     level: nextLevel,
     maxHp: nextMaxHp,
     hp: nextMaxHp,
-    atk: hero.atk + 16,
-    def: hero.def + 6,
+    atk: hero.atk + 18,
+    def: hero.def + 7,
   };
+}
+
+export function calculateSquadPower(heroes: Hero[]): number {
+  return Math.round(
+    heroes
+      .filter((h) => h.unlocked && h.inSquad)
+      .reduce((sum, h) => sum + h.maxHp * 0.9 + h.atk * 5.2 + h.def * 3.1 + h.stars * 180 + h.level * 120, 0)
+  );
 }
 
 export function getBossDistance(wave: number): number {
@@ -52,22 +60,22 @@ export function buildWaveEnemies(wave: number): Enemy[] {
     return [
       {
         id: `wave_${wave}_boss`,
-        name: 'Верховный Повелитель Теней',
+        name: 'Повелитель Метели',
         level: wave + 2,
-        hp: Math.round(2200 * scale),
-        maxHp: Math.round(2200 * scale),
-        atk: Math.round(78 * scale),
-        spriteKey: 'boss',
+        hp: Math.round(2800 * scale),
+        maxHp: Math.round(2800 * scale),
+        atk: Math.round(82 * scale),
+        spriteKey: 'blizzard_lord',
         isBoss: true,
       },
       {
         id: `wave_${wave}_guard`,
-        name: 'Теневой Самурай',
+        name: 'Ледяной Голем',
         level: wave,
-        hp: Math.round(520 * scale),
-        maxHp: Math.round(520 * scale),
-        atk: Math.round(40 * scale),
-        spriteKey: 'samurai',
+        hp: Math.round(960 * scale),
+        maxHp: Math.round(960 * scale),
+        atk: Math.round(46 * scale),
+        spriteKey: 'golem',
         isBoss: false,
       },
     ];
@@ -76,32 +84,32 @@ export function buildWaveEnemies(wave: number): Enemy[] {
   return [
     {
       id: `wave_${wave}_e1`,
-      name: 'Теневой Самурай',
+      name: 'Ледяной Голем',
       level: wave,
-      hp: Math.round(780 * scale),
-      maxHp: Math.round(780 * scale),
-      atk: Math.round(36 * scale),
-      spriteKey: 'samurai',
+      hp: Math.round(920 * scale),
+      maxHp: Math.round(920 * scale),
+      atk: Math.round(42 * scale),
+      spriteKey: 'golem',
       isBoss: false,
     },
     {
       id: `wave_${wave}_e2`,
-      name: 'Демон Они',
+      name: 'Теневой Самурай',
       level: wave,
-      hp: Math.round(920 * scale),
-      maxHp: Math.round(920 * scale),
-      atk: Math.round(44 * scale),
-      spriteKey: 'oni',
+      hp: Math.round(780 * scale),
+      maxHp: Math.round(780 * scale),
+      atk: Math.round(38 * scale),
+      spriteKey: 'samurai',
       isBoss: false,
     },
     {
       id: `wave_${wave}_e3`,
-      name: 'Клинок Заката',
+      name: 'Багровый Они',
       level: wave + 1,
-      hp: Math.round(840 * scale),
-      maxHp: Math.round(840 * scale),
+      hp: Math.round(820 * scale),
+      maxHp: Math.round(820 * scale),
       atk: Math.round(40 * scale),
-      spriteKey: 'samurai',
+      spriteKey: 'oni',
       isBoss: false,
     },
   ];

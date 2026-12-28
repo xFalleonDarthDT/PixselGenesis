@@ -1,17 +1,18 @@
 import React from 'react';
-import { Volume2, VolumeX, Github } from 'lucide-react';
+import { Volume2, VolumeX } from 'lucide-react';
 import { soundManager } from '../utils/audio';
 import { TabType } from '../types';
 import {
-  PixelTrophy,
   PixelFlame,
-  PixelGiftBox,
   PixelDiamond,
   PixelCoin,
   PixelRuby,
+  PixelGear,
+  PixelSnowflake,
 } from './PixelArt';
 
 interface HeaderProps {
+  playerName: string;
   playerLevel: number;
   playerXp: number;
   diamonds: number;
@@ -21,12 +22,13 @@ interface HeaderProps {
   bestWave: number;
   bossIn: number;
   soundEnabled: boolean;
-  setSoundEnabled: (val: boolean) => void;
+  onToggleSound: () => void;
   setActiveTab: (tab: TabType) => void;
-  onOpenGithub: () => void;
+  onOpenSettings: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
+  playerName,
   playerLevel,
   playerXp,
   diamonds,
@@ -36,109 +38,86 @@ export const Header: React.FC<HeaderProps> = ({
   bestWave,
   bossIn,
   soundEnabled,
-  setSoundEnabled,
+  onToggleSound,
   setActiveTab,
-  onOpenGithub,
+  onOpenSettings,
 }) => {
   return (
-    <header className="bg-[#180d28] border-b-4 border-[#0b0514] px-3 py-2 flex items-center justify-between gap-2 z-30 relative shrink-0 overflow-x-auto">
-      {/* Left: Level/XP + Ranks */}
+    <header className="bg-[#0d1726]/95 border-b-2 border-[#35547a] px-3 py-2 flex items-center justify-between gap-2 z-40 relative shrink-0 overflow-x-auto">
+      {/* Left: Player Level & XP */}
       <div className="flex items-center gap-2 shrink-0">
-        <div className="pixel-panel bg-[#24163b] px-2.5 py-1 flex items-center gap-2">
-          <div className="flex flex-col leading-none">
-            <span className="text-[9px] text-amber-300 font-bold tracking-wide">Уровень</span>
-            <span className="font-pixel text-sm text-white pixel-text-shadow tabular-nums">{playerLevel}</span>
+        <div className="frost-panel bg-[#132338] px-3 py-1 flex items-center gap-2.5">
+          <div className="w-8 h-8 bg-[#0284c7] border-2 border-[#bae6fd] flex items-center justify-center font-pixel text-xs text-white tabular-nums">
+            {playerLevel}
           </div>
           <div className="flex flex-col gap-0.5">
-            <div className="flex items-center justify-between gap-2 text-[9px] font-pixel text-purple-100">
-              <span>XP</span>
-              <span className="text-amber-300 tabular-nums">{playerXp}/100</span>
+            <div className="flex items-center justify-between gap-3">
+              <span className="font-heading font-bold text-xs text-white truncate max-w-[110px]">
+                {playerName}
+              </span>
+              <span className="text-[9px] font-pixel text-sky-200 tabular-nums">{playerXp}/100</span>
             </div>
-            <div className="w-24 h-2.5 bg-[#0b0514] p-[2px]">
+            <div className="w-28 h-2 bg-[#08101c]">
               <div
-                className="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all duration-300"
+                className="h-full bg-gradient-to-r from-sky-400 to-cyan-200 transition-all duration-300"
                 style={{ width: `${Math.min(100, playerXp)}%` }}
               />
             </div>
           </div>
         </div>
-
-        <button
-          onClick={() => {
-            soundManager.playClick();
-            setActiveTab('ranks');
-          }}
-          className="pixel-panel pixel-btn bg-gradient-to-b from-[#e69f28] to-[#b56d12] px-2.5 py-1 flex flex-col items-center justify-center min-w-[58px] cursor-pointer"
-          aria-label="Ранги"
-        >
-          <PixelTrophy size={20} />
-          <span className="font-heading font-bold text-[11px] text-white pixel-text-shadow leading-none mt-0.5">
-            Ранги
-          </span>
-        </button>
       </div>
 
-      {/* Center: Wave & Boss Plaque */}
-      <div className="pixel-panel bg-gradient-to-b from-[#2f1c4d] to-[#1a0f2e] px-5 py-1 flex flex-col items-center shrink-0 min-w-[230px]">
-        <div className="font-pixel text-base md:text-lg text-[#ffd84d] pixel-text-shadow tracking-wide">
-          Волна {wave}
+      {/* Center: Wave Indicator */}
+      <button
+        onClick={() => {
+          soundManager.playClick();
+          setActiveTab('battle');
+        }}
+        className="frost-panel-amber bg-[#132236] px-5 py-1 flex flex-col items-center shrink-0 min-w-[210px] cursor-pointer"
+      >
+        <div className="flex items-center gap-2">
+          <PixelSnowflake size={14} />
+          <span className="font-pixel text-sm md:text-base text-amber-300 pixel-text-shadow tabular-nums">
+            Волна {wave}
+          </span>
+          <PixelSnowflake size={14} />
         </div>
-        <div className="flex items-center gap-4 text-[11px] font-bold text-purple-100 mt-0.5 tabular-nums whitespace-nowrap">
+        <div className="flex items-center gap-3 text-[11px] font-semibold text-sky-100 mt-0.5 tabular-nums whitespace-nowrap">
           <span>
-            Лучшие <span className="text-amber-300">{bestWave}</span>
+            Рекорд <span className="text-amber-300">{bestWave}</span>
           </span>
           <span className="flex items-center gap-1 text-rose-300">
             <span>{bossIn === 0 ? 'БОСС!' : `Босс через ${bossIn}`}</span>
-            <PixelFlame size={14} />
+            <PixelFlame size={13} />
           </span>
         </div>
-      </div>
+      </button>
 
-      {/* Right: Rewards, Currencies, Audio, GitHub */}
+      {/* Right: Currencies, Sound, Settings (NO GitHub inside game!) */}
       <div className="flex items-center gap-2 shrink-0">
-        <button
-          onClick={() => {
-            soundManager.playClick();
-            setActiveTab('event');
-          }}
-          className="pixel-panel pixel-btn bg-gradient-to-b from-[#27994c] to-[#176632] px-2.5 py-1 flex flex-col items-center justify-center min-w-[66px] cursor-pointer"
-          aria-label="Награды"
-        >
-          <PixelGiftBox size={20} />
-          <span className="font-heading font-bold text-[10px] text-white pixel-text-shadow leading-none mt-0.5">
-            НАГРАДЫ
-          </span>
-        </button>
-
-        <div className="pixel-panel bg-[#24163b] px-3 py-1.5 flex items-center gap-3 tabular-nums">
+        <div className="frost-panel bg-[#132338] px-3 py-1.5 flex items-center gap-3 tabular-nums">
           <div className="flex items-center gap-1" title="Рубины">
-            <PixelRuby size={18} />
-            <span className="font-pixel text-[11px] text-rose-200 pixel-text-shadow">{rubies}</span>
+            <PixelRuby size={17} />
+            <span className="font-pixel text-[10px] text-rose-200">{rubies}</span>
           </div>
-          <div className="w-[2px] h-4 bg-[#4a3173]" />
-          <div className="flex items-center gap-1.5" title="Алмазы">
-            <PixelDiamond size={18} />
-            <span className="font-pixel text-[11px] text-cyan-200 pixel-text-shadow">
-              {diamonds.toLocaleString()}
-            </span>
+          <div className="w-[1px] h-4 bg-[#35547a]" />
+          <div className="flex items-center gap-1" title="Алмазы">
+            <PixelDiamond size={17} />
+            <span className="font-pixel text-[10px] text-cyan-200">{diamonds.toLocaleString()}</span>
           </div>
-          <div className="w-[2px] h-4 bg-[#4a3173] hidden sm:block" />
-          <div className="hidden sm:flex items-center gap-1.5" title="Золото">
-            <PixelCoin size={18} />
-            <span className="font-pixel text-[11px] text-amber-200 pixel-text-shadow">
-              {gold.toLocaleString()}
-            </span>
+          <div className="w-[1px] h-4 bg-[#35547a] hidden sm:block" />
+          <div className="hidden sm:flex items-center gap-1" title="Золото">
+            <PixelCoin size={17} />
+            <span className="font-pixel text-[10px] text-amber-200">{gold.toLocaleString()}</span>
           </div>
         </div>
 
         <button
           onClick={() => {
-            const next = !soundEnabled;
-            setSoundEnabled(next);
-            soundManager.soundEnabled = next;
             soundManager.playClick();
+            onToggleSound();
           }}
-          className="pixel-panel-purple pixel-btn bg-[#2d1c48] p-2 cursor-pointer"
+          className="frost-btn bg-[#192c46] p-2 cursor-pointer"
           aria-label={soundEnabled ? 'Выключить звук' : 'Включить звук'}
           title={soundEnabled ? 'Выключить звук' : 'Включить звук'}
         >
@@ -150,13 +129,15 @@ export const Header: React.FC<HeaderProps> = ({
         </button>
 
         <button
-          onClick={onOpenGithub}
-          className="pixel-panel-purple pixel-btn bg-[#2d1c48] px-2.5 py-2 flex items-center gap-1.5 text-purple-100 text-xs font-bold cursor-pointer"
-          aria-label="GitHub"
-          title="GitHub"
+          onClick={() => {
+            soundManager.playClick();
+            onOpenSettings();
+          }}
+          className="frost-panel frost-btn bg-[#1e3554] px-3 py-1.5 flex items-center gap-1.5 text-sky-100 text-xs font-bold cursor-pointer"
+          aria-label="Настройки"
         >
-          <Github className="w-4 h-4" />
-          <span className="hidden xl:inline">GitHub</span>
+          <PixelGear size={18} />
+          <span className="hidden md:inline">Настройки</span>
         </button>
       </div>
     </header>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { soundManager } from '../utils/audio';
-import { PixelGuildCastle, PixelGiftBox, PixelCoin, PixelCrown } from './PixelArt';
+import { PixelGuildCastle, PixelCoin } from './PixelArt';
 
 interface GuildModalProps {
   gold: number;
@@ -8,118 +8,96 @@ interface GuildModalProps {
 }
 
 export const GuildModal: React.FC<GuildModalProps> = ({ gold, onDonate }) => {
-  const [guildXp, setGuildXp] = useState(84500);
-  const [bossHp, setBossHp] = useState(1450000);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [guildXp, setGuildXp] = useState(4200);
+  const [guildLevel, setGuildLevel] = useState(4);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const handleDonate = () => {
-    const ok = onDonate(5000);
-    if (ok) {
-      soundManager.playSummon();
-      setGuildXp((prev) => Math.min(100000, prev + 2500));
-      setBossHp((prev) => Math.max(0, prev - 45000));
-      setFeedback('Спасибо! Гильдия получила опыт и нанесла удар боссу.');
-    } else {
-      soundManager.playClick();
-      setFeedback('Недостаточно золота (нужно 5,000).');
+    const amount = 2500;
+    if (!onDonate(amount)) {
+      setNotice('Недостаточно золота для взноса.');
+      return;
     }
-    setTimeout(() => setFeedback(null), 2000);
+    soundManager.playBell();
+    setGuildXp((prev) => {
+      const next = prev + 500;
+      if (next >= 5000) {
+        setGuildLevel((l) => l + 1);
+        return next - 5000;
+      }
+      return next;
+    });
+    setNotice('Взнос принят! +500 опыта ордену.');
   };
 
   return (
-    <div className="flex-1 bg-[#140a21] p-5 md:p-6 overflow-y-auto flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-4 border-[#2f1d4d] pb-3">
-        <div className="flex items-center gap-3">
-          <PixelGuildCastle size={34} />
-          <div>
-            <h2 className="font-heading font-bold text-2xl text-white pixel-text-shadow">
-              Гильдия «Аниме Легенды»
-            </h2>
-            <p className="text-xs text-purple-200">
-              Объединяйте силы с союзниками и побеждайте рейдовых боссов.
-            </p>
-          </div>
+    <div className="flex-1 bg-[#0e1929] p-5 md:p-6 overflow-y-auto flex flex-col gap-5">
+      <div className="flex items-center gap-3 border-b-2 border-[#2a4365] pb-3">
+        <PixelGuildCastle size={34} />
+        <div>
+          <h2 className="font-heading font-bold text-2xl text-white pixel-text-shadow">
+            Гильдия «Северный Клинок»
+          </h2>
+          <p className="text-xs text-sky-200/85">
+            Развивайте зимнюю крепость ордена и получайте усиление урона.
+          </p>
         </div>
-        {feedback && (
-          <div className="pixel-panel bg-[#24163b] px-4 py-1.5 text-xs font-bold text-amber-300">
-            {feedback}
-          </div>
-        )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div className="pixel-panel bg-[#1f1234] p-5 flex flex-col gap-4 md:col-span-1">
-          <div className="bg-[#140a21] border-2 border-[#3b2560] p-4 flex flex-col items-center text-center gap-2">
-            <PixelGuildCastle size={64} />
-            <h3 className="font-heading font-bold text-xl text-white">Уровень гильдии: 8</h3>
-            <span className="text-xs font-pixel text-purple-200 tabular-nums">28 / 30 УЧАСТНИКОВ</span>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <div className="flex justify-between text-xs text-purple-200 tabular-nums">
-              <span>Опыт гильдии</span>
-              <span className="font-bold text-cyan-300">{guildXp.toLocaleString()} / 100,000</span>
+      <div className="frost-panel-amber bg-[#132338] p-6 flex flex-col gap-4 max-w-2xl">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="w-16 h-16 bg-[#08101c] border-2 border-[#4c7ea8] flex items-center justify-center shrink-0">
+              <PixelGuildCastle size={48} />
             </div>
-            <div className="w-full h-3 bg-[#0b0514] p-[2px]">
-              <div
-                className="h-full bg-gradient-to-r from-purple-500 to-cyan-400 transition-all duration-300"
-                style={{ width: `${Math.min(100, (guildXp / 100000) * 100)}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="bg-[#140a21] border-2 border-[#3b2560] p-3 text-xs text-purple-100 flex items-start gap-2.5">
-            <PixelGiftBox size={24} />
             <div>
-              <span className="font-bold text-amber-300 block">Активный бафф гильдии</span>
-              <span>+15% к урону всех героев в битвах и рейдах.</span>
+              <div className="font-heading font-bold text-xl text-white">
+                Цитадель · Уровень {guildLevel}
+              </div>
+              <div className="text-xs text-emerald-300 font-bold mt-0.5">
+                Бонус отряду: +{guildLevel * 5}% к атаке и золоту
+              </div>
             </div>
+          </div>
+          <div className="text-right tabular-nums">
+            <div className="text-[10px] text-sky-200">Опыт крепости</div>
+            <div className="font-pixel text-xs text-amber-300 mt-1">{guildXp} / 5000</div>
           </div>
         </div>
 
-        <div className="pixel-panel-purple bg-[#1f1234] p-5 flex flex-col justify-between gap-6 md:col-span-2">
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h3 className="font-heading font-bold text-xl text-white flex items-center gap-2">
-                <PixelCrown size={22} />
-                <span>Рейдовый Босс: Дракон Бездны</span>
-              </h3>
-              <span className="bg-[#2c0d1b] text-rose-300 border-2 border-rose-500/50 px-2.5 py-1 text-xs font-pixel tabular-nums">
-                {bossHp.toLocaleString()} / 2,000,000
-              </span>
-            </div>
-
-            <div className="w-full h-4 bg-[#0b0514] p-[2px] mb-4">
-              <div
-                className="h-full bg-gradient-to-r from-rose-600 to-red-400 transition-all duration-300"
-                style={{ width: `${Math.max(0, (bossHp / 2000000) * 100)}%` }}
-              />
-            </div>
-
-            <p className="text-sm text-purple-100 leading-relaxed">
-              Наносите урон рейдовому боссу вместе со всеми участниками гильдии, чтобы открывать
-              сундуки с кристаллами и редким снаряжением в конце недели.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t-2 border-[#3b2560]">
-            <div className="flex items-center gap-2 tabular-nums">
-              <span className="text-sm text-purple-200">Взнос:</span>
-              <PixelCoin size={18} />
-              <span className="font-pixel text-xs text-amber-300">5,000</span>
-            </div>
-            <button
-              onClick={handleDonate}
-              className={`pixel-btn px-6 py-2.5 font-heading font-bold text-base cursor-pointer ${
-                gold >= 5000
-                  ? 'bg-gradient-to-b from-[#8b5cf6] to-[#5b21b6] text-white pixel-text-shadow'
-                  : 'bg-[#3b2d52] text-purple-200'
-              }`}
-            >
-              Пожертвовать
-            </button>
-          </div>
+        <div className="w-full h-3.5 bg-[#08101c] border border-[#08101c] p-[1px]">
+          <div
+            className="h-full bg-gradient-to-r from-sky-400 to-cyan-200 transition-all duration-300"
+            style={{ width: `${Math.min(100, (guildXp / 5000) * 100)}%` }}
+          />
         </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <span className="text-xs text-sky-100/80 flex items-center gap-1.5 tabular-nums">
+            <span>В казне героя:</span>
+            <PixelCoin size={14} />
+            <strong className="text-amber-300">{gold.toLocaleString()}</strong>
+          </span>
+
+          <button
+            onClick={handleDonate}
+            disabled={gold < 2500}
+            className={`frost-btn px-5 py-2 text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
+              gold >= 2500
+                ? 'bg-[#e5a93c] text-[#09111e]'
+                : 'bg-[#1e2f45] text-slate-400 cursor-not-allowed'
+            }`}
+          >
+            <PixelCoin size={14} />
+            <span>Пожертвовать 2 500</span>
+          </button>
+        </div>
+
+        {notice && (
+          <div className="bg-[#0b1524] border border-sky-400/50 px-3 py-2 text-xs font-bold text-sky-200">
+            {notice}
+          </div>
+        )}
       </div>
     </div>
   );
