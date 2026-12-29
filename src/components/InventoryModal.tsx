@@ -4,6 +4,7 @@ import { RARITY_META } from '../game/rarity';
 import { computeEquipmentBonuses } from '../game/combat';
 import { soundManager } from '../utils/audio';
 import { ItemSprite, PixelBackpack, PixelChest } from './PixelArt';
+import { ScreenBackdrop } from './ScreenBackdrop';
 import { Check } from 'lucide-react';
 
 interface InventoryModalProps {
@@ -23,22 +24,22 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   const selMeta = selectedItem ? RARITY_META[selectedItem.rarity] : RARITY_META.common;
 
   return (
-    <div className="flex-1 bg-[#0e1929] p-5 md:p-6 overflow-y-auto flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#2a4365] pb-3">
+    <ScreenBackdrop theme="armory" className="p-3 sm:p-5 md:p-6 overflow-y-auto gap-3.5 sm:gap-5">
+      <div className="frost-panel bg-[#173660]/88 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <PixelBackpack size={30} />
+          <PixelBackpack size={32} />
           <div>
             <h2 className="font-heading font-bold text-2xl text-white pixel-text-shadow">
               Сумка и аксессуары
             </h2>
-            <p className="text-xs text-sky-200/85">
+            <p className="text-xs text-sky-100">
               Нажмите на любой предмет, чтобы посмотреть бонусы и экипировать его справа.
             </p>
           </div>
         </div>
-        <div className="frost-panel bg-[#132236] px-4 py-1.5 flex flex-wrap items-center gap-2.5 text-xs font-bold tabular-nums">
+        <div className="frost-panel bg-[#1c4070] px-4 py-1.5 flex flex-wrap items-center gap-2.5 text-xs font-bold tabular-nums">
           <span className="text-amber-300">+{bonus.atk} АТК</span>
-          <span className="text-sky-300">+{bonus.def} ЗАЩ</span>
+          <span className="text-sky-200">+{bonus.def} ЗАЩ</span>
           <span className="text-emerald-300">+{bonus.hp} ОЗ</span>
           {bonus.atkPct > 0 && <span className="text-yellow-300">+{bonus.atkPct}% АТК</span>}
           {bonus.critPct > 0 && <span className="text-rose-300">+{bonus.critPct}% Крит</span>}
@@ -46,10 +47,10 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
       </div>
 
       {items.length === 0 ? (
-        <div className="frost-panel bg-[#122033] py-14 px-6 flex flex-col items-center justify-center text-center gap-3">
+        <div className="frost-panel bg-[#183863]/92 py-14 px-6 flex flex-col items-center justify-center text-center gap-3">
           <PixelChest variant="accessory" size={88} />
           <h3 className="font-heading font-bold text-2xl text-white">Сумка пока пуста</h3>
-          <p className="text-xs text-sky-200/80 max-w-sm">
+          <p className="text-xs text-sky-100 max-w-sm">
             Зарабатывай алмазы в боях и открывай Сундук Аксессуаров в Магазине, чтобы найти оружие и реликвии!
           </p>
           <button
@@ -74,12 +75,12 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                     setSelectedId(item.id);
                   }}
                   className={`${r.bgCardClass} border-2 ${
-                    isSelected ? 'border-white ring-2 ring-sky-300/60' : r.borderClass
+                    isSelected ? 'border-white ring-2 ring-sky-300/65' : r.borderClass
                   } p-4 flex flex-col gap-3 text-left cursor-pointer transition-all hover:brightness-110`}
                   style={item.equipped ? { boxShadow: r.glowShadow } : undefined}
                 >
                   <div className="flex items-center gap-3">
-                    <div className={`w-16 h-16 bg-[#08101c] border-2 ${r.borderClass} flex items-center justify-center shrink-0`}>
+                    <div className={`w-16 h-16 bg-[#0f2647] border-2 ${r.borderClass} flex items-center justify-center shrink-0`}>
                       <ItemSprite spriteKey={item.spriteKey} name={item.name} size={48} />
                     </div>
                     <div className="min-w-0">
@@ -100,8 +101,8 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           </div>
 
           {selectedItem && (
-            <aside className="w-full md:w-[300px] lg:w-[340px] shrink-0 frost-panel bg-[#101c2f] p-4 flex flex-col gap-3.5">
-              <div className="flex items-center justify-between border-b border-[#294366] pb-2">
+            <aside className="w-full md:w-[300px] lg:w-[340px] shrink-0 frost-panel bg-[#183763]/94 p-4 flex flex-col gap-3.5">
+              <div className="flex items-center justify-between border-b border-[#3c6ca1] pb-2">
                 <span className={`text-[10px] font-bold border px-2 py-0.5 ${selMeta.badgeClass}`}>
                   {selMeta.label}
                 </span>
@@ -110,7 +111,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                 </span>
               </div>
 
-              <div className={`h-36 bg-[#070f1c] border-2 ${selMeta.borderClass} flex items-center justify-center`}>
+              <div className={`h-36 bg-[#10294d] border-2 ${selMeta.borderClass} flex items-center justify-center`}>
                 <div className="animate-idle-hover">
                   <ItemSprite spriteKey={selectedItem.spriteKey} name={selectedItem.name} size={86} />
                 </div>
@@ -120,34 +121,34 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                 <h3 className="font-heading font-bold text-2xl text-white leading-tight">
                   {selectedItem.name}
                 </h3>
-                <p className="text-xs text-sky-100/85 mt-1 leading-relaxed">
+                <p className="text-xs text-sky-50/90 mt-1 leading-relaxed">
                   {selectedItem.description}
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-xs font-bold tabular-nums">
                 {selectedItem.stats.atk && (
-                  <div className="bg-[#091324] border border-white/10 px-2.5 py-1.5 text-amber-300">
+                  <div className="bg-[#122b52] border border-[#4476ab] px-2.5 py-1.5 text-amber-300">
                     +{selectedItem.stats.atk} АТК
                   </div>
                 )}
                 {selectedItem.stats.def && (
-                  <div className="bg-[#091324] border border-white/10 px-2.5 py-1.5 text-sky-300">
+                  <div className="bg-[#122b52] border border-[#4476ab] px-2.5 py-1.5 text-sky-200">
                     +{selectedItem.stats.def} ЗАЩ
                   </div>
                 )}
                 {selectedItem.stats.hp && (
-                  <div className="bg-[#091324] border border-white/10 px-2.5 py-1.5 text-emerald-300">
+                  <div className="bg-[#122b52] border border-[#4476ab] px-2.5 py-1.5 text-emerald-300">
                     +{selectedItem.stats.hp} ОЗ
                   </div>
                 )}
                 {selectedItem.stats.atkPct && (
-                  <div className="bg-[#091324] border border-white/10 px-2.5 py-1.5 text-yellow-300">
+                  <div className="bg-[#122b52] border border-[#4476ab] px-2.5 py-1.5 text-yellow-300">
                     +{selectedItem.stats.atkPct}% АТК
                   </div>
                 )}
                 {selectedItem.stats.critPct && (
-                  <div className="bg-[#091324] border border-white/10 px-2.5 py-1.5 text-rose-300">
+                  <div className="bg-[#122b52] border border-[#4476ab] px-2.5 py-1.5 text-rose-300">
                     +{selectedItem.stats.critPct}% Крит
                   </div>
                 )}
@@ -159,7 +160,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                   onToggleEquip(selectedItem.id);
                 }}
                 className={`frost-btn w-full py-2.5 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer ${
-                  selectedItem.equipped ? 'bg-[#15803d] text-white' : 'bg-[#0284c7] text-white'
+                  selectedItem.equipped ? 'bg-[#16a34a] text-white' : 'bg-[#0284c7] text-white'
                 }`}
               >
                 {selectedItem.equipped && <Check className="w-3.5 h-3.5" />}
@@ -169,6 +170,6 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           )}
         </div>
       )}
-    </div>
+    </ScreenBackdrop>
   );
 };

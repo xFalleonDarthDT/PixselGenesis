@@ -29,23 +29,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const menuItems: Array<{
     id: TabType;
     label: string;
+    shortLabel: string;
     icon: React.ReactNode;
     accent: string;
     badge?: boolean;
   }> = [
-    { id: 'battle', label: 'Бой', icon: <PixelDualSwords size={22} />, accent: 'bg-[#0284c7]' },
-    { id: 'heroes', label: 'Герои', icon: <PixelBannerUsers size={22} />, accent: 'bg-[#3b82f6]', badge: hasUpgradeAlert },
-    { id: 'inventory', label: 'Сумка', icon: <PixelBackpack size={22} />, accent: 'bg-[#d97706]' },
-    { id: 'pets', label: 'Питомцы', icon: <PixelEgg size={22} />, accent: 'bg-[#0ea5e9]' },
-    { id: 'guild', label: 'Гильдия', icon: <PixelGuildCastle size={22} />, accent: 'bg-[#16a34a]' },
-    { id: 'quests', label: 'Задания', icon: <PixelScroll size={22} />, accent: 'bg-[#eab308]', badge: hasQuestAlert },
-    { id: 'ranks', label: 'Ранги', icon: <PixelTrophy size={22} />, accent: 'bg-[#f59e0b]' },
-    { id: 'shop', label: 'Магазин', icon: <PixelShopStall size={22} />, accent: 'bg-[#e11d48]' },
-    { id: 'event', label: 'Новый год', icon: <PixelChristmasTree size={24} />, accent: 'bg-[#15803d]' },
+    { id: 'battle', label: 'Бой', shortLabel: 'Бой', icon: <PixelDualSwords size={22} />, accent: 'from-[#0ea5e9] to-[#0284c7]' },
+    { id: 'heroes', label: 'Герои', shortLabel: 'Герои', icon: <PixelBannerUsers size={22} />, accent: 'from-[#3b82f6] to-[#1d4ed8]', badge: hasUpgradeAlert },
+    { id: 'inventory', label: 'Сумка', shortLabel: 'Сумка', icon: <PixelBackpack size={22} />, accent: 'from-[#f59e0b] to-[#d97706]' },
+    { id: 'pets', label: 'Питомцы', shortLabel: 'Звери', icon: <PixelEgg size={22} />, accent: 'from-[#06b6d4] to-[#0284c7]' },
+    { id: 'guild', label: 'Гильдия', shortLabel: 'Гильд.', icon: <PixelGuildCastle size={22} />, accent: 'from-[#22c55e] to-[#15803d]' },
+    { id: 'quests', label: 'Задания', shortLabel: 'Квест', icon: <PixelScroll size={22} />, accent: 'from-[#eab308] to-[#ca8a04]', badge: hasQuestAlert },
+    { id: 'ranks', label: 'Ранги', shortLabel: 'Ранги', icon: <PixelTrophy size={22} />, accent: 'from-[#f59e0b] to-[#b45309]' },
+    { id: 'shop', label: 'Магазин', shortLabel: 'Призыв', icon: <PixelShopStall size={22} />, accent: 'from-[#f43f5e] to-[#be123c]' },
+    { id: 'event', label: 'Новый год', shortLabel: 'Ивент', icon: <PixelChristmasTree size={24} />, accent: 'from-[#16a34a] to-[#0f766e]' },
   ];
 
   return (
-    <aside className="w-[74px] md:w-[86px] bg-[#0b1422]/95 border-r-2 border-[#2a4365] flex flex-col items-center py-2 gap-1.5 z-30 shrink-0 overflow-y-auto">
+    <aside className="w-full md:w-[88px] bg-gradient-to-r md:bg-gradient-to-b from-[#17365e] via-[#132c4f] to-[#102442] border-t-2 md:border-t-0 md:border-r-2 border-[#5994cc] flex flex-row md:flex-col items-center py-1 px-1 md:px-0 md:py-2.5 gap-1 md:gap-1.5 z-30 shrink-0 overflow-x-auto md:overflow-x-hidden md:overflow-y-auto shadow-[0_-4px_14px_rgba(6,18,38,0.35)] md:shadow-[4px_0_16px_rgba(6,18,38,0.35)]">
       {menuItems.map((item) => {
         const isActive = activeTab === item.id;
         return (
@@ -57,18 +58,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
             }}
             aria-label={item.label}
             aria-current={isActive ? 'page' : undefined}
-            className={`relative w-[62px] md:w-[72px] py-1.5 px-1 flex flex-col items-center justify-center gap-0.5 cursor-pointer border-2 transition-colors ${
+            className={`relative min-w-[52px] flex-1 md:flex-none md:w-[74px] py-1 md:py-1.5 px-1 flex flex-col items-center justify-center gap-0.5 md:gap-1 cursor-pointer border-2 transition-all shrink-0 ${
               isActive
-                ? 'bg-[#1b3452] border-[#7dd3fc] text-white'
-                : 'bg-[#101d2f] border-[#213652] text-sky-100/80 hover:bg-[#172840] hover:border-[#4c7ea8]'
+                ? `bg-gradient-to-b ${item.accent} border-[#e0f2fe] text-white shadow-[0_0_12px_rgba(125,211,252,0.5)]`
+                : 'bg-[#1c3e6b]/90 border-[#4272a6] text-sky-50 hover:bg-[#244e85] hover:border-[#8cd3ff] hover:brightness-110'
             }`}
           >
             {item.badge && (
-              <span className="absolute -top-1 -right-1 w-3 h-3 bg-rose-500 border-2 border-[#09111e]" />
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 md:w-3 md:h-3 bg-rose-500 border-2 border-[#09111e]" />
             )}
-            <div className="flex items-center justify-center">{item.icon}</div>
-            <span className="font-heading font-bold text-[10px] leading-tight whitespace-nowrap">
-              {item.label}
+            <div className="flex items-center justify-center drop-shadow-[0_2px_0_rgba(6,14,28,0.65)] scale-90 md:scale-110">
+              {item.icon}
+            </div>
+            <span className="font-heading font-bold text-[9px] md:text-[10px] leading-tight whitespace-nowrap pixel-text-shadow">
+              <span className="md:hidden">{item.shortLabel}</span>
+              <span className="hidden md:inline">{item.label}</span>
             </span>
           </button>
         );

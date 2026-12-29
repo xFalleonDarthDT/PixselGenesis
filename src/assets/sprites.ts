@@ -14,6 +14,14 @@ export const BG_MYTHIC_BANNER_SANCTUM = new URL(
   './images/bg_mythic_banner_sanctum_1798508346828.jpg',
   import.meta.url
 ).href;
+export const BG_CRYSTAL_CITADEL = new URL(
+  './images/bg_crystal_citadel_1798510006091.jpg',
+  import.meta.url
+).href;
+export const BG_GOLDEN_GUILDHALL = new URL(
+  './images/bg_golden_guildhall_1798510005711.jpg',
+  import.meta.url
+).href;
 
 export const HERO_SPRITE_MAP = {
   captain: new URL('./sprites/hero_flame_captain.png', import.meta.url).href,

@@ -63,7 +63,12 @@ export async function publishPlayerScore(payload: {
   avatarHeroKey: HeroSpriteKey;
 }): Promise<void> {
   const user = auth.currentUser;
-  if (!user) return;
+  if (!user) {
+    throw new Error('AUTH_REQUIRED');
+  }
+  if (!user.emailVerified) {
+    throw new Error('EMAIL_NOT_VERIFIED');
+  }
   const uid = user.uid;
   const docPath = `${LEADERBOARD_PATH}/${uid}`;
   const docRef = doc(db, LEADERBOARD_PATH, uid);

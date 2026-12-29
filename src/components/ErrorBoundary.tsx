@@ -22,8 +22,8 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex-1 bg-[#0e1929] flex items-center justify-center p-6">
-          <div className="frost-panel bg-[#132236] max-w-md w-full p-6 text-center flex flex-col items-center gap-4">
+        <div className="flex-1 bg-[#163259] flex items-center justify-center p-6">
+          <div className="frost-panel bg-[#1b3c69] max-w-md w-full p-6 text-center flex flex-col items-center gap-4">
             <h3 className="font-heading font-bold text-xl text-white">
               Не удалось загрузить экран
             </h3>

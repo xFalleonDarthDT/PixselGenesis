@@ -409,34 +409,54 @@ export const PixelGear: React.FC<{ size?: number }> = ({ size = 20 }) => (
   <PixelGrid
     size={size}
     rows={[
-      '..K..K..',
-      '.KSSKSK.',
-      'KSWWWWKS',
-      '.KWKKWK.',
-      '.KWKKWK.',
-      'KSWWWWKS',
-      '.KSSKSK.',
-      '..K..K..',
+      '......KKKK......',
+      '....KKWWWWKK....',
+      '..KKWSSSSSSWKK..',
+      '.KWWSSYYYYSSWWK.',
+      '.KWSYYWWWWYYSWK.',
+      'KWSYWWKKKKWWYSWK',
+      'KWSYWK....KWYSWK',
+      'KWSYWK....KWYSWK',
+      'KWSYWWKKKKWWYSWK',
+      '.KWSYYDDDDYYSWK.',
+      '.KWWSSDDDDSSWWK.',
+      '..KKSDDDDDDSKK..',
+      '....KKDDDDKK....',
+      '......KKKK......',
     ]}
-    palette={{ K: '#09111e', S: '#94a3b8', W: '#e2e8f0' }}
+    palette={{ K: '#09111e', W: '#f8fafc', S: '#94a3b8', D: '#475569', Y: '#facc15' }}
   />
 );
 
-export const PixelScroll: React.FC<{ size?: number }> = ({ size = 24 }) => (
+export const PixelScroll: React.FC<{ size?: number }> = ({ size = 28 }) => (
   <PixelGrid
     size={size}
     rows={[
-      'KKKKKKKK',
-      'KYYYYYYK',
-      'KWWKKWWK',
-      'KWWWWWWK',
-      'KWKKKKWK',
-      'KWWWWWWK',
-      'KWWKKWWK',
-      'KYYYYYYK',
-      'KKKKKKKK',
+      '..KKKKKKKKKKK.....',
+      '.KYYYYYYYYYYYK....',
+      'KYWYYYYYYYYYYYK...',
+      'KKKKKKKKKKKKKKK...',
+      '..KWWWWWWWWWWWK...',
+      '..KWWKKKKKKWWWK...',
+      '..KWWWWWWWWWWWK...',
+      '..KWWKKKKKKKWWK...',
+      '..KWWWWWWWWWWWK...',
+      '..KWWKKKKWWRRRK...',
+      '..KWWWWWWWRRWRK...',
+      '..KPPPPPPRRRRRK...',
+      '..KKKKKKKKKKKKK...',
+      '...KYYYYYYYYYYYK..',
+      '...KYYOOOOOOOYYK..',
+      '....KKKKKKKKKKK...',
     ]}
-    palette={{ K: '#09111e', Y: '#d97706', W: '#fef3c7' }}
+    palette={{
+      K: '#09111e',
+      Y: '#facc15',
+      O: '#b45309',
+      W: '#fef9c3',
+      P: '#fde68a',
+      R: '#e11d48',
+    }}
   />
 );
 
@@ -960,93 +980,151 @@ export const PixelGuildCastle: React.FC<{ size?: number }> = ({ size = 44 }) => 
   <PixelGrid
     size={size}
     rows={[
-      '....KKKK....',
-      '...KBBBBK...',
-      '..KBBBBBBK..',
-      '.KKKKKKKKKK.',
-      '.KWWYYYYWWK.',
-      'KKKKKKKKKKKK',
-      '.KBBBBBBBBK.',
-      'KWWWWWWWWWWK',
-      'KWWKKWWKKWWK',
-      'KWWKDOOKDWWK',
-      'KWWKDOOKDWWK',
-      'KKKKKKKKKKKK',
+      '.......KKKK.......',
+      '......KRRRRK......',
+      '.....KRRRRRRK.....',
+      '......KKKKKK......',
+      '..KKK..KBBK..KKK..',
+      '.KBBBK.KCCK.KBBBK.',
+      'KBBBBBKWWWWKBBBBBK',
+      'KKKKKKKKKKKKKKKKKK',
+      '.KWWSSWWWWWWSSWWK.',
+      '.KWWYYWKKKKWYYWWK.',
+      '.KWWYYWKDDKWYYWWK.',
+      '.KWWSSWKDOKWSSWWK.',
+      'KKWWSSWKDOKWSSWWKK',
+      'KWWWWWWKDDKWWWWWWK',
+      'KSSWWSSKKKKSSWWSSK',
+      'KKKKKKKKKKKKKKKKKK',
     ]}
-    palette={{ K: '#09111e', B: '#0284c7', Y: '#fde047', W: '#f1f5f9', D: '#78350f', O: '#451a03' }}
+    palette={{
+      K: '#09111e',
+      R: '#e11d48',
+      B: '#0284c7',
+      C: '#38bdf8',
+      W: '#f1f5f9',
+      S: '#94a3b8',
+      Y: '#facc15',
+      D: '#92400e',
+      O: '#451a03',
+    }}
   />
 );
 
-export const PixelTrophy: React.FC<{ size?: number }> = ({ size = 24 }) => (
+export const PixelTrophy: React.FC<{ size?: number }> = ({ size = 28 }) => (
   <PixelGrid
     size={size}
     rows={[
-      'KKKKKKKKKK',
-      'KYYYYYYYYK',
-      'KYWYYYYOYK',
-      'K.KYYYYK.K',
-      '..KOOOOO..',
-      '...KYYK...',
-      '...KOOOK..',
-      '..KYYYYK..',
-      '..KKKKKK..',
+      '...KKKKKKKKKKKK...',
+      '..KYYYYWWWWYYYYK..',
+      'KKKYYYYWWWWYYYYKKK',
+      'KYKYYYYWRRWYYYYKYK',
+      'KYKYYYYRRRRYYYYKYK',
+      'KK.KYYYYYYYYYYK.KK',
+      '...KYYOOOOOOYYK...',
+      '....KKOOOOOOKK....',
+      '......KKYYKK......',
+      '......KYYYYK......',
+      '.....KYYOOYYK.....',
+      '....KKKKKKKKKK....',
+      '...KYYWWWWWWYYK...',
+      '...KOOOOOOOOOOK...',
+      '...KKKKKKKKKKKK...',
     ]}
-    palette={{ K: '#09111e', Y: '#facc15', W: '#fef9c3', O: '#b45309' }}
+    palette={{ K: '#09111e', Y: '#facc15', W: '#fef9c3', O: '#b45309', R: '#e11d48' }}
   />
 );
 
-export const PixelEgg: React.FC<{ size?: number }> = ({ size = 26 }) => (
+export const PixelEgg: React.FC<{ size?: number }> = ({ size = 28 }) => (
   <PixelGrid
     size={size}
     rows={[
-      '...KKKK...',
-      '..KWWWWK..',
-      '.KWWCCWWK.',
-      'KWWCCCCWWK',
-      'KWWWWWWWWK',
-      'KWWCCWWWWK',
-      'KWWWWWWCCK',
-      '.KWWWWWKK.',
-      '..KKKKKK..',
+      '.....KKKKKK.....',
+      '....KWWWWWWK....',
+      '...KWWCCCCWWK...',
+      '..KWCCBBBBCCWK..',
+      '..KWWCCWWCCWWK..',
+      '.KWWWWWWWWWWWWK.',
+      '.KWWYYWWWWCCWWK.',
+      '.KWYYYYWWCCCCWK.',
+      '.KWWYYWWWWCCWWK.',
+      '..KWWWWWWWWWWK..',
+      '..KGGSSSSSSGGK..',
+      '.KGGGGLLLLGGGGK.',
+      '..KKKKKKKKKKKK..',
     ]}
-    palette={{ K: '#09111e', W: '#f8fafc', C: '#38bdf8' }}
+    palette={{
+      K: '#09111e',
+      W: '#f8fafc',
+      S: '#cbd5e1',
+      C: '#38bdf8',
+      B: '#0284c7',
+      Y: '#fde047',
+      G: '#16a34a',
+      L: '#86efac',
+    }}
   />
 );
 
-export const PixelBackpack: React.FC<{ size?: number }> = ({ size = 26 }) => (
+export const PixelBackpack: React.FC<{ size?: number }> = ({ size = 28 }) => (
   <PixelGrid
     size={size}
     rows={[
-      '..KKKKKK..',
-      '.KOOYYOOK.',
-      '.KOOOOOOK.',
-      'KOOYYYYOOK',
-      'KOOYYYYOOK',
-      'KOOOOOOOOK',
-      'KODDDDDDOK',
-      'KODYYYYDOK',
-      '.KOOOOOOK.',
-      '..KKKKKK..',
+      '.....KKKKKK.....',
+      '....KYYWWYYK....',
+      '...KOOOOOOOOOK..',
+      '..KOOCCCCCCCOOK.',
+      '.KOOOCCCCCCCOOOK',
+      '.KOYYYYYYYYYYOOK',
+      'KBOOOYYYYYYOOOBK',
+      'KROOOODDDDOOOOBK',
+      'KROOOOOOOOOOOOCK',
+      'KRKKDDDDDDDDKKCK',
+      'KROODYYDDYYDOOCK',
+      '.KOODDDDDDDDOOK.',
+      '.KOOOOOOOOOOOOK.',
+      '..KKKKKKKKKKKK..',
     ]}
-    palette={{ K: '#09111e', O: '#d97706', D: '#92400e', Y: '#facc15' }}
+    palette={{
+      K: '#09111e',
+      O: '#ea580c',
+      D: '#9a3412',
+      Y: '#facc15',
+      W: '#fef08a',
+      C: '#38bdf8',
+      B: '#0284c7',
+      R: '#e11d48',
+    }}
   />
 );
 
-export const PixelShopStall: React.FC<{ size?: number }> = ({ size = 26 }) => (
+export const PixelShopStall: React.FC<{ size?: number }> = ({ size = 28 }) => (
   <PixelGrid
     size={size}
     rows={[
-      'KKKKKKKKKK',
-      'KRRWWRRWK.',
-      'KRRWWRRWWK',
-      'KKKKKKKKKK',
-      '.KDDDDDDK.',
-      '.KDOYYODK.',
-      '.KDOOOODK.',
-      '.KDDDDDDK.',
-      '.KKKKKKKK.',
+      '..KKKKKKKKKKKKKK..',
+      '.KRRWWWRRWWWRRWWK.',
+      'KRRRWWWRRRWWWRRRWK',
+      'KRRRWWWRRRWWWRRRWK',
+      'KKKKKKKKKKKKKKKKKK',
+      '.KDDKYYYYYYYYKDDK.',
+      '.KDDKYWWCCWWYKDDK.',
+      '.KDDKYYYYYYYYKDDK.',
+      '.KDDKKKKKKKKKKDDK.',
+      '.KOOOOYYYYYYOOOOK.',
+      '.KOOODDDDDDDDOOOK.',
+      '.KOOOOOOOOOOOOOOK.',
+      '.KKKKKKKKKKKKKKKK.',
     ]}
-    palette={{ K: '#09111e', R: '#e11d48', W: '#f8fafc', D: '#78350f', O: '#b45309', Y: '#facc15' }}
+    palette={{
+      K: '#09111e',
+      R: '#e11d48',
+      W: '#f8fafc',
+      D: '#78350f',
+      O: '#b45309',
+      Y: '#facc15',
+      C: '#38bdf8',
+    }}
   />
 );
 
@@ -1142,32 +1220,58 @@ export const PixelDualSwords: React.FC<{ size?: number }> = ({ size = 28 }) => (
   <PixelGrid
     size={size}
     rows={[
-      'KK......KK',
-      'KWK....KWK',
-      '.KWS..SWK.',
-      '..KWSSWK..',
-      '...KKKK...',
-      '..KGWWGK..',
-      '.KBG..GBK.',
-      'KK......KK',
+      'KKK..........KKK',
+      'KWWK........KWWK',
+      'KWCCK......KCCWK',
+      '.KWCCK....KCCWK.',
+      '..KWCCK..KCCWK..',
+      '...KWCCKKCCWK...',
+      '....KWCCCCWK....',
+      '.....KCCCCK.....',
+      '....KYYCCYYK....',
+      '...KGGWWWWGGK...',
+      '..KBGK....KGBK..',
+      '.KBBK......KBBK.',
+      'KRRK........KRRK',
+      'KKK..........KKK',
     ]}
-    palette={{ K: '#09111e', W: '#f8fafc', S: '#cbd5e1', G: '#facc15', B: '#78350f' }}
+    palette={{
+      K: '#09111e',
+      W: '#f8fafc',
+      C: '#38bdf8',
+      Y: '#fde047',
+      G: '#d97706',
+      B: '#78350f',
+      R: '#e11d48',
+    }}
   />
 );
 
-export const PixelBannerUsers: React.FC<{ size?: number }> = ({ size = 26 }) => (
+export const PixelBannerUsers: React.FC<{ size?: number }> = ({ size = 28 }) => (
   <PixelGrid
     size={size}
     rows={[
-      '..KK..KK..',
-      '.KSSKKSSK.',
-      '.KSSKKSSK.',
-      '..KK..KK..',
-      '.KBBKKRRK.',
-      'KBBBKKRRRK',
-      'KBBK..KRRK',
-      'KKKK..KKKK',
+      '...KKKK..KKKK...',
+      '..KYYYYKKYYYYK..',
+      '..KBBBBKKRRRRK..',
+      '.KBBWWBKKRRWWRK.',
+      '.KBSSSSKKSSSSRK.',
+      '..KSSSSKKSSSSK..',
+      '.KKBBBBKKRRRRKK.',
+      'KBBBBYYKKYYRRRRK',
+      'KBBCCBBKKRRRRRRK',
+      'KBBBBBBKKRRRRRRK',
+      'KBBKKBBKKRRKKRRK',
+      '.KK..KKKKKK..KK.',
     ]}
-    palette={{ K: '#09111e', S: '#f1c7a4', B: '#38bdf8', R: '#e11d48' }}
+    palette={{
+      K: '#09111e',
+      Y: '#facc15',
+      S: '#fbd2b4',
+      B: '#0284c7',
+      C: '#7dd3fc',
+      W: '#f8fafc',
+      R: '#e11d48',
+    }}
   />
 );

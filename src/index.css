@@ -3,8 +3,8 @@
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', 'Rajdhani', sans-serif;
-    background-color: #0b1320;
-    color: #f1f5f9;
+    background-color: #132c4f;
+    color: #f8fafc;
     overflow-x: hidden;
     user-select: none;
   }
@@ -25,26 +25,26 @@
 
 .pixel-text-shadow {
   text-shadow:
-    0 2px 0 rgba(7, 13, 24, 0.95),
-    1px 1px 0 rgba(7, 13, 24, 0.9),
-    -1px -1px 0 rgba(7, 13, 24, 0.7);
+    0 2px 0 rgba(7, 13, 24, 0.9),
+    1px 1px 0 rgba(7, 13, 24, 0.85),
+    -1px -1px 0 rgba(7, 13, 24, 0.65);
 }
 
 /* Frosted Alpine Indie RPG Panel System */
 .frost-panel {
-  border: 2px solid #5d8fb8;
+  border: 2px solid #72b3e6;
   box-shadow:
-    inset 0 1px 0 0 rgba(224, 242, 254, 0.2),
-    inset 0 -2px 0 0 rgba(5, 11, 20, 0.55),
-    0 4px 12px rgba(4, 9, 18, 0.45);
+    inset 0 1px 0 0 rgba(240, 249, 255, 0.3),
+    inset 0 -2px 0 0 rgba(8, 22, 46, 0.45),
+    0 6px 18px rgba(6, 18, 38, 0.35);
 }
 
 .frost-panel-amber {
-  border: 2px solid #e5a93c;
+  border: 2px solid #f5b942;
   box-shadow:
-    inset 0 1px 0 0 rgba(254, 243, 199, 0.25),
-    inset 0 -2px 0 0 rgba(5, 11, 20, 0.55),
-    0 4px 12px rgba(4, 9, 18, 0.45);
+    inset 0 1px 0 0 rgba(254, 249, 195, 0.32),
+    inset 0 -2px 0 0 rgba(8, 22, 46, 0.45),
+    0 6px 18px rgba(6, 18, 38, 0.35);
 }
 
 .frost-btn {
@@ -565,6 +565,256 @@
 
 .shader-bloom-pulse {
   animation: bloomPulse 5.5s ease-in-out infinite;
+}
+
+/* Mythic Hero Summon Banner (Crimson-Obsidian-Gold, strictly NOT rainbow Divine) */
+@keyframes mythicBorderFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes mythicTextFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes mythicSweep {
+  0% { transform: translateX(-160%) skewX(-20deg); opacity: 0; }
+  20% { opacity: 0.55; }
+  50% { transform: translateX(260%) skewX(-20deg); opacity: 0; }
+  100% { transform: translateX(260%) skewX(-20deg); opacity: 0; }
+}
+
+.mythic-banner-card {
+  position: relative;
+  padding: 4px;
+  isolation: isolate;
+  background: linear-gradient(
+    110deg,
+    #450a0a,
+    #dc2626,
+    #f59e0b,
+    #7f1d1d,
+    #180408,
+    #ef4444,
+    #fbbf24,
+    #991b1b,
+    #450a0a
+  );
+  background-size: 240% 240%;
+  animation: mythicBorderFlow 4.2s ease-in-out infinite;
+  box-shadow:
+    0 0 26px rgba(220, 38, 38, 0.45),
+    0 8px 28px rgba(0, 0, 0, 0.6);
+}
+
+.mythic-banner-card-inner {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #16070d 0%, #0b0408 100%);
+}
+
+.mythic-title-text {
+  background: linear-gradient(
+    90deg,
+    #fecaca,
+    #f87171,
+    #fbbf24,
+    #ef4444,
+    #fde68a,
+    #f87171,
+    #fecaca
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mythicTextFlow 3.6s linear infinite;
+}
+
+.mythic-shimmer {
+  position: absolute;
+  inset: -15%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgba(220, 38, 38, 0.14) 38%,
+    rgba(251, 191, 36, 0.16) 50%,
+    rgba(190, 18, 60, 0.12) 62%,
+    transparent 76%
+  );
+  animation: mythicSweep 5.2s ease-in-out infinite;
+}
+
+.mythic-aura {
+  background: conic-gradient(
+    from 0deg,
+    rgba(220, 38, 38, 0.55),
+    rgba(249, 115, 22, 0.5),
+    rgba(127, 29, 29, 0.25),
+    rgba(251, 191, 36, 0.52),
+    rgba(190, 18, 60, 0.55),
+    rgba(220, 38, 38, 0.55)
+  );
+  animation: rgbHaloSpin 10s linear infinite;
+}
+
+/* Red-Black Summon Buttons with Shimmer & Expanding Shockwave Ring */
+@keyframes crimsonSheen {
+  0% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+  22% { opacity: 0.72; }
+  48% { transform: translateX(240%) skewX(-24deg); opacity: 0; }
+  100% { transform: translateX(240%) skewX(-24deg); opacity: 0; }
+}
+
+@keyframes crimsonShockwave {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.85;
+    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.85), inset 0 0 12px rgba(244, 63, 94, 0.45);
+  }
+  70% {
+    transform: scale(1.06, 1.2);
+    opacity: 0;
+    box-shadow: 0 0 0 12px rgba(244, 63, 94, 0), inset 0 0 2px rgba(244, 63, 94, 0);
+  }
+  100% {
+    transform: scale(1.06, 1.2);
+    opacity: 0;
+  }
+}
+
+@keyframes crimsonClickWave {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.38, 1.65);
+    opacity: 0;
+  }
+}
+
+.summon-btn-crimson {
+  position: relative;
+  overflow: visible;
+  border: 2px solid #e11d48;
+  background: linear-gradient(
+    145deg,
+    #520917 0%,
+    #24060d 42%,
+    #0b0205 100%
+  );
+  background-size: 180% 180%;
+  box-shadow:
+    inset 0 1px 0 0 rgba(254, 202, 202, 0.36),
+    inset 0 -3px 0 0 rgba(0, 0, 0, 0.72),
+    0 3px 12px rgba(190, 18, 60, 0.42);
+  color: #fff1f2;
+  transition: transform 110ms ease, filter 110ms ease, border-color 140ms ease, box-shadow 140ms ease;
+  isolation: isolate;
+}
+
+.summon-btn-crimson::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 80, 108, 0.28) 38%,
+    rgba(255, 240, 242, 0.52) 50%,
+    rgba(255, 80, 108, 0.28) 62%,
+    transparent 100%
+  );
+  clip-path: inset(0);
+  animation: crimsonSheen 3.2s ease-in-out infinite;
+  z-index: 1;
+}
+
+.summon-btn-crimson::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 2px solid rgba(251, 113, 133, 0.78);
+  pointer-events: none;
+  opacity: 0;
+  z-index: -1;
+}
+
+.summon-btn-crimson:not(:disabled):hover {
+  border-color: #fda4af;
+  filter: brightness(1.18);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 228, 230, 0.5),
+    inset 0 -3px 0 0 rgba(0, 0, 0, 0.65),
+    0 0 20px rgba(244, 63, 94, 0.68);
+}
+
+.summon-btn-crimson:not(:disabled):hover::after {
+  animation: crimsonShockwave 1.15s ease-out infinite;
+}
+
+.summon-btn-crimson:not(:disabled):active {
+  transform: translateY(2px) scale(0.97);
+}
+
+.summon-btn-crimson-elite {
+  border-color: #f59e0b;
+  background: linear-gradient(
+    145deg,
+    #7f1d1d 0%,
+    #2f0710 45%,
+    #0d0205 100%
+  );
+  box-shadow:
+    inset 0 1px 0 0 rgba(254, 240, 138, 0.45),
+    inset 0 -3px 0 0 rgba(0, 0, 0, 0.75),
+    0 0 16px rgba(239, 68, 68, 0.52);
+}
+
+.summon-btn-crimson-elite::after {
+  border-color: rgba(251, 191, 36, 0.88);
+}
+
+.summon-btn-crimson:disabled {
+  border-color: #9f1239;
+  background: linear-gradient(155deg, #3c0c18 0%, #1c050a 52%, #0a0204 100%);
+  color: #fecdd3;
+  opacity: 0.88;
+  box-shadow:
+    inset 0 1px 0 0 rgba(254, 202, 202, 0.2),
+    inset 0 -2px 0 0 rgba(0, 0, 0, 0.65),
+    0 2px 10px rgba(159, 18, 57, 0.28);
+  cursor: not-allowed;
+}
+
+.summon-btn-crimson:disabled::before {
+  opacity: 0.45;
+}
+
+.summon-btn-crimson:disabled::after {
+  display: none;
+}
+
+.summon-click-ring {
+  position: absolute;
+  inset: -4px;
+  border: 3px solid #fb7185;
+  box-shadow: 0 0 16px rgba(244, 63, 94, 0.85);
+  pointer-events: none;
+  animation: crimsonClickWave 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  z-index: 20;
+}
+
+.summon-btn-crimson > * {
+  position: relative;
+  z-index: 2;
 }
 
 

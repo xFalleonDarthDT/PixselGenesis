@@ -3,6 +3,7 @@ import { Quest } from '../types';
 import { soundManager } from '../utils/audio';
 import { CheckCircle2 } from 'lucide-react';
 import { PixelScroll, PixelDiamond, PixelCoin } from './PixelArt';
+import { ScreenBackdrop } from './ScreenBackdrop';
 
 interface QuestsModalProps {
   quests: Quest[];
@@ -12,14 +13,14 @@ interface QuestsModalProps {
 
 export const QuestsModal: React.FC<QuestsModalProps> = ({ quests, progress, onClaimQuest }) => {
   return (
-    <div className="flex-1 bg-[#0e1929] p-5 md:p-6 overflow-y-auto flex flex-col gap-5">
-      <div className="flex items-center gap-3 border-b-2 border-[#2a4365] pb-3">
-        <PixelScroll size={30} />
+    <ScreenBackdrop theme="guild" className="p-3 sm:p-5 md:p-6 overflow-y-auto gap-3.5 sm:gap-5">
+      <div className="frost-panel bg-[#173660]/88 px-4 py-3 flex items-center gap-3">
+        <PixelScroll size={32} />
         <div>
           <h2 className="font-heading font-bold text-2xl text-white pixel-text-shadow">
             Задания и достижения
           </h2>
-          <p className="text-xs text-sky-200/85">
+          <p className="text-xs text-sky-100">
             Выполняйте зимние цели и забирайте алмазы и золото для отряда.
           </p>
         </div>
@@ -35,34 +36,34 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({ quests, progress, onCl
             <div
               key={q.id}
               className={`p-4 flex flex-col justify-between gap-3 ${
-                ready ? 'frost-panel-amber bg-[#182940]' : 'frost-panel bg-[#132236]'
+                ready ? 'frost-panel-amber bg-[#22426e]/92' : 'frost-panel bg-[#18355e]/90'
               }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="font-heading font-bold text-lg text-white">{q.title}</h3>
-                  <span className="font-pixel text-[10px] text-sky-200 tabular-nums shrink-0">
+                  <span className="font-pixel text-[10px] text-sky-100 tabular-nums shrink-0">
                     {current}/{q.target}
                   </span>
                 </div>
-                <p className="text-xs text-sky-100/80 mt-1">{q.description}</p>
+                <p className="text-xs text-sky-100/90 mt-1">{q.description}</p>
 
-                <div className="w-full h-3 bg-[#08101c] border border-[#08101c] p-[1px] mt-3">
+                <div className="w-full h-3 bg-[#0e203b] border border-[#3a6394] p-[1px] mt-3">
                   <div
                     className={`h-full transition-all duration-300 ${
-                      ready ? 'bg-amber-400' : 'bg-sky-400'
+                      ready ? 'bg-amber-300' : 'bg-sky-300'
                     }`}
                     style={{ width: `${pct}%` }}
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#253c59]">
+              <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#3b6699]">
                 <div className="flex items-center gap-3 text-xs font-pixel tabular-nums">
-                  <span className="flex items-center gap-1 text-cyan-300">
+                  <span className="flex items-center gap-1 text-cyan-200">
                     <PixelDiamond size={14} /> +{q.rewardDiamonds}
                   </span>
-                  <span className="flex items-center gap-1 text-amber-300">
+                  <span className="flex items-center gap-1 text-amber-200">
                     <PixelCoin size={14} /> +{q.rewardGold.toLocaleString()}
                   </span>
                 </div>
@@ -82,7 +83,7 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({ quests, progress, onCl
                     className={`frost-btn px-4 py-1.5 text-xs font-bold cursor-pointer ${
                       ready
                         ? 'bg-[#e5a93c] text-[#09111e]'
-                        : 'bg-[#1c2e46] text-slate-400 cursor-not-allowed'
+                        : 'bg-[#26446b] text-slate-200/75 cursor-not-allowed'
                     }`}
                   >
                     {ready ? 'Забрать' : 'В процессе'}
@@ -93,6 +94,6 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({ quests, progress, onCl
           );
         })}
       </div>
-    </div>
+    </ScreenBackdrop>
   );
 };

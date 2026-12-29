@@ -150,7 +150,7 @@ service cloud.firestore {
 
     // Public non-PII leaderboard keyed by Firebase Auth UID
     match /leaderboard/{userId} {
-      allow get: if isValidId(userId) && existing().bestWave >= 1;
+      allow get: if isValidId(userId) && ((isSignedIn() && request.auth.uid == userId) || existing().bestWave >= 1);
       allow list: if resource.data.bestWave >= 1;
 
       allow create: if isVerified()

@@ -14,6 +14,7 @@ import {
   PixelBannerUsers,
   PixelBolt,
 } from './PixelArt';
+import { ScreenBackdrop } from './ScreenBackdrop';
 import { Lock, ArrowUpCircle, Check, Sparkles } from 'lucide-react';
 
 interface HeroesModalProps {
@@ -83,32 +84,32 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
   const selPower = selectedHero ? calculateSquadPower([{ ...selectedHero, unlocked: true, inSquad: true }]) : 0;
 
   return (
-    <div className="flex-1 bg-[#0e1929] p-4 md:p-6 overflow-y-auto md:overflow-hidden flex flex-col gap-4">
+    <ScreenBackdrop theme="citadel" className="p-3 sm:p-4 md:p-6 overflow-y-auto md:overflow-hidden gap-3 sm:gap-4">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#2a4365] pb-3 shrink-0">
+      <div className="frost-panel bg-[#173660]/88 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3">
-          <PixelBannerUsers size={30} />
+          <PixelBannerUsers size={32} />
           <div>
             <h2 className="font-heading font-bold text-2xl text-white pixel-text-shadow">
               Герои и отряд ({unlockedCount}/{heroes.length})
             </h2>
-            <p className="text-xs text-sky-200/85">
+            <p className="text-xs text-sky-100">
               Нажмите на любого героя, чтобы посмотреть характеристики, пробуждение и прокачку справа. В отряде: {squadCount}/4.
             </p>
           </div>
         </div>
-        <div className="frost-panel bg-[#132236] px-3 py-1.5 flex items-center gap-2 text-xs font-pixel text-amber-200 tabular-nums">
+        <div className="frost-panel bg-[#1c4070] px-3 py-1.5 flex items-center gap-2 text-xs font-pixel text-amber-200 tabular-nums">
           <PixelCoin size={16} />
           <span>{gold.toLocaleString()}</span>
         </div>
       </div>
 
-      {/* Rarity filter pills */}
+      {/* Rarity filter tabs */}
       <div className="flex flex-wrap gap-2 shrink-0">
         <button
           onClick={() => setFilter('all')}
           className={`frost-btn px-3 py-1 text-xs font-bold cursor-pointer ${
-            filter === 'all' ? 'bg-sky-600 text-white' : 'bg-[#172940] text-sky-100'
+            filter === 'all' ? 'bg-sky-500 text-white' : 'bg-[#1a3a66]/92 text-sky-50'
           }`}
         >
           Все ({heroes.length})
@@ -121,7 +122,7 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
               key={r}
               onClick={() => setFilter(r)}
               className={`border-2 ${m.borderClass} px-3 py-1 text-xs font-bold cursor-pointer transition-colors ${
-                filter === r ? m.badgeClass : 'bg-[#111e30] ' + m.textClass
+                filter === r ? m.badgeClass : 'bg-[#17345e]/92 ' + m.textClass
               }`}
             >
               {m.label} ({cnt})
@@ -152,7 +153,7 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
                   style={hero.inSquad ? { boxShadow: meta.glowShadow } : undefined}
                 >
                   <div
-                    className={`w-20 h-20 bg-[#08101c] border-2 ${meta.borderClass} flex items-center justify-center shrink-0 relative overflow-hidden`}
+                    className={`w-20 h-20 bg-[#0f2442] border-2 ${meta.borderClass} flex items-center justify-center shrink-0 relative overflow-hidden`}
                   >
                     <HeroSprite
                       spriteKey={hero.spriteKey}
@@ -161,12 +162,12 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
                       className={hero.unlocked ? '' : 'brightness-90'}
                     />
                     {!hero.unlocked && (
-                      <div className="absolute top-1 right-1 bg-[#060c18]/90 border border-white/25 p-1">
-                        <Lock className="w-3 h-3 text-slate-200" />
+                      <div className="absolute top-1 right-1 bg-[#0a192e]/90 border border-white/30 p-1">
+                        <Lock className="w-3 h-3 text-slate-100" />
                       </div>
                     )}
                     {hero.inSquad && (
-                      <div className="absolute bottom-0 inset-x-0 bg-emerald-600/90 text-[8px] font-pixel text-white text-center py-0.5">
+                      <div className="absolute bottom-0 inset-x-0 bg-emerald-500/95 text-[8px] font-pixel text-white text-center py-0.5">
                         В ОТРЯДЕ
                       </div>
                     )}
@@ -200,22 +201,22 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
 
         {/* Right: Custom Alpine Frost-RPG Hero Detail Drawer */}
         {selectedHero && (
-          <aside className="w-full md:w-[315px] lg:w-[350px] shrink-0 frost-panel bg-[#101c2f] p-3.5 md:p-4 flex flex-col gap-3 md:overflow-y-auto">
+          <aside className="w-full md:w-[315px] lg:w-[350px] shrink-0 frost-panel bg-[#183763]/94 p-3.5 md:p-4 flex flex-col gap-3 md:overflow-y-auto">
             {/* Inspector Top Header */}
-            <div className="flex items-start justify-between gap-2 border-b border-[#294366] pb-2.5">
+            <div className="flex items-start justify-between gap-2 border-b border-[#3c6ca1] pb-2.5">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className={`text-[9px] font-bold border px-1.5 py-0.5 ${selMeta.badgeClass}`}>
                     {selMeta.label}
                   </span>
-                  <span className="text-[11px] font-bold text-sky-200/80">
+                  <span className="text-[11px] font-bold text-sky-100">
                     {ROLE_LABELS[selectedHero.role]}
                   </span>
                 </div>
                 <h3 className="font-heading font-bold text-2xl text-white leading-tight mt-1 truncate">
                   {selectedHero.name}
                 </h3>
-                <p className="text-xs text-sky-300/80">{selectedHero.title}</p>
+                <p className="text-xs text-sky-200">{selectedHero.title}</p>
               </div>
               <div className="flex flex-col items-end gap-1 shrink-0">
                 <PixelElementIcon element={selectedHero.element} size={18} />
@@ -228,7 +229,7 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
             {/* Animated Hero Showcase + Stats Side-by-Side */}
             <div className="grid grid-cols-12 gap-3 items-stretch">
               <div
-                className={`col-span-5 bg-[#070f1c] border-2 ${selMeta.borderClass} flex flex-col items-center justify-center p-2 relative overflow-hidden`}
+                className={`col-span-5 bg-[#10294d] border-2 ${selMeta.borderClass} flex flex-col items-center justify-center p-2 relative overflow-hidden`}
                 style={selectedHero.unlocked ? { boxShadow: selMeta.glowShadow } : undefined}
               >
                 <div className="animate-idle-bob">
@@ -247,26 +248,26 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
               </div>
 
               <div className="col-span-7 flex flex-col gap-1.5 tabular-nums text-xs">
-                <div className="bg-[#091324] border border-white/10 px-2.5 py-1.5 flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-slate-300">
+                <div className="bg-[#122b52] border border-[#4476ab] px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-sky-100">
                     <PixelHeart size={13} /> ОЗ
                   </span>
                   <span className="font-pixel text-[11px] text-emerald-300">{selectedHero.maxHp.toLocaleString()}</span>
                 </div>
-                <div className="bg-[#091324] border border-white/10 px-2.5 py-1.5 flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-slate-300">
+                <div className="bg-[#122b52] border border-[#4476ab] px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-sky-100">
                     <PixelSword size={13} /> АТК
                   </span>
                   <span className="font-pixel text-[11px] text-amber-300">{selectedHero.atk.toLocaleString()}</span>
                 </div>
-                <div className="bg-[#091324] border border-white/10 px-2.5 py-1.5 flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-slate-300">
+                <div className="bg-[#122b52] border border-[#4476ab] px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-sky-100">
                     <PixelShield size={13} /> ЗАЩ
                   </span>
                   <span className="font-pixel text-[11px] text-sky-300">{selectedHero.def.toLocaleString()}</span>
                 </div>
-                <div className="bg-[#091324] border border-white/10 px-2.5 py-1.5 flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-slate-300">
+                <div className="bg-[#122b52] border border-[#4476ab] px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-sky-100">
                     <PixelBolt size={13} /> МОЩЬ
                   </span>
                   <span className="font-pixel text-[11px] text-yellow-300">{selPower.toLocaleString()}</span>
@@ -275,22 +276,22 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
             </div>
 
             {/* Skill & Combat Style Box */}
-            <div className="bg-[#091324] border border-[#2a4569] p-3 flex flex-col gap-1.5">
+            <div className="bg-[#122b52] border border-[#4679b0] p-3 flex flex-col gap-1.5">
               <div className="flex items-center justify-between gap-2">
                 <span className={`font-heading font-bold text-sm ${selMeta.textClass}`}>
                   Навык: {selectedHero.skillName}
                 </span>
-                <span className="text-[10px] font-bold text-sky-200/80">
+                <span className="text-[10px] font-bold text-sky-100">
                   {STYLE_LABELS[selectedHero.attackStyle]}
                 </span>
               </div>
-              <p className="text-xs text-sky-100/85 leading-relaxed">
+              <p className="text-xs text-sky-50/90 leading-relaxed">
                 {selectedHero.skillDescription}
               </p>
             </div>
 
             {/* Awakening / Ascension Box */}
-            <div className="bg-[#091324] border border-purple-500/40 p-3 flex flex-col gap-1.5">
+            <div className="bg-[#1b2957] border border-purple-400/60 p-3 flex flex-col gap-1.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-heading font-bold text-purple-200">Пробуждение звёзд</span>
                 <span className="font-pixel text-[9px] text-cyan-200 tabular-nums">
@@ -299,9 +300,9 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
                     : 'МАКС. ЗВЁЗД'}
                 </span>
               </div>
-              <div className="w-full h-2 bg-[#040914] border border-white/10">
+              <div className="w-full h-2 bg-[#0c1d38] border border-[#3a5d8c]">
                 <div
-                  className="h-full bg-gradient-to-r from-purple-500 to-cyan-400 transition-all"
+                  className="h-full bg-gradient-to-r from-purple-400 to-cyan-300 transition-all"
                   style={{
                     width: `${
                       selectedHero.stars >= 6
@@ -311,7 +312,7 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
                   }}
                 />
               </div>
-              <span className="text-[11px] text-purple-200/80">
+              <span className="text-[11px] text-purple-100/90">
                 Бонус вознесения: +25% ОЗ и +26% АТК за каждую звезду
               </span>
             </div>
@@ -328,9 +329,9 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
                     disabled={!selectedHero.inSquad && squadCount >= 4}
                     className={`frost-btn py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer ${
                       selectedHero.inSquad
-                        ? 'bg-[#15803d] text-white'
+                        ? 'bg-[#16a34a] text-white'
                         : squadCount >= 4
-                        ? 'bg-[#1d2c40] text-slate-400 cursor-not-allowed'
+                        ? 'bg-[#284770] text-slate-300 cursor-not-allowed'
                         : 'bg-[#0284c7] text-white'
                     }`}
                   >
@@ -346,7 +347,7 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
                     className={`frost-btn py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer tabular-nums ${
                       selCanAfford
                         ? 'bg-[#e5a93c] text-[#09111e]'
-                        : 'bg-[#1e2f45] text-slate-400 cursor-not-allowed'
+                        : 'bg-[#284770] text-slate-300 cursor-not-allowed'
                     }`}
                   >
                     <ArrowUpCircle className="w-3.5 h-3.5" />
@@ -367,13 +368,13 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
                 )}
               </div>
             ) : (
-              <div className="mt-auto bg-[#070f1c] border border-white/15 py-2.5 px-3 text-center text-xs text-sky-200/85">
-                Выпадает из Сундука Героев в Магазине
+              <div className="mt-auto bg-[#122b52] border border-[#4476ab] py-2.5 px-3 text-center text-xs text-sky-100">
+                Выпадает при призыве героев в Магазине
               </div>
             )}
           </aside>
         )}
       </div>
-    </div>
+    </ScreenBackdrop>
   );
 };

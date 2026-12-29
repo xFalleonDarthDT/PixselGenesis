@@ -26,6 +26,7 @@ import {
   PixelShopStall,
   PixelStar,
 } from './PixelArt';
+import { ScreenBackdrop } from './ScreenBackdrop';
 
 interface ShopModalProps {
   diamonds: number;
@@ -48,33 +49,33 @@ interface ShowcaseHeroMeta {
 
 const FEATURED_TRIO: ShowcaseHeroMeta[] = [
   {
-    spriteKey: 'ember_empress',
-    name: 'ИМПЕРАТРИЦА ПЛАМЕНИ',
-    auraColor: 'rgba(249, 115, 22, 0.6)',
+    spriteKey: 'archon_blades',
+    name: 'АРХОНТ СИЯНИЯ',
+    auraColor: 'rgba(248, 113, 113, 0.58)',
     stars: 6,
   },
   {
-    spriteKey: 'archon_blades',
-    name: 'АРХОНТ СИЯНИЯ',
-    auraColor: 'rgba(56, 189, 248, 0.7)',
+    spriteKey: 'ember_empress',
+    name: 'ИМПЕРАТРИЦА ПЛАМЕНИ',
+    auraColor: 'rgba(239, 68, 68, 0.8)',
     stars: 6,
     elevated: true,
   },
   {
     spriteKey: 'celestial_seraph',
     name: 'СЕРАФИМ НЕБЕС',
-    auraColor: 'rgba(250, 204, 21, 0.62)',
+    auraColor: 'rgba(245, 158, 11, 0.62)',
     stars: 6,
   },
 ];
 
 const BANNER_SPARKLES = [
-  { left: '8%', top: '18%', delay: '0s', size: 6, color: '#fff3a1' },
-  { left: '22%', top: '70%', delay: '0.6s', size: 5, color: '#67e8f9' },
-  { left: '49%', top: '12%', delay: '0.3s', size: 7, color: '#ff80ab' },
-  { left: '66%', top: '74%', delay: '1.1s', size: 5, color: '#86efac' },
+  { left: '8%', top: '18%', delay: '0s', size: 6, color: '#fca5a5' },
+  { left: '22%', top: '70%', delay: '0.6s', size: 5, color: '#fbbf24' },
+  { left: '49%', top: '12%', delay: '0.3s', size: 7, color: '#fb7185' },
+  { left: '66%', top: '74%', delay: '1.1s', size: 5, color: '#fdba74' },
   { left: '84%', top: '24%', delay: '0.8s', size: 6, color: '#fde047' },
-  { left: '92%', top: '65%', delay: '1.5s', size: 4, color: '#c084fc' },
+  { left: '92%', top: '65%', delay: '1.5s', size: 4, color: '#f87171' },
 ];
 
 const RateBar: React.FC<{ table: DropTable }> = ({ table }) => {
@@ -128,6 +129,16 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   const [chestResult, setChestResult] = useState<ChestPullResult | null>(null);
   const [chestVariant, setChestVariant] = useState<'hero' | 'mythic' | 'pet' | 'accessory'>('hero');
   const [openingPhase, setOpeningPhase] = useState<'closed' | 'revealed'>('closed');
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
+  const [waveBurst, setWaveBurst] = useState<{ btn: string; key: number } | null>(null);
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 640);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     if (!chestResult) return;
@@ -147,8 +158,13 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   const triggerChest = (
     variant: 'hero' | 'mythic' | 'pet' | 'accessory',
     fn: () => ChestPullResult | null,
-    errText: string
+    errText: string,
+    btnId?: string
   ) => {
+    if (btnId) {
+      setWaveBurst({ btn: btnId, key: Date.now() });
+      window.setTimeout(() => setWaveBurst(null), 540);
+    }
     const res = fn();
     if (!res) {
       setNotice(errText);
@@ -223,26 +239,26 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   const rubyX10 = getRubySummonCost(10);
 
   return (
-    <div className="flex-1 bg-[#0e1929] p-4 md:p-6 overflow-y-auto flex flex-col gap-4">
+    <ScreenBackdrop theme="armory" className="p-3 sm:p-4 md:p-6 overflow-y-auto gap-3 sm:gap-4">
       {/* Header + Currencies */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#2a4365] pb-3">
+      <div className="frost-panel bg-[#173660]/88 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <PixelShopStall size={32} />
           <div>
             <h2 className="font-heading font-bold text-2xl text-white pixel-text-shadow">
               Призыв героев и зимний магазин
             </h2>
-            <p className="text-xs text-sky-200/85">
+            <p className="text-xs text-sky-100">
               Все 18 героев, питомцы, аксессуары и золото.
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2 tabular-nums">
-          <div className="frost-panel bg-[#132236] px-3 py-1.5 flex items-center gap-1.5 text-xs font-pixel text-rose-200">
+          <div className="frost-panel bg-[#1c4070] px-3 py-1.5 flex items-center gap-1.5 text-xs font-pixel text-rose-100">
             <PixelRuby size={15} />
             <span>{rubies}</span>
           </div>
-          <div className="frost-panel bg-[#132236] px-3 py-1.5 flex items-center gap-1.5 text-xs font-pixel text-cyan-200">
+          <div className="frost-panel bg-[#1c4070] px-3 py-1.5 flex items-center gap-1.5 text-xs font-pixel text-cyan-100">
             <PixelDiamond size={15} />
             <span>{diamonds.toLocaleString()}</span>
           </div>
@@ -269,7 +285,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 setNotice(null);
               }}
               className={`frost-btn px-5 py-2 font-heading font-bold text-base cursor-pointer ${
-                active ? 'bg-[#0284c7] text-white' : 'bg-[#15263d] text-sky-100/85'
+                active ? 'bg-[#0284c7] text-white' : 'bg-[#1a3a66]/92 text-sky-50'
               }`}
             >
               {tab.label}
@@ -279,22 +295,22 @@ export const ShopModal: React.FC<ShopModalProps> = ({
       </div>
 
       {notice && (
-        <div className="bg-[#0d243b] border border-sky-400/60 px-4 py-2 text-xs font-bold text-sky-100">
+        <div className="bg-[#153966]/95 border border-sky-300/70 px-4 py-2 text-xs font-bold text-sky-50">
           {notice}
         </div>
       )}
 
-      {/* ---------------- ANIMATED RGB ALL-HERO SUMMON BANNER ---------------- */}
+      {/* ---------------- ANIMATED MYTHIC ALL-HERO SUMMON BANNER ---------------- */}
       {category === 'heroes' && (
-        <div className="divine-card">
-          <div className="divine-card-inner p-3 sm:p-4 flex flex-col gap-3">
-            {/* Cosmic Animated RGB Stage */}
-            <div className="relative overflow-hidden border-2 border-[#38bdf8]/60 bg-[#0b132b] min-h-[340px] sm:min-h-[390px] flex flex-col justify-between p-4">
+        <div className="mythic-banner-card">
+          <div className="mythic-banner-card-inner p-2.5 sm:p-4 flex flex-col gap-3">
+            {/* Cosmic Animated Stage */}
+            <div className="relative overflow-hidden border-2 border-rose-500/65 bg-[#12070c] min-h-[270px] sm:min-h-[390px] flex flex-col justify-between p-2.5 sm:p-4">
               {/* Bright, vivid cosmic animated art backdrop */}
               <img
                 src={BG_MYTHIC_BANNER_SANCTUM}
                 alt="Святилище призыва"
-                className="absolute inset-0 w-full h-full object-cover brightness-125 contrast-105 saturate-125 animate-bg-storm-drift pointer-events-none select-none"
+                className="absolute inset-0 w-full h-full object-cover brightness-125 contrast-105 saturate-115 animate-bg-storm-drift pointer-events-none select-none"
               />
 
               {/* Subtle bottom gradient ONLY for hero nameplates */}
@@ -302,15 +318,14 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 className="absolute inset-x-0 bottom-0 h-[42%] pointer-events-none"
                 style={{
                   background:
-                    'linear-gradient(to top, rgba(4, 8, 22, 0.78) 0%, rgba(4, 8, 22, 0.25) 60%, transparent 100%)',
+                    'linear-gradient(to top, rgba(12, 4, 8, 0.84) 0%, rgba(12, 4, 8, 0.25) 60%, transparent 100%)',
                 }}
               />
-              <div className="divine-prism-shimmer" />
-              <div className="divine-shine" />
+              <div className="mythic-shimmer" />
 
-              {/* Rotating RGB magic circle behind center hero */}
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] pointer-events-none opacity-55">
-                <div className="w-full h-full divine-aura animate-rune-spin rounded-full" />
+              {/* Rotating crimson-gold magic circle behind center hero */}
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[230px] h-[230px] sm:w-[340px] sm:h-[340px] pointer-events-none opacity-45">
+                <div className="w-full h-full mythic-aura rounded-full" />
               </div>
 
               {/* Shimmering particle sparks */}
@@ -332,18 +347,18 @@ export const ShopModal: React.FC<ShopModalProps> = ({
 
               {/* Top HUD inside Banner Stage */}
               <div className="relative z-10 flex flex-wrap items-start justify-between gap-2">
-                <div className="bg-[#060c1c]/70 border border-white/25 px-3 py-1.5 backdrop-blur-[1px]">
-                  <div className="font-heading font-extrabold text-xl sm:text-3xl tracking-wide rgb-rainbow-text drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] leading-none">
+                <div className="bg-[#16060b]/85 border border-rose-400/60 px-2.5 sm:px-3 py-1 sm:py-1.5">
+                  <div className="font-heading font-extrabold text-lg sm:text-3xl tracking-wide mythic-title-text drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] leading-none">
                     ПРИЗЫВ ГЕРОЕВ
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <div className="bg-[#081022]/85 border border-sky-400/75 px-3 py-1.5 text-right tabular-nums">
-                    <div className="font-pixel text-[8px] sm:text-[9px] text-sky-200">
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <div className="bg-[#14060b]/88 border border-rose-400/65 px-2 sm:px-3 py-1 sm:py-1.5 text-right tabular-nums">
+                    <div className="font-pixel text-[7px] sm:text-[9px] text-rose-100">
                       ГАРАНТ ЭПИК: <span className="text-white">{pityEpic}/10</span>
                     </div>
-                    <div className="font-pixel text-[8px] sm:text-[9px] text-amber-300 mt-1">
+                    <div className="font-pixel text-[7px] sm:text-[9px] text-amber-300 mt-0.5 sm:mt-1">
                       ЛЕГЕНДА: <span className="text-white">{pityLegendary}/50</span>
                     </div>
                   </div>
@@ -352,20 +367,20 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                       soundManager.playClick();
                       setShowRatesDrawer((prev) => !prev);
                     }}
-                    className="frost-btn bg-[#0e2d52]/95 hover:bg-[#164173] px-3 py-2 text-xs font-bold text-cyan-100 cursor-pointer"
+                    className="frost-btn bg-[#420d1a]/95 hover:bg-[#5c1425] border-rose-400/70 px-2 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-xs font-bold text-rose-100 cursor-pointer"
                   >
-                    {showRatesDrawer ? 'Скрыть шансы' : 'Показать шансы'}
+                    {showRatesDrawer ? 'Скрыть' : 'Шансы'}
                   </button>
                 </div>
               </div>
 
-              {/* Three Huge Live Animated Heroes on Stage */}
-              <div className="relative z-10 grid grid-cols-3 items-end gap-1 sm:gap-3 pt-4 pb-1">
+              {/* Three Huge Live Animated Mythic Heroes on Stage */}
+              <div className="relative z-10 grid grid-cols-3 items-end gap-0.5 sm:gap-3 pt-3 sm:pt-4 pb-1">
                 {FEATURED_TRIO.map((hero, idx) => (
                   <div
                     key={hero.spriteKey}
                     className={`flex flex-col items-center text-center ${
-                      hero.elevated ? '-translate-y-2 sm:-translate-y-4' : ''
+                      hero.elevated ? '-translate-y-1.5 sm:-translate-y-4' : ''
                     }`}
                   >
                     <div
@@ -374,32 +389,38 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                       }`}
                       style={{
                         animationDelay: `${idx * 0.28}s`,
-                        filter: `drop-shadow(0 0 22px ${hero.auraColor}) drop-shadow(0 10px 12px rgba(0,0,0,0.88))`,
+                        filter: `drop-shadow(0 0 18px ${hero.auraColor}) drop-shadow(0 8px 10px rgba(0,0,0,0.88))`,
                       }}
                     >
                       <HeroSprite
                         spriteKey={hero.spriteKey}
                         name={hero.name}
-                        size={hero.elevated ? 232 : 196}
+                        size={
+                          isMobile
+                            ? hero.elevated
+                              ? 112
+                              : 90
+                            : hero.elevated
+                            ? 232
+                            : 196
+                        }
                       />
                     </div>
 
-                    <div className="mt-0.5 bg-[#060c1c]/88 border border-white/30 px-2.5 py-1">
+                    <div className="mt-0.5 bg-[#12050a]/92 border border-rose-500/70 px-1.5 sm:px-2.5 py-0.5 sm:py-1 max-w-full">
+                      <div className="text-[7px] sm:text-[9px] font-pixel text-rose-400 leading-none mb-0.5">
+                        МИФИК
+                      </div>
                       <div
-                        className={`font-heading font-extrabold text-[11px] sm:text-sm leading-tight ${
-                          hero.elevated ? 'rgb-rainbow-text' : 'text-amber-100'
+                        className={`font-heading font-extrabold text-[8px] sm:text-sm leading-tight ${
+                          hero.elevated ? 'mythic-title-text' : 'text-amber-100'
                         }`}
                       >
                         {hero.name}
                       </div>
                       <div className="flex items-center justify-center gap-0.5 mt-0.5">
                         {Array.from({ length: hero.stars }).map((_, sIdx) => (
-                          <span
-                            key={sIdx}
-                            className={hero.elevated && sIdx % 2 === 1 ? 'hue-rotate-180 brightness-125' : ''}
-                          >
-                            <PixelStar size={10} filled />
-                          </span>
+                          <PixelStar key={sIdx} size={isMobile ? 7 : 10} filled />
                         ))}
                       </div>
                     </div>
@@ -409,37 +430,37 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             </div>
 
             {showRatesDrawer && (
-              <div className="bg-[#091224] border border-sky-400/50 p-3 flex flex-col gap-2">
-                <div className="text-[11px] font-bold text-sky-200">
+              <div className="bg-[#12070d] border border-rose-500/55 p-3 flex flex-col gap-2">
+                <div className="text-[11px] font-bold text-rose-200">
                   Шансы за алмазы (x1 / x10 / x100):
                 </div>
                 <RateBar table={HERO_CHEST_RATES} />
-                <div className="text-[11px] font-bold text-rose-300 mt-1">
+                <div className="text-[11px] font-bold text-amber-300 mt-1">
                   Шансы за рубины (Алый x1 / Алый x10):
                 </div>
                 <RateBar table={MYTHIC_CHEST_RATES} />
               </div>
             )}
 
-            {/* Action Purchase Bar: x1 / x10 / x100 (Diamonds) + Ruby Summons */}
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            {/* Action Purchase Bar: Red-Black Crimson Shockwave Buttons */}
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-2.5">
               <button
                 onClick={() =>
                   triggerChest(
                     'hero',
                     () => onOpenHeroChest(1, 'normal'),
-                    `Недостаточно алмазов (нужно ${costX1}).`
+                    `Недостаточно алмазов (нужно ${costX1}).`,
+                    'd1'
                   )
                 }
                 disabled={diamonds < costX1}
-                className={`frost-btn py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer tabular-nums ${
-                  diamonds >= costX1
-                    ? 'bg-[#0284c7] text-white'
-                    : 'bg-[#1c283b] text-slate-400 cursor-not-allowed'
-                }`}
+                className="summon-btn-crimson py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer tabular-nums"
               >
-                <span className="font-heading font-extrabold text-lg leading-none">x1</span>
-                <span className="flex items-center gap-1 text-xs font-pixel mt-1">
+                {waveBurst?.btn === 'd1' && (
+                  <span key={waveBurst.key} className="summon-click-ring" />
+                )}
+                <span className="font-heading font-extrabold text-lg leading-none text-white">x1</span>
+                <span className="flex items-center gap-1 text-[11px] sm:text-xs font-pixel mt-1 text-rose-100">
                   <PixelDiamond size={13} />
                   <span>{costX1}</span>
                 </span>
@@ -450,18 +471,18 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   triggerChest(
                     'hero',
                     () => onOpenHeroChest(10, 'normal'),
-                    `Недостаточно алмазов (нужно ${costX10.toLocaleString()}).`
+                    `Недостаточно алмазов (нужно ${costX10.toLocaleString()}).`,
+                    'd10'
                   )
                 }
                 disabled={diamonds < costX10}
-                className={`frost-btn py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer tabular-nums ${
-                  diamonds >= costX10
-                    ? 'bg-[#d97706] text-white'
-                    : 'bg-[#1c283b] text-slate-400 cursor-not-allowed'
-                }`}
+                className="summon-btn-crimson py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer tabular-nums"
               >
-                <span className="font-heading font-extrabold text-lg leading-none">x10</span>
-                <span className="flex items-center gap-1 text-xs font-pixel mt-1">
+                {waveBurst?.btn === 'd10' && (
+                  <span key={waveBurst.key} className="summon-click-ring" />
+                )}
+                <span className="font-heading font-extrabold text-lg leading-none text-white">x10</span>
+                <span className="flex items-center gap-1 text-[11px] sm:text-xs font-pixel mt-1 text-rose-100">
                   <PixelDiamond size={13} />
                   <span>{costX10.toLocaleString()}</span>
                 </span>
@@ -472,18 +493,18 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   triggerChest(
                     'hero',
                     () => onOpenHeroChest(100, 'normal'),
-                    `Недостаточно алмазов (нужно ${costX100.toLocaleString()}).`
+                    `Недостаточно алмазов (нужно ${costX100.toLocaleString()}).`,
+                    'd100'
                   )
                 }
                 disabled={diamonds < costX100}
-                className={`frost-btn py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer tabular-nums ${
-                  diamonds >= costX100
-                    ? 'bg-gradient-to-b from-[#facc15] to-[#ca8a04] text-[#09111e]'
-                    : 'bg-[#1c283b] text-slate-400 cursor-not-allowed'
-                }`}
+                className="summon-btn-crimson summon-btn-crimson-elite py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer tabular-nums"
               >
-                <span className="font-heading font-extrabold text-lg leading-none">x100</span>
-                <span className="flex items-center gap-1 text-xs font-pixel mt-1">
+                {waveBurst?.btn === 'd100' && (
+                  <span key={waveBurst.key} className="summon-click-ring" />
+                )}
+                <span className="font-heading font-extrabold text-lg leading-none text-amber-200">x100</span>
+                <span className="flex items-center gap-1 text-[11px] sm:text-xs font-pixel mt-1 text-amber-100">
                   <PixelDiamond size={13} />
                   <span>{costX100.toLocaleString()}</span>
                 </span>
@@ -494,20 +515,20 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   triggerChest(
                     'mythic',
                     () => onOpenHeroChest(1, 'mythic'),
-                    `Недостаточно рубинов (нужно ${rubyX1}).`
+                    `Недостаточно рубинов (нужно ${rubyX1}).`,
+                    'r1'
                   )
                 }
                 disabled={rubies < rubyX1}
-                className={`frost-btn py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer tabular-nums ${
-                  rubies >= rubyX1
-                    ? 'bg-gradient-to-b from-[#e11d48] to-[#9f1239] text-white border-amber-300'
-                    : 'bg-[#2a1a28] text-slate-400 cursor-not-allowed'
-                }`}
+                className="summon-btn-crimson py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer tabular-nums"
               >
-                <span className="font-heading font-extrabold text-base leading-none">
+                {waveBurst?.btn === 'r1' && (
+                  <span key={waveBurst.key} className="summon-click-ring" />
+                )}
+                <span className="font-heading font-extrabold text-base leading-none text-rose-200">
                   АЛЫЙ x1
                 </span>
-                <span className="flex items-center gap-1 text-xs font-pixel mt-1">
+                <span className="flex items-center gap-1 text-[11px] sm:text-xs font-pixel mt-1 text-rose-100">
                   <PixelRuby size={13} />
                   <span>{rubyX1} руб.</span>
                 </span>
@@ -518,20 +539,20 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   triggerChest(
                     'mythic',
                     () => onOpenHeroChest(10, 'mythic'),
-                    `Недостаточно рубинов (нужно ${rubyX10}).`
+                    `Недостаточно рубинов (нужно ${rubyX10}).`,
+                    'r10'
                   )
                 }
                 disabled={rubies < rubyX10}
-                className={`frost-btn py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer tabular-nums col-span-2 sm:col-span-1 ${
-                  rubies >= rubyX10
-                    ? 'bg-gradient-to-b from-[#be123c] via-[#9333ea] to-[#6d28d9] text-white'
-                    : 'bg-[#2a1a28] text-slate-400 cursor-not-allowed'
-                }`}
+                className="summon-btn-crimson summon-btn-crimson-elite py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer tabular-nums col-span-2 sm:col-span-1"
               >
-                <span className="font-heading font-extrabold text-base leading-none">
+                {waveBurst?.btn === 'r10' && (
+                  <span key={waveBurst.key} className="summon-click-ring" />
+                )}
+                <span className="font-heading font-extrabold text-base leading-none text-amber-200">
                   АЛЫЙ x10
                 </span>
-                <span className="flex items-center gap-1 text-xs font-pixel mt-1">
+                <span className="flex items-center gap-1 text-[11px] sm:text-xs font-pixel mt-1 text-amber-100">
                   <PixelRuby size={13} />
                   <span>{rubyX10} руб.</span>
                 </span>
@@ -548,7 +569,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 className={`frost-btn px-4 py-1.5 text-xs font-bold cursor-pointer ${
                   skipAnimation
                     ? 'bg-[#16a34a] text-white'
-                    : 'bg-[#16253c] text-sky-100/85'
+                    : 'bg-[#210b12] text-rose-100/90 border-rose-500/50'
                 }`}
               >
                 Пропустить анимацию: {skipAnimation ? 'ВКЛ' : 'ВЫКЛ'}
@@ -560,13 +581,13 @@ export const ShopModal: React.FC<ShopModalProps> = ({
 
       {/* ---------------- PET CHEST ---------------- */}
       {category === 'pets' && (
-        <div className="max-w-2xl frost-panel bg-[#102827] border-emerald-500 p-6 flex flex-col items-center gap-4 text-center">
+        <div className="max-w-2xl frost-panel bg-[#154542]/92 border-emerald-400 p-6 flex flex-col items-center gap-4 text-center">
           <div className="py-2 animate-idle-bob">
             <PixelChest variant="pet" size={120} />
           </div>
           <div>
-            <h3 className="font-heading font-bold text-2xl text-emerald-300">Сундук Питомцев</h3>
-            <p className="text-xs text-emerald-100/80 mt-1">
+            <h3 className="font-heading font-bold text-2xl text-emerald-200">Сундук Питомцев</h3>
+            <p className="text-xs text-emerald-50/90 mt-1">
               Только верные питомцы — включая божественного Небесного Костяного Дракона (0.4%)!
             </p>
           </div>
@@ -582,7 +603,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               }
               disabled={diamonds < 400}
               className={`frost-btn py-2.5 font-heading font-bold text-base flex items-center justify-center gap-1.5 cursor-pointer ${
-                diamonds >= 400 ? 'bg-emerald-600 text-white' : 'bg-[#1e2f45] text-slate-400 cursor-not-allowed'
+                diamonds >= 400 ? 'bg-emerald-500 text-white' : 'bg-[#26446b] text-slate-300 cursor-not-allowed'
               }`}
             >
               <PixelDiamond size={15} />
@@ -598,7 +619,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               }
               disabled={diamonds < 1800}
               className={`frost-btn py-2.5 font-heading font-bold text-base flex items-center justify-center gap-1.5 cursor-pointer ${
-                diamonds >= 1800 ? 'bg-[#e5a93c] text-[#09111e]' : 'bg-[#1e2f45] text-slate-400 cursor-not-allowed'
+                diamonds >= 1800 ? 'bg-[#e5a93c] text-[#09111e]' : 'bg-[#26446b] text-slate-300 cursor-not-allowed'
               }`}
             >
               <PixelDiamond size={15} />
@@ -610,13 +631,13 @@ export const ShopModal: React.FC<ShopModalProps> = ({
 
       {/* ---------------- ACCESSORY CHEST ---------------- */}
       {category === 'accessories' && (
-        <div className="max-w-xl border-2 border-purple-500 bg-[#1a1530] p-6 flex flex-col items-center gap-4 text-center">
+        <div className="max-w-xl frost-panel border-2 border-purple-400 bg-[#2d2154]/92 p-6 flex flex-col items-center gap-4 text-center">
           <div className="py-2 animate-idle-bob">
             <PixelChest variant="accessory" size={120} />
           </div>
           <div>
-            <h3 className="font-heading font-bold text-2xl text-purple-300">Сундук Аксессуаров и Оружия</h3>
-            <p className="text-xs text-purple-100/80 mt-1">
+            <h3 className="font-heading font-bold text-2xl text-purple-200">Сундук Аксессуаров и Оружия</h3>
+            <p className="text-xs text-purple-100/90 mt-1">
               Выбитые вещи сразу попадают в «Сумку» — их можно надевать на отряд для реального бонуса урона и брони!
             </p>
           </div>
@@ -632,7 +653,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               }
               disabled={diamonds < 280}
               className={`frost-btn py-2.5 font-heading font-bold text-base flex items-center justify-center gap-1.5 cursor-pointer ${
-                diamonds >= 280 ? 'bg-purple-600 text-white' : 'bg-[#1e2f45] text-slate-400 cursor-not-allowed'
+                diamonds >= 280 ? 'bg-purple-500 text-white' : 'bg-[#26446b] text-slate-300 cursor-not-allowed'
               }`}
             >
               <PixelDiamond size={15} />
@@ -648,7 +669,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               }
               disabled={diamonds < 1250}
               className={`frost-btn py-2.5 font-heading font-bold text-base flex items-center justify-center gap-1.5 cursor-pointer ${
-                diamonds >= 1250 ? 'bg-[#e5a93c] text-[#09111e]' : 'bg-[#1e2f45] text-slate-400 cursor-not-allowed'
+                diamonds >= 1250 ? 'bg-[#e5a93c] text-[#09111e]' : 'bg-[#26446b] text-slate-300 cursor-not-allowed'
               }`}
             >
               <PixelDiamond size={15} />
@@ -661,7 +682,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
       {/* ---------------- TIERED GOLD PACKS ---------------- */}
       {category === 'gold' && (
         <div className="flex flex-col gap-3">
-          <div className="text-xs text-sky-200/80">
+          <div className="frost-panel bg-[#173660]/88 px-3.5 py-2 text-xs text-sky-100">
             Честный обмен алмазов на золото — от малого мешочка (100) до императорской казны (10 000).
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -673,8 +694,8 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   key={pack.id}
                   className={`p-5 flex flex-col justify-between gap-4 border-2 ${
                     isHighTier
-                      ? 'border-amber-400/90 bg-gradient-to-b from-[#231f14] to-[#111b2c]'
-                      : 'frost-panel bg-[#122033]'
+                      ? 'border-amber-300 bg-gradient-to-b from-[#3d3119]/94 to-[#1e3559]/94'
+                      : 'frost-panel bg-[#183763]/92'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -690,7 +711,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                       </div>
                     </div>
                     {pack.bonusTag && (
-                      <span className="border border-emerald-400/80 bg-emerald-600/90 text-white text-[9px] font-pixel px-1.5 py-0.5 shrink-0">
+                      <span className="border border-emerald-300 bg-emerald-500 text-white text-[9px] font-pixel px-1.5 py-0.5 shrink-0">
                         {pack.bonusTag}
                       </span>
                     )}
@@ -704,7 +725,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                         ? isHighTier
                           ? 'bg-[#e5a93c] text-[#09111e]'
                           : 'bg-[#16a34a] text-white'
-                        : 'bg-[#1e2f45] text-slate-400 cursor-not-allowed'
+                        : 'bg-[#26446b] text-slate-300 cursor-not-allowed'
                     }`}
                   >
                     <PixelDiamond size={15} />
@@ -868,6 +889,6 @@ export const ShopModal: React.FC<ShopModalProps> = ({
           </div>
         </div>
       )}
-    </div>
+    </ScreenBackdrop>
   );
 };

@@ -1,5 +1,14 @@
 import { ComponentType, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  sendEmailVerification,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  updateProfile,
+  User,
+} from 'firebase/auth';
 import { auth, googleProvider, testFirestoreConnection } from './firebase';
 import {
   ChestPullResult,
@@ -246,6 +255,7 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
 
   const [user, setUser] = useState<User | null>(null);
+  const [emailVerified, setEmailVerified] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<number>(() => initialSave?.updatedAt ?? Date.now());
   const [cloudStatus, setCloudStatus] = useState<string | null>(null);
 
@@ -429,6 +439,7 @@ export default function App() {
     testFirestoreConnection().catch(() => {});
     const unsub = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
+      setEmailVerified(Boolean(currentUser?.emailVerified));
       if (currentUser?.displayName && settings.playerName === DEFAULT_SETTINGS.playerName) {
         setSettings((prev) => ({
           ...prev,
@@ -512,18 +523,109 @@ export default function App() {
     }
   };
 
-  const handleSignIn = async () => {
+  const mapAuthError = (err: unknown): string => {
+    const code = typeof err === 'object' && err && 'code' in err ? String((err as { code: unknown }).code) : '';
+    switch (code) {
+      case 'auth/operation-not-allowed':
+        return 'Вход по почте ещё не включён в Firebase Console (Authentication -> Sign-in method -> Email/Password).';
+      case 'auth/email-already-in-use':
+        return 'Эта почта уже зарегистрирована. Переключитесь на «Вход».';
+      case 'auth/invalid-email':
+        return 'Некорректный адрес электронной почты.';
+      case 'auth/weak-password':
+        return 'Пароль слишком короткий (минимум 6 символов).';
+      case 'auth/wrong-password':
+      case 'auth/user-not-found':
+      case 'auth/invalid-credential':
+        return 'Неверная почта или пароль.';
+      case 'auth/too-many-requests':
+        return 'Слишком много попыток. Подождите немного и повторите.';
+      case 'auth/popup-closed-by-user':
+        return 'Окно входа Google было закрыто.';
+      case 'auth/popup-blocked':
+        return 'Браузер заблокировал всплывающее окно Google.';
+      case 'auth/network-request-failed':
+        return 'Ошибка сети. Проверьте интернет-соединение.';
+      default:
+        return 'Ошибка входа. Проверьте данные и попробуйте снова.';
+    }
+  };
+
+  const handleSignIn = async (): Promise<string | null> => {
     try {
-      await signInWithPopup(auth, googleProvider);
+      const cred = await signInWithPopup(auth, googleProvider);
+      setUser(cred.user);
+      setEmailVerified(Boolean(cred.user.emailVerified));
       soundManager.playBell();
+      return null;
+    } catch (err) {
+      return mapAuthError(err);
+    }
+  };
+
+  const handleEmailSignIn = async (email: string, password: string): Promise<string | null> => {
+    try {
+      const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+      setUser(cred.user);
+      setEmailVerified(Boolean(cred.user.emailVerified));
+      soundManager.playBell();
+      return null;
+    } catch (err) {
+      return mapAuthError(err);
+    }
+  };
+
+  const handleEmailSignUp = async (
+    email: string,
+    password: string,
+    displayName: string
+  ): Promise<string | null> => {
+    try {
+      const cleanName = displayName.trim().slice(0, 24);
+      const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+      if (cleanName.length >= 2) {
+        await updateProfile(cred.user, { displayName: cleanName }).catch(() => {});
+        setSettings((prev) => ({ ...prev, playerName: cleanName }));
+      }
+      await sendEmailVerification(cred.user).catch(() => {});
+      setUser(cred.user);
+      setEmailVerified(Boolean(cred.user.emailVerified));
+      soundManager.playBell();
+      return null;
+    } catch (err) {
+      return mapAuthError(err);
+    }
+  };
+
+  const handleResendVerification = async (): Promise<string | null> => {
+    if (!auth.currentUser) return 'Сначала войдите в аккаунт.';
+    try {
+      await sendEmailVerification(auth.currentUser);
+      return null;
+    } catch (err) {
+      return mapAuthError(err);
+    }
+  };
+
+  const handleRefreshAuthUser = async (): Promise<boolean> => {
+    if (!auth.currentUser) return false;
+    try {
+      await auth.currentUser.reload();
+      await auth.currentUser.getIdToken(true);
+      const verified = Boolean(auth.currentUser.emailVerified);
+      setUser(auth.currentUser);
+      setEmailVerified(verified);
+      return verified;
     } catch {
-      // Popup closed or blocked
+      return false;
     }
   };
 
   const handleSignOut = async () => {
     try {
       await signOut(auth);
+      setUser(null);
+      setEmailVerified(false);
       soundManager.playClick();
     } catch {
       // Ignore errors
@@ -877,7 +979,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#0b1320] text-slate-100">
+    <div className="flex flex-col h-dvh w-screen overflow-hidden bg-[#132c4f] text-slate-100">
       <Header
         playerName={settings.playerName}
         playerLevel={playerLevel}
@@ -894,7 +996,7 @@ export default function App() {
         onOpenSettings={() => setShowSettings(true)}
       />
 
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-col-reverse md:flex-row flex-1 overflow-hidden min-h-0">
         <Sidebar
           activeTab={activeTab}
           setActiveTab={setActiveTab}
@@ -921,7 +1023,7 @@ export default function App() {
         )}
 
         <ErrorBoundary key={activeTab} onReset={() => setActiveTab('battle')}>
-          <Suspense fallback={<div className="flex-1 bg-[#0e1929]" />}>
+          <Suspense fallback={<div className="flex-1 bg-[#163259]" />}>
             {activeTab === 'heroes' && (
               <HeroesModal
                 heroes={heroes}
@@ -977,12 +1079,17 @@ export default function App() {
             {activeTab === 'ranks' && (
               <RanksModal
                 user={user}
+                emailVerified={emailVerified}
                 playerName={settings.playerName}
                 playerLevel={playerLevel}
                 bestWave={bestWave}
                 squadPower={squadPower}
                 featuredHeroKey={featuredHeroKey}
                 onSignIn={handleSignIn}
+                onEmailSignIn={handleEmailSignIn}
+                onEmailSignUp={handleEmailSignUp}
+                onResendVerification={handleResendVerification}
+                onRefreshAuthUser={handleRefreshAuthUser}
                 onSignOut={handleSignOut}
               />
             )}
@@ -1013,6 +1120,7 @@ export default function App() {
             <SettingsModal
               settings={settings}
               user={user}
+              emailVerified={emailVerified}
               saveSummary={{
                 wave,
                 bestWave,
@@ -1025,6 +1133,8 @@ export default function App() {
               onExportSaveCode={handleExportSaveCode}
               onImportSaveCode={handleImportSaveCode}
               onSignIn={handleSignIn}
+              onResendVerification={handleResendVerification}
+              onRefreshAuthUser={handleRefreshAuthUser}
               onSyncCloudNow={handleSyncCloudNow}
               onLoadCloudNow={handleLoadCloudNow}
               onClose={() => setShowSettings(false)}
