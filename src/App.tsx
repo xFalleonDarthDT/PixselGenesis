@@ -72,6 +72,7 @@ import {
   saveLocalSave,
 } from './game/saveSystem';
 import { loadCloudSave, saveCloudSave } from './services/cloudSave';
+import { getLeaderboardCycleId, publishPlayerScore } from './services/leaderboard';
 import { soundManager } from './utils/audio';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
@@ -629,6 +630,30 @@ export default function App() {
   const featuredHeroKey = activeSquad[0]?.spriteKey ?? 'aurora_ronin';
   const unlockedHeroesCount = useMemo(() => heroes.filter((h) => h.unlocked).length, [heroes]);
 
+  // Automatic silent leaderboard score sync (updates on new best wave or new 2-hour cycle)
+  const lastLbSyncKeyRef = useRef<string>('');
+  useEffect(() => {
+    if (!user || !user.emailVerified) return;
+    const safeWave = Math.max(1, bestWave);
+    const cycleId = getLeaderboardCycleId();
+    const syncKey = `${user.uid}|${cycleId}|${safeWave}|${Math.floor(squadPower / 100)}`;
+    if (syncKey === lastLbSyncKeyRef.current) return;
+
+    const timer = window.setTimeout(() => {
+      lastLbSyncKeyRef.current = syncKey;
+      publishPlayerScore({
+        displayName: settings.playerName,
+        bestWave: safeWave,
+        playerLevel,
+        power: squadPower,
+        avatarHeroKey: featuredHeroKey,
+      }).catch(() => {
+        // Silent retry on next cycle or progress change
+      });
+    }, 6000);
+    return () => window.clearTimeout(timer);
+  }, [user, bestWave, playerLevel, squadPower, settings.playerName, featuredHeroKey]);
+
   const hasUpgradeAlert = heroes.some(
     (h) => h.unlocked && gold >= getHeroUpgradeCost(h.level, h.rarity, h.upgradeMultiplier)
   );
@@ -1014,6 +1039,7 @@ export default function App() {
     setDiamonds((prev) => prev + gift.diamonds);
     setGold((prev) => prev + gift.gold);
     if (gift.rubies > 0) setRubies((prev) => prev + gift.rubies);
+    if (gift.ice > 0) setIce((prev) => prev + gift.ice);
     setCalendar({
       claimedDay: calendar.claimedDay + 1,
       nextClaimAt: Date.now() + DAY_MS,
@@ -1197,7 +1223,6 @@ export default function App() {
               onEmailSignUp={handleEmailSignUp}
               onResendVerification={handleResendVerification}
               onRefreshAuthUser={handleRefreshAuthUser}
-              onSignOut={handleSignOut}
             />
           )}
 
@@ -1245,6 +1270,7 @@ export default function App() {
             onRefreshAuthUser={handleRefreshAuthUser}
             onSyncCloudNow={handleSyncCloudNow}
             onLoadCloudNow={handleLoadCloudNow}
+            onSignOut={handleSignOut}
             onClose={() => setShowSettings(false)}
           />
         </ErrorBoundary>

@@ -3,6 +3,7 @@ import {
   FREE_GEM_COOLDOWN_MS,
   GEM_PACKS,
   GOLD_PACKS,
+  SPEED_ORIGINAL_COSTS,
   SPEED_UNLOCK_COSTS,
 } from '../game/rarity';
 import { soundManager } from '../utils/audio';
@@ -88,29 +89,29 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
   const freeCooldownMs = Math.max(0, freeGemNextAt - now);
 
   return (
-    <ScreenBackdrop theme="armory" className="p-2.5 lg:p-4 overflow-y-auto gap-3 lg:gap-4 relative">
-      {/* Header Summary Strip */}
+    <ScreenBackdrop theme="store" className="p-2.5 lg:p-4 overflow-y-auto gap-3 lg:gap-4 relative">
+      {/* Bright sunlit Header Summary Strip */}
       <div className="store-glass px-3 lg:px-4 py-2 lg:py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div>
-          <h2 className="font-heading font-bold text-lg lg:text-2xl text-white tracking-wide flex items-center gap-2 leading-tight">
-            <Sparkles className="w-4 h-4 lg:w-5 lg:h-5 text-cyan-300" />
-            <span>Магазин кристаллов, скорости и золота</span>
+          <h2 className="font-heading font-bold text-lg lg:text-2xl text-white pixel-text-shadow tracking-wide flex items-center gap-2 leading-tight">
+            <Sparkles className="w-4 h-4 lg:w-5 lg:h-5 text-amber-300" />
+            <span>Королевский магазин</span>
           </h2>
-          <p className="hidden lg:block text-[11px] text-sky-200/85">
-            Всё в одном месте без вкладок: наборы кристаллов, ускорение боя x2 / x4 и полные сундуки золота.
+          <p className="hidden lg:block text-[11px] text-sky-100/95">
+            Пиксельные наборы кристаллов, ускорение боя x2 / x4 и сундуки золота со скидками до 50%.
           </p>
         </div>
 
         <div className="flex items-center gap-2 tabular-nums">
-          <div className="bg-[#081326]/85 border border-rose-400/50 px-2.5 py-1 flex items-center gap-1.5 text-[10px] lg:text-xs font-pixel text-rose-100">
+          <div className="bg-[#112a52]/90 border-2 border-rose-300/80 px-2.5 py-1 flex items-center gap-1.5 text-[10px] lg:text-xs font-pixel text-rose-100">
             <PixelRuby size={13} />
             <span>{rubies.toLocaleString()}</span>
           </div>
-          <div className="bg-[#081326]/85 border border-cyan-400/50 px-2.5 py-1 flex items-center gap-1.5 text-[10px] lg:text-xs font-pixel text-cyan-100">
+          <div className="bg-[#112a52]/90 border-2 border-cyan-300/80 px-2.5 py-1 flex items-center gap-1.5 text-[10px] lg:text-xs font-pixel text-cyan-100">
             <PixelDiamond size={13} />
             <span>{diamonds.toLocaleString()}</span>
           </div>
-          <div className="bg-[#081326]/85 border border-amber-400/50 px-2.5 py-1 flex items-center gap-1.5 text-[10px] lg:text-xs font-pixel text-amber-200">
+          <div className="bg-[#112a52]/90 border-2 border-amber-300/85 px-2.5 py-1 flex items-center gap-1.5 text-[10px] lg:text-xs font-pixel text-amber-200">
             <PixelCoin size={14} />
             <span>{gold.toLocaleString()}</span>
           </div>
@@ -118,14 +119,14 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
       </div>
 
       {notice && (
-        <div className="bg-[#0b2945]/95 border border-cyan-300/70 px-3 py-1.5 text-xs font-bold text-cyan-100 shrink-0">
+        <div className="bg-[#0e3963]/95 border-2 border-cyan-200 px-3 py-1.5 text-xs font-bold text-white shrink-0">
           {notice}
         </div>
       )}
 
       {/* ---------------- SECTION 1: BATTLE SPEED BOOSTS (x2 & x4) ---------------- */}
       <section className="flex flex-col gap-2">
-        <div className="inline-flex self-start items-center gap-2 bg-[#071326]/82 border border-amber-400/35 px-2.5 py-1">
+        <div className="inline-flex self-start items-center gap-2 bg-[#123363]/90 border-2 border-amber-300/80 px-3 py-1 shadow-[0_4px_10px_rgba(8,24,52,0.3)]">
           <Zap className="w-4 h-4 text-amber-300" />
           <h3 className="font-heading font-bold text-base lg:text-lg text-amber-200 tracking-wide">
             Ускорение боя навсегда
@@ -135,116 +136,124 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 lg:gap-3.5">
           {/* Speed x2 */}
           <div
-            className={`store-card p-3 lg:p-4 flex items-center justify-between gap-3 ${
-              speed2xUnlocked
-                ? 'border-emerald-400/80'
-                : 'border-sky-400/70 shadow-[0_0_20px_rgba(56,189,248,0.2)]'
+            className={`store-card store-card-speed-blue relative overflow-hidden p-3 lg:p-4 flex items-center justify-between gap-3 ${
+              speed2xUnlocked ? 'border-emerald-300' : ''
             }`}
           >
             <div className="flex items-center gap-3 min-w-0">
-              <SpeedBoostArt tier="2x" className="w-16 h-16 lg:w-20 lg:h-20 shrink-0" />
+              <SpeedBoostArt tier="2x" className="w-16 h-16 lg:w-[74px] lg:h-[74px]" />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <h4 className="font-heading font-bold text-base lg:text-xl text-white leading-tight">
+                  <h4 className="font-heading font-bold text-base lg:text-xl text-white leading-tight pixel-text-shadow">
                     Скорость боя x2
                   </h4>
-                  <span className="bg-sky-500/90 border border-sky-200 text-white text-[8px] font-pixel px-1.5 py-0.5">
-                    НАВСЕГДА
+                  <span className="bg-sky-400 border border-white text-[#07203d] text-[8px] font-pixel px-1.5 py-0.5">
+                    -50%
                   </span>
                 </div>
-                <p className="text-[10px] lg:text-xs text-sky-100/85 mt-0.5">
-                  Реально ускоряет все атаки, снаряды, анимации и смену волн в 2 раза.
+                <p className="text-[10px] lg:text-xs text-sky-50/90 mt-0.5">
+                  Реально ускоряет атаки, снаряды, анимации и волны в 2 раза навсегда.
                 </p>
               </div>
             </div>
 
             {speed2xUnlocked ? (
-              <div className="shrink-0 flex items-center gap-1.5 bg-emerald-950/80 border border-emerald-400 px-3 py-2 text-xs font-bold text-emerald-300">
+              <div className="shrink-0 flex items-center gap-1.5 bg-emerald-900/90 border-2 border-emerald-300 px-3 py-2 text-xs font-bold text-emerald-200">
                 <Check className="w-4 h-4" />
                 <span>Куплено</span>
               </div>
             ) : (
-              <button
-                type="button"
-                disabled={diamonds < SPEED_UNLOCK_COSTS.speed2x}
-                onClick={(e) => {
-                  if (onBuySpeedUnlock('2x')) {
-                    soundManager.playCoinBurst();
-                    spawnBurst(e, ['#38bdf8', '#7dd3fc', '#fde047']);
-                    setNotice('Скорость боя x2 разблокирована навсегда!');
-                  } else {
-                    setNotice(`Нужно ${SPEED_UNLOCK_COSTS.speed2x.toLocaleString()} кристаллов.`);
-                  }
-                }}
-                className="store-btn-3d store-btn-blue shrink-0 px-3.5 lg:px-5 py-2 lg:py-2.5 text-xs lg:text-sm font-bold flex items-center gap-1.5 tabular-nums cursor-pointer"
-              >
-                <PixelDiamond size={14} />
-                <span>{SPEED_UNLOCK_COSTS.speed2x.toLocaleString()}</span>
-              </button>
+              <div className="shrink-0 flex flex-col items-end gap-0.5 tabular-nums">
+                <span className="store-old-price text-[10px] font-pixel">
+                  {SPEED_ORIGINAL_COSTS.speed2x.toLocaleString()}
+                </span>
+                <button
+                  type="button"
+                  disabled={diamonds < SPEED_UNLOCK_COSTS.speed2x}
+                  onClick={(e) => {
+                    if (onBuySpeedUnlock('2x')) {
+                      soundManager.playCoinBurst();
+                      spawnBurst(e, ['#38bdf8', '#7dd3fc', '#fde047']);
+                      setNotice('Скорость боя x2 разблокирована навсегда!');
+                    } else {
+                      setNotice(`Нужно ${SPEED_UNLOCK_COSTS.speed2x.toLocaleString()} кристаллов.`);
+                    }
+                  }}
+                  className="store-btn-3d store-btn-blue px-3.5 lg:px-5 py-2 text-xs lg:text-sm font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <PixelDiamond size={14} />
+                  <span>{SPEED_UNLOCK_COSTS.speed2x.toLocaleString()}</span>
+                </button>
+              </div>
             )}
           </div>
 
           {/* Speed x4 Hyper */}
           <div
             className={`store-card store-card-featured p-3 lg:p-4 flex items-center justify-between gap-3 relative overflow-hidden ${
-              speed4xUnlocked ? 'border-emerald-400/80' : ''
+              speed4xUnlocked ? 'border-emerald-300' : ''
             }`}
           >
             {!speed4xUnlocked && <div className="store-sheen" />}
             <span className="absolute top-1.5 right-1.5 bg-rose-600 border border-amber-200 text-white text-[8px] font-pixel px-1.5 py-0.5 z-10">
-              ХИТ
+              АКЦИЯ -50%
             </span>
 
             <div className="relative z-10 flex items-center gap-3 min-w-0">
-              <SpeedBoostArt tier="4x" className="w-16 h-16 lg:w-20 lg:h-20 shrink-0" />
+              <SpeedBoostArt tier="4x" className="w-16 h-16 lg:w-[74px] lg:h-[74px]" />
               <div className="min-w-0">
-                <h4 className="font-heading font-bold text-base lg:text-xl text-amber-200 leading-tight">
+                <h4 className="font-heading font-bold text-base lg:text-xl text-amber-200 leading-tight pixel-text-shadow">
                   Гипер-скорость x4
                 </h4>
-                <p className="text-[10px] lg:text-xs text-rose-100/90 mt-0.5">
-                  Максимальный турбо-фарм волн, мгновенные способности и x4 темп боя.
+                <p className="text-[10px] lg:text-xs text-amber-50/90 mt-0.5">
+                  Максимальный турбо-фарм волн, молниеносные ульты и x4 темп боя.
                 </p>
               </div>
             </div>
 
             {speed4xUnlocked ? (
-              <div className="relative z-10 shrink-0 flex items-center gap-1.5 bg-emerald-950/80 border border-emerald-400 px-3 py-2 text-xs font-bold text-emerald-300">
+              <div className="relative z-10 shrink-0 flex items-center gap-1.5 bg-emerald-900/90 border-2 border-emerald-300 px-3 py-2 text-xs font-bold text-emerald-200">
                 <Check className="w-4 h-4" />
                 <span>Куплено</span>
               </div>
             ) : (
-              <button
-                type="button"
-                disabled={diamonds < SPEED_UNLOCK_COSTS.speed4x}
-                onClick={(e) => {
-                  if (onBuySpeedUnlock('4x')) {
-                    soundManager.playCoinBurst();
-                    spawnBurst(e, ['#fbbf24', '#f43f5e', '#fde047', '#ffffff']);
-                    setNotice('Гипер-скорость боя x4 разблокирована навсегда!');
-                  } else {
-                    setNotice(`Нужно ${SPEED_UNLOCK_COSTS.speed4x.toLocaleString()} кристаллов.`);
-                  }
-                }}
-                className="store-btn-3d store-btn-gold relative z-10 shrink-0 px-3.5 lg:px-5 py-2 lg:py-2.5 text-xs lg:text-sm font-bold flex items-center gap-1.5 tabular-nums cursor-pointer"
-              >
-                <PixelDiamond size={14} />
-                <span>{SPEED_UNLOCK_COSTS.speed4x.toLocaleString()}</span>
-              </button>
+              <div className="relative z-10 shrink-0 flex flex-col items-end gap-0.5 mt-4 tabular-nums">
+                <span className="store-old-price text-[10px] font-pixel bg-[#320a14]/75 px-1">
+                  {SPEED_ORIGINAL_COSTS.speed4x.toLocaleString()}
+                </span>
+                <button
+                  type="button"
+                  disabled={diamonds < SPEED_UNLOCK_COSTS.speed4x}
+                  onClick={(e) => {
+                    if (onBuySpeedUnlock('4x')) {
+                      soundManager.playCoinBurst();
+                      spawnBurst(e, ['#fbbf24', '#f43f5e', '#fde047', '#ffffff']);
+                      setNotice('Гипер-скорость боя x4 разблокирована навсегда!');
+                    } else {
+                      setNotice(`Нужно ${SPEED_UNLOCK_COSTS.speed4x.toLocaleString()} кристаллов.`);
+                    }
+                  }}
+                  className="store-btn-3d store-btn-gold px-3.5 lg:px-5 py-2 text-xs lg:text-sm font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <PixelDiamond size={14} />
+                  <span>{SPEED_UNLOCK_COSTS.speed4x.toLocaleString()}</span>
+                </button>
+              </div>
             )}
           </div>
         </div>
       </section>
 
-      {/* ---------------- SECTION 2: 3D CRYSTAL PACKS ---------------- */}
+      {/* ---------------- SECTION 2: 64x64 PIXEL CRYSTAL PACKS ---------------- */}
       <section className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-2 bg-[#071326]/82 border border-cyan-400/35 px-2.5 py-1">
+          <div className="inline-flex items-center gap-2 bg-[#123363]/90 border-2 border-cyan-300/80 px-3 py-1 shadow-[0_4px_10px_rgba(8,24,52,0.3)]">
             <PixelDiamond size={16} />
             <h3 className="font-heading font-bold text-base lg:text-lg text-cyan-200 tracking-wide">
               Наборы кристаллов
             </h3>
           </div>
-          <span className="text-[10px] font-bold text-sky-100 bg-[#071326]/80 border border-white/15 px-2 py-0.5">
+          <span className="text-[10px] font-bold text-white bg-[#123363]/90 border border-sky-300/70 px-2.5 py-0.5">
             Бесплатная горсть каждые {Math.round(FREE_GEM_COOLDOWN_MS / 60000)} мин
           </span>
         </div>
@@ -259,9 +268,7 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
               <div
                 key={pack.id}
                 className={`store-card relative overflow-hidden p-2.5 lg:p-3.5 flex flex-col items-center justify-between gap-2 text-center ${
-                  pack.featured
-                    ? 'store-card-featured'
-                    : 'border-cyan-400/55 shadow-[0_0_16px_rgba(56,189,248,0.16)]'
+                  pack.featured ? 'store-card-featured' : 'store-card-gem'
                 }`}
               >
                 {pack.featured && <div className="store-sheen" />}
@@ -270,10 +277,10 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
                   <span
                     className={`absolute top-1.5 right-1.5 z-10 text-[8px] font-pixel px-1.5 py-0.5 border ${
                       pack.featured
-                        ? 'bg-amber-400 text-[#0b1320] border-white'
+                        ? 'bg-amber-300 text-[#231002] border-white'
                         : isFree
-                        ? 'bg-emerald-500 text-white border-emerald-200'
-                        : 'bg-rose-600 text-white border-rose-200'
+                        ? 'bg-emerald-500 text-white border-emerald-100'
+                        : 'bg-rose-600 text-white border-rose-100'
                     }`}
                   >
                     {pack.badge}
@@ -283,7 +290,7 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
                 <GemPackArt variant={pack.visual} className="w-full h-20 lg:h-24 relative z-10" />
 
                 <div className="relative z-10">
-                  <div className="font-heading font-bold text-sm lg:text-base text-white leading-tight">
+                  <div className="font-heading font-bold text-sm lg:text-base text-white leading-tight pixel-text-shadow">
                     {pack.label}
                   </div>
                   <div className="font-pixel text-[11px] lg:text-sm text-cyan-200 mt-0.5 tabular-nums flex items-center justify-center gap-1">
@@ -292,54 +299,62 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  disabled={!canBuy}
-                  onClick={(e) => {
-                    if (onClaimGemPack(pack.id)) {
-                      soundManager.playCoinBurst();
-                      spawnBurst(e, ['#38bdf8', '#7dd3fc', '#e0f2fe', '#a855f7']);
-                      setNotice(`Получено: +${pack.gemsAmount.toLocaleString()} кристаллов!`);
-                    } else if (onCooldown) {
-                      setNotice(`Бесплатный набор откроется через ${formatCooldown(freeCooldownMs)}.`);
-                    } else {
-                      setNotice(`Недостаточно рубинов (нужно ${pack.rubyCost}).`);
-                    }
-                  }}
-                  className={`store-btn-3d relative z-10 w-full py-1.5 lg:py-2 text-xs font-bold flex items-center justify-center gap-1.5 tabular-nums cursor-pointer ${
-                    pack.featured
-                      ? 'store-btn-gold'
-                      : isFree
-                      ? 'store-btn-emerald'
-                      : 'store-btn-blue'
-                  }`}
-                >
-                  {onCooldown ? (
-                    <>
-                      <Clock className="w-3.5 h-3.5" />
-                      <span>{formatCooldown(freeCooldownMs)}</span>
-                    </>
-                  ) : isFree ? (
-                    <span>Забрать</span>
-                  ) : (
-                    <>
-                      <PixelRuby size={13} />
-                      <span>{pack.rubyCost}</span>
-                    </>
+                <div className="relative z-10 w-full flex flex-col items-center gap-0.5">
+                  {pack.originalRubyCost && (
+                    <span className="store-old-price text-[9px] font-pixel bg-[#320a14]/75 px-1.5 py-[1px] inline-flex items-center gap-1">
+                      <PixelRuby size={9} />
+                      <span>{pack.originalRubyCost}</span>
+                    </span>
                   )}
-                </button>
+                  <button
+                    type="button"
+                    disabled={!canBuy}
+                    onClick={(e) => {
+                      if (onClaimGemPack(pack.id)) {
+                        soundManager.playCoinBurst();
+                        spawnBurst(e, ['#38bdf8', '#7dd3fc', '#e0f2fe', '#a855f7']);
+                        setNotice(`Получено: +${pack.gemsAmount.toLocaleString()} кристаллов!`);
+                      } else if (onCooldown) {
+                        setNotice(`Бесплатный набор откроется через ${formatCooldown(freeCooldownMs)}.`);
+                      } else {
+                        setNotice(`Недостаточно рубинов (нужно ${pack.rubyCost}).`);
+                      }
+                    }}
+                    className={`store-btn-3d w-full py-1.5 lg:py-2 text-xs font-bold flex items-center justify-center gap-1.5 tabular-nums cursor-pointer ${
+                      pack.featured
+                        ? 'store-btn-gold'
+                        : isFree
+                        ? 'store-btn-emerald'
+                        : 'store-btn-blue'
+                    }`}
+                  >
+                    {onCooldown ? (
+                      <>
+                        <Clock className="w-3.5 h-3.5" />
+                        <span>{formatCooldown(freeCooldownMs)}</span>
+                      </>
+                    ) : isFree ? (
+                      <span>Забрать</span>
+                    ) : (
+                      <>
+                        <PixelRuby size={13} />
+                        <span>{pack.rubyCost}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             );
           })}
         </div>
       </section>
 
-      {/* ---------------- SECTION 3: 3D GOLD COIN PACKS (MOVED FROM SUMMON) ---------------- */}
+      {/* ---------------- SECTION 3: 64x64 PIXEL GOLD COIN PACKS ---------------- */}
       <section className="flex flex-col gap-2 pb-2">
-        <div className="inline-flex self-start items-center gap-2 bg-[#071326]/82 border border-amber-400/35 px-2.5 py-1">
+        <div className="inline-flex self-start items-center gap-2 bg-[#4f2f0d]/92 border-2 border-amber-300/85 px-3 py-1 shadow-[0_4px_10px_rgba(24,14,2,0.3)]">
           <PixelCoin size={16} />
           <h3 className="font-heading font-bold text-base lg:text-lg text-amber-200 tracking-wide">
-            Золото (увеличенные наборы)
+            Золото (акции до -50%)
           </h3>
         </div>
 
@@ -350,9 +365,7 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
               <div
                 key={pack.id}
                 className={`store-card relative overflow-hidden p-2.5 lg:p-3 flex flex-col items-center justify-between gap-2 text-center ${
-                  pack.featured
-                    ? 'store-card-featured'
-                    : 'border-amber-400/50 shadow-[0_0_16px_rgba(250,204,21,0.12)]'
+                  pack.featured ? 'store-card-featured' : 'store-card-gold'
                 }`}
               >
                 {pack.featured && <div className="store-sheen" />}
@@ -361,10 +374,10 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
                   <span
                     className={`absolute top-1.5 right-1.5 z-10 text-[7px] lg:text-[8px] font-pixel px-1.5 py-0.5 border ${
                       pack.featured
-                        ? 'bg-amber-400 text-[#0b1320] border-white'
-                        : pack.bonusTag === 'ХИТ'
-                        ? 'bg-rose-600 text-white border-rose-200'
-                        : 'bg-emerald-500 text-white border-emerald-200'
+                        ? 'bg-amber-300 text-[#231002] border-white'
+                        : pack.bonusTag.includes('ХИТ')
+                        ? 'bg-rose-600 text-white border-rose-100'
+                        : 'bg-emerald-500 text-white border-emerald-100'
                     }`}
                   >
                     {pack.bonusTag}
@@ -374,33 +387,40 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
                 <GoldPackArt variant={pack.visual} className="w-full h-20 lg:h-24 relative z-10" />
 
                 <div className="relative z-10">
-                  <div className="font-heading font-bold text-xs lg:text-sm text-white leading-tight">
+                  <div className="font-heading font-bold text-xs lg:text-sm text-white leading-tight pixel-text-shadow">
                     {pack.label}
                   </div>
-                  <div className="font-pixel text-[10px] lg:text-xs text-amber-300 mt-0.5 tabular-nums">
+                  <div className="font-pixel text-[10px] lg:text-xs text-amber-200 mt-0.5 tabular-nums">
                     +{pack.goldAmount.toLocaleString()}
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  disabled={!affordable}
-                  onClick={(e) => {
-                    if (onBuyGoldPack(pack.id)) {
-                      soundManager.playCoinBurst();
-                      spawnBurst(e, ['#fde047', '#f59e0b', '#fef9c3', '#38bdf8']);
-                      setNotice(`Куплено «${pack.label}»: +${pack.goldAmount.toLocaleString()} золота!`);
-                    } else {
-                      setNotice('Недостаточно кристаллов для покупки этого набора.');
-                    }
-                  }}
-                  className={`store-btn-3d relative z-10 w-full py-1.5 lg:py-2 text-xs font-bold flex items-center justify-center gap-1 tabular-nums cursor-pointer ${
-                    pack.featured ? 'store-btn-gold' : 'store-btn-emerald'
-                  }`}
-                >
-                  <PixelDiamond size={12} />
-                  <span>{pack.diamondsCost.toLocaleString()}</span>
-                </button>
+                <div className="relative z-10 w-full flex flex-col items-center gap-0.5">
+                  {pack.originalDiamondsCost && (
+                    <span className="store-old-price text-[9px] font-pixel bg-[#320a14]/75 px-1.5 py-[1px] tabular-nums">
+                      {pack.originalDiamondsCost.toLocaleString()}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    disabled={!affordable}
+                    onClick={(e) => {
+                      if (onBuyGoldPack(pack.id)) {
+                        soundManager.playCoinBurst();
+                        spawnBurst(e, ['#fde047', '#f59e0b', '#fef9c3', '#38bdf8']);
+                        setNotice(`Куплено «${pack.label}»: +${pack.goldAmount.toLocaleString()} золота!`);
+                      } else {
+                        setNotice('Недостаточно кристаллов для покупки этого набора.');
+                      }
+                    }}
+                    className={`store-btn-3d w-full py-1.5 lg:py-2 text-xs font-bold flex items-center justify-center gap-1 tabular-nums cursor-pointer ${
+                      pack.featured ? 'store-btn-gold' : 'store-btn-emerald'
+                    }`}
+                  >
+                    <PixelDiamond size={12} />
+                    <span>{pack.diamondsCost.toLocaleString()}</span>
+                  </button>
+                </div>
               </div>
             );
           })}

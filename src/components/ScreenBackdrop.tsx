@@ -1,11 +1,20 @@
 import React from 'react';
 import {
+  BG_BRIGHT_STORE,
   BG_CRYSTAL_CITADEL,
   BG_GOLDEN_GUILDHALL,
+  BG_LEADERBOARD_HALL,
   BG_WINTER_FESTIVAL,
 } from '../assets/sprites';
 
-export type ScreenTheme = 'citadel' | 'sanctuary' | 'guild' | 'armory' | 'winter';
+export type ScreenTheme =
+  | 'citadel'
+  | 'sanctuary'
+  | 'guild'
+  | 'armory'
+  | 'winter'
+  | 'store'
+  | 'leaderboard';
 
 interface ScreenBackdropProps {
   theme: ScreenTheme;
@@ -56,6 +65,20 @@ const THEME_CONFIG: Record<
     overlayGradient:
       'linear-gradient(180deg, rgba(18, 44, 78, 0.3) 0%, rgba(15, 38, 68, 0.42) 55%, rgba(13, 32, 58, 0.54) 100%)',
     topAccent: 'radial-gradient(ellipse at 50% 0%, rgba(186, 230, 253, 0.24), transparent 62%)',
+  },
+  store: {
+    image: BG_BRIGHT_STORE,
+    imgFilter: 'brightness(1.14) saturate(1.16)',
+    overlayGradient:
+      'linear-gradient(180deg, rgba(20, 56, 98, 0.14) 0%, rgba(24, 60, 108, 0.2) 55%, rgba(18, 46, 86, 0.28) 100%)',
+    topAccent: 'radial-gradient(ellipse at 50% 0%, rgba(254, 249, 195, 0.32), transparent 62%)',
+  },
+  leaderboard: {
+    image: BG_LEADERBOARD_HALL,
+    imgFilter: 'brightness(1.14) saturate(1.18)',
+    overlayGradient:
+      'linear-gradient(180deg, rgba(18, 52, 98, 0.14) 0%, rgba(18, 50, 92, 0.2) 55%, rgba(14, 42, 78, 0.28) 100%)',
+    topAccent: 'radial-gradient(ellipse at 50% 0%, rgba(253, 224, 71, 0.28), transparent 64%)',
   },
 };
 

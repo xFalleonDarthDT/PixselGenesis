@@ -964,58 +964,84 @@
 }
 
 /* =====================================================================
-   UNIFIED GEM / SPEED / GOLD STORE
+   UNIFIED GEM / SPEED / GOLD STORE (V5.0 BRIGHT & VIVID)
    ===================================================================== */
 .store-glass {
-  background: linear-gradient(155deg, rgba(14, 30, 58, 0.86) 0%, rgba(9, 20, 42, 0.9) 100%);
+  background: linear-gradient(155deg, rgba(16, 48, 92, 0.88) 0%, rgba(12, 34, 68, 0.9) 100%);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 2px solid rgba(56, 189, 248, 0.42);
+  border: 2px solid rgba(125, 211, 252, 0.72);
   box-shadow:
-    inset 0 1px 0 rgba(224, 242, 254, 0.22),
-    0 8px 26px rgba(4, 10, 24, 0.5);
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 24px rgba(10, 32, 68, 0.32);
 }
 
 .store-card {
-  background: linear-gradient(165deg, rgba(16, 36, 70, 0.86) 0%, rgba(9, 19, 40, 0.92) 100%);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: linear-gradient(165deg, rgba(24, 68, 126, 0.92) 0%, rgba(15, 44, 88, 0.94) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-width: 2px;
   border-style: solid;
-  border-color: rgba(56, 189, 248, 0.45);
+  border-color: rgba(125, 211, 252, 0.75);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 8px 20px rgba(4, 9, 22, 0.45);
+    inset 0 2px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -3px 0 rgba(6, 18, 42, 0.45),
+    0 8px 18px rgba(8, 28, 62, 0.36);
   transition: transform 140ms ease, box-shadow 160ms ease, border-color 160ms ease;
 }
 
 .store-card:hover {
   transform: translateY(-2px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 12px 26px rgba(4, 9, 22, 0.6),
-    0 0 22px rgba(56, 189, 248, 0.24);
+    inset 0 2px 0 rgba(255, 255, 255, 0.36),
+    0 12px 24px rgba(8, 28, 62, 0.48),
+    0 0 24px rgba(56, 189, 248, 0.42);
 }
 
 @keyframes storeFeaturedPulse {
   0%, 100% {
     box-shadow:
-      inset 0 1px 0 rgba(254, 249, 195, 0.35),
-      0 0 20px rgba(250, 204, 21, 0.32),
-      0 10px 24px rgba(5, 10, 24, 0.55);
+      inset 0 2px 0 rgba(254, 249, 195, 0.65),
+      inset 0 -3px 0 rgba(120, 53, 15, 0.55),
+      0 0 22px rgba(250, 204, 21, 0.5),
+      0 10px 24px rgba(32, 16, 4, 0.42);
   }
   50% {
     box-shadow:
-      inset 0 1px 0 rgba(254, 249, 195, 0.5),
-      0 0 32px rgba(250, 204, 21, 0.58),
-      0 12px 28px rgba(5, 10, 24, 0.65);
+      inset 0 2px 0 rgba(255, 255, 255, 0.8),
+      inset 0 -3px 0 rgba(120, 53, 15, 0.55),
+      0 0 36px rgba(250, 204, 21, 0.78),
+      0 12px 28px rgba(32, 16, 4, 0.5);
   }
 }
 
 .store-card-featured {
-  background: linear-gradient(155deg, rgba(64, 42, 16, 0.9) 0%, rgba(28, 22, 46, 0.94) 55%, rgba(15, 24, 48, 0.95) 100%);
-  border-color: #facc15;
-  animation: storeFeaturedPulse 2.8s ease-in-out infinite;
+  background: linear-gradient(150deg, rgba(168, 92, 16, 0.94) 0%, rgba(122, 46, 36, 0.95) 52%, rgba(72, 24, 62, 0.95) 100%);
+  border-width: 3px;
+  border-color: #fde047;
+  animation: storeFeaturedPulse 2.6s ease-in-out infinite;
+}
+
+.store-card-gem {
+  background: linear-gradient(160deg, rgba(18, 86, 146, 0.92) 0%, rgba(28, 56, 126, 0.94) 55%, rgba(44, 34, 98, 0.94) 100%);
+  border-color: #7dd3fc;
+}
+
+.store-card-gold {
+  background: linear-gradient(160deg, rgba(124, 78, 18, 0.92) 0%, rgba(78, 48, 16, 0.94) 58%, rgba(44, 26, 12, 0.95) 100%);
+  border-color: #fbbf24;
+}
+
+.store-card-speed-blue {
+  background: linear-gradient(145deg, rgba(14, 92, 152, 0.92) 0%, rgba(14, 52, 108, 0.94) 100%);
+  border-color: #7dd3fc;
+}
+
+.store-old-price {
+  color: #ff6b6b;
+  text-decoration: line-through;
+  text-decoration-color: #ef4444;
+  text-decoration-thickness: 2px;
 }
 
 @keyframes storeSheenSweep {
@@ -1042,12 +1068,12 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(254, 249, 195, 0.24) 45%,
-    rgba(255, 255, 255, 0.44) 50%,
-    rgba(254, 249, 195, 0.22) 55%,
+    rgba(254, 249, 195, 0.28) 45%,
+    rgba(255, 255, 255, 0.5) 50%,
+    rgba(254, 249, 195, 0.26) 55%,
     transparent 100%
   );
-  animation: storeSheenSweep 3.4s ease-in-out infinite;
+  animation: storeSheenSweep 3.2s ease-in-out infinite;
 }
 
 .store-btn-3d {

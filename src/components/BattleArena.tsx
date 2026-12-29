@@ -58,12 +58,12 @@ interface BattleArenaProps {
   onTreeClick: () => void;
 }
 
-/* Zoomed-in cinematic framing on PC, roomy balanced framing on landscape phones */
+/* Tight zoomed-in cinematic framing on PC, roomy balanced framing on landscape phones */
 const HERO_POSITIONS = [
-  { left: 29, bottom: 13 }, // top-front warrior
-  { left: 17, bottom: 15 }, // back mage/support
-  { left: 24, bottom: 4 },  // front tank
-  { left: 11, bottom: 5 },  // back sniper
+  { left: 32, bottom: 13 }, // top-front warrior
+  { left: 19, bottom: 15 }, // back mage/support
+  { left: 26, bottom: 3 },  // front tank
+  { left: 13, bottom: 4 },  // back sniper
 ];
 
 const HERO_POSITIONS_MOBILE = [
@@ -74,9 +74,9 @@ const HERO_POSITIONS_MOBILE = [
 ];
 
 const ENEMY_POSITIONS = [
-  { right: 24, bottom: 14 }, // frost golem back-center
-  { right: 13, bottom: 4 },  // samurai right-front
-  { right: 34, bottom: 4 },  // oni left-front
+  { right: 27, bottom: 13 }, // frost golem back-center
+  { right: 15, bottom: 3 },  // samurai right-front
+  { right: 36, bottom: 4 },  // oni left-front
 ];
 
 const ENEMY_POSITIONS_MOBILE = [
@@ -86,8 +86,8 @@ const ENEMY_POSITIONS_MOBILE = [
 ];
 
 const BOSS_POSITIONS = [
-  { right: 22, bottom: 5 },  // towering blizzard lord
-  { right: 36, bottom: 13 }, // frost golem guard
+  { right: 21, bottom: 3 },  // towering blizzard lord
+  { right: 37, bottom: 13 }, // frost golem guard
 ];
 
 const BOSS_POSITIONS_MOBILE = [
@@ -608,7 +608,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
         <img
           src={bgSrc}
           alt={arenaTheme === 'winter' ? 'Площадь зимнего фестиваля' : 'Ночной храм'}
-          className="absolute inset-0 w-full h-full object-cover object-center pixelated select-none pointer-events-none"
+          className="absolute inset-0 w-full h-full object-cover object-center lg:scale-[1.22] lg:origin-[50%_76%] pixelated select-none pointer-events-none"
         />
         <div
           className="absolute inset-0 pointer-events-none"
@@ -789,20 +789,20 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                     : undefined,
                 }}
               >
-                <HeroSprite spriteKey={hero.spriteKey} name={hero.name} size={isMobile ? 68 : 158} />
+                <HeroSprite spriteKey={hero.spriteKey} name={hero.name} size={isMobile ? 68 : 206} />
               </div>
 
               {/* Ground contact shadow + rarity aura ring */}
               {showAura && (
                 <div
-                  className="w-12 lg:w-24 h-3 lg:h-5 -mt-2 lg:-mt-4 rounded-full pointer-events-none animate-pulse-aura"
+                  className="w-12 lg:w-28 h-3 lg:h-6 -mt-2 lg:-mt-5 rounded-full pointer-events-none animate-pulse-aura"
                   style={{
                     border: `2px solid ${rm.color}`,
-                    boxShadow: `0 0 16px ${rm.color}`,
+                    boxShadow: `0 0 18px ${rm.color}`,
                   }}
                 />
               )}
-              <div className="w-10 lg:w-22 h-2 lg:h-3.5 -mt-2 lg:-mt-3 rounded-full bg-[#040a14]/70 pointer-events-none" />
+              <div className="w-10 lg:w-28 h-2 lg:h-4 -mt-2 lg:-mt-3.5 rounded-full bg-[#040a14]/70 pointer-events-none" />
             </div>
           );
         })}
@@ -819,8 +819,8 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
               ? 100
               : 68
             : enemy.isBoss
-            ? 228
-            : 162;
+            ? 282
+            : 210;
 
           return (
             <div
@@ -846,7 +846,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
               </div>
               <div
                 className={`${
-                  enemy.isBoss ? 'w-16 lg:w-36 h-2 lg:h-3.5' : 'w-11 lg:w-20 h-2 lg:h-3'
+                  enemy.isBoss ? 'w-16 lg:w-44 h-2 lg:h-4' : 'w-11 lg:w-24 h-2 lg:h-3.5'
                 } bg-[#07101d] border border-[#07101d] p-[1px] mb-0.5 lg:mb-1`}
               >
                 <div

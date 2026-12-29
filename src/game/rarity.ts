@@ -183,6 +183,7 @@ export const ACCESSORY_CHEST_RATES: DropTable = {
 export interface GoldPack {
   id: string;
   diamondsCost: number;
+  originalDiamondsCost?: number;
   goldAmount: number;
   label: string;
   visual: 'stack' | 'bag' | 'chest' | 'vault' | 'hoard';
@@ -195,6 +196,7 @@ export interface GemPack {
   label: string;
   gemsAmount: number;
   rubyCost: number;
+  originalRubyCost?: number;
   visual: 'handful' | 'pouch' | 'chest' | 'mountain';
   badge?: string;
   featured?: boolean;
@@ -205,13 +207,19 @@ export const SPEED_UNLOCK_COSTS = {
   speed4x: 4500,
 } as const;
 
+export const SPEED_ORIGINAL_COSTS = {
+  speed2x: 2400,
+  speed4x: 9000,
+} as const;
+
 export const FREE_GEM_COOLDOWN_MS = 30 * 60 * 1000;
 
+/** Rebalanced crystal packs (rubies come easily via snowflakes from the tree!) */
 export const GEM_PACKS: GemPack[] = [
   {
     id: 'gem_handful',
     label: 'Горсть кристаллов',
-    gemsAmount: 180,
+    gemsAmount: 45,
     rubyCost: 0,
     visual: 'handful',
     badge: 'БЕСПЛАТНО',
@@ -219,36 +227,71 @@ export const GEM_PACKS: GemPack[] = [
   {
     id: 'gem_pouch',
     label: 'Мешок кристаллов',
-    gemsAmount: 650,
-    rubyCost: 2,
+    gemsAmount: 120,
+    rubyCost: 3,
     visual: 'pouch',
   },
   {
     id: 'gem_chest',
     label: 'Сундук кристаллов',
-    gemsAmount: 1900,
-    rubyCost: 5,
+    gemsAmount: 420,
+    rubyCost: 8,
+    originalRubyCost: 12,
     visual: 'chest',
-    badge: 'ХИТ',
+    badge: 'ХИТ -33%',
   },
   {
     id: 'gem_mountain',
     label: 'Гора кристаллов',
-    gemsAmount: 5400,
-    rubyCost: 12,
+    gemsAmount: 1200,
+    rubyCost: 18,
+    originalRubyCost: 30,
     visual: 'mountain',
-    badge: 'ВЫГОДА +50%',
+    badge: 'АКЦИЯ -40%',
     featured: true,
   },
 ];
 
-/** Generous tiered gold packs from coin stack to overflowing treasure chest */
+/** Tiered gold packs with bold red struck-through old prices on promo bundles */
 export const GOLD_PACKS: GoldPack[] = [
   { id: 'gp_100', diamondsCost: 100, goldAmount: 12000, label: 'Стопка монет', visual: 'stack' },
-  { id: 'gp_500', diamondsCost: 500, goldAmount: 68000, label: 'Кошель путника', visual: 'bag', bonusTag: '+13%' },
-  { id: 'gp_1500', diamondsCost: 1500, goldAmount: 230000, label: 'Мешок золота', visual: 'chest', bonusTag: 'ХИТ' },
-  { id: 'gp_4000', diamondsCost: 4000, goldAmount: 720000, label: 'Ящик казначея', visual: 'vault', bonusTag: 'ВЫГОДА +50%' },
-  { id: 'gp_10000', diamondsCost: 10000, goldAmount: 2100000, label: 'Гора золота', visual: 'hoard', bonusTag: 'ВЫГОДА +75%', featured: true },
+  {
+    id: 'gp_500',
+    diamondsCost: 500,
+    originalDiamondsCost: 650,
+    goldAmount: 68000,
+    label: 'Кошель путника',
+    visual: 'bag',
+    bonusTag: '+13%',
+  },
+  {
+    id: 'gp_1500',
+    diamondsCost: 1500,
+    originalDiamondsCost: 2000,
+    goldAmount: 230000,
+    label: 'Мешок золота',
+    visual: 'chest',
+    bonusTag: 'ХИТ -25%',
+  },
+  {
+    id: 'gp_4000',
+    diamondsCost: 4000,
+    originalDiamondsCost: 6000,
+    goldAmount: 720000,
+    label: 'Ящик казначея',
+    visual: 'vault',
+    bonusTag: 'ВЫГОДА -33%',
+  },
+  {
+    id: 'gp_10000',
+    diamondsCost: 10000,
+    originalDiamondsCost: 20000,
+    goldAmount: 2100000,
+    label: 'Гора золота',
+    visual: 'hoard',
+    bonusTag: 'АКЦИЯ -50%',
+    featured: true,
+  },
 ];
 
 export function compareRarity(a: Rarity, b: Rarity): number {

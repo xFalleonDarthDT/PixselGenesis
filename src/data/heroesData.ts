@@ -991,14 +991,15 @@ export interface DailyGift {
   diamonds: number;
   gold: number;
   rubies: number;
+  ice: number;
 }
 
 export const WINTER_CALENDAR: DailyGift[] = [
-  { day: 1, diamonds: 30, gold: 1000, rubies: 0 },
-  { day: 2, diamonds: 40, gold: 1500, rubies: 0 },
-  { day: 3, diamonds: 50, gold: 2200, rubies: 0 },
-  { day: 4, diamonds: 60, gold: 2500, rubies: 1 },
-  { day: 5, diamonds: 75, gold: 3500, rubies: 0 },
-  { day: 6, diamonds: 90, gold: 4000, rubies: 1 },
-  { day: 7, diamonds: 150, gold: 6000, rubies: 3 },
+  { day: 1, diamonds: 350, gold: 15000, rubies: 1, ice: 15 },
+  { day: 2, diamonds: 450, gold: 25000, rubies: 1, ice: 20 },
+  { day: 3, diamonds: 600, gold: 40000, rubies: 2, ice: 30 },
+  { day: 4, diamonds: 800, gold: 65000, rubies: 3, ice: 45 },
+  { day: 5, diamonds: 1000, gold: 95000, rubies: 4, ice: 60 },
+  { day: 6, diamonds: 1400, gold: 150000, rubies: 6, ice: 85 },
+  { day: 7, diamonds: 2500, gold: 350000, rubies: 10, ice: 135 },
 ];

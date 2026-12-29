@@ -431,11 +431,16 @@ export const EventModal: React.FC<EventModalProps> = ({
                   />
                   <div className="flex flex-col gap-0.5 text-[9px] lg:text-[10px] font-bold tabular-nums">
                     <span className="flex items-center justify-center gap-1 text-cyan-200">
-                      <PixelDiamond size={11} /> +{gift.diamonds}
+                      <PixelDiamond size={11} /> +{gift.diamonds.toLocaleString()}
                     </span>
                     <span className="flex items-center justify-center gap-1 text-amber-200">
                       <PixelCoin size={11} /> +{gift.gold.toLocaleString()}
                     </span>
+                    {gift.ice > 0 && (
+                      <span className="flex items-center justify-center gap-1 text-sky-200">
+                        <PixelIceCrystal size={11} /> +{gift.ice}
+                      </span>
+                    )}
                     {gift.rubies > 0 && (
                       <span className="flex items-center justify-center gap-1 text-rose-200">
                         <PixelRuby size={11} /> +{gift.rubies}

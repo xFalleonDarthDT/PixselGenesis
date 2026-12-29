@@ -26,6 +26,28 @@ export const BG_XMAS_EVENT_BANNER = new URL(
   './images/xmas_banner_bg_1798539105876.jpg',
   import.meta.url
 ).href;
+export const BG_BRIGHT_STORE = new URL(
+  './images/store_bright_bg_1798576856206.jpg',
+  import.meta.url
+).href;
+export const BG_LEADERBOARD_HALL = new URL(
+  './images/leaderboard_bright_bg_1798576855380.jpg',
+  import.meta.url
+).href;
+
+export const STORE_ICON_MAP = {
+  gem_handful: new URL('./sprites/store_gem_handful.png', import.meta.url).href,
+  gem_pouch: new URL('./sprites/store_gem_pouch.png', import.meta.url).href,
+  gem_chest: new URL('./sprites/store_gem_chest.png', import.meta.url).href,
+  gem_mountain: new URL('./sprites/store_gem_mountain.png', import.meta.url).href,
+  gold_stack: new URL('./sprites/store_gold_stack.png', import.meta.url).href,
+  gold_bag: new URL('./sprites/store_gold_bag.png', import.meta.url).href,
+  gold_chest: new URL('./sprites/store_gold_chest.png', import.meta.url).href,
+  gold_vault: new URL('./sprites/store_gold_vault.png', import.meta.url).href,
+  gold_hoard: new URL('./sprites/store_gold_hoard.png', import.meta.url).href,
+  speed_2x: new URL('./sprites/store_speed_2x.png', import.meta.url).href,
+  speed_4x: new URL('./sprites/store_speed_4x.png', import.meta.url).href,
+};
 
 export const HERO_SPRITE_MAP = {
   captain: new URL('./sprites/hero_flame_captain.png', import.meta.url).href,

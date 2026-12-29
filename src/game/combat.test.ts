@@ -44,6 +44,13 @@ import {
   INITIAL_QUESTS,
   WINTER_CALENDAR,
 } from '../data/heroesData';
+import {
+  LEADERBOARD_CYCLE_MS,
+  LEADERBOARD_MAX_RANK,
+  getLeaderboardCycleId,
+  getNextLeaderboardResetAt,
+  sortLeaderboardEntries,
+} from '../services/leaderboard';
 import { Hero, Item } from '../types';
 
 const sampleHero: Hero = INITIAL_HEROES[0];
@@ -197,11 +204,17 @@ test('V1.0 start state, rarity stat jumps, gold packs, and winter calendar', () 
   assert.equal(GOLD_PACKS[0].diamondsCost, 100);
   assert.equal(GOLD_PACKS[0].goldAmount, 12000);
   assert.equal(GOLD_PACKS[GOLD_PACKS.length - 1].diamondsCost, 10000);
+  assert.equal(GOLD_PACKS[GOLD_PACKS.length - 1].originalDiamondsCost, 20000);
   assert.equal(GOLD_PACKS[GOLD_PACKS.length - 1].goldAmount, 2100000);
   assert.equal(GEM_PACKS.length, 4);
   assert.equal(GEM_PACKS[0].rubyCost, 0);
+  assert.equal(GEM_PACKS[1].rubyCost, 3);
+  assert.equal(GEM_PACKS[1].gemsAmount, 120);
   assert.ok(SPEED_UNLOCK_COSTS.speed2x > 0 && SPEED_UNLOCK_COSTS.speed4x > SPEED_UNLOCK_COSTS.speed2x);
   assert.equal(WINTER_CALENDAR.length, 7);
+  assert.ok(WINTER_CALENDAR.every((d) => d.ice > 0 && d.diamonds >= 350 && d.gold >= 15000));
+  assert.equal(WINTER_CALENDAR[6].ice, 135);
+  assert.equal(WINTER_CALENDAR[6].rubies, 10);
 });
 
 test('V1.2 unique models, Divine Dragon pet bonuses, and elite Mythic heroes', () => {
@@ -353,5 +366,20 @@ test('V1.5 x100 summon costs, cheaper ruby summon, and full saveSystem round-tri
   assert.equal(restoredArchon.level, 12);
   assert.equal(restoredArchon.shards, 45);
   assert.ok(restoredArchon.atk > INITIAL_HEROES.find((h) => h.id === 'hero_archon')!.atk);
+});
+
+test('V5.0 leaderboard 2-hour cycle helpers and TOP-300 tie-breaking', () => {
+  assert.equal(LEADERBOARD_MAX_RANK, 300);
+  assert.equal(LEADERBOARD_CYCLE_MS, 2 * 60 * 60 * 1000);
+  const sampleTs = LEADERBOARD_CYCLE_MS * 10 + 1500;
+  assert.equal(getLeaderboardCycleId(sampleTs), 10);
+  assert.equal(getNextLeaderboardResetAt(sampleTs), LEADERBOARD_CYCLE_MS * 11);
+
+  const sorted = sortLeaderboardEntries([
+    { uid: 'a', displayName: 'A', bestWave: 12, playerLevel: 5, power: 5000, avatarHeroKey: 'captain' },
+    { uid: 'b', displayName: 'B', bestWave: 15, playerLevel: 6, power: 4000, avatarHeroKey: 'captain' },
+    { uid: 'c', displayName: 'C', bestWave: 12, playerLevel: 5, power: 9000, avatarHeroKey: 'captain' },
+  ]);
+  assert.deepEqual(sorted.map((e) => e.uid), ['b', 'c', 'a']);
 });
 

@@ -25,6 +25,7 @@ interface SettingsModalProps {
   onRefreshAuthUser: () => Promise<boolean>;
   onSyncCloudNow: () => Promise<void>;
   onLoadCloudNow: () => Promise<void>;
+  onSignOut: () => void;
   onClose: () => void;
 }
 
@@ -71,6 +72,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onRefreshAuthUser,
   onSyncCloudNow,
   onLoadCloudNow,
+  onSignOut,
   onClose,
 }) => {
   const [isFullscreen, setIsFullscreen] = useState(Boolean(document.fullscreenElement));
@@ -322,7 +324,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   ? `Аккаунт: ${user.displayName ?? user.email ?? 'Подключён'}${
                       !emailVerified ? ' (почта не подтверждена)' : ''
                     }`
-                  : 'Войдите через Google (или почту во вкладке «Ранги») для облака'}
+                  : 'Войдите через Google (или почту во вкладке «Таблица лидеров») для облака'}
               </span>
             </div>
             {user ? (
@@ -343,6 +345,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Загрузить из облака</span>
+                  </button>
+                  <button
+                    onClick={onSignOut}
+                    className="frost-btn bg-[#475569] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+                  >
+                    Выйти
                   </button>
                 </div>
               ) : (
