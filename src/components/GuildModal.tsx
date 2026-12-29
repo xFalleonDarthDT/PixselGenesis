@@ -8,8 +8,8 @@ interface GuildModalProps {
 }
 
 export const GuildModal: React.FC<GuildModalProps> = ({ gold, onDonate }) => {
-  const [guildXp, setGuildXp] = useState(4200);
-  const [guildLevel, setGuildLevel] = useState(4);
+  const [guildXp, setGuildXp] = useState(0);
+  const [guildLevel, setGuildLevel] = useState(1);
   const [notice, setNotice] = useState<string | null>(null);
 
   const handleDonate = () => {

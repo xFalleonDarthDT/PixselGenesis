@@ -9,6 +9,8 @@ export type TabType =
   | 'ranks'
   | 'event';
 
+export type Rarity = 'common' | 'rare' | 'epic' | 'legendary' | 'mythic';
+
 export type HeroSpriteKey =
   | 'captain'
   | 'knight'
@@ -17,11 +19,32 @@ export type HeroSpriteKey =
   | 'kunoichi'
   | 'frost_mage'
   | 'aurora_ronin'
-  | 'festival_brawler';
+  | 'festival_brawler'
+  | 'sakura_healer'
+  | 'storm_archer'
+  | 'thunder_valkyrie'
+  | 'blood_reaper'
+  | 'ember_wizard'
+  | 'ice_paladin'
+  | 'jade_ronin';
 
 export type EnemySpriteKey = 'samurai' | 'oni' | 'boss' | 'golem' | 'blizzard_lord';
-export type ItemSpriteKey = 'flame_sword' | 'mithril_armor' | 'mana_crystal' | 'frost_blade' | 'winter_coat';
-export type PetSpriteKey = 'dragon' | 'samurai_cat' | 'forest_spirit';
+export type ItemSpriteKey =
+  | 'flame_sword'
+  | 'mithril_armor'
+  | 'mana_crystal'
+  | 'frost_blade'
+  | 'winter_coat'
+  | 'ruby_ring'
+  | 'aurora_crown'
+  | 'storm_amulet';
+export type PetSpriteKey =
+  | 'dragon'
+  | 'samurai_cat'
+  | 'forest_spirit'
+  | 'ice_owl'
+  | 'flame_fox'
+  | 'celestial_wolf';
 
 export type AttackStyle =
   | 'slash'
@@ -31,15 +54,20 @@ export type AttackStyle =
   | 'bullet_volley'
   | 'bomb'
   | 'shield_bash'
-  | 'shadow_dash';
+  | 'shadow_dash'
+  | 'sakura_heal'
+  | 'wind_arrow'
+  | 'lightning'
+  | 'scythe_sweep'
+  | 'fireball';
 
-export type ShaderMode = 'off' | 'vanilla' | 'aurora' | 'crt';
 export type SnowDensity = 'off' | 'light' | 'medium' | 'blizzard';
 export type ArenaTheme = 'winter' | 'shrine';
 
 export interface GameSettings {
   playerName: string;
-  shaderMode: ShaderMode;
+  shaderEnabled: boolean;
+  shaderIntensity: number; // 0.2 to 1
   snowDensity: SnowDensity;
   arenaTheme: ArenaTheme;
   screenShake: boolean;
@@ -51,6 +79,7 @@ export interface Hero {
   id: string;
   name: string;
   title: string;
+  rarity: Rarity;
   element: 'fire' | 'water' | 'nature' | 'light' | 'dark';
   stars: number;
   level: number;
@@ -62,12 +91,14 @@ export interface Hero {
   speed: number;
   energy: number;
   maxEnergy: number;
+  upgradeMultiplier: number; // Unique per-hero cost multiplier
   spriteKey: HeroSpriteKey;
   attackStyle: AttackStyle;
   skillName: string;
   skillDescription: string;
   unlocked: boolean;
   inSquad: boolean;
+  shards: number;
   role: 'warrior' | 'mage' | 'sniper' | 'support' | 'tank';
 }
 
@@ -85,8 +116,8 @@ export interface Enemy {
 export interface Item {
   id: string;
   name: string;
-  type: 'weapon' | 'armor' | 'accessory' | 'potion' | 'shard';
-  rarity: 'common' | 'rare' | 'epic' | 'legendary';
+  type: 'weapon' | 'armor' | 'accessory' | 'shard';
+  rarity: Rarity;
   stats: {
     atk?: number;
     hp?: number;
@@ -94,16 +125,20 @@ export interface Item {
   };
   spriteKey: ItemSpriteKey;
   count: number;
+  equipped: boolean;
   description: string;
 }
 
 export interface Pet {
   id: string;
   name: string;
+  rarity: Rarity;
   level: number;
   bonus: string;
+  atkPctBonus: number;
   unlocked: boolean;
   spriteKey: PetSpriteKey;
+  shards: number;
 }
 
 export interface Quest {
@@ -111,7 +146,13 @@ export interface Quest {
   title: string;
   description: string;
   target: number;
-  progressKey: 'wavesCleared' | 'heroesUpgraded' | 'summonsDone' | 'eventClaimed' | 'shaderUsed' | 'treesClicked';
+  progressKey:
+    | 'wavesCleared'
+    | 'heroesUpgraded'
+    | 'summonsDone'
+    | 'eventClaimed'
+    | 'shaderUsed'
+    | 'treesClicked';
   rewardDiamonds: number;
   rewardGold: number;
   claimed: boolean;
@@ -126,11 +167,51 @@ export interface FloatingText {
   isCrit?: boolean;
 }
 
+export interface ImpactSpark {
+  id: string;
+  x: number;
+  y: number;
+  color: string;
+}
+
 export interface Projectile {
   id: string;
   fromX: number;
   fromY: number;
   toX: number;
   toY: number;
-  kind: 'beam' | 'frost_beam' | 'bomb' | 'slash' | 'frost_slash' | 'gauntlet' | 'shadow_dash' | 'ult' | 'heal';
+  kind:
+    | 'beam'
+    | 'frost_beam'
+    | 'bomb'
+    | 'slash'
+    | 'frost_slash'
+    | 'gauntlet'
+    | 'shadow_dash'
+    | 'wind_arrow'
+    | 'fireball'
+    | 'lightning'
+    | 'scythe_sweep'
+    | 'sakura_heal'
+    | 'shield_bash'
+    | 'ult'
+    | 'heal';
+}
+
+export type ShopCategory = 'heroes' | 'pets' | 'accessories' | 'gold';
+
+export interface ChestPullResult {
+  category: 'heroes' | 'pets' | 'accessories';
+  highestRarity: Rarity;
+  items: Array<{
+    id: string;
+    name: string;
+    rarity: Rarity;
+    isNew: boolean;
+    shardsGained?: number;
+    heroSpriteKey?: HeroSpriteKey;
+    petSpriteKey?: PetSpriteKey;
+    itemSpriteKey?: ItemSpriteKey;
+    subtitle?: string;
+  }>;
 }

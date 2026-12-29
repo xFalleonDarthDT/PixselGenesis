@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { GameSettings, ShaderMode, SnowDensity, ArenaTheme } from '../types';
+import { GameSettings, SnowDensity, ArenaTheme } from '../types';
 import { soundManager } from '../utils/audio';
 import { Maximize2, Minimize2, X, Volume2, VolumeX } from 'lucide-react';
 import { PixelGear, PixelSnowflake, PixelOrnament } from './PixelArt';
@@ -9,13 +9,6 @@ interface SettingsModalProps {
   onChange: (next: Partial<GameSettings>) => void;
   onClose: () => void;
 }
-
-const SHADER_OPTIONS: Array<{ id: ShaderMode; label: string; desc: string }> = [
-  { id: 'off', label: 'Выключен', desc: 'Чистый исходный пиксель-арт' },
-  { id: 'vanilla', label: 'Ванильный', desc: 'Мягкий свет фонарей и тёплая виньетка' },
-  { id: 'aurora', label: 'Сияние', desc: 'Переливы северного сияния и иней' },
-  { id: 'crt', label: 'CRT-ретро', desc: 'Тонкие ламповые линии и мягкий край' },
-];
 
 const SNOW_OPTIONS: Array<{ id: SnowDensity; label: string }> = [
   { id: 'off', label: 'Выкл' },
@@ -119,34 +112,50 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ settings, onChange
           </div>
         </div>
 
-        {/* Graphics / Vanilla Shader Selector */}
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-sky-200">
-            <PixelOrnament color="gold" size={16} />
-            <span>Графика и ванильные шейдеры</span>
+        {/* Unified Ultra-Vanilla Shader Card */}
+        <div className="bg-[#0c1727] border-2 border-[#35547a] p-4 flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 text-sm font-heading font-bold text-white">
+                <PixelOrnament color="gold" size={16} />
+                <span>Ванильный шейдер</span>
+              </div>
+              <p className="text-[11px] text-sky-200/80 mt-0.5">
+                Тёплый свет фонарей, мягкое северное сияние, виньетка и лёгкая ретро-глубина в одном шейдере.
+              </p>
+            </div>
+            <button
+              onClick={() => {
+                soundManager.playClick();
+                onChange({ shaderEnabled: !settings.shaderEnabled });
+              }}
+              className={`frost-btn px-4 py-2 text-xs font-bold shrink-0 cursor-pointer ${
+                settings.shaderEnabled ? 'bg-[#16a34a] text-white' : 'bg-[#2a3b52] text-slate-200'
+              }`}
+            >
+              {settings.shaderEnabled ? 'Вкл' : 'Выкл'}
+            </button>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {SHADER_OPTIONS.map((opt) => {
-              const active = settings.shaderMode === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  onClick={() => {
-                    soundManager.playClick();
-                    onChange({ shaderMode: opt.id });
-                  }}
-                  className={`p-3 text-left border-2 transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-[#1d3a5c] border-amber-400 text-white'
-                      : 'bg-[#0c1727] border-[#2d4a6e] text-slate-200 hover:border-sky-400'
-                  }`}
-                >
-                  <div className="font-heading font-bold text-base leading-none">{opt.label}</div>
-                  <div className="text-[11px] text-sky-200/80 mt-1">{opt.desc}</div>
-                </button>
-              );
-            })}
-          </div>
+
+          {settings.shaderEnabled && (
+            <div className="flex flex-col gap-1 pt-2 border-t border-[#1e334f]">
+              <div className="flex items-center justify-between text-[11px] text-sky-200">
+                <span>Насыщенность шейдера</span>
+                <span className="font-pixel text-[10px] text-amber-300 tabular-nums">
+                  {Math.round(settings.shaderIntensity * 100)}%
+                </span>
+              </div>
+              <input
+                type="range"
+                min={20}
+                max={100}
+                value={Math.round(settings.shaderIntensity * 100)}
+                onChange={(e) => onChange({ shaderIntensity: Number(e.target.value) / 100 })}
+                className="w-full accent-amber-400 cursor-pointer"
+                aria-label="Насыщенность ванильного шейдера"
+              />
+            </div>
+          )}
         </div>
 
         {/* Snowfall Density */}
@@ -251,9 +260,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ settings, onChange
               onChange({ screenShake: !settings.screenShake });
             }}
             className={`frost-btn py-2.5 px-4 font-heading font-bold text-base cursor-pointer ${
-              settings.screenShake
-                ? 'bg-[#15803d] text-white'
-                : 'bg-[#2a3b52] text-slate-200'
+              settings.screenShake ? 'bg-[#15803d] text-white' : 'bg-[#2a3b52] text-slate-200'
             }`}
           >
             Тряска экрана: {settings.screenShake ? 'Вкл' : 'Выкл'}

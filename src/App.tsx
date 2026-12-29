@@ -1,23 +1,48 @@
 import { useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { auth, googleProvider, testFirestoreConnection } from './firebase';
-import { TabType, Hero, Enemy, Item, Pet, Quest, GameSettings } from './types';
 import {
-  INITIAL_HEROES,
+  ChestPullResult,
+  Enemy,
+  GameSettings,
+  Hero,
+  Item,
+  Pet,
+  Quest,
+  Rarity,
+  TabType,
+} from './types';
+import {
+  ACCESSORY_POOL,
   INITIAL_ENEMIES,
+  INITIAL_HEROES,
   INITIAL_ITEMS,
   INITIAL_PETS,
   INITIAL_QUESTS,
+  WINTER_CALENDAR,
 } from './data/heroesData';
 import {
+  ascendHero,
   buildWaveEnemies,
   calculateSquadPower,
+  computeEquipmentBonuses,
   computeWaveReward,
   getBossDistance,
   getHeroUpgradeCost,
   getSummonCost,
+  pickFromPoolByRarity,
+  rollRarity,
   upgradeHeroStats,
 } from './game/combat';
+import {
+  ACCESSORY_CHEST_RATES,
+  getHighestRarity,
+  GOLD_PACKS,
+  HERO_CHEST_RATES,
+  MYTHIC_CHEST_RATES,
+  PET_CHEST_RATES,
+  RARITY_META,
+} from './game/rarity';
 import { soundManager } from './utils/audio';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
@@ -29,15 +54,41 @@ import { GuildModal } from './components/GuildModal';
 import { QuestsModal } from './components/QuestsModal';
 import { ShopModal } from './components/ShopModal';
 import { RanksModal } from './components/RanksModal';
-import { EventModal } from './components/EventModal';
+import { DAY_MS, EventModal } from './components/EventModal';
 import { SettingsModal } from './components/SettingsModal';
 import { ShaderOverlay } from './components/ShaderOverlay';
 
-const SETTINGS_STORAGE_KEY = 'pac_winter_settings_v1';
+const SETTINGS_STORAGE_KEY = 'pac_winter_settings_v2';
+const CALENDAR_STORAGE_KEY = 'pac_winter_calendar_v1';
+
+interface CalendarState {
+  claimedDay: number;
+  nextClaimAt: number;
+}
+
+function loadCalendarState(): CalendarState {
+  try {
+    const raw = window.localStorage.getItem(CALENDAR_STORAGE_KEY);
+    if (!raw) return { claimedDay: 0, nextClaimAt: 0 };
+    const parsed = JSON.parse(raw) as Partial<CalendarState>;
+    const claimedDay =
+      typeof parsed.claimedDay === 'number' && parsed.claimedDay >= 0 && parsed.claimedDay <= WINTER_CALENDAR.length
+        ? Math.floor(parsed.claimedDay)
+        : 0;
+    const nextClaimAt =
+      typeof parsed.nextClaimAt === 'number' && Number.isFinite(parsed.nextClaimAt)
+        ? parsed.nextClaimAt
+        : 0;
+    return { claimedDay, nextClaimAt };
+  } catch {
+    return { claimedDay: 0, nextClaimAt: 0 };
+  }
+}
 
 const DEFAULT_SETTINGS: GameSettings = {
   playerName: 'Странник',
-  shaderMode: 'vanilla',
+  shaderEnabled: true,
+  shaderIntensity: 0.78,
   snowDensity: 'medium',
   arenaTheme: 'winter',
   screenShake: true,
@@ -55,13 +106,16 @@ function loadSettings(): GameSettings {
         typeof parsed.playerName === 'string' && parsed.playerName.trim().length >= 2
           ? parsed.playerName.trim().slice(0, 24)
           : DEFAULT_SETTINGS.playerName,
-      shaderMode:
-        parsed.shaderMode === 'off' ||
-        parsed.shaderMode === 'vanilla' ||
-        parsed.shaderMode === 'aurora' ||
-        parsed.shaderMode === 'crt'
-          ? parsed.shaderMode
-          : DEFAULT_SETTINGS.shaderMode,
+      shaderEnabled:
+        typeof parsed.shaderEnabled === 'boolean'
+          ? parsed.shaderEnabled
+          : DEFAULT_SETTINGS.shaderEnabled,
+      shaderIntensity:
+        typeof parsed.shaderIntensity === 'number' &&
+        parsed.shaderIntensity >= 0.2 &&
+        parsed.shaderIntensity <= 1
+          ? parsed.shaderIntensity
+          : DEFAULT_SETTINGS.shaderIntensity,
       snowDensity:
         parsed.snowDensity === 'off' ||
         parsed.snowDensity === 'light' ||
@@ -97,17 +151,21 @@ export default function App() {
   const [user, setUser] = useState<User | null>(null);
 
   const [playerLevel, setPlayerLevel] = useState(1);
-  const [playerXp, setPlayerXp] = useState(16);
-  const [rubies, setRubies] = useState(12);
-  const [diamonds, setDiamonds] = useState(3516);
-  const [gold, setGold] = useState(42500);
+  const [playerXp, setPlayerXp] = useState(0);
+  const [rubies, setRubies] = useState(0);
+  const [diamonds, setDiamonds] = useState(0);
+  const [gold, setGold] = useState(0);
+  const [snowflakes, setSnowflakes] = useState(0);
   const [wave, setWave] = useState(1);
-  const [bestWave, setBestWave] = useState(1);
-  const [eventClaimed, setEventClaimed] = useState(false);
+  const [bestWave, setBestWave] = useState(0);
+  const [calendar, setCalendar] = useState<CalendarState>(() => loadCalendarState());
+
+  const [pityEpic, setPityEpic] = useState(0);
+  const [pityLegendary, setPityLegendary] = useState(0);
 
   const [heroes, setHeroes] = useState<Hero[]>(INITIAL_HEROES);
   const [enemies, setEnemies] = useState<Enemy[]>(INITIAL_ENEMIES);
-  const [items] = useState<Item[]>(INITIAL_ITEMS);
+  const [items, setItems] = useState<Item[]>(INITIAL_ITEMS);
   const [pets, setPets] = useState<Pet[]>(INITIAL_PETS);
   const [quests, setQuests] = useState<Quest[]>(INITIAL_QUESTS);
 
@@ -120,7 +178,6 @@ export default function App() {
     treesClicked: 0,
   });
 
-  // Persist settings & sync audio manager
   useEffect(() => {
     soundManager.soundEnabled = settings.soundEnabled;
     soundManager.volume = settings.sfxVolume;
@@ -131,7 +188,14 @@ export default function App() {
     }
   }, [settings]);
 
-  // Firebase Auth listener + initial connection check
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(CALENDAR_STORAGE_KEY, JSON.stringify(calendar));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [calendar]);
+
   useEffect(() => {
     testFirestoreConnection().catch(() => {});
     const unsub = onAuthStateChanged(auth, (currentUser) => {
@@ -149,7 +213,7 @@ export default function App() {
 
   const handleUpdateSettings = (patch: Partial<GameSettings>) => {
     setSettings((prev) => ({ ...prev, ...patch }));
-    if (patch.shaderMode && patch.shaderMode !== settings.shaderMode) {
+    if (patch.shaderEnabled !== undefined && patch.shaderEnabled !== settings.shaderEnabled) {
       setQuestProgress((prev) => ({ ...prev, shaderUsed: prev.shaderUsed + 1 }));
     }
   };
@@ -159,7 +223,7 @@ export default function App() {
       await signInWithPopup(auth, googleProvider);
       soundManager.playBell();
     } catch {
-      // User closed popup or browser blocked it
+      // Popup closed or blocked
     }
   };
 
@@ -168,16 +232,23 @@ export default function App() {
       await signOut(auth);
       soundManager.playClick();
     } catch {
-      // Ignore sign-out errors
+      // Ignore errors
     }
   };
 
   const bossIn = getBossDistance(wave);
   const activeSquad = useMemo(() => heroes.filter((h) => h.unlocked && h.inSquad), [heroes]);
-  const squadPower = useMemo(() => calculateSquadPower(heroes), [heroes]);
+  const eqBonus = useMemo(() => computeEquipmentBonuses(items), [items]);
+  const petAtkPct = useMemo(
+    () => pets.filter((p) => p.unlocked).reduce((s, p) => s + p.atkPctBonus, 0),
+    [pets]
+  );
+  const squadPower = useMemo(() => calculateSquadPower(heroes, eqBonus), [heroes, eqBonus]);
   const featuredHeroKey = activeSquad[0]?.spriteKey ?? 'aurora_ronin';
 
-  const hasUpgradeAlert = heroes.some((h) => h.unlocked && gold >= getHeroUpgradeCost(h.level));
+  const hasUpgradeAlert = heroes.some(
+    (h) => h.unlocked && gold >= getHeroUpgradeCost(h.level, h.rarity, h.upgradeMultiplier)
+  );
   const hasQuestAlert = quests.some(
     (q) => !q.claimed && (questProgress[q.progressKey] ?? 0) >= q.target
   );
@@ -186,9 +257,8 @@ export default function App() {
     const reward = computeWaveReward(wave);
     setGold((prev) => prev + reward.gold);
     setDiamonds((prev) => prev + reward.diamonds);
-    if (wave % 5 === 0) {
-      setRubies((prev) => prev + 2);
-    }
+    if (reward.rubies > 0) setRubies((prev) => prev + reward.rubies);
+    if (reward.snowflakes > 0) setSnowflakes((prev) => prev + reward.snowflakes);
 
     setPlayerXp((prev) => {
       const next = prev + reward.xp;
@@ -210,12 +280,21 @@ export default function App() {
   const handleUpgradeHero = (heroId: string): boolean => {
     const target = heroes.find((h) => h.id === heroId);
     if (!target || !target.unlocked) return false;
-    const cost = getHeroUpgradeCost(target.level);
+    const cost = getHeroUpgradeCost(target.level, target.rarity, target.upgradeMultiplier);
     if (gold < cost) return false;
 
     setGold((prev) => prev - cost);
     setHeroes((prev) => prev.map((h) => (h.id === heroId ? upgradeHeroStats(h) : h)));
     setQuestProgress((prev) => ({ ...prev, heroesUpgraded: prev.heroesUpgraded + 1 }));
+    return true;
+  };
+
+  const handleAscendHero = (heroId: string): boolean => {
+    const target = heroes.find((h) => h.id === heroId);
+    if (!target || !target.unlocked) return false;
+    const nextHero = ascendHero(target);
+    if (nextHero === target) return false;
+    setHeroes((prev) => prev.map((h) => (h.id === heroId ? nextHero : h)));
     return true;
   };
 
@@ -230,34 +309,201 @@ export default function App() {
     });
   };
 
-  const handleUnlockPet = (petId: string): boolean => {
-    if (diamonds < 500) return false;
-    setDiamonds((prev) => prev - 500);
-    setPets((prev) => prev.map((p) => (p.id === petId ? { ...p, unlocked: true } : p)));
-    return true;
+  const handleToggleEquip = (itemId: string) => {
+    setItems((prev) =>
+      prev.map((it) => (it.id === itemId ? { ...it, equipped: !it.equipped } : it))
+    );
   };
 
-  const handleSummon = (count: number): Hero[] | null => {
-    const cost = getSummonCost(count);
+  const handleOpenHeroChest = (
+    count: 1 | 10,
+    kind: 'normal' | 'mythic'
+  ): ChestPullResult | null => {
+    if (kind === 'mythic') {
+      if (rubies < 5) return null;
+      setRubies((prev) => prev - 5);
+    } else {
+      const cost = getSummonCost(count);
+      if (diamonds < cost) return null;
+      setDiamonds((prev) => prev - cost);
+    }
+
+    const table = kind === 'mythic' ? MYTHIC_CHEST_RATES : HERO_CHEST_RATES;
+    let nextPityEpic = pityEpic;
+    let nextPityLeg = pityLegendary;
+    const unlockedMap = new Map(heroes.map((h) => [h.id, h.unlocked]));
+    const pulledMeta: ChestPullResult['items'] = [];
+    const pulledRarities: Rarity[] = [];
+    const unlockSet = new Set<string>();
+    const shardsAdd: Record<string, number> = {};
+
+    for (let i = 0; i < count; i++) {
+      const rarity = rollRarity(table, Math.random(), nextPityEpic, nextPityLeg);
+      pulledRarities.push(rarity);
+
+      if (rarity === 'mythic' || rarity === 'legendary') {
+        nextPityLeg = 0;
+        nextPityEpic = 0;
+      } else if (rarity === 'epic') {
+        nextPityEpic = 0;
+        nextPityLeg += 1;
+      } else {
+        nextPityEpic += 1;
+        nextPityLeg += 1;
+      }
+
+      const hero = pickFromPoolByRarity(heroes, rarity, Math.random());
+      const alreadyOwned = unlockedMap.get(hero.id) === true;
+
+      if (!alreadyOwned) {
+        unlockedMap.set(hero.id, true);
+        unlockSet.add(hero.id);
+        pulledMeta.push({
+          id: hero.id,
+          name: hero.name,
+          rarity: hero.rarity,
+          isNew: true,
+          heroSpriteKey: hero.spriteKey,
+        });
+      } else {
+        const gain = RARITY_META[hero.rarity].dupShards;
+        shardsAdd[hero.id] = (shardsAdd[hero.id] ?? 0) + gain;
+        pulledMeta.push({
+          id: hero.id,
+          name: hero.name,
+          rarity: hero.rarity,
+          isNew: false,
+          shardsGained: gain,
+          heroSpriteKey: hero.spriteKey,
+        });
+      }
+    }
+
+    setPityEpic(nextPityEpic);
+    setPityLegendary(nextPityLeg);
+    setHeroes((prev) =>
+      prev.map((h) => ({
+        ...h,
+        unlocked: h.unlocked || unlockSet.has(h.id),
+        shards: h.shards + (shardsAdd[h.id] ?? 0),
+      }))
+    );
+    setQuestProgress((prev) => ({ ...prev, summonsDone: prev.summonsDone + count }));
+
+    return {
+      category: 'heroes',
+      highestRarity: getHighestRarity(pulledRarities),
+      items: pulledMeta,
+    };
+  };
+
+  const handleOpenPetChest = (count: 1 | 5): ChestPullResult | null => {
+    const cost = count === 1 ? 400 : 1800;
     if (diamonds < cost) return null;
     setDiamonds((prev) => prev - cost);
 
-    const pulled: Hero[] = [];
+    const ownedMap = new Map(pets.map((p) => [p.id, p.unlocked]));
+    const unlockSet = new Set<string>();
+    const shardsAdd: Record<string, number> = {};
+    const out: ChestPullResult['items'] = [];
+    const rarities: Rarity[] = [];
+
     for (let i = 0; i < count; i++) {
-      const pick = heroes[Math.floor(Math.random() * heroes.length)];
-      pulled.push(pick);
+      const rarity = rollRarity(PET_CHEST_RATES, Math.random());
+      rarities.push(rarity);
+      const pet = pickFromPoolByRarity(pets, rarity, Math.random());
+      if (!ownedMap.get(pet.id)) {
+        ownedMap.set(pet.id, true);
+        unlockSet.add(pet.id);
+        out.push({
+          id: pet.id,
+          name: pet.name,
+          rarity: pet.rarity,
+          isNew: true,
+          petSpriteKey: pet.spriteKey,
+        });
+      } else {
+        const gain = RARITY_META[pet.rarity].dupShards;
+        shardsAdd[pet.id] = (shardsAdd[pet.id] ?? 0) + gain;
+        out.push({
+          id: pet.id,
+          name: pet.name,
+          rarity: pet.rarity,
+          isNew: false,
+          shardsGained: gain,
+          petSpriteKey: pet.spriteKey,
+        });
+      }
     }
 
-    const pulledIds = new Set(pulled.map((h) => h.id));
-    setHeroes((prev) => prev.map((h) => (pulledIds.has(h.id) ? { ...h, unlocked: true } : h)));
+    setPets((prev) =>
+      prev.map((p) => ({
+        ...p,
+        unlocked: p.unlocked || unlockSet.has(p.id),
+        shards: p.shards + (shardsAdd[p.id] ?? 0),
+      }))
+    );
     setQuestProgress((prev) => ({ ...prev, summonsDone: prev.summonsDone + count }));
-    return pulled;
+
+    return {
+      category: 'pets',
+      highestRarity: getHighestRarity(rarities),
+      items: out,
+    };
   };
 
-  const handleBuyGold = (): boolean => {
-    if (diamonds < 100) return false;
-    setDiamonds((prev) => prev - 100);
-    setGold((prev) => prev + 100000);
+  const handleOpenAccessoryChest = (count: 1 | 5): ChestPullResult | null => {
+    const cost = count === 1 ? 280 : 1250;
+    if (diamonds < cost) return null;
+    setDiamonds((prev) => prev - cost);
+
+    const out: ChestPullResult['items'] = [];
+    const rarities: Rarity[] = [];
+    const additions = new Map<string, { item: Omit<Item, 'count' | 'equipped'>; qty: number }>();
+
+    for (let i = 0; i < count; i++) {
+      const rarity = rollRarity(ACCESSORY_CHEST_RATES, Math.random());
+      rarities.push(rarity);
+      const picked = pickFromPoolByRarity(ACCESSORY_POOL, rarity, Math.random());
+      const cur = additions.get(picked.id);
+      if (cur) cur.qty += 1;
+      else additions.set(picked.id, { item: picked, qty: 1 });
+      out.push({
+        id: picked.id,
+        name: picked.name,
+        rarity: picked.rarity,
+        isNew: true,
+        itemSpriteKey: picked.spriteKey,
+        subtitle: picked.stats.atk ? `+${picked.stats.atk} АТК` : picked.stats.def ? `+${picked.stats.def} ЗАЩ` : `+${picked.stats.hp} ОЗ`,
+      });
+    }
+
+    setItems((prev) => {
+      const next = [...prev];
+      additions.forEach(({ item, qty }) => {
+        const idx = next.findIndex((x) => x.id === item.id);
+        if (idx >= 0) {
+          next[idx] = { ...next[idx], count: next[idx].count + qty };
+        } else {
+          next.push({ ...item, count: qty, equipped: false });
+        }
+      });
+      return next;
+    });
+    setQuestProgress((prev) => ({ ...prev, summonsDone: prev.summonsDone + count }));
+
+    return {
+      category: 'accessories',
+      highestRarity: getHighestRarity(rarities),
+      items: out,
+    };
+  };
+
+  const handleBuyGoldPack = (packId: string): boolean => {
+    const pack = GOLD_PACKS.find((p) => p.id === packId);
+    if (!pack || diamonds < pack.diamondsCost) return false;
+    setDiamonds((prev) => prev - pack.diamondsCost);
+    setGold((prev) => prev + pack.goldAmount);
     return true;
   };
 
@@ -267,12 +513,42 @@ export default function App() {
     return true;
   };
 
-  const handleClaimEventReward = (dReward: number, gReward: number) => {
-    if (eventClaimed) return;
-    setDiamonds((prev) => prev + dReward);
-    setGold((prev) => prev + gReward);
-    setEventClaimed(true);
-    setQuestProgress((prev) => ({ ...prev, eventClaimed: 1 }));
+  const handleClaimDailyGift = (): boolean => {
+    if (calendar.claimedDay >= WINTER_CALENDAR.length) return false;
+    if (Date.now() < calendar.nextClaimAt) return false;
+    const gift = WINTER_CALENDAR[calendar.claimedDay];
+    if (!gift) return false;
+    setDiamonds((prev) => prev + gift.diamonds);
+    setGold((prev) => prev + gift.gold);
+    if (gift.rubies > 0) setRubies((prev) => prev + gift.rubies);
+    setCalendar({
+      claimedDay: calendar.claimedDay + 1,
+      nextClaimAt: Date.now() + DAY_MS,
+    });
+    setQuestProgress((prev) => ({ ...prev, eventClaimed: prev.eventClaimed + 1 }));
+    return true;
+  };
+
+  const handleBuySnowflakeOffer = (offerId: 'gold' | 'diamonds' | 'ruby'): boolean => {
+    if (offerId === 'gold') {
+      if (snowflakes < 20) return false;
+      setSnowflakes((prev) => prev - 20);
+      setGold((prev) => prev + 1500);
+      return true;
+    }
+    if (offerId === 'diamonds') {
+      if (snowflakes < 35) return false;
+      setSnowflakes((prev) => prev - 35);
+      setDiamonds((prev) => prev + 25);
+      return true;
+    }
+    if (offerId === 'ruby') {
+      if (snowflakes < 90) return false;
+      setSnowflakes((prev) => prev - 90);
+      setRubies((prev) => prev + 1);
+      return true;
+    }
+    return false;
   };
 
   const handleClaimQuest = (questId: string) => {
@@ -285,7 +561,8 @@ export default function App() {
   };
 
   const handleTreeClick = () => {
-    setGold((prev) => prev + 150);
+    setGold((prev) => prev + 15);
+    setSnowflakes((prev) => prev + 1);
     setQuestProgress((prev) => ({ ...prev, treesClicked: prev.treesClicked + 1 }));
   };
 
@@ -323,6 +600,8 @@ export default function App() {
             arenaTheme={settings.arenaTheme}
             snowDensity={settings.snowDensity}
             screenShake={settings.screenShake}
+            eqBonus={eqBonus}
+            petAtkPct={petAtkPct}
             onVictory={handleVictory}
             onOpenShop={() => setActiveTab('shop')}
             onOpenEvent={() => setActiveTab('event')}
@@ -335,14 +614,21 @@ export default function App() {
             heroes={heroes}
             gold={gold}
             onUpgradeHero={handleUpgradeHero}
+            onAscendHero={handleAscendHero}
             onToggleSquad={handleToggleSquad}
           />
         )}
 
-        {activeTab === 'inventory' && <InventoryModal items={items} />}
+        {activeTab === 'inventory' && (
+          <InventoryModal
+            items={items}
+            onToggleEquip={handleToggleEquip}
+            onOpenShopAccessories={() => setActiveTab('shop')}
+          />
+        )}
 
         {activeTab === 'pets' && (
-          <PetsModal pets={pets} onUnlockPet={handleUnlockPet} diamonds={diamonds} />
+          <PetsModal pets={pets} onOpenShopPets={() => setActiveTab('shop')} />
         )}
 
         {activeTab === 'guild' && <GuildModal gold={gold} onDonate={handleDonate} />}
@@ -357,10 +643,14 @@ export default function App() {
 
         {activeTab === 'shop' && (
           <ShopModal
-            heroes={heroes}
             diamonds={diamonds}
-            onSummon={handleSummon}
-            onBuyGold={handleBuyGold}
+            rubies={rubies}
+            pityEpic={pityEpic}
+            pityLegendary={pityLegendary}
+            onOpenHeroChest={handleOpenHeroChest}
+            onOpenPetChest={handleOpenPetChest}
+            onOpenAccessoryChest={handleOpenAccessoryChest}
+            onBuyGoldPack={handleBuyGoldPack}
           />
         )}
 
@@ -378,14 +668,22 @@ export default function App() {
         )}
 
         {activeTab === 'event' && (
-          <EventModal claimed={eventClaimed} onClaimReward={handleClaimEventReward} />
+          <EventModal
+            claimedDay={calendar.claimedDay}
+            nextClaimAt={calendar.nextClaimAt}
+            snowflakes={snowflakes}
+            onClaimDailyGift={handleClaimDailyGift}
+            onBuySnowflakeOffer={handleBuySnowflakeOffer}
+          />
         )}
       </div>
 
-      {/* Optional Ultra-Vanilla Post-Processing Shaders */}
-      <ShaderOverlay mode={settings.shaderMode} />
+      {/* Unified single ultra-vanilla shader */}
+      <ShaderOverlay
+        enabled={settings.shaderEnabled}
+        intensity={settings.shaderIntensity}
+      />
 
-      {/* Settings Modal (z-[200], always above battle sprites) */}
       {showSettings && (
         <SettingsModal
           settings={settings}

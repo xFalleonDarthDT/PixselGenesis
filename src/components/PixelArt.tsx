@@ -45,7 +45,11 @@ export const HeroSprite: React.FC<{
   const src = HERO_SPRITE_MAP[spriteKey];
   const filter =
     spriteKey === 'kunoichi'
-      ? 'hue-rotate(250deg) saturate(1.35) brightness(0.95)'
+      ? 'hue-rotate(260deg) saturate(1.4) brightness(0.95)'
+      : spriteKey === 'ice_paladin'
+      ? 'hue-rotate(155deg) saturate(1.15) brightness(1.06)'
+      : spriteKey === 'jade_ronin'
+      ? 'hue-rotate(-75deg) saturate(1.35) brightness(1.04)'
       : undefined;
 
   return (
@@ -88,6 +92,146 @@ export const EnemySprite: React.FC<{
   );
 };
 
+/* ---------------- PIXEL TREASURE CHESTS ---------------- */
+
+export const PixelChest: React.FC<{
+  variant: 'hero' | 'mythic' | 'pet' | 'accessory';
+  open?: boolean;
+  size?: number;
+  className?: string;
+}> = ({ variant, open = false, size = 96, className = '' }) => {
+  const theme =
+    variant === 'mythic'
+      ? { woodDark: '#450a0a', wood: '#7f1d1d', woodHi: '#b91c1c', trim: '#eab308', trimHi: '#fef08a', glow: '#f87171', gem: '#ef4444' }
+      : variant === 'pet'
+      ? { woodDark: '#022c22', wood: '#065f46', woodHi: '#059669', trim: '#d97706', trimHi: '#fde047', glow: '#6ee7b7', gem: '#10b981' }
+      : variant === 'accessory'
+      ? { woodDark: '#2e1065', wood: '#5b21b6', woodHi: '#7c3aed', trim: '#94a3b8', trimHi: '#f1f5f9', glow: '#c4b5fd', gem: '#a855f7' }
+      : { woodDark: '#0c2340', wood: '#1e40af', woodHi: '#0284c7', trim: '#d97706', trimHi: '#fde047', glow: '#7dd3fc', gem: '#38bdf8' };
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 28 24"
+      shapeRendering="crispEdges"
+      className={`pixelated shrink-0 drop-shadow-[0_5px_0_rgba(5,10,20,0.88)] ${className}`}
+      aria-hidden="true"
+    >
+      {/* Glow rays when open */}
+      {open && (
+        <>
+          <rect x="7" y="1" width="14" height="9" fill={theme.glow} opacity="0.5" />
+          <rect x="10" y="0" width="8" height="8" fill="#fef9c3" opacity="0.88" />
+        </>
+      )}
+
+      {/* Domed Lid */}
+      <g transform={open ? 'translate(0, -5)' : undefined}>
+        <rect x="5" y="4" width="18" height="2" fill="#09111e" />
+        <rect x="3" y="6" width="22" height="6" fill="#09111e" />
+        {/* Wood slats */}
+        <rect x="6" y="5" width="16" height="2" fill={theme.woodHi} />
+        <rect x="4" y="7" width="20" height="3" fill={theme.wood} />
+        <rect x="4" y="10" width="20" height="2" fill={theme.woodDark} />
+        {/* Side gold bands */}
+        <rect x="5" y="5" width="2" height="7" fill={theme.trim} />
+        <rect x="5" y="5" width="1" height="5" fill={theme.trimHi} />
+        <rect x="21" y="5" width="2" height="7" fill={theme.trim} />
+        <rect x="21" y="5" width="1" height="5" fill={theme.trimHi} />
+        {/* Rim trim */}
+        <rect x="3" y="11" width="22" height="1" fill={theme.trim} />
+      </g>
+
+      {/* Open interior glow */}
+      {open && (
+        <>
+          <rect x="4" y="9" width="20" height="4" fill="#09111e" />
+          <rect x="5" y="10" width="18" height="3" fill="#fef08a" />
+        </>
+      )}
+
+      {/* Chest Body */}
+      <rect x="3" y="12" width="22" height="11" fill="#09111e" />
+      <rect x="4" y="13" width="20" height="3" fill={theme.woodHi} />
+      <rect x="4" y="16" width="20" height="3" fill={theme.wood} />
+      <rect x="4" y="19" width="20" height="3" fill={theme.woodDark} />
+      {/* Vertical corner bands */}
+      <rect x="5" y="12" width="2" height="10" fill={theme.trim} />
+      <rect x="5" y="13" width="1" height="8" fill={theme.trimHi} />
+      <rect x="21" y="12" width="2" height="10" fill={theme.trim} />
+      <rect x="21" y="13" width="1" height="8" fill={theme.trimHi} />
+      {/* Bottom trim & rivets */}
+      <rect x="4" y="21" width="20" height="1" fill={theme.trim} />
+      <rect x="8" y="15" width="1" height="1" fill={theme.trimHi} />
+      <rect x="19" y="15" width="1" height="1" fill={theme.trimHi} />
+      {/* Center Lock Plate */}
+      <rect x="11" y="10" width="6" height="7" fill="#09111e" />
+      <rect x="12" y="11" width="4" height="5" fill={theme.trim} />
+      <rect x="12" y="11" width="3" height="1" fill={theme.trimHi} />
+      <rect x="13" y="12" width="2" height="3" fill={theme.gem} />
+    </svg>
+  );
+};
+
+/* ---------------- ANIMATED WEAPON / PROJECTILE PIXEL SPRITES ---------------- */
+
+export const PixelArrowVfx: React.FC<{ size?: number }> = ({ size = 56 }) => (
+  <svg width={size} height={Math.round(size * 0.4)} viewBox="0 0 24 10" shapeRendering="crispEdges" className="pixelated">
+    <rect x="0" y="3" width="4" height="1" fill="#bbf7d0" />
+    <rect x="0" y="6" width="4" height="1" fill="#bbf7d0" />
+    <rect x="2" y="4" width="16" height="2" fill="#e2e8f0" />
+    <rect x="16" y="2" width="4" height="6" fill="#22d3ee" />
+    <rect x="20" y="3" width="4" height="4" fill="#ecfeff" />
+  </svg>
+);
+
+export const PixelFireballVfx: React.FC<{ size?: number }> = ({ size = 54 }) => (
+  <svg width={size} height={size} viewBox="0 0 18 18" shapeRendering="crispEdges" className="pixelated">
+    <rect x="1" y="7" width="4" height="4" fill="#dc2626" />
+    <rect x="4" y="5" width="6" height="8" fill="#ea580c" />
+    <rect x="6" y="4" width="8" height="10" fill="#f97316" />
+    <rect x="9" y="5" width="6" height="8" fill="#facc15" />
+    <rect x="11" y="7" width="4" height="4" fill="#fef9c3" />
+  </svg>
+);
+
+export const PixelFistVfx: React.FC<{ size?: number }> = ({ size = 52 }) => (
+  <svg width={size} height={size} viewBox="0 0 18 16" shapeRendering="crispEdges" className="pixelated">
+    <rect x="2" y="3" width="13" height="10" fill="#09111e" />
+    <rect x="3" y="4" width="11" height="8" fill="#f59e0b" />
+    <rect x="4" y="4" width="9" height="3" fill="#fef08a" />
+    <rect x="8" y="4" width="1" height="5" fill="#78350f" />
+    <rect x="11" y="4" width="1" height="5" fill="#78350f" />
+    <rect x="1" y="6" width="3" height="4" fill="#ea580c" />
+  </svg>
+);
+
+export const PixelScytheArcVfx: React.FC<{ size?: number }> = ({ size = 84 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" shapeRendering="crispEdges" className="pixelated">
+    <path d="M4 2h10v2h4v3h2v4h2v5h-3v-3h-2v-3h-3v-3h-4v-2H4z" fill="#ef4444" />
+    <path d="M6 3h7v2h3v3h2v3h1v3h-2v-2h-2v-3h-3v-2H6z" fill="#fecaca" />
+  </svg>
+);
+
+export const PixelLightningVfx: React.FC<{ size?: number }> = ({ size = 76 }) => (
+  <svg width={size} height={Math.round(size * 1.4)} viewBox="0 0 16 24" shapeRendering="crispEdges" className="pixelated">
+    <path d="M7 0h6l-4 8h5L5 24l2-10H2z" fill="#facc15" />
+    <path d="M8 1h3L8 9h4L6 20l2-8H4z" fill="#fef9c3" />
+  </svg>
+);
+
+export const PixelBombVfx: React.FC<{ size?: number }> = ({ size = 34 }) => (
+  <svg width={size} height={size} viewBox="0 0 14 14" shapeRendering="crispEdges" className="pixelated">
+    <rect x="7" y="1" width="2" height="2" fill="#fde047" />
+    <rect x="9" y="0" width="2" height="2" fill="#f97316" />
+    <rect x="6" y="2" width="2" height="2" fill="#94a3b8" />
+    <rect x="3" y="4" width="8" height="8" fill="#09111e" />
+    <rect x="4" y="5" width="6" height="6" fill="#334155" />
+    <rect x="5" y="6" width="2" height="2" fill="#94a3b8" />
+  </svg>
+);
+
 /* ---------------- GORGEOUS LARGE RANK CRESTS ---------------- */
 
 export const PixelRankBadge: React.FC<{ rank: number; size?: number }> = ({ rank, size = 56 }) => {
@@ -101,7 +245,6 @@ export const PixelRankBadge: React.FC<{ rank: number; size?: number }> = ({ rank
         className="pixelated shrink-0 drop-shadow-[0_3px_0_rgba(5,10,20,0.9)]"
         aria-label="1 место"
       >
-        {/* Golden winged sovereign crest */}
         <path d="M1 8h4v2h2v2h-5v-2h-1z M2 12h5v2h-4v-2z M23 8h4v2h-1v2h-5v-2h2z M21 12h5v2h-4v-2z" fill="#fef08a" />
         <path d="M7 5h2v2h2v-3h2v-2h2v2h2v3h2v-2h2v11h-2v2h-2v2h-6v-2h-2v-2h-2z" fill="#09111e" />
         <path d="M8 6h2v3h2v-4h4v4h2v-3h2v9h-2v2h-2v2h-4v-2h-2v-2h-2z" fill="#eab308" />
@@ -122,7 +265,6 @@ export const PixelRankBadge: React.FC<{ rank: number; size?: number }> = ({ rank
         className="pixelated shrink-0 drop-shadow-[0_3px_0_rgba(5,10,20,0.9)]"
         aria-label="2 место"
       >
-        {/* Frosted silver shield crest */}
         <path d="M3 9h4v2h-3z M21 9h4v2h-3z" fill="#bae6fd" />
         <path d="M7 4h14v12h-2v3h-3v2h-4v-2h-3v-3h-2z" fill="#09111e" />
         <path d="M8 5h12v10h-2v3h-2v2h-4v-2h-2v-3h-2z" fill="#94a3b8" />
@@ -142,7 +284,6 @@ export const PixelRankBadge: React.FC<{ rank: number; size?: number }> = ({ rank
         className="pixelated shrink-0 drop-shadow-[0_3px_0_rgba(5,10,20,0.9)]"
         aria-label="3 место"
       >
-        {/* Bronze lantern crest */}
         <path d="M7 4h14v12h-2v3h-3v2h-4v-2h-3v-3h-2z" fill="#09111e" />
         <path d="M8 5h12v10h-2v3h-2v2h-4v-2h-2v-3h-2z" fill="#b45309" />
         <path d="M9 6h10v8h-2v3h-6v-3h-2z" fill="#f59e0b" />
@@ -175,17 +316,13 @@ export const PixelChristmasTree: React.FC<{ size?: number; className?: string }>
     className={`pixelated shrink-0 ${className}`}
     aria-label="Новогодняя ёлка"
   >
-    {/* Star top */}
     <rect x="11" y="0" width="2" height="4" fill="#fde047" />
     <rect x="10" y="1" width="4" height="2" fill="#fef08a" />
-    {/* Pine layers */}
     <path d="M10 4h4v2h2v2h-8v-2h2z" fill="#15803d" />
     <path d="M7 8h10v2h2v2h-14v-2h2z" fill="#166534" />
     <path d="M5 12h14v2h2v3h-18v-3h2z" fill="#15803d" />
     <path d="M3 17h18v3h-18z" fill="#14532d" />
-    {/* Snow caps */}
     <path d="M9 6h2v1h-2z M14 7h2v1h-2z M6 11h3v1h-3z M15 11h3v1h-3z M4 16h3v1h-3z M17 16h3v1h-3z" fill="#f1f5f9" />
-    {/* Garlands & baubles */}
     <rect x="10" y="6" width="1" height="1" fill="#ef4444" />
     <rect x="13" y="7" width="1" height="1" fill="#38bdf8" />
     <rect x="8" y="10" width="1" height="1" fill="#fde047" />
@@ -197,9 +334,7 @@ export const PixelChristmasTree: React.FC<{ size?: number; className?: string }>
     <rect x="5" y="18" width="2" height="1" fill="#fde047" />
     <rect x="10" y="18" width="2" height="1" fill="#38bdf8" />
     <rect x="17" y="18" width="2" height="1" fill="#f43f5e" />
-    {/* Trunk */}
     <rect x="10" y="20" width="4" height="4" fill="#78350f" />
-    {/* Gift boxes underneath */}
     <rect x="4" y="21" width="5" height="4" fill="#dc2626" />
     <rect x="6" y="21" width="1" height="4" fill="#fde047" />
     <rect x="4" y="22" width="5" height="1" fill="#fde047" />
@@ -221,23 +356,18 @@ export const PixelSnowman: React.FC<{ size?: number; className?: string }> = ({
     className={`pixelated shrink-0 ${className}`}
     aria-label="Снеговик"
   >
-    {/* Top hat */}
     <rect x="6" y="1" width="6" height="4" fill="#0f172a" />
     <rect x="4" y="4" width="10" height="1" fill="#0f172a" />
     <rect x="6" y="3" width="6" height="1" fill="#e11d48" />
-    {/* Head */}
     <rect x="5" y="5" width="8" height="5" fill="#f8fafc" />
     <rect x="7" y="7" width="1" height="1" fill="#0f172a" />
     <rect x="10" y="7" width="1" height="1" fill="#0f172a" />
     <rect x="9" y="8" width="3" height="1" fill="#f97316" />
-    {/* Scarf */}
     <rect x="5" y="10" width="8" height="2" fill="#e11d48" />
     <rect x="11" y="12" width="2" height="3" fill="#e11d48" />
-    {/* Body */}
     <rect x="4" y="12" width="10" height="6" fill="#e2e8f0" />
     <rect x="8" y="13" width="2" height="1" fill="#0f172a" />
     <rect x="8" y="15" width="2" height="1" fill="#0f172a" />
-    {/* Snow base */}
     <rect x="3" y="18" width="12" height="2" fill="#cbd5e1" />
   </svg>
 );
@@ -321,7 +451,7 @@ export const PixelScroll: React.FC<{ size?: number }> = ({ size = 24 }) => (
   />
 );
 
-/* ---------------- PET SPRITES ---------------- */
+/* ---------------- PET SPRITES (6 TOTAL) ---------------- */
 
 const DRAGON_ROWS = [
   '..K..K..........',
@@ -335,13 +465,6 @@ const DRAGON_ROWS = [
   '.KBBK.KBBK.KBBK.',
   '.KKKK.KKKK..KK..',
 ];
-const DRAGON_PAL: Record<string, string> = {
-  K: '#09111e',
-  B: '#0ea5e9',
-  C: '#bae6fd',
-  W: '#f0f9ff',
-};
-
 const CAT_ROWS = [
   '.KK....KK.......',
   'KPPK..KPPK..KK..',
@@ -354,14 +477,6 @@ const CAT_ROWS = [
   '..KBBKBBK.......',
   '..KK..KK........',
 ];
-const CAT_PAL: Record<string, string> = {
-  K: '#09111e',
-  W: '#f8fafc',
-  P: '#f472b6',
-  B: '#334155',
-  S: '#94a3b8',
-};
-
 const FOX_ROWS = [
   '.KK....KK...KK..',
   'KGGK..KGGK.KGGK.',
@@ -374,22 +489,23 @@ const FOX_ROWS = [
   '..KGGKGGK.......',
   '..KK..KK........',
 ];
-const FOX_PAL: Record<string, string> = {
-  K: '#09111e',
-  L: '#4ade80',
-  G: '#15803d',
-  W: '#f8fafc',
-  E: '#052e16',
-};
 
 export const PetSprite: React.FC<{ spriteKey: PetSpriteKey; size?: number; name?: string }> = ({
   spriteKey,
   size = 56,
   name,
 }) => {
-  if (spriteKey === 'dragon') return <PixelGrid rows={DRAGON_ROWS} palette={DRAGON_PAL} size={size} title={name} />;
-  if (spriteKey === 'samurai_cat') return <PixelGrid rows={CAT_ROWS} palette={CAT_PAL} size={size} title={name} />;
-  return <PixelGrid rows={FOX_ROWS} palette={FOX_PAL} size={size} title={name} />;
+  if (spriteKey === 'dragon')
+    return <PixelGrid rows={DRAGON_ROWS} palette={{ K: '#09111e', B: '#0ea5e9', C: '#bae6fd', W: '#f0f9ff' }} size={size} title={name} />;
+  if (spriteKey === 'celestial_wolf')
+    return <PixelGrid rows={DRAGON_ROWS} palette={{ K: '#09111e', B: '#dc2626', C: '#fde047', W: '#fef2f2' }} size={size} title={name} />;
+  if (spriteKey === 'samurai_cat')
+    return <PixelGrid rows={CAT_ROWS} palette={{ K: '#09111e', W: '#f8fafc', P: '#f472b6', B: '#334155', S: '#94a3b8' }} size={size} title={name} />;
+  if (spriteKey === 'ice_owl')
+    return <PixelGrid rows={CAT_ROWS} palette={{ K: '#09111e', W: '#e0f2fe', P: '#38bdf8', B: '#0369a1', S: '#7dd3fc' }} size={size} title={name} />;
+  if (spriteKey === 'flame_fox')
+    return <PixelGrid rows={FOX_ROWS} palette={{ K: '#09111e', L: '#fb923c', G: '#dc2626', W: '#fef08a', E: '#450a0a' }} size={size} title={name} />;
+  return <PixelGrid rows={FOX_ROWS} palette={{ K: '#09111e', L: '#4ade80', G: '#15803d', W: '#f8fafc', E: '#052e16' }} size={size} title={name} />;
 };
 
 /* ---------------- ITEM SPRITES ---------------- */
@@ -408,23 +524,6 @@ const SWORD_ROWS = [
   '.KBBK.......',
   'KKKK........',
 ];
-const SWORD_PAL: Record<string, string> = {
-  K: '#09111e',
-  W: '#fef08a',
-  O: '#fb923c',
-  F: '#dc2626',
-  G: '#eab308',
-  B: '#78350f',
-};
-const FROST_SWORD_PAL: Record<string, string> = {
-  K: '#09111e',
-  W: '#f0f9ff',
-  O: '#7dd3fc',
-  F: '#0284c7',
-  G: '#cbd5e1',
-  B: '#1e3a8a',
-};
-
 const ARMOR_ROWS = [
   '..KKKKKKKK..',
   '.KCCKKKKCCK.',
@@ -437,19 +536,6 @@ const ARMOR_ROWS = [
   '..KCCWWCCK..',
   '..KKKKKKKK..',
 ];
-const ARMOR_PAL: Record<string, string> = {
-  K: '#09111e',
-  C: '#38bdf8',
-  W: '#e2e8f0',
-  G: '#facc15',
-};
-const WINTER_COAT_PAL: Record<string, string> = {
-  K: '#09111e',
-  C: '#e11d48',
-  W: '#f8fafc',
-  G: '#fde047',
-};
-
 const CRYSTAL_ROWS = [
   '.....KK.....',
   '....KWWK....',
@@ -462,24 +548,39 @@ const CRYSTAL_ROWS = [
   '....KDDK....',
   '.....KK.....',
 ];
-const CRYSTAL_PAL: Record<string, string> = {
-  K: '#09111e',
-  W: '#e0f2fe',
-  C: '#38bdf8',
-  B: '#0284c7',
-  D: '#1e3a8a',
-};
+const RING_ROWS = [
+  '...KKKKKK...',
+  '..KGRRGGGK..',
+  '.KGRRRWGGGK.',
+  'KGGKGGGGKGGK',
+  'KGK..KK..KGK',
+  'KGK......KGK',
+  'KGGK....KGGK',
+  '.KGGKKKKGGK.',
+  '..KGGGGGGK..',
+  '...KKKKKK...',
+];
 
 export const ItemSprite: React.FC<{ spriteKey: ItemSpriteKey; size?: number; name?: string }> = ({
   spriteKey,
   size = 48,
   name,
 }) => {
-  if (spriteKey === 'flame_sword') return <PixelGrid rows={SWORD_ROWS} palette={SWORD_PAL} size={size} title={name} />;
-  if (spriteKey === 'frost_blade') return <PixelGrid rows={SWORD_ROWS} palette={FROST_SWORD_PAL} size={size} title={name} />;
-  if (spriteKey === 'mithril_armor') return <PixelGrid rows={ARMOR_ROWS} palette={ARMOR_PAL} size={size} title={name} />;
-  if (spriteKey === 'winter_coat') return <PixelGrid rows={ARMOR_ROWS} palette={WINTER_COAT_PAL} size={size} title={name} />;
-  return <PixelGrid rows={CRYSTAL_ROWS} palette={CRYSTAL_PAL} size={size} title={name} />;
+  if (spriteKey === 'flame_sword')
+    return <PixelGrid rows={SWORD_ROWS} palette={{ K: '#09111e', W: '#fef08a', O: '#fb923c', F: '#dc2626', G: '#eab308', B: '#78350f' }} size={size} title={name} />;
+  if (spriteKey === 'frost_blade')
+    return <PixelGrid rows={SWORD_ROWS} palette={{ K: '#09111e', W: '#f0f9ff', O: '#7dd3fc', F: '#0284c7', G: '#cbd5e1', B: '#1e3a8a' }} size={size} title={name} />;
+  if (spriteKey === 'mithril_armor')
+    return <PixelGrid rows={ARMOR_ROWS} palette={{ K: '#09111e', C: '#38bdf8', W: '#e2e8f0', G: '#facc15' }} size={size} title={name} />;
+  if (spriteKey === 'winter_coat')
+    return <PixelGrid rows={ARMOR_ROWS} palette={{ K: '#09111e', C: '#e11d48', W: '#f8fafc', G: '#fde047' }} size={size} title={name} />;
+  if (spriteKey === 'ruby_ring')
+    return <PixelGrid rows={RING_ROWS} palette={{ K: '#09111e', G: '#facc15', R: '#ef4444', W: '#fecaca' }} size={size} title={name} />;
+  if (spriteKey === 'aurora_crown')
+    return <PixelCrown size={size} />;
+  if (spriteKey === 'storm_amulet')
+    return <PixelGrid rows={CRYSTAL_ROWS} palette={{ K: '#09111e', W: '#fef9c3', C: '#facc15', B: '#a855f7', D: '#581c87' }} size={size} title={name} />;
+  return <PixelGrid rows={CRYSTAL_ROWS} palette={{ K: '#09111e', W: '#e0f2fe', C: '#38bdf8', B: '#0284c7', D: '#1e3a8a' }} size={size} title={name} />;
 };
 
 /* ---------------- PIXEL UI ICONS ---------------- */

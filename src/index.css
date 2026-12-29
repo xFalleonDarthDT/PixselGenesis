@@ -30,7 +30,7 @@
     -1px -1px 0 rgba(7, 13, 24, 0.7);
 }
 
-/* Frosted Alpine Indie RPG Panel System (distinct from Roblox purple/gold look) */
+/* Frosted Alpine Indie RPG Panel System */
 .frost-panel {
   border: 2px solid #5d8fb8;
   box-shadow:
@@ -67,165 +67,249 @@
     0 1px 0 0 #09111e;
 }
 
-/* Distinct character animations */
+/* Floating damage numbers */
 @keyframes floatUp {
-  0% {
-    opacity: 1;
-    transform: translate(-50%, 0) scale(1);
-  }
-  28% {
-    transform: translate(-50%, -20px) scale(1.24);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -56px) scale(0.92);
-  }
+  0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  26% { transform: translate(-50%, -22px) scale(1.26); }
+  100% { opacity: 0; transform: translate(-50%, -62px) scale(0.92); }
 }
 .animate-float-up {
-  animation: floatUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: floatUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* Lively breathing/swaying idle animations (squash & stretch + tilt) */
 @keyframes idleBob {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-4px); }
+  0%, 100% { transform: translateY(0px) scale(1, 1) rotate(-1deg); }
+  25% { transform: translateY(-4px) scale(0.98, 1.03) rotate(0.5deg); }
+  50% { transform: translateY(-2px) scale(1.02, 0.98) rotate(1.5deg); }
+  75% { transform: translateY(-5px) scale(0.99, 1.02) rotate(0deg); }
 }
 .animate-idle-bob {
-  animation: idleBob 1.9s ease-in-out infinite;
+  transform-origin: center bottom;
+  animation: idleBob 1.65s ease-in-out infinite;
 }
 
 @keyframes idleHover {
-  0%, 100% { transform: translateY(-2px); }
-  50% { transform: translateY(-9px); }
+  0%, 100% { transform: translateY(-2px) rotate(-2deg) scale(1, 1); }
+  50% { transform: translateY(-11px) rotate(2.5deg) scale(1.02, 1.03); }
 }
 .animate-idle-hover {
-  animation: idleHover 2.3s ease-in-out infinite;
+  transform-origin: center bottom;
+  animation: idleHover 2.1s ease-in-out infinite;
 }
 
 @keyframes idleHeavy {
-  0%, 100% { transform: scaleY(1) translateY(0); }
-  50% { transform: scaleY(0.97) translateY(2px); }
+  0%, 100% { transform: scale(1.02, 0.97) translateY(1px) rotate(-0.8deg); }
+  50% { transform: scale(0.98, 1.04) translateY(-4px) rotate(0.8deg); }
 }
 .animate-idle-heavy {
-  animation: idleHeavy 2.6s ease-in-out infinite;
+  transform-origin: center bottom;
+  animation: idleHeavy 2.0s ease-in-out infinite;
 }
 
+/* Multi-stage kinetic hero attack animations (windup -> strike -> follow-through) */
 @keyframes lungeSlash {
-  0% { transform: translateX(0) scale(1); }
-  35% { transform: translateX(36px) scale(1.08); }
-  100% { transform: translateX(0) scale(1); }
+  0% { transform: translateX(0) rotate(0deg) scale(1); }
+  18% { transform: translateX(-14px) rotate(-10deg) scale(0.94, 1.06); }
+  45% { transform: translateX(68px) rotate(12deg) scale(1.14, 0.94); filter: brightness(1.32); }
+  72% { transform: translateX(40px) rotate(4deg) scale(1.04); }
+  100% { transform: translateX(0) rotate(0deg) scale(1); }
 }
 .animate-lunge-slash {
-  animation: lungeSlash 0.3s cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+  transform-origin: center bottom;
+  animation: lungeSlash 0.42s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
 }
 
 @keyframes castFloat {
-  0% { transform: translateY(0) scale(1); filter: brightness(1); }
-  40% { transform: translateY(-14px) scale(1.08); filter: brightness(1.35) drop-shadow(0 0 12px rgba(125,211,252,0.85)); }
-  100% { transform: translateY(0) scale(1); filter: brightness(1); }
+  0% { transform: translateY(0) scale(1) rotate(0deg); filter: brightness(1); }
+  25% { transform: translateY(-12px) scale(0.95, 1.08) rotate(-5deg); }
+  52% { transform: translateY(-20px) scale(1.12, 1.1) rotate(6deg); filter: brightness(1.45) drop-shadow(0 0 14px rgba(125,211,252,0.9)); }
+  100% { transform: translateY(0) scale(1) rotate(0deg); filter: brightness(1); }
 }
 .animate-cast-float {
-  animation: castFloat 0.38s ease-out forwards;
+  transform-origin: center bottom;
+  animation: castFloat 0.46s ease-out forwards;
 }
 
 @keyframes recoilShot {
-  0% { transform: translateX(0); }
-  25% { transform: translateX(-10px) rotate(-2deg); }
-  100% { transform: translateX(0); }
+  0% { transform: translateX(0) rotate(0deg); }
+  18% { transform: translateX(8px) rotate(3deg) scale(1.05, 0.96); }
+  38% { transform: translateX(-18px) rotate(-8deg) scale(0.96, 1.04); filter: brightness(1.3); }
+  100% { transform: translateX(0) rotate(0deg); }
 }
 .animate-recoil-shot {
-  animation: recoilShot 0.22s ease-out forwards;
+  transform-origin: center bottom;
+  animation: recoilShot 0.34s ease-out forwards;
 }
 
 @keyframes punchDash {
   0% { transform: translateX(0) scale(1); }
-  32% { transform: translateX(48px) scale(1.12); filter: brightness(1.3); }
+  20% { transform: translateX(-18px) rotate(-14deg) scale(1.08, 0.9); }
+  48% { transform: translateX(76px) rotate(10deg) scale(1.22, 0.92); filter: brightness(1.35); }
   100% { transform: translateX(0) scale(1); }
 }
 .animate-punch-dash {
-  animation: punchDash 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: center bottom;
+  animation: punchDash 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes shadowBlink {
-  0% { opacity: 1; transform: translateX(0); }
-  25% { opacity: 0.2; transform: translateX(52px); }
-  55% { opacity: 1; transform: translateX(68px) scale(1.08); filter: brightness(1.4); }
-  100% { opacity: 1; transform: translateX(0); }
+  0% { opacity: 1; transform: translateX(0) scale(1); }
+  22% { opacity: 0.25; transform: translateX(35px) skewX(-18deg); }
+  48% { opacity: 1; transform: translateX(115px) scale(1.14) skewX(8deg); filter: brightness(1.6) drop-shadow(0 0 14px #c084fc); }
+  72% { opacity: 0.6; transform: translateX(48px) skewX(12deg); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
 }
 .animate-shadow-blink {
-  animation: shadowBlink 0.36s ease-out forwards;
+  transform-origin: center bottom;
+  animation: shadowBlink 0.48s ease-out forwards;
 }
 
 @keyframes enemyHit {
-  0% { transform: translateX(0); filter: brightness(2.4); }
-  35% { transform: translateX(14px); filter: brightness(1.7); }
-  100% { transform: translateX(0); filter: brightness(1); }
+  0% { transform: translateX(0) rotate(0deg); filter: brightness(2.6); }
+  30% { transform: translateX(18px) rotate(8deg) scale(0.92, 1.08); filter: brightness(1.9); }
+  65% { transform: translateX(-6px) rotate(-3deg); filter: brightness(1.2); }
+  100% { transform: translateX(0) rotate(0deg); filter: brightness(1); }
 }
 .animate-enemy-hit {
-  animation: enemyHit 0.24s ease-out forwards;
+  transform-origin: center bottom;
+  animation: enemyHit 0.3s ease-out forwards;
 }
 
 @keyframes screenShake {
   0%, 100% { transform: translate(0, 0); }
-  20% { transform: translate(-5px, 3px); }
-  40% { transform: translate(5px, -3px); }
-  60% { transform: translate(-3px, -2px); }
-  80% { transform: translate(3px, 2px); }
+  20% { transform: translate(-6px, 3px); }
+  40% { transform: translate(6px, -4px); }
+  60% { transform: translate(-4px, -2px); }
+  80% { transform: translate(4px, 2px); }
 }
 .animate-screen-shake {
   animation: screenShake 0.28s ease-out;
 }
 
+/* Animated flying weapon projectiles */
+@keyframes flyHorizontal {
+  0% { transform: translate(0, 0) scale(0.85); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(var(--fly-dx, 320px), var(--fly-dy, 0px)) scale(1.08); opacity: 0; }
+}
+.animate-fly-weapon {
+  animation: flyHorizontal 0.36s cubic-bezier(0.25, 0.9, 0.3, 1) forwards;
+}
+
 @keyframes beamShoot {
-  0% { transform: scaleX(0.15); opacity: 1; }
-  55% { transform: scaleX(1); opacity: 1; }
-  100% { transform: scaleX(1.04); opacity: 0; }
+  0% { transform: scaleX(0.1) scaleY(1.4); opacity: 1; }
+  45% { transform: scaleX(1) scaleY(1); opacity: 1; }
+  100% { transform: scaleX(1.05) scaleY(0.25); opacity: 0; }
 }
 .animate-beam-shoot {
   transform-origin: left center;
-  animation: beamShoot 0.34s ease-out forwards;
+  animation: beamShoot 0.38s ease-out forwards;
 }
 
-@keyframes bombArc {
-  0% { transform: translate(0, 0) scale(0.9) rotate(0deg); opacity: 1; }
-  50% { transform: translate(170px, -68px) scale(1.15) rotate(180deg); opacity: 1; }
-  100% { transform: translate(340px, 6px) scale(1.4) rotate(360deg); opacity: 0; }
+@keyframes bombArcSpin {
+  0% { transform: translate(0, 0) rotate(0deg) scale(0.9); opacity: 1; }
+  45% { transform: translate(calc(var(--fly-dx, 320px) * 0.5), -92px) rotate(240deg) scale(1.18); opacity: 1; }
+  100% { transform: translate(var(--fly-dx, 320px), var(--fly-dy, 0px)) rotate(540deg) scale(1.3); opacity: 0; }
 }
 .animate-bomb-arc {
-  animation: bombArc 0.42s ease-out forwards;
+  animation: bombArcSpin 0.46s ease-out forwards;
+}
+
+@keyframes scytheSweep {
+  0% { transform: translate(-50%, -50%) rotate(-120deg) scale(0.4); opacity: 1; }
+  55% { transform: translate(-50%, -50%) rotate(45deg) scale(1.65); opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(110deg) scale(2.0); opacity: 0; }
+}
+.animate-scythe-sweep {
+  animation: scytheSweep 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes lightningStrike {
+  0% { transform: translate(-50%, -60%) scaleY(0.2); opacity: 1; filter: brightness(2.5); }
+  35% { transform: translate(-50%, 0%) scaleY(1.2); opacity: 1; }
+  65% { opacity: 0.3; }
+  80% { opacity: 1; }
+  100% { transform: translate(-50%, 0%) scaleY(1.0); opacity: 0; }
+}
+.animate-lightning-strike {
+  transform-origin: center top;
+  animation: lightningStrike 0.4s ease-out forwards;
 }
 
 @keyframes slashFlash {
-  0% { opacity: 1; transform: rotate(-35deg) scale(0.45); }
-  50% { opacity: 1; transform: rotate(-35deg) scale(1.4); }
-  100% { opacity: 0; transform: rotate(-35deg) scale(1.7); }
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(-40deg) scale(0.4); }
+  50% { opacity: 1; transform: translate(-50%, -50%) rotate(-25deg) scale(1.45); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(-15deg) scale(1.8); }
 }
 .animate-slash-flash {
-  animation: slashFlash 0.28s ease-out forwards;
+  animation: slashFlash 0.32s ease-out forwards;
 }
 
 @keyframes shockRing {
-  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.3); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.1); }
+  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.25); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.25); }
 }
 .animate-shock-ring {
-  animation: shockRing 0.38s ease-out forwards;
+  animation: shockRing 0.42s ease-out forwards;
+}
+
+@keyframes sparkOut {
+  0% { transform: translate(0, 0) scale(1.2); opacity: 1; }
+  100% { transform: translate(var(--sx, 24px), var(--sy, -24px)) scale(0.2); opacity: 0; }
+}
+.animate-spark-out {
+  animation: sparkOut 0.38s ease-out forwards;
+}
+
+/* Chest opening animations */
+@keyframes chestShake {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  15% { transform: rotate(-9deg) scale(1.06); }
+  30% { transform: rotate(9deg) scale(1.1); }
+  45% { transform: rotate(-7deg) scale(1.12); }
+  60% { transform: rotate(7deg) scale(1.14); }
+  75% { transform: rotate(-4deg) scale(1.16); filter: brightness(1.6); }
+  90% { transform: rotate(0deg) scale(1.22); filter: brightness(2.0); }
+}
+.animate-chest-shake {
+  animation: chestShake 0.68s ease-in-out infinite;
+}
+
+@keyframes cardPop {
+  0% { opacity: 0; transform: translateY(18px) scale(0.75); }
+  70% { opacity: 1; transform: translateY(-4px) scale(1.05); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-card-pop {
+  opacity: 0;
+  animation: cardPop 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes auroraShift {
   0%, 100% { transform: translateX(-6%); opacity: 0.4; }
-  50% { transform: translateX(6%); opacity: 0.65; }
+  50% { transform: translateX(6%); opacity: 0.68; }
 }
 .animate-aurora-shift {
   animation: auroraShift 9s ease-in-out infinite;
 }
 
-/* Optional vanilla CRT scanlines */
+@keyframes pulseAura {
+  0%, 100% { opacity: 0.45; transform: scaleX(1); }
+  50% { opacity: 0.85; transform: scaleX(1.12); }
+}
+.animate-pulse-aura {
+  animation: pulseAura 1.8s ease-in-out infinite;
+}
+
+/* Whisper-subtle retro warmth layer for unified shader */
 .shader-crt-lines {
   background-image: repeating-linear-gradient(
     0deg,
-    rgba(6, 12, 24, 0.2) 0px,
-    rgba(6, 12, 24, 0.2) 1px,
+    rgba(6, 12, 24, 0.12) 0px,
+    rgba(6, 12, 24, 0.12) 1px,
     transparent 1px,
-    transparent 3px
+    transparent 4px
   );
 }

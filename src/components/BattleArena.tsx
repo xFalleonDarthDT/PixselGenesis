@@ -1,7 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArenaTheme, AttackStyle, Enemy, FloatingText, Hero, Projectile, SnowDensity } from '../types';
+import {
+  ArenaTheme,
+  AttackStyle,
+  Enemy,
+  FloatingText,
+  Hero,
+  ImpactSpark,
+  Projectile,
+  SnowDensity,
+} from '../types';
 import { BG_WINTER_FESTIVAL, BATTLE_BG_SHRINE } from '../assets/sprites';
 import { calculateAttackDamage } from '../game/combat';
+import { RARITY_META } from '../game/rarity';
 import { soundManager } from '../utils/audio';
 import { SnowOverlay } from './SnowOverlay';
 import {
@@ -10,11 +20,17 @@ import {
   PixelStar,
   PixelElementIcon,
   PixelGiftBox,
-  PixelSummonOrb,
+  PixelChest,
   PixelChristmasTree,
   PixelSnowman,
   PixelSnowflake,
   PixelOrnament,
+  PixelArrowVfx,
+  PixelFireballVfx,
+  PixelFistVfx,
+  PixelScytheArcVfx,
+  PixelLightningVfx,
+  PixelBombVfx,
 } from './PixelArt';
 import { Pause, Play, FastForward, Sparkles } from 'lucide-react';
 
@@ -25,6 +41,8 @@ interface BattleArenaProps {
   arenaTheme: ArenaTheme;
   snowDensity: SnowDensity;
   screenShake: boolean;
+  eqBonus: { atk: number; def: number; hp: number };
+  petAtkPct: number;
   onVictory: () => void;
   onOpenShop: () => void;
   onOpenEvent: () => void;
@@ -32,15 +50,15 @@ interface BattleArenaProps {
 }
 
 const HERO_POSITIONS = [
-  { left: 26, bottom: 13 }, // top-front warrior (ronin)
-  { left: 16, bottom: 15 }, // back mage (frost mage)
-  { left: 21, bottom: 5 },  // front tank (brawler)
+  { left: 26, bottom: 13 }, // top-front warrior
+  { left: 15, bottom: 15 }, // back mage/support
+  { left: 21, bottom: 5 },  // front tank
   { left: 9, bottom: 6 },   // back sniper
 ];
 
 const ENEMY_POSITIONS = [
   { right: 23, bottom: 14 }, // frost golem back-center
-  { right: 12, bottom: 5 },  // samurai right-front (clear of event button)
+  { right: 12, bottom: 5 },  // samurai right-front
   { right: 33, bottom: 5 },  // oni left-front
 ];
 
@@ -49,8 +67,17 @@ const BOSS_POSITIONS = [
   { right: 34, bottom: 13 }, // frost golem guard
 ];
 
+const SPARK_VECTORS = [
+  { sx: '-34px', sy: '-26px' },
+  { sx: '36px', sy: '-24px' },
+  { sx: '-28px', sy: '22px' },
+  { sx: '30px', sy: '18px' },
+  { sx: '0px', sy: '-38px' },
+];
+
 function getIdleClass(style: AttackStyle): string {
-  if (style === 'frost_beam' || style === 'bomb') return 'animate-idle-hover';
+  if (style === 'frost_beam' || style === 'bomb' || style === 'fireball' || style === 'sakura_heal')
+    return 'animate-idle-hover';
   if (style === 'gauntlet' || style === 'shield_bash') return 'animate-idle-heavy';
   return 'animate-idle-bob';
 }
@@ -60,13 +87,18 @@ function getAttackAnimClass(style: AttackStyle): string {
     case 'frost_slash':
     case 'slash':
     case 'shield_bash':
+    case 'scythe_sweep':
       return 'animate-lunge-slash';
     case 'frost_beam':
     case 'bomb':
+    case 'fireball':
+    case 'lightning':
+    case 'sakura_heal':
       return 'animate-cast-float';
     case 'gauntlet':
       return 'animate-punch-dash';
     case 'bullet_volley':
+    case 'wind_arrow':
       return 'animate-recoil-shot';
     case 'shadow_dash':
       return 'animate-shadow-blink';
@@ -82,6 +114,8 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
   arenaTheme,
   snowDensity,
   screenShake,
+  eqBonus,
+  petAtkPct,
   onVictory,
   onOpenShop,
   onOpenEvent,
@@ -95,6 +129,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
   const [enemyStates, setEnemyStates] = useState<Enemy[]>(enemies);
   const [floatingTexts, setFloatingTexts] = useState<FloatingText[]>([]);
   const [projectiles, setProjectiles] = useState<Projectile[]>([]);
+  const [sparks, setSparks] = useState<ImpactSpark[]>([]);
   const [activeAttackHero, setActiveAttackHero] = useState<string | null>(null);
   const [activeAttackStyle, setActiveAttackStyle] = useState<AttackStyle>('slash');
   const [hitEnemyId, setHitEnemyId] = useState<string | null>(null);
@@ -105,7 +140,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
   const turnRef = useRef(0);
   const timeoutIdsRef = useRef<number[]>([]);
 
-  const squadKey = heroes.map((h) => `${h.id}:${h.level}`).join('|');
+  const squadKey = heroes.map((h) => `${h.id}:${h.level}:${h.stars}`).join('|');
 
   const schedule = (fn: () => void, ms: number) => {
     const id = window.setTimeout(fn, ms);
@@ -119,38 +154,44 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     };
   }, []);
 
-  // Reset enemies when wave changes
   useEffect(() => {
     victoryTriggeredRef.current = false;
     setEnemyStates(enemies);
-    setHeroStates(heroes.map((h) => ({ ...h, hp: h.maxHp })));
+    setHeroStates(heroes.map((h) => ({ ...h, hp: h.maxHp + eqBonus.hp })));
     setProjectiles([]);
+    setSparks([]);
     setHitEnemyId(null);
     setActiveAttackHero(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wave, enemies]);
 
-  // Sync upgraded hero stats / squad swaps smoothly
   useEffect(() => {
     setHeroStates((prev) =>
       heroes.map((h) => {
         const existing = prev.find((p) => p.id === h.id);
-        return existing ? { ...h, hp: Math.min(h.maxHp, existing.hp), energy: existing.energy } : h;
+        const effMax = h.maxHp + eqBonus.hp;
+        return existing ? { ...h, hp: Math.min(effMax, existing.hp), energy: existing.energy } : h;
       })
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [squadKey]);
+  }, [squadKey, eqBonus.hp]);
 
   const addFloat = (text: string, x: number, y: number, color: string, isCrit = false) => {
     const id = `${Date.now()}_${Math.random()}`;
-    setFloatingTexts((prev) => [...prev.slice(-10), { id, text, x, y, color, isCrit }]);
-    schedule(() => setFloatingTexts((prev) => prev.filter((t) => t.id !== id)), 820);
+    setFloatingTexts((prev) => [...prev.slice(-12), { id, text, x, y, color, isCrit }]);
+    schedule(() => setFloatingTexts((prev) => prev.filter((t) => t.id !== id)), 860);
   };
 
   const addProjectile = (p: Omit<Projectile, 'id'>) => {
     const id = `${Date.now()}_${Math.random()}`;
-    setProjectiles((prev) => [...prev.slice(-10), { ...p, id }]);
-    schedule(() => setProjectiles((prev) => prev.filter((x) => x.id !== id)), 420);
+    setProjectiles((prev) => [...prev.slice(-12), { ...p, id }]);
+    schedule(() => setProjectiles((prev) => prev.filter((x) => x.id !== id)), 480);
+  };
+
+  const addSparks = (x: number, y: number, color: string) => {
+    const id = `${Date.now()}_${Math.random()}`;
+    setSparks((prev) => [...prev.slice(-8), { id, x, y, color }]);
+    schedule(() => setSparks((prev) => prev.filter((s) => s.id !== id)), 400);
   };
 
   const triggerShake = () => {
@@ -175,59 +216,95 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
 
     setActiveAttackHero(hero.id);
     setActiveAttackStyle(hero.attackStyle);
-    schedule(() => setActiveAttackHero(null), 320);
+    schedule(() => setActiveAttackHero(null), 460);
 
-    const fromX = hPos.left + 6;
+    const fromX = hPos.left + 7;
     const fromY = 100 - hPos.bottom - 14;
     const toX = 100 - ePos.right - 5;
     const toY = 100 - ePos.bottom - 14;
 
-    // Distinct per-hero VFX and sound
+    let sparkColor = '#fde047';
+
+    // Distinct animated weapon projectile & sound per hero
     if (isUlt) {
       soundManager.playSummon();
       triggerShake();
       addProjectile({ fromX, fromY, toX, toY, kind: 'ult' });
+      sparkColor = RARITY_META[hero.rarity].color;
     } else if (hero.attackStyle === 'frost_beam') {
       soundManager.playFrost();
       addProjectile({ fromX, fromY, toX, toY, kind: 'frost_beam' });
+      sparkColor = '#7dd3fc';
     } else if (hero.attackStyle === 'frost_slash') {
       soundManager.playFrost();
       addProjectile({ fromX, fromY, toX, toY, kind: 'frost_slash' });
+      sparkColor = '#38bdf8';
+    } else if (hero.attackStyle === 'wind_arrow') {
+      soundManager.playSlash();
+      addProjectile({ fromX, fromY: fromY - 2, toX, toY: toY - 2, kind: 'wind_arrow' });
+      addProjectile({ fromX, fromY: fromY + 3, toX, toY: toY + 2, kind: 'wind_arrow' });
+      sparkColor = '#4ade80';
+    } else if (hero.attackStyle === 'fireball') {
+      soundManager.playPunch();
+      triggerShake();
+      addProjectile({ fromX, fromY, toX, toY, kind: 'fireball' });
+      sparkColor = '#fb923c';
+    } else if (hero.attackStyle === 'lightning') {
+      soundManager.playFrost();
+      triggerShake();
+      addProjectile({ fromX, fromY, toX, toY, kind: 'lightning' });
+      sparkColor = '#facc15';
+    } else if (hero.attackStyle === 'scythe_sweep') {
+      soundManager.playSlash();
+      triggerShake();
+      addProjectile({ fromX, fromY, toX, toY, kind: 'scythe_sweep' });
+      sparkColor = '#ef4444';
     } else if (hero.attackStyle === 'gauntlet') {
       soundManager.playPunch();
       triggerShake();
       addProjectile({ fromX, fromY, toX, toY, kind: 'gauntlet' });
+      sparkColor = '#f59e0b';
     } else if (hero.attackStyle === 'bullet_volley') {
       soundManager.playSlash();
       addProjectile({ fromX, fromY: fromY - 2, toX, toY: toY - 3, kind: 'beam' });
       addProjectile({ fromX, fromY: fromY + 1, toX, toY: toY + 1, kind: 'beam' });
       addProjectile({ fromX, fromY: fromY + 4, toX, toY: toY + 4, kind: 'beam' });
+      sparkColor = '#fde047';
     } else if (hero.attackStyle === 'bomb') {
       soundManager.playPunch();
       addProjectile({ fromX, fromY, toX, toY, kind: 'bomb' });
+      sparkColor = '#fb923c';
     } else if (hero.attackStyle === 'shadow_dash') {
       soundManager.playSlash();
       addProjectile({ fromX, fromY, toX, toY, kind: 'shadow_dash' });
-    } else if (hero.attackStyle === 'shield_bash') {
+      sparkColor = '#c084fc';
+    } else if (hero.attackStyle === 'sakura_heal' || hero.attackStyle === 'shield_bash') {
       soundManager.playBell();
-      addProjectile({ fromX, fromY, toX, toY, kind: 'slash' });
-      // Knight heals the squad slightly on hit
-      const healAmt = Math.round(hero.maxHp * 0.06);
+      addProjectile({ fromX, fromY, toX, toY, kind: hero.attackStyle });
+      const healAmt = Math.round((hero.maxHp + eqBonus.hp) * 0.08);
       setHeroStates((prev) =>
-        prev.map((h) => (h.hp > 0 ? { ...h, hp: Math.min(h.maxHp, h.hp + healAmt) } : h))
+        prev.map((h) =>
+          h.hp > 0 ? { ...h, hp: Math.min(h.maxHp + eqBonus.hp, h.hp + healAmt) } : h
+        )
       );
-      addFloat(`+${healAmt}`, fromX, fromY - 6, '#86efac', false);
-      addProjectile({ fromX: fromX - 4, fromY, toX: fromX + 4, toY: fromY, kind: 'heal' });
+      addFloat(`+${healAmt}`, fromX, fromY - 6, '#f9a8d4', false);
+      addProjectile({ fromX: fromX - 2, fromY, toX: fromX + 2, toY: fromY, kind: 'heal' });
+      sparkColor = '#f9a8d4';
     } else {
       soundManager.playSlash();
       addProjectile({ fromX, fromY, toX, toY, kind: 'slash' });
+      sparkColor = '#fb923c';
     }
 
-    const baseAtk = isUlt ? hero.atk * 2.55 : hero.atk * 1.12;
+    // Impact sparks burst at enemy!
+    addSparks(toX + 2, toY + 2, sparkColor);
+
+    const boostedAtk = (hero.atk + eqBonus.atk) * (1 + petAtkPct / 100);
+    const baseAtk = isUlt ? boostedAtk * 2.5 : boostedAtk * 1.12;
     const { damage, isCrit } = calculateAttackDamage(
       baseAtk,
       18,
-      isUlt ? 0.52 : 0.25,
+      isUlt ? 0.55 : 0.25,
       Math.random(),
       Math.random()
     );
@@ -237,7 +314,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     const affectedIds = isUlt ? livingEnemies.map((e) => e.id) : [target.id];
 
     setHitEnemyId(target.id);
-    schedule(() => setHitEnemyId(null), 240);
+    schedule(() => setHitEnemyId(null), 280);
 
     setEnemyStates((prev) => {
       const updated = prev.map((e) =>
@@ -253,21 +330,13 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     });
 
     if (isUlt) {
-      addFloat(`${hero.skillName}!`, 50, 22, '#bae6fd', true);
+      addFloat(`${hero.skillName}!`, 50, 22, RARITY_META[hero.rarity].color, true);
       livingEnemies.forEach((e, idx) => {
         const p = posList[idx] || posList[0];
         addFloat(`${damage}!`, 100 - p.right - 4, 100 - p.bottom - 22, '#fef08a', true);
       });
     } else {
-      const color =
-        isCrit
-          ? '#fde047'
-          : hero.attackStyle === 'frost_beam' || hero.attackStyle === 'frost_slash'
-          ? '#7dd3fc'
-          : hero.attackStyle === 'shadow_dash'
-          ? '#d8b4fe'
-          : '#f8fafc';
-      addFloat(isCrit ? `${damage}!` : `${damage}`, toX, toY - 6, color, isCrit);
+      addFloat(isCrit ? `${damage}!` : `${damage}`, toX, toY - 6, isCrit ? '#fde047' : sparkColor, isCrit);
     }
 
     setHeroStates((prev) =>
@@ -279,11 +348,9 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     );
   };
 
-  // Main combat loop
   useEffect(() => {
     if (isPaused || !autoMode) return;
-
-    const intervalMs = Math.max(320, Math.round(980 / speed));
+    const intervalMs = Math.max(360, Math.round(980 / speed));
     const timer = window.setInterval(() => {
       if (victoryTriggeredRef.current) return;
       const aliveHeroes = heroStates.filter((h) => h.hp > 0);
@@ -298,7 +365,6 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
         performHeroAttack(idx, actor.energy >= actor.maxEnergy);
       }
 
-      // Periodic enemy counterattack
       if (turnRef.current % 3 === 0) {
         const attacker = aliveEnemies[Math.floor(Math.random() * aliveEnemies.length)];
         const victimIdx = Math.floor(Math.random() * heroStates.length);
@@ -306,32 +372,30 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
         if (attacker && victim) {
           const { damage } = calculateAttackDamage(
             attacker.atk * 0.55,
-            victim.def,
+            victim.def + eqBonus.def,
             0.08,
             Math.random(),
             Math.random()
           );
           const pos = HERO_POSITIONS[victimIdx] || HERO_POSITIONS[0];
+          const minHp = Math.round((victim.maxHp + eqBonus.hp) * 0.14);
           setHeroStates((prev) =>
-            prev.map((h) =>
-              h.id === victim.id ? { ...h, hp: Math.max(Math.round(h.maxHp * 0.14), h.hp - damage) } : h
-            )
+            prev.map((h) => (h.id === victim.id ? { ...h, hp: Math.max(minHp, h.hp - damage) } : h))
           );
           addFloat(`-${damage}`, pos.left + 6, 100 - pos.bottom - 20, '#fda4af', false);
         }
       }
     }, intervalMs);
-
     return () => window.clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isPaused, autoMode, speed, heroStates, enemyStates]);
+  }, [isPaused, autoMode, speed, heroStates, enemyStates, eqBonus, petAtkPct]);
 
   const handleTreeClick = () => {
     soundManager.playBell();
     setTreeBounce(true);
     schedule(() => setTreeBounce(false), 320);
     onTreeClick();
-    addFloat('+150', 6, 56, '#fde047', true);
+    addFloat('+15 / +1', 6, 56, '#7dd3fc', true);
   };
 
   const bgSrc = arenaTheme === 'winter' ? BG_WINTER_FESTIVAL : BATTLE_BG_SHRINE;
@@ -345,13 +409,11 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     >
       {/* Battle Stage */}
       <div className="relative flex-1 overflow-hidden">
-        {/* Background */}
         <img
           src={bgSrc}
           alt={arenaTheme === 'winter' ? 'Площадь зимнего фестиваля' : 'Ночной храм'}
           className="absolute inset-0 w-full h-full object-cover object-center pixelated select-none pointer-events-none"
         />
-        {/* Subtle readability vignette at bottom & top */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
@@ -362,10 +424,9 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           }}
         />
 
-        {/* Crisp Pixel Snowfall */}
         <SnowOverlay density={snowDensity} />
 
-        {/* Top Battle Controls */}
+        {/* Top Controls */}
         <div className="absolute top-3 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2">
           <button
             onClick={() => {
@@ -405,7 +466,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           </button>
         </div>
 
-        {/* Left Interactive New Year Decorations (Winter Arena) */}
+        {/* Interactive New Year Decorations */}
         {arenaTheme === 'winter' && (
           <div className="absolute left-2 bottom-[2%] z-20 flex items-end gap-1 pointer-events-none">
             <button
@@ -418,13 +479,13 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
             >
               <PixelChristmasTree size={92} />
             </button>
-            <div className="hidden md:block -ml-4 mb-1">
+            <div className="hidden md:block -ml-4 mb-1 animate-idle-bob">
               <PixelSnowman size={52} />
             </div>
           </div>
         )}
 
-        {/* Right Event Callout (Festive New Year Button) */}
+        {/* Right Festive Button */}
         <div className="absolute right-3 bottom-4 z-40 flex flex-col items-end gap-2">
           <button
             onClick={() => {
@@ -444,13 +505,16 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           </button>
         </div>
 
-        {/* Heroes Formation (Grounded on cobblestone plaza) */}
+        {/* Heroes Formation (Multi-stage animated + rarity auras) */}
         {heroStates.map((hero, idx) => {
           const pos = HERO_POSITIONS[idx] || HERO_POSITIONS[0];
           const isAttacking = activeAttackHero === hero.id;
-          const hpPct = Math.max(0, Math.min(100, (hero.hp / hero.maxHp) * 100));
+          const effMax = hero.maxHp + eqBonus.hp;
+          const hpPct = Math.max(0, Math.min(100, (hero.hp / effMax) * 100));
           const idleClass = getIdleClass(hero.attackStyle);
           const attackClass = getAttackAnimClass(activeAttackStyle);
+          const rm = RARITY_META[hero.rarity];
+          const showAura = hero.rarity === 'legendary' || hero.rarity === 'mythic' || isAttacking;
 
           return (
             <div
@@ -463,14 +527,14 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
               style={{
                 left: `${pos.left}%`,
                 bottom: `${pos.bottom}%`,
-                zIndex: 25 - Math.round(pos.bottom),
+                zIndex: isAttacking ? 36 : 25 - Math.round(pos.bottom),
               }}
               className="absolute flex flex-col items-center cursor-pointer select-none"
             >
               {/* HP Bar */}
               <div className="mb-1 flex items-center gap-1">
                 <PixelElementIcon element={hero.element} size={13} />
-                <div className="w-16 h-2.5 bg-[#07101d] border border-[#07101d] p-[1px]">
+                <div className={`w-16 h-2.5 bg-[#07101d] border ${rm.borderClass} p-[1px]`}>
                   <div
                     className="h-full bg-gradient-to-r from-emerald-500 to-lime-300 transition-all duration-150"
                     style={{ width: `${hpPct}%` }}
@@ -481,12 +545,25 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 {hero.hp}
               </span>
 
-              {/* Sprite with unique per-hero idle/attack animation */}
-              <div className={isAttacking ? attackClass : idleClass}>
-                <HeroSprite spriteKey={hero.spriteKey} name={hero.name} size={118} />
+              {/* Kinetic animated sprite */}
+              <div
+                className={isAttacking ? attackClass : idleClass}
+                style={{ animationDelay: isAttacking ? '0ms' : `${idx * 220}ms` }}
+              >
+                <HeroSprite spriteKey={hero.spriteKey} name={hero.name} size={120} />
               </div>
-              {/* Ground contact shadow */}
-              <div className="w-16 h-3 -mt-3 rounded-full bg-[#040a14]/65 blur-[2px] pointer-events-none" />
+
+              {/* Ground contact shadow + rarity aura ring */}
+              {showAura && (
+                <div
+                  className="w-20 h-4 -mt-3 rounded-full pointer-events-none animate-pulse-aura"
+                  style={{
+                    border: `2px solid ${rm.color}`,
+                    boxShadow: `0 0 12px ${rm.color}`,
+                  }}
+                />
+              )}
+              <div className={`w-16 h-3 ${showAura ? '-mt-3' : '-mt-3'} rounded-full bg-[#040a14]/65 blur-[2px] pointer-events-none`} />
             </div>
           );
         })}
@@ -497,7 +574,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           const pos = posList[idx] || posList[0];
           const isHit = hitEnemyId === enemy.id;
           const hpPct = Math.max(0, Math.min(100, (enemy.hp / enemy.maxHp) * 100));
-          const spriteSize = enemy.isBoss ? 170 : 122;
+          const spriteSize = enemy.isBoss ? 172 : 122;
 
           return (
             <div
@@ -530,29 +607,123 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 />
               </div>
 
-              <div className={isHit ? 'animate-enemy-hit' : enemy.isBoss ? 'animate-idle-heavy' : 'animate-idle-bob'}>
+              <div
+                className={isHit ? 'animate-enemy-hit' : enemy.isBoss ? 'animate-idle-heavy' : 'animate-idle-bob'}
+                style={{ animationDelay: isHit ? '0ms' : `${idx * 260}ms` }}
+              >
                 <EnemySprite spriteKey={enemy.spriteKey} name={enemy.name} size={spriteSize} />
               </div>
               <div
-                className={`${
-                  enemy.isBoss ? 'w-28 h-4' : 'w-16 h-3'
-                } -mt-3 rounded-full bg-[#040a14]/70 blur-[2px]`}
+                className={`${enemy.isBoss ? 'w-28 h-4' : 'w-16 h-3'} -mt-3 rounded-full bg-[#040a14]/70 blur-[2px]`}
               />
             </div>
           );
         })}
 
-        {/* Combat Projectiles & Unique Skill VFX */}
+        {/* Animated Weapon Projectiles & Skill VFX */}
         {projectiles.map((p) => {
-          const dx = p.toX - p.fromX;
-          const dist = Math.max(12, Math.abs(dx));
+          const dxPx = `${Math.round((p.toX - p.fromX) * 9)}px`;
+          const dyPx = `${Math.round((p.toY - p.fromY) * 4)}px`;
+          const distPct = Math.max(14, Math.abs(p.toX - p.fromX));
+
+          if (p.kind === 'wind_arrow') {
+            return (
+              <div
+                key={p.id}
+                style={{
+                  left: `${p.fromX}%`,
+                  top: `${p.fromY}%`,
+                  ['--fly-dx' as string]: dxPx,
+                  ['--fly-dy' as string]: dyPx,
+                }}
+                className="absolute animate-fly-weapon pointer-events-none z-30 drop-shadow-[0_0_8px_#4ade80]"
+              >
+                <PixelArrowVfx size={62} />
+              </div>
+            );
+          }
+
+          if (p.kind === 'fireball') {
+            return (
+              <div
+                key={p.id}
+                style={{
+                  left: `${p.fromX}%`,
+                  top: `${p.fromY - 2}%`,
+                  ['--fly-dx' as string]: dxPx,
+                  ['--fly-dy' as string]: dyPx,
+                }}
+                className="absolute animate-fly-weapon pointer-events-none z-30 drop-shadow-[0_0_16px_#f97316]"
+              >
+                <PixelFireballVfx size={58} />
+              </div>
+            );
+          }
+
+          if (p.kind === 'gauntlet') {
+            return (
+              <div
+                key={p.id}
+                style={{
+                  left: `${p.fromX}%`,
+                  top: `${p.fromY - 2}%`,
+                  ['--fly-dx' as string]: dxPx,
+                  ['--fly-dy' as string]: dyPx,
+                }}
+                className="absolute animate-fly-weapon pointer-events-none z-30 drop-shadow-[0_0_14px_#f59e0b]"
+              >
+                <PixelFistVfx size={56} />
+              </div>
+            );
+          }
+
+          if (p.kind === 'bomb') {
+            return (
+              <div
+                key={p.id}
+                style={{
+                  left: `${p.fromX}%`,
+                  top: `${p.fromY}%`,
+                  ['--fly-dx' as string]: dxPx,
+                  ['--fly-dy' as string]: dyPx,
+                }}
+                className="absolute animate-bomb-arc pointer-events-none z-30"
+              >
+                <PixelBombVfx size={36} />
+              </div>
+            );
+          }
+
+          if (p.kind === 'scythe_sweep') {
+            return (
+              <div
+                key={p.id}
+                style={{ left: `${p.toX + 2}%`, top: `${p.toY + 2}%` }}
+                className="absolute animate-scythe-sweep pointer-events-none z-30 drop-shadow-[0_0_18px_#ef4444]"
+              >
+                <PixelScytheArcVfx size={98} />
+              </div>
+            );
+          }
+
+          if (p.kind === 'lightning') {
+            return (
+              <div
+                key={p.id}
+                style={{ left: `${p.toX + 2}%`, top: `${Math.max(4, p.toY - 24)}%` }}
+                className="absolute animate-lightning-strike pointer-events-none z-30 drop-shadow-[0_0_20px_#facc15]"
+              >
+                <PixelLightningVfx size={82} />
+              </div>
+            );
+          }
 
           if (p.kind === 'frost_beam') {
             return (
               <div
                 key={p.id}
-                style={{ left: `${p.fromX}%`, top: `${p.fromY}%`, width: `${dist}%` }}
-                className="absolute h-3 bg-gradient-to-r from-white via-cyan-300 to-sky-500 shadow-[0_0_16px_#67e8f9] animate-beam-shoot pointer-events-none z-30"
+                style={{ left: `${p.fromX}%`, top: `${p.fromY}%`, width: `${distPct}%` }}
+                className="absolute h-3.5 bg-gradient-to-r from-white via-cyan-300 to-sky-500 shadow-[0_0_18px_#67e8f9] animate-beam-shoot pointer-events-none z-30"
               />
             );
           }
@@ -561,8 +732,8 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
             return (
               <div
                 key={p.id}
-                style={{ left: `${p.fromX}%`, top: `${p.fromY}%`, width: `${dist}%` }}
-                className="absolute h-1.5 bg-gradient-to-r from-amber-100 via-yellow-300 to-orange-500 shadow-[0_0_8px_#facc15] animate-beam-shoot pointer-events-none z-30"
+                style={{ left: `${p.fromX}%`, top: `${p.fromY}%`, width: `${distPct}%` }}
+                className="absolute h-1.5 bg-gradient-to-r from-amber-100 via-yellow-300 to-orange-500 shadow-[0_0_10px_#facc15] animate-beam-shoot pointer-events-none z-30"
               />
             );
           }
@@ -571,38 +742,8 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
             return (
               <div
                 key={p.id}
-                style={{ left: `${p.toX}%`, top: `${p.toY - 4}%` }}
-                className="absolute w-16 h-3 bg-gradient-to-r from-white via-sky-200 to-cyan-500 shadow-[0_0_14px_#38bdf8] animate-slash-flash pointer-events-none z-30"
-              />
-            );
-          }
-
-          if (p.kind === 'slash') {
-            return (
-              <div
-                key={p.id}
-                style={{ left: `${p.toX}%`, top: `${p.toY - 3}%` }}
-                className="absolute w-14 h-2.5 bg-gradient-to-r from-amber-100 via-orange-400 to-rose-500 shadow-[0_0_10px_#fb923c] animate-slash-flash pointer-events-none z-30"
-              />
-            );
-          }
-
-          if (p.kind === 'gauntlet') {
-            return (
-              <div
-                key={p.id}
-                style={{ left: `${p.toX + 2}%`, top: `${p.toY + 2}%` }}
-                className="absolute w-20 h-20 rounded-full border-4 border-amber-300 shadow-[0_0_20px_#f59e0b] animate-shock-ring pointer-events-none z-30"
-              />
-            );
-          }
-
-          if (p.kind === 'bomb') {
-            return (
-              <div
-                key={p.id}
-                style={{ left: `${p.fromX}%`, top: `${p.fromY}%` }}
-                className="absolute w-5 h-5 bg-amber-300 border-2 border-[#09111e] animate-bomb-arc pointer-events-none z-30"
+                style={{ left: `${p.toX + 2}%`, top: `${p.toY}%` }}
+                className="absolute w-20 h-3.5 bg-gradient-to-r from-white via-sky-200 to-cyan-500 shadow-[0_0_16px_#38bdf8] animate-slash-flash pointer-events-none z-30"
               />
             );
           }
@@ -611,18 +752,28 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
             return (
               <div
                 key={p.id}
-                style={{ left: `${p.toX}%`, top: `${p.toY - 6}%` }}
-                className="absolute w-20 h-3 bg-gradient-to-r from-fuchsia-200 via-purple-400 to-indigo-700 shadow-[0_0_16px_#c084fc] animate-slash-flash pointer-events-none z-30"
+                style={{ left: `${p.toX + 2}%`, top: `${p.toY}%` }}
+                className="absolute w-24 h-3.5 bg-gradient-to-r from-fuchsia-200 via-purple-400 to-indigo-700 shadow-[0_0_18px_#c084fc] animate-slash-flash pointer-events-none z-30"
               />
             );
           }
 
-          if (p.kind === 'heal') {
+          if (p.kind === 'sakura_heal' || p.kind === 'heal') {
             return (
               <div
                 key={p.id}
-                style={{ left: `${p.fromX + 3}%`, top: `${p.fromY + 2}%` }}
-                className="absolute w-16 h-16 rounded-full border-4 border-emerald-300 animate-shock-ring pointer-events-none z-30"
+                style={{ left: `${p.fromX + 2}%`, top: `${p.fromY + 2}%` }}
+                className="absolute w-16 h-16 rounded-full border-4 border-pink-300 shadow-[0_0_14px_#f472b6] animate-shock-ring pointer-events-none z-30"
+              />
+            );
+          }
+
+          if (p.kind === 'slash' || p.kind === 'shield_bash') {
+            return (
+              <div
+                key={p.id}
+                style={{ left: `${p.toX + 2}%`, top: `${p.toY}%` }}
+                className="absolute w-16 h-3 bg-gradient-to-r from-amber-100 via-orange-400 to-rose-500 shadow-[0_0_12px_#fb923c] animate-slash-flash pointer-events-none z-30"
               />
             );
           }
@@ -631,21 +782,38 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           return (
             <div
               key={p.id}
-              style={{ left: `${p.toX}%`, top: `${p.toY}%` }}
-              className="absolute w-28 h-28 rounded-full border-[6px] border-cyan-200 bg-sky-400/20 shadow-[0_0_32px_#7dd3fc] animate-shock-ring pointer-events-none z-30"
+              style={{ left: `${p.toX + 2}%`, top: `${p.toY}%` }}
+              className="absolute w-32 h-32 rounded-full border-[6px] border-cyan-200 bg-sky-400/20 shadow-[0_0_32px_#7dd3fc] animate-shock-ring pointer-events-none z-30"
             />
           );
         })}
 
-        {/* Floating Damage / Bonus Numbers */}
+        {/* Radial Pixel Impact Sparks */}
+        {sparks.map((s) => (
+          <div
+            key={s.id}
+            style={{ left: `${s.x}%`, top: `${s.y}%` }}
+            className="absolute pointer-events-none z-35"
+          >
+            {SPARK_VECTORS.map((v, i) => (
+              <div
+                key={i}
+                style={{
+                  backgroundColor: s.color,
+                  ['--sx' as string]: v.sx,
+                  ['--sy' as string]: v.sy,
+                }}
+                className="absolute w-2 h-2 border border-[#09111e] animate-spark-out"
+              />
+            ))}
+          </div>
+        ))}
+
+        {/* Floating Numbers */}
         {floatingTexts.map((ft) => (
           <div
             key={ft.id}
-            style={{
-              left: `${ft.x}%`,
-              top: `${ft.y}%`,
-              color: ft.color,
-            }}
+            style={{ left: `${ft.x}%`, top: `${ft.y}%`, color: ft.color }}
             className={`absolute font-pixel pointer-events-none z-40 pixel-text-shadow animate-float-up whitespace-nowrap ${
               ft.isCrit ? 'text-sm md:text-base' : 'text-[11px]'
             }`}
@@ -655,25 +823,24 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
         ))}
       </div>
 
-      {/* Bottom Squad Bar */}
+      {/* Bottom Rarity-Colored Squad Bar + Chest Button */}
       <div className="bg-[#0b1524]/95 border-t-2 border-[#35547a] px-3 py-2 flex items-center gap-2.5 z-40 shrink-0 overflow-x-auto">
         <div className="flex-1 grid grid-cols-4 gap-2 min-w-[600px]">
           {heroStates.slice(0, 4).map((hero, idx) => {
-            const hpPct = Math.max(0, Math.min(100, (hero.hp / hero.maxHp) * 100));
+            const effMax = hero.maxHp + eqBonus.hp;
+            const hpPct = Math.max(0, Math.min(100, (hero.hp / effMax) * 100));
             const enPct = Math.max(0, Math.min(100, (hero.energy / hero.maxEnergy) * 100));
             const readyUlt = hero.energy >= hero.maxEnergy;
+            const rm = RARITY_META[hero.rarity];
 
             return (
               <button
                 key={hero.id}
                 onClick={() => performHeroAttack(idx, readyUlt)}
-                className={`p-1.5 flex items-center gap-2 text-left cursor-pointer transition-colors ${
-                  readyUlt
-                    ? 'frost-panel-amber bg-[#1c3350]'
-                    : 'frost-panel bg-[#122236] hover:bg-[#192f4a]'
-                }`}
+                className={`${rm.bgCardClass} border-2 ${rm.borderClass} p-1.5 flex items-center gap-2 text-left cursor-pointer transition-all`}
+                style={readyUlt ? { boxShadow: rm.glowShadow } : undefined}
               >
-                <div className="w-12 h-12 bg-[#08101c] border-2 border-[#3b5e85] flex items-center justify-center shrink-0 overflow-hidden">
+                <div className={`w-12 h-12 bg-[#08101c] border-2 ${rm.borderClass} flex items-center justify-center shrink-0 overflow-hidden`}>
                   <HeroSprite spriteKey={hero.spriteKey} name={hero.name} size={46} />
                 </div>
                 <div className="flex-1 min-w-0 flex flex-col gap-0.5">
@@ -681,13 +848,13 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                     <span className="font-heading font-bold text-xs text-white truncate">
                       {hero.name}
                     </span>
-                    <span className="font-pixel text-[8px] text-sky-200 tabular-nums shrink-0">
+                    <span className={`font-pixel text-[8px] ${rm.textClass} tabular-nums shrink-0`}>
                       Ур.{hero.level}
                     </span>
                   </div>
                   <div className="flex items-center gap-0.5">
                     {Array.from({ length: 5 }).map((_, i) => (
-                      <PixelStar key={i} size={10} filled={i < hero.stars} />
+                      <PixelStar key={i} size={9} filled={i < hero.stars} />
                     ))}
                   </div>
                   <div className="w-full h-2 bg-[#07101d]">
@@ -710,17 +877,17 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           })}
         </div>
 
-        {/* Summon CTA */}
+        {/* Open Chest CTA */}
         <button
           onClick={() => {
             soundManager.playClick();
             onOpenShop();
           }}
-          className="frost-panel-amber frost-btn bg-gradient-to-b from-[#e5a93c] to-[#b45309] px-4 py-1.5 flex flex-col items-center justify-center gap-0.5 shrink-0 cursor-pointer"
+          className="frost-panel-amber frost-btn bg-gradient-to-b from-[#e5a93c] to-[#b45309] px-4 py-1 flex flex-col items-center justify-center gap-0.5 shrink-0 cursor-pointer"
         >
-          <PixelSummonOrb size={28} />
+          <PixelChest variant="hero" size={30} />
           <span className="font-heading font-bold text-xs text-[#09111e] leading-none">
-            Призвать
+            Сундуки
           </span>
         </button>
       </div>

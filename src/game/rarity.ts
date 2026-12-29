@@ -1,0 +1,177 @@
+import { Rarity } from '../types';
+
+export interface RarityMeta {
+  id: Rarity;
+  label: string;
+  shortLabel: string;
+  color: string;
+  borderClass: string;
+  bgCardClass: string;
+  badgeClass: string;
+  textClass: string;
+  glowShadow: string;
+  upgradeBaseCost: number;
+  hpGain: number;
+  atkGain: number;
+  defGain: number;
+  dupShards: number;
+  order: number;
+}
+
+export const RARITY_ORDER: Rarity[] = ['common', 'rare', 'epic', 'legendary', 'mythic'];
+
+export const RARITY_META: Record<Rarity, RarityMeta> = {
+  common: {
+    id: 'common',
+    label: 'Обычный',
+    shortLabel: 'ОБЫЧ',
+    color: '#22c55e',
+    borderClass: 'border-emerald-500',
+    bgCardClass: 'bg-gradient-to-b from-[#112921] to-[#0d1c19]',
+    badgeClass: 'bg-emerald-600 text-white border-emerald-300',
+    textClass: 'text-emerald-300',
+    glowShadow: '0 0 12px rgba(34, 197, 94, 0.3)',
+    upgradeBaseCost: 120,
+    hpGain: 40,
+    atkGain: 7,
+    defGain: 3,
+    dupShards: 10,
+    order: 1,
+  },
+  rare: {
+    id: 'rare',
+    label: 'Редкий',
+    shortLabel: 'РЕДК',
+    color: '#3b82f6',
+    borderClass: 'border-blue-500',
+    bgCardClass: 'bg-gradient-to-b from-[#11223e] to-[#0d182b]',
+    badgeClass: 'bg-blue-600 text-white border-blue-300',
+    textClass: 'text-blue-300',
+    glowShadow: '0 0 14px rgba(59, 130, 246, 0.35)',
+    upgradeBaseCost: 260,
+    hpGain: 86,
+    atkGain: 15,
+    defGain: 7,
+    dupShards: 15,
+    order: 2,
+  },
+  epic: {
+    id: 'epic',
+    label: 'Эпический',
+    shortLabel: 'ЭПИК',
+    color: '#a855f7',
+    borderClass: 'border-purple-500',
+    bgCardClass: 'bg-gradient-to-b from-[#23153a] to-[#140e24]',
+    badgeClass: 'bg-purple-600 text-white border-purple-300',
+    textClass: 'text-purple-300',
+    glowShadow: '0 0 16px rgba(168, 85, 247, 0.42)',
+    upgradeBaseCost: 560,
+    hpGain: 165,
+    atkGain: 32,
+    defGain: 14,
+    dupShards: 20,
+    order: 3,
+  },
+  legendary: {
+    id: 'legendary',
+    label: 'Легендарный',
+    shortLabel: 'ЛЕГЕНД',
+    color: '#facc15',
+    borderClass: 'border-yellow-400',
+    bgCardClass: 'bg-gradient-to-b from-[#2b2410] to-[#18160d]',
+    badgeClass: 'bg-yellow-500 text-[#0b1320] border-yellow-200',
+    textClass: 'text-yellow-300',
+    glowShadow: '0 0 18px rgba(250, 204, 21, 0.46)',
+    upgradeBaseCost: 1200,
+    hpGain: 320,
+    atkGain: 68,
+    defGain: 28,
+    dupShards: 30,
+    order: 4,
+  },
+  mythic: {
+    id: 'mythic',
+    label: 'Мифический',
+    shortLabel: 'МИФИК',
+    color: '#ef4444',
+    borderClass: 'border-red-500',
+    bgCardClass: 'bg-gradient-to-b from-[#351118] to-[#1b0b10]',
+    badgeClass: 'bg-red-600 text-white border-red-200',
+    textClass: 'text-red-300',
+    glowShadow: '0 0 22px rgba(239, 68, 68, 0.58)',
+    upgradeBaseCost: 2400,
+    hpGain: 640,
+    atkGain: 140,
+    defGain: 54,
+    dupShards: 40,
+    order: 5,
+  },
+};
+
+export interface DropTable {
+  common: number;
+  rare: number;
+  epic: number;
+  legendary: number;
+  mythic: number;
+}
+
+export const HERO_CHEST_RATES: DropTable = {
+  common: 50,
+  rare: 30,
+  epic: 14,
+  legendary: 5,
+  mythic: 1,
+};
+
+export const MYTHIC_CHEST_RATES: DropTable = {
+  common: 20,
+  rare: 35,
+  epic: 27,
+  legendary: 14,
+  mythic: 4,
+};
+
+export const PET_CHEST_RATES: DropTable = {
+  common: 48,
+  rare: 30,
+  epic: 15,
+  legendary: 5.5,
+  mythic: 1.5,
+};
+
+export const ACCESSORY_CHEST_RATES: DropTable = {
+  common: 46,
+  rare: 32,
+  epic: 15,
+  legendary: 5.8,
+  mythic: 1.2,
+};
+
+export interface GoldPack {
+  id: string;
+  diamondsCost: number;
+  goldAmount: number;
+  label: string;
+  bonusTag?: string;
+}
+
+/** Fair tiered gold packs ranging from 100 to 10 000 diamonds */
+export const GOLD_PACKS: GoldPack[] = [
+  { id: 'gp_100', diamondsCost: 100, goldAmount: 2500, label: 'Малый мешочек' },
+  { id: 'gp_500', diamondsCost: 500, goldAmount: 14000, label: 'Кошель путника', bonusTag: '+12%' },
+  { id: 'gp_1500', diamondsCost: 1500, goldAmount: 46000, label: 'Ящик торговца', bonusTag: '+22%' },
+  { id: 'gp_4000', diamondsCost: 4000, goldAmount: 135000, label: 'Сундук казначея', bonusTag: '+35%' },
+  { id: 'gp_10000', diamondsCost: 10000, goldAmount: 380000, label: 'Императорская казна', bonusTag: '+52%' },
+];
+
+export function compareRarity(a: Rarity, b: Rarity): number {
+  return RARITY_META[a].order - RARITY_META[b].order;
+}
+
+export function getHighestRarity(rarities: Rarity[]): Rarity {
+  return rarities.reduce<Rarity>(
+    (best, r) => (compareRarity(r, best) > 0 ? r : best),
+    'common'
+  );
+}
