@@ -60,8 +60,8 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           </button>
         </div>
       ) : (
-        <div className="flex flex-col lg:flex-row gap-5 items-start">
-          <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 w-full">
+        <div className="flex flex-col md:flex-row gap-4 md:gap-5 items-start">
+          <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3.5 w-full">
             {items.map((item) => {
               const r = RARITY_META[item.rarity];
               const isSelected = selectedItem?.id === item.id;
@@ -100,7 +100,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           </div>
 
           {selectedItem && (
-            <aside className="w-full lg:w-[340px] shrink-0 frost-panel bg-[#101c2f] p-4 flex flex-col gap-3.5">
+            <aside className="w-full md:w-[300px] lg:w-[340px] shrink-0 frost-panel bg-[#101c2f] p-4 flex flex-col gap-3.5">
               <div className="flex items-center justify-between border-b border-[#294366] pb-2">
                 <span className={`text-[10px] font-bold border px-2 py-0.5 ${selMeta.badgeClass}`}>
                   {selMeta.label}

@@ -83,7 +83,7 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
   const selPower = selectedHero ? calculateSquadPower([{ ...selectedHero, unlocked: true, inSquad: true }]) : 0;
 
   return (
-    <div className="flex-1 bg-[#0e1929] p-5 md:p-6 overflow-hidden flex flex-col gap-4">
+    <div className="flex-1 bg-[#0e1929] p-4 md:p-6 overflow-y-auto md:overflow-hidden flex flex-col gap-4">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#2a4365] pb-3 shrink-0">
         <div className="flex items-center gap-3">
@@ -131,10 +131,10 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
       </div>
 
       {/* Master-Detail Split Layout */}
-      <div className="flex-1 flex flex-col lg:flex-row gap-4 overflow-hidden min-h-0">
+      <div className="flex-1 flex flex-col md:flex-row gap-4 md:overflow-hidden md:min-h-0">
         {/* Left: Scrollable Roster Cards */}
-        <div className="flex-1 overflow-y-auto pr-1">
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5 pb-2">
+        <div className="flex-1 md:overflow-y-auto pr-1 min-h-[260px] md:min-h-0">
+          <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-3 pb-2">
             {filteredHeroes.map((hero) => {
               const meta = RARITY_META[hero.rarity];
               const isSelected = selectedHero?.id === hero.id;
@@ -200,7 +200,7 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
 
         {/* Right: Custom Alpine Frost-RPG Hero Detail Drawer */}
         {selectedHero && (
-          <aside className="w-full lg:w-[360px] shrink-0 frost-panel bg-[#101c2f] p-4 flex flex-col gap-3.5 overflow-y-auto">
+          <aside className="w-full md:w-[315px] lg:w-[350px] shrink-0 frost-panel bg-[#101c2f] p-3.5 md:p-4 flex flex-col gap-3 md:overflow-y-auto">
             {/* Inspector Top Header */}
             <div className="flex items-start justify-between gap-2 border-b border-[#294366] pb-2.5">
               <div className="min-w-0">

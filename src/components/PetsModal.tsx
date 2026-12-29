@@ -231,8 +231,8 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
       })}
 
       {/* Master-Detail Split: Left Pet Cards Grid + Right Custom Inspector */}
-      <div className="flex flex-col lg:flex-row gap-5 items-start">
-        <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 w-full">
+      <div className="flex flex-col md:flex-row gap-4 md:gap-5 items-start">
+        <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3.5 w-full">
           {otherPets.map((pet) => {
             const rm = RARITY_META[pet.rarity];
             const isSelected = selectedPet?.id === pet.id;
@@ -278,7 +278,7 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
 
         {/* Custom Frost-RPG Right-Hand Pet Inspector */}
         {selectedPet && (
-          <aside className="w-full lg:w-[340px] shrink-0 frost-panel bg-[#101c2f] p-4 flex flex-col gap-3.5 lg:sticky lg:top-0">
+          <aside className="w-full md:w-[300px] lg:w-[340px] shrink-0 frost-panel bg-[#101c2f] p-4 flex flex-col gap-3.5 md:sticky md:top-0">
             <div className="flex items-center justify-between gap-2 border-b border-[#284366] pb-2.5">
               <span className={`text-[10px] font-bold border px-2 py-0.5 ${selectedMeta.badgeClass}`}>
                 {selectedMeta.label}
