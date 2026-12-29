@@ -182,6 +182,28 @@ class SoundManager {
       osc.stop(this.ctx!.currentTime + idx * 0.11 + 0.55);
     });
   }
+
+  playCoinBurst() {
+    if (!this.soundEnabled || this.volume <= 0) return;
+    this.init(true);
+    if (!this.ctx) return;
+
+    const sparkle = [1174.66, 1567.98, 1975.53, 2349.32, 2637.02];
+    sparkle.forEach((freq, i) => {
+      const osc = this.ctx!.createOscillator();
+      const gain = this.ctx!.createGain();
+      const start = this.ctx!.currentTime + i * 0.045;
+      osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(freq, start);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.18, start + 0.14);
+      gain.gain.setValueAtTime(this.gainLevel(0.12), start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+      osc.connect(gain);
+      gain.connect(this.ctx!.destination);
+      osc.start(start);
+      osc.stop(start + 0.23);
+    });
+  }
 }
 
 export const soundManager = new SoundManager();

@@ -164,6 +164,18 @@
           "type": "integer",
           "description": "Timestamp when the next daily calendar reward opens."
         },
+        "speed2xUnlocked": {
+          "type": "boolean",
+          "description": "Whether 2x battle speed has been unlocked in the store."
+        },
+        "speed4xUnlocked": {
+          "type": "boolean",
+          "description": "Whether 4x battle speed has been unlocked in the store."
+        },
+        "freeGemNextAt": {
+          "type": "integer",
+          "description": "Timestamp when the next free handful of crystals can be claimed."
+        },
         "heroes": {
           "type": "object",
           "description": "Map of hero ID to HeroSaveState."
@@ -214,6 +226,9 @@
         "guildXp",
         "claimedDay",
         "nextClaimAt",
+        "speed2xUnlocked",
+        "speed4xUnlocked",
+        "freeGemNextAt",
         "heroes",
         "pets",
         "items",

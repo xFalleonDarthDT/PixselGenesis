@@ -4,7 +4,6 @@ import {
   ACCESSORY_CHEST_RATES,
   BASE_RARITY_ORDER,
   DropTable,
-  GOLD_PACKS,
   HERO_CHEST_RATES,
   MYTHIC_CHEST_RATES,
   PET_CHEST_RATES,
@@ -20,7 +19,6 @@ import {
   ItemSprite,
   PetSprite,
   PixelChest,
-  PixelCoin,
   PixelDiamond,
   PixelRuby,
   PixelShopStall,
@@ -36,7 +34,6 @@ interface ShopModalProps {
   onOpenHeroChest: (count: 1 | 10 | 100, kind: 'normal' | 'mythic') => ChestPullResult | null;
   onOpenPetChest: (count: 1 | 5) => ChestPullResult | null;
   onOpenAccessoryChest: (count: 1 | 5) => ChestPullResult | null;
-  onBuyGoldPack: (packId: string) => boolean;
 }
 
 interface ShowcaseHeroMeta {
@@ -120,7 +117,6 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   onOpenHeroChest,
   onOpenPetChest,
   onOpenAccessoryChest,
-  onBuyGoldPack,
 }) => {
   const [category, setCategory] = useState<ShopCategory>('heroes');
   const [skipAnimation, setSkipAnimation] = useState(false);
@@ -174,15 +170,6 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     setChestVariant(variant);
     soundManager.playBell();
     setChestResult(res);
-  };
-
-  const handleBuyGoldPack = (packId: string, label: string, amount: number) => {
-    if (!onBuyGoldPack(packId)) {
-      setNotice('Недостаточно алмазов для покупки этого пака золота.');
-      return;
-    }
-    soundManager.playBell();
-    setNotice(`Куплено «${label}»: +${amount.toLocaleString()} золота зачислено.`);
   };
 
   const highestMeta = chestResult ? RARITY_META[chestResult.highestRarity] : null;
@@ -239,40 +226,39 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   const rubyX10 = getRubySummonCost(10);
 
   return (
-    <ScreenBackdrop theme="armory" className="p-3 sm:p-4 md:p-6 overflow-y-auto gap-3 sm:gap-4">
+    <ScreenBackdrop theme="armory" className="p-2 sm:p-3 lg:p-4 overflow-y-auto gap-2 sm:gap-2.5 lg:gap-3">
       {/* Header + Currencies */}
-      <div className="frost-panel bg-[#173660]/88 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <PixelShopStall size={32} />
+      <div className="frost-panel bg-[#173660]/88 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <PixelShopStall size={26} />
           <div>
-            <h2 className="font-heading font-bold text-2xl text-white pixel-text-shadow">
-              Призыв героев и зимний магазин
+            <h2 className="font-heading font-bold text-lg sm:text-xl text-white pixel-text-shadow leading-tight">
+              Призыв героев и сундуки
             </h2>
-            <p className="text-xs text-sky-100">
-              Все 18 героев, питомцы, аксессуары и золото.
+            <p className="hidden sm:block text-[11px] text-sky-100">
+              Все 18 героев, питомцы и аксессуары. Золото и скорость теперь в разделе «Магазин».
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2 tabular-nums">
-          <div className="frost-panel bg-[#1c4070] px-3 py-1.5 flex items-center gap-1.5 text-xs font-pixel text-rose-100">
-            <PixelRuby size={15} />
+        <div className="flex items-center gap-1.5 tabular-nums">
+          <div className="frost-panel bg-[#1c4070] px-2.5 py-1 flex items-center gap-1 text-[11px] font-pixel text-rose-100">
+            <PixelRuby size={13} />
             <span>{rubies}</span>
           </div>
-          <div className="frost-panel bg-[#1c4070] px-3 py-1.5 flex items-center gap-1.5 text-xs font-pixel text-cyan-100">
-            <PixelDiamond size={15} />
+          <div className="frost-panel bg-[#1c4070] px-2.5 py-1 flex items-center gap-1 text-[11px] font-pixel text-cyan-100">
+            <PixelDiamond size={13} />
             <span>{diamonds.toLocaleString()}</span>
           </div>
         </div>
       </div>
 
       {/* Category Tabs */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5 sm:gap-2">
         {(
           [
             { id: 'heroes', label: 'Призыв героев' },
             { id: 'pets', label: 'Питомцы' },
             { id: 'accessories', label: 'Аксессуары' },
-            { id: 'gold', label: 'Золото' },
           ] as Array<{ id: ShopCategory; label: string }>
         ).map((tab) => {
           const active = category === tab.id;
@@ -284,7 +270,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 setCategory(tab.id);
                 setNotice(null);
               }}
-              className={`frost-btn px-5 py-2 font-heading font-bold text-base cursor-pointer ${
+              className={`frost-btn px-3.5 sm:px-4 py-1.5 font-heading font-bold text-sm sm:text-base cursor-pointer ${
                 active ? 'bg-[#0284c7] text-white' : 'bg-[#1a3a66]/92 text-sky-50'
               }`}
             >
@@ -295,7 +281,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
       </div>
 
       {notice && (
-        <div className="bg-[#153966]/95 border border-sky-300/70 px-4 py-2 text-xs font-bold text-sky-50">
+        <div className="bg-[#153966]/95 border border-sky-300/70 px-3 py-1.5 text-xs font-bold text-sky-50">
           {notice}
         </div>
       )}
@@ -303,9 +289,9 @@ export const ShopModal: React.FC<ShopModalProps> = ({
       {/* ---------------- ANIMATED MYTHIC ALL-HERO SUMMON BANNER ---------------- */}
       {category === 'heroes' && (
         <div className="mythic-banner-card">
-          <div className="mythic-banner-card-inner p-2.5 sm:p-4 flex flex-col gap-3">
+          <div className="mythic-banner-card-inner p-2 sm:p-3 flex flex-col gap-2">
             {/* Cosmic Animated Stage */}
-            <div className="relative overflow-hidden border-2 border-rose-500/65 bg-[#12070c] min-h-[270px] sm:min-h-[390px] flex flex-col justify-between p-2.5 sm:p-4">
+            <div className="relative overflow-hidden border-2 border-rose-500/65 bg-[#12070c] min-h-[210px] lg:min-h-[290px] flex flex-col justify-between p-2 sm:p-3">
               {/* Bright, vivid cosmic animated art backdrop */}
               <img
                 src={BG_MYTHIC_BANNER_SANCTUM}
@@ -398,11 +384,11 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                         size={
                           isMobile
                             ? hero.elevated
-                              ? 112
-                              : 90
+                              ? 94
+                              : 78
                             : hero.elevated
-                            ? 232
-                            : 196
+                            ? 172
+                            : 146
                         }
                       />
                     </div>
@@ -581,14 +567,14 @@ export const ShopModal: React.FC<ShopModalProps> = ({
 
       {/* ---------------- PET CHEST ---------------- */}
       {category === 'pets' && (
-        <div className="max-w-2xl frost-panel bg-[#154542]/92 border-emerald-400 p-6 flex flex-col items-center gap-4 text-center">
-          <div className="py-2 animate-idle-bob">
-            <PixelChest variant="pet" size={120} />
+        <div className="max-w-xl frost-panel bg-[#154542]/92 border-emerald-400 p-4 flex flex-col items-center gap-3 text-center">
+          <div className="py-1 animate-idle-bob">
+            <PixelChest variant="pet" size={96} />
           </div>
           <div>
-            <h3 className="font-heading font-bold text-2xl text-emerald-200">Сундук Питомцев</h3>
+            <h3 className="font-heading font-bold text-xl text-emerald-200">Сундук Питомцев</h3>
             <p className="text-xs text-emerald-50/90 mt-1">
-              Только верные питомцы — включая божественного Небесного Костяного Дракона (0.4%)!
+              Только верные питомцы — включая божественного Небесного Костяного Дракона (0.1%)!
             </p>
           </div>
           <RateBar table={PET_CHEST_RATES} />
@@ -631,12 +617,12 @@ export const ShopModal: React.FC<ShopModalProps> = ({
 
       {/* ---------------- ACCESSORY CHEST ---------------- */}
       {category === 'accessories' && (
-        <div className="max-w-xl frost-panel border-2 border-purple-400 bg-[#2d2154]/92 p-6 flex flex-col items-center gap-4 text-center">
-          <div className="py-2 animate-idle-bob">
-            <PixelChest variant="accessory" size={120} />
+        <div className="max-w-xl frost-panel border-2 border-purple-400 bg-[#2d2154]/92 p-4 flex flex-col items-center gap-3 text-center">
+          <div className="py-1 animate-idle-bob">
+            <PixelChest variant="accessory" size={96} />
           </div>
           <div>
-            <h3 className="font-heading font-bold text-2xl text-purple-200">Сундук Аксессуаров и Оружия</h3>
+            <h3 className="font-heading font-bold text-xl text-purple-200">Сундук Аксессуаров и Оружия</h3>
             <p className="text-xs text-purple-100/90 mt-1">
               Выбитые вещи сразу попадают в «Сумку» — их можно надевать на отряд для реального бонуса урона и брони!
             </p>
@@ -652,7 +638,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 )
               }
               disabled={diamonds < 280}
-              className={`frost-btn py-2.5 font-heading font-bold text-base flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`frost-btn py-2 font-heading font-bold text-base flex items-center justify-center gap-1.5 cursor-pointer ${
                 diamonds >= 280 ? 'bg-purple-500 text-white' : 'bg-[#26446b] text-slate-300 cursor-not-allowed'
               }`}
             >
@@ -668,72 +654,13 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 )
               }
               disabled={diamonds < 1250}
-              className={`frost-btn py-2.5 font-heading font-bold text-base flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`frost-btn py-2 font-heading font-bold text-base flex items-center justify-center gap-1.5 cursor-pointer ${
                 diamonds >= 1250 ? 'bg-[#e5a93c] text-[#09111e]' : 'bg-[#26446b] text-slate-300 cursor-not-allowed'
               }`}
             >
               <PixelDiamond size={15} />
               <span>x5 · 1250</span>
             </button>
-          </div>
-        </div>
-      )}
-
-      {/* ---------------- TIERED GOLD PACKS ---------------- */}
-      {category === 'gold' && (
-        <div className="flex flex-col gap-3">
-          <div className="frost-panel bg-[#173660]/88 px-3.5 py-2 text-xs text-sky-100">
-            Честный обмен алмазов на золото — от малого мешочка (100) до императорской казны (10 000).
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {GOLD_PACKS.map((pack) => {
-              const affordable = diamonds >= pack.diamondsCost;
-              const isHighTier = pack.diamondsCost >= 4000;
-              return (
-                <div
-                  key={pack.id}
-                  className={`p-5 flex flex-col justify-between gap-4 border-2 ${
-                    isHighTier
-                      ? 'border-amber-300 bg-gradient-to-b from-[#3d3119]/94 to-[#1e3559]/94'
-                      : 'frost-panel bg-[#183763]/92'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <PixelCoin size={isHighTier ? 42 : 34} />
-                      <div>
-                        <h3 className="font-heading font-bold text-lg text-white leading-tight">
-                          {pack.label}
-                        </h3>
-                        <p className="font-pixel text-xs text-amber-300 mt-1 tabular-nums">
-                          +{pack.goldAmount.toLocaleString()}
-                        </p>
-                      </div>
-                    </div>
-                    {pack.bonusTag && (
-                      <span className="border border-emerald-300 bg-emerald-500 text-white text-[9px] font-pixel px-1.5 py-0.5 shrink-0">
-                        {pack.bonusTag}
-                      </span>
-                    )}
-                  </div>
-
-                  <button
-                    onClick={() => handleBuyGoldPack(pack.id, pack.label, pack.goldAmount)}
-                    disabled={!affordable}
-                    className={`frost-btn w-full py-2.5 text-sm font-bold flex items-center justify-center gap-1.5 tabular-nums cursor-pointer ${
-                      affordable
-                        ? isHighTier
-                          ? 'bg-[#e5a93c] text-[#09111e]'
-                          : 'bg-[#16a34a] text-white'
-                        : 'bg-[#26446b] text-slate-300 cursor-not-allowed'
-                    }`}
-                  >
-                    <PixelDiamond size={15} />
-                    <span>{pack.diamondsCost.toLocaleString()}</span>
-                  </button>
-                </div>
-              );
-            })}
           </div>
         </div>
       )}

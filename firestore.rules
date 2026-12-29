@@ -139,6 +139,11 @@ service cloud.firestore {
         && data.nextClaimAt is int
         && data.nextClaimAt >= 0
         && data.nextClaimAt <= 9999999999999
+        && data.speed2xUnlocked is bool
+        && data.speed4xUnlocked is bool
+        && data.freeGemNextAt is int
+        && data.freeGemNextAt >= 0
+        && data.freeGemNextAt <= 9999999999999
         && data.heroes is map
         && data.heroes.size() <= 64
         && data.pets is map
@@ -243,6 +248,9 @@ service cloud.firestore {
           'guildXp',
           'claimedDay',
           'nextClaimAt',
+          'speed2xUnlocked',
+          'speed4xUnlocked',
+          'freeGemNextAt',
           'heroes',
           'pets',
           'items',
@@ -270,6 +278,9 @@ service cloud.firestore {
           'guildXp',
           'claimedDay',
           'nextClaimAt',
+          'speed2xUnlocked',
+          'speed4xUnlocked',
+          'freeGemNextAt',
           'heroes',
           'pets',
           'items',
@@ -306,6 +317,9 @@ service cloud.firestore {
           'guildXp',
           'claimedDay',
           'nextClaimAt',
+          'speed2xUnlocked',
+          'speed4xUnlocked',
+          'freeGemNextAt',
           'heroes',
           'pets',
           'items',

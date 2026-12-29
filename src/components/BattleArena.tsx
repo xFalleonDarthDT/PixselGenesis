@@ -37,7 +37,7 @@ import {
   PixelLightningVfx,
   PixelBombVfx,
 } from './PixelArt';
-import { Pause, Play, FastForward, Sparkles } from 'lucide-react';
+import { Pause, Play, FastForward, Sparkles, Lock } from 'lucide-react';
 
 interface BattleArenaProps {
   heroes: Hero[];
@@ -46,20 +46,24 @@ interface BattleArenaProps {
   arenaTheme: ArenaTheme;
   snowDensity: SnowDensity;
   screenShake: boolean;
+  speed2xUnlocked: boolean;
+  speed4xUnlocked: boolean;
   eqBonus: EquipmentBonuses;
   petBonus: PetBonuses;
   guildAtkPct: number;
   onVictory: () => void;
   onOpenShop: () => void;
+  onOpenStore: () => void;
   onOpenEvent: () => void;
   onTreeClick: () => void;
 }
 
+/* Zoomed-in cinematic framing on PC, roomy balanced framing on landscape phones */
 const HERO_POSITIONS = [
-  { left: 26, bottom: 13 }, // top-front warrior
-  { left: 15, bottom: 15 }, // back mage/support
-  { left: 21, bottom: 5 },  // front tank
-  { left: 9, bottom: 6 },   // back sniper
+  { left: 29, bottom: 13 }, // top-front warrior
+  { left: 17, bottom: 15 }, // back mage/support
+  { left: 24, bottom: 4 },  // front tank
+  { left: 11, bottom: 5 },  // back sniper
 ];
 
 const HERO_POSITIONS_MOBILE = [
@@ -70,9 +74,9 @@ const HERO_POSITIONS_MOBILE = [
 ];
 
 const ENEMY_POSITIONS = [
-  { right: 23, bottom: 14 }, // frost golem back-center
-  { right: 12, bottom: 5 },  // samurai right-front
-  { right: 33, bottom: 5 },  // oni left-front
+  { right: 24, bottom: 14 }, // frost golem back-center
+  { right: 13, bottom: 4 },  // samurai right-front
+  { right: 34, bottom: 4 },  // oni left-front
 ];
 
 const ENEMY_POSITIONS_MOBILE = [
@@ -82,8 +86,8 @@ const ENEMY_POSITIONS_MOBILE = [
 ];
 
 const BOSS_POSITIONS = [
-  { right: 21, bottom: 6 },  // towering blizzard lord
-  { right: 34, bottom: 13 }, // frost golem guard
+  { right: 22, bottom: 5 },  // towering blizzard lord
+  { right: 36, bottom: 13 }, // frost golem guard
 ];
 
 const BOSS_POSITIONS_MOBILE = [
@@ -138,11 +142,14 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
   arenaTheme,
   snowDensity,
   screenShake,
+  speed2xUnlocked,
+  speed4xUnlocked,
   eqBonus,
   petBonus,
   guildAtkPct,
   onVictory,
   onOpenShop,
+  onOpenStore,
   onOpenEvent,
   onTreeClick,
 }) => {
@@ -162,6 +169,15 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
+  // Automatically clamp speed if an unlocked state drops (e.g., save import)
+  useEffect(() => {
+    if (speed === 4 && !speed4xUnlocked) {
+      setSpeed(speed2xUnlocked ? 2 : 1);
+    } else if (speed === 2 && !speed2xUnlocked && !speed4xUnlocked) {
+      setSpeed(1);
+    }
+  }, [speed, speed2xUnlocked, speed4xUnlocked]);
+
   const [heroStates, setHeroStates] = useState<Hero[]>(heroes);
   const [enemyStates, setEnemyStates] = useState<Enemy[]>(enemies);
   const [floatingTexts, setFloatingTexts] = useState<FloatingText[]>([]);
@@ -169,7 +185,9 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
   const [sparks, setSparks] = useState<ImpactSpark[]>([]);
   const [activeAttackHero, setActiveAttackHero] = useState<string | null>(null);
   const [activeAttackStyle, setActiveAttackStyle] = useState<AttackStyle>('slash');
+  const [activeEnemyAttackerId, setActiveEnemyAttackerId] = useState<string | null>(null);
   const [hitEnemyId, setHitEnemyId] = useState<string | null>(null);
+  const [hitHeroId, setHitHeroId] = useState<string | null>(null);
   const [shaking, setShaking] = useState(false);
   const [treeBounce, setTreeBounce] = useState(false);
 
@@ -178,6 +196,27 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
   const heroHitCountRef = useRef(0);
   const enemyStunnedUntilRef = useRef(0);
   const timeoutIdsRef = useRef<number[]>([]);
+
+  // Live refs so the battle tick loop NEVER gets killed/restarted on state updates
+  const heroesRef = useRef(heroStates);
+  const enemiesRef = useRef(enemyStates);
+  const speedRef = useRef(speed);
+  const pausedRef = useRef(isPaused);
+  const autoRef = useRef(autoMode);
+  const eqRef = useRef(eqBonus);
+  const petRef = useRef(petBonus);
+  const guildAtkRef = useRef(guildAtkPct);
+  const mobileRef = useRef(isMobile);
+
+  heroesRef.current = heroStates;
+  enemiesRef.current = enemyStates;
+  speedRef.current = speed;
+  pausedRef.current = isPaused;
+  autoRef.current = autoMode;
+  eqRef.current = eqBonus;
+  petRef.current = petBonus;
+  guildAtkRef.current = guildAtkPct;
+  mobileRef.current = isMobile;
 
   const squadKey = heroes.map((h) => `${h.id}:${h.level}:${h.stars}`).join('|');
 
@@ -194,7 +233,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
   }, []);
 
   const getEffMaxHp = (h: Hero) =>
-    Math.round((h.maxHp + eqBonus.hp) * (1 + petBonus.hpPct / 100));
+    Math.round((h.maxHp + eqRef.current.hp) * (1 + petRef.current.hpPct / 100));
 
   useEffect(() => {
     victoryTriggeredRef.current = false;
@@ -203,7 +242,9 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     setProjectiles([]);
     setSparks([]);
     setHitEnemyId(null);
+    setHitHeroId(null);
     setActiveAttackHero(null);
+    setActiveEnemyAttackerId(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wave, enemies]);
 
@@ -220,53 +261,63 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
 
   const addFloat = (text: string, x: number, y: number, color: string, isCrit = false) => {
     const id = `${Date.now()}_${Math.random()}`;
-    setFloatingTexts((prev) => [...prev.slice(-12), { id, text, x, y, color, isCrit }]);
-    schedule(() => setFloatingTexts((prev) => prev.filter((t) => t.id !== id)), 860);
+    const spd = speedRef.current;
+    setFloatingTexts((prev) => [...prev.slice(-14), { id, text, x, y, color, isCrit }]);
+    schedule(() => setFloatingTexts((prev) => prev.filter((t) => t.id !== id)), Math.max(280, Math.round(840 / spd)));
   };
 
   const addProjectile = (p: Omit<Projectile, 'id'>) => {
     const id = `${Date.now()}_${Math.random()}`;
-    setProjectiles((prev) => [...prev.slice(-12), { ...p, id }]);
-    schedule(() => setProjectiles((prev) => prev.filter((x) => x.id !== id)), 480);
+    const spd = speedRef.current;
+    setProjectiles((prev) => [...prev.slice(-14), { ...p, id }]);
+    schedule(() => setProjectiles((prev) => prev.filter((x) => x.id !== id)), Math.max(150, Math.round(460 / spd)));
   };
 
   const addSparks = (x: number, y: number, color: string) => {
     const id = `${Date.now()}_${Math.random()}`;
-    setSparks((prev) => [...prev.slice(-8), { id, x, y, color }]);
-    schedule(() => setSparks((prev) => prev.filter((s) => s.id !== id)), 400);
+    const spd = speedRef.current;
+    setSparks((prev) => [...prev.slice(-10), { id, x, y, color }]);
+    schedule(() => setSparks((prev) => prev.filter((s) => s.id !== id)), Math.max(120, Math.round(380 / spd)));
   };
 
   const triggerShake = () => {
     if (!screenShake) return;
     setShaking(true);
-    schedule(() => setShaking(false), 300);
+    schedule(() => setShaking(false), 260);
   };
 
   const performHeroAttack = (heroIndex: number, isUlt = false) => {
     if (victoryTriggeredRef.current) return;
-    const hero = heroStates[heroIndex];
+    const curHeroes = heroesRef.current;
+    const curEnemies = enemiesRef.current;
+    const spd = speedRef.current;
+    const mob = mobileRef.current;
+    const eq = eqRef.current;
+    const pet = petRef.current;
+
+    const hero = curHeroes[heroIndex];
     if (!hero || hero.hp <= 0) return;
 
-    const livingEnemies = enemyStates.filter((e) => e.hp > 0);
+    const livingEnemies = curEnemies.filter((e) => e.hp > 0);
     if (livingEnemies.length === 0) return;
 
     const target = livingEnemies[Math.floor(Math.random() * livingEnemies.length)];
-    const targetPosIdx = Math.max(0, enemyStates.findIndex((e) => e.id === target.id));
-    const hList = isMobile ? HERO_POSITIONS_MOBILE : HERO_POSITIONS;
+    const targetPosIdx = Math.max(0, curEnemies.findIndex((e) => e.id === target.id));
+    const hList = mob ? HERO_POSITIONS_MOBILE : HERO_POSITIONS;
     const hPos = hList[heroIndex] || hList[0];
-    const hasBoss = enemies.some((e) => e.isBoss);
+    const hasBoss = curEnemies.some((e) => e.isBoss);
     const posList = hasBoss
-      ? isMobile
+      ? mob
         ? BOSS_POSITIONS_MOBILE
         : BOSS_POSITIONS
-      : isMobile
+      : mob
       ? ENEMY_POSITIONS_MOBILE
       : ENEMY_POSITIONS;
     const ePos = posList[targetPosIdx] || posList[0];
 
     setActiveAttackHero(hero.id);
     setActiveAttackStyle(hero.attackStyle);
-    schedule(() => setActiveAttackHero(null), 460);
+    schedule(() => setActiveAttackHero(null), Math.max(115, Math.round(440 / spd)));
 
     const fromX = hPos.left + 7;
     const fromY = 100 - hPos.bottom - 14;
@@ -349,7 +400,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     // Impact sparks burst at enemy!
     addSparks(toX + 2, toY + 2, sparkColor);
 
-    const lowestHpRatio = heroStates.reduce((minRatio, h) => {
+    const lowestHpRatio = curHeroes.reduce((minRatio, h) => {
       if (h.hp <= 0) return minRatio;
       const effMax = getEffMaxHp(h);
       return Math.min(minRatio, effMax > 0 ? h.hp / effMax : 1);
@@ -357,18 +408,18 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
 
     heroHitCountRef.current += 1;
     const dragonProc = evaluateDivineDragonStrike({
-      hasDragon: petBonus.hasDivineDragon,
+      hasDragon: pet.hasDivineDragon,
       hitNumber: heroHitCountRef.current,
       lowestHeroHpRatio: lowestHpRatio,
       targetMaxHp: target.maxHp,
       stunRoll: Math.random(),
     });
 
-    const totalAtkPct = eqBonus.atkPct + petBonus.atkPct + guildAtkPct;
-    const boostedAtk = (hero.atk + eqBonus.atk) * (1 + totalAtkPct / 100) * (dragonProc.isEnraged ? 2 : 1);
+    const totalAtkPct = eq.atkPct + pet.atkPct + guildAtkRef.current;
+    const boostedAtk = (hero.atk + eq.atk) * (1 + totalAtkPct / 100) * (dragonProc.isEnraged ? 2 : 1);
     const baseAtk = isUlt ? boostedAtk * 2.5 : boostedAtk * 1.12;
-    const critChance = Math.min(0.95, (isUlt ? 0.55 : 0.22) + (eqBonus.critPct + petBonus.critPct) / 100);
-    const critMultiplier = 1.65 + petBonus.critDmgPct / 100;
+    const critChance = Math.min(0.95, (isUlt ? 0.55 : 0.22) + (eq.critPct + pet.critPct) / 100);
+    const critMultiplier = 1.65 + pet.critDmgPct / 100;
     const { damage, isCrit } = calculateAttackDamage(
       baseAtk,
       18,
@@ -385,7 +436,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
       addSparks(toX + 2, toY + 2, '#38bdf8');
     }
     if (dragonProc.didStun) {
-      enemyStunnedUntilRef.current = Date.now() + 1400;
+      enemyStunnedUntilRef.current = Date.now() + Math.max(450, Math.round(1400 / spd));
       addFloat('ОГЛУШЕНИЕ!', toX, toY - 14, '#38bdf8', true);
     }
 
@@ -395,7 +446,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     const affectedIds = isAoeHit ? livingEnemies.map((e) => e.id) : [target.id];
 
     setHitEnemyId(target.id);
-    schedule(() => setHitEnemyId(null), 280);
+    schedule(() => setHitEnemyId(null), Math.max(90, Math.round(280 / spd)));
 
     setEnemyStates((prev) => {
       const updated = prev.map((e) =>
@@ -405,7 +456,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
       if (allDead && !victoryTriggeredRef.current) {
         victoryTriggeredRef.current = true;
         soundManager.playVictory();
-        schedule(() => onVictory(), 460);
+        schedule(() => onVictory(), Math.max(95, Math.round(420 / spd)));
       }
       return updated;
     });
@@ -437,64 +488,96 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     );
   };
 
+  // True speed-scaled battle loop via self-scheduling setTimeout (never resets on hit!)
   useEffect(() => {
-    if (isPaused || !autoMode) return;
-    const lowestHpRatio = heroStates.reduce((minRatio, h) => {
-      if (h.hp <= 0) return minRatio;
-      const effMax = getEffMaxHp(h);
-      return Math.min(minRatio, effMax > 0 ? h.hp / effMax : 1);
-    }, 1);
-    const dragonFurySpeedBoost = petBonus.hasDivineDragon && lowestHpRatio < 0.3 ? 3 : 1;
-    const intervalMs = Math.max(160, Math.round(980 / (speed * dragonFurySpeedBoost)));
-    const timer = window.setInterval(() => {
-      if (victoryTriggeredRef.current) return;
-      const aliveHeroes = heroStates.filter((h) => h.hp > 0);
-      const aliveEnemies = enemyStates.filter((e) => e.hp > 0);
-      if (aliveHeroes.length === 0 || aliveEnemies.length === 0) return;
+    let active = true;
+    let timerId = 0;
 
-      const idx = turnRef.current % heroStates.length;
-      turnRef.current += 1;
+    const tick = () => {
+      if (!active) return;
+      const spd = speedRef.current;
+      const curHeroes = heroesRef.current;
+      const curEnemies = enemiesRef.current;
 
-      const actor = heroStates[idx];
-      if (actor && actor.hp > 0) {
-        performHeroAttack(idx, actor.energy >= actor.maxEnergy);
-      }
+      const lowestHpRatio = curHeroes.reduce((minRatio, h) => {
+        if (h.hp <= 0) return minRatio;
+        const effMax = getEffMaxHp(h);
+        return Math.min(minRatio, effMax > 0 ? h.hp / effMax : 1);
+      }, 1);
+      const dragonFury = petRef.current.hasDivineDragon && lowestHpRatio < 0.3 ? 1.8 : 1;
+      const baseMs = spd === 4 ? 175 : spd === 2 ? 410 : 900;
+      const nextDelay = Math.max(95, Math.round(baseMs / dragonFury));
 
-      if (turnRef.current % 3 === 0 && Date.now() >= enemyStunnedUntilRef.current) {
-        const attacker = aliveEnemies[Math.floor(Math.random() * aliveEnemies.length)];
-        const victimIdx = Math.floor(Math.random() * heroStates.length);
-        const victim = heroStates[victimIdx];
-        if (attacker && victim) {
-          const { damage } = calculateAttackDamage(
-            attacker.atk * 0.55,
-            victim.def + eqBonus.def,
-            0.08,
-            Math.random(),
-            Math.random()
-          );
-          const hListDmg = isMobile ? HERO_POSITIONS_MOBILE : HERO_POSITIONS;
-          const pos = hListDmg[victimIdx] || hListDmg[0];
-          const minHp = Math.round(getEffMaxHp(victim) * 0.14);
-          setHeroStates((prev) =>
-            prev.map((h) => (h.id === victim.id ? { ...h, hp: Math.max(minHp, h.hp - damage) } : h))
-          );
-          addFloat(`-${damage}`, pos.left + 6, 100 - pos.bottom - 20, '#fda4af', false);
+      if (!pausedRef.current && autoRef.current && !victoryTriggeredRef.current) {
+        const aliveHeroes = curHeroes.filter((h) => h.hp > 0);
+        const aliveEnemies = curEnemies.filter((e) => e.hp > 0);
 
-          if (petBonus.hasDivineDragon) {
-            const reflected = Math.max(1, Math.round(damage * 0.2));
-            setEnemyStates((prev) =>
-              prev.map((e) =>
-                e.id === attacker.id ? { ...e, hp: Math.max(0, e.hp - reflected) } : e
-              )
-            );
-            addFloat(`ОТРАЖЕНИЕ ${reflected}`, 68, 42, '#c4b5fd', false);
+        if (aliveHeroes.length > 0 && aliveEnemies.length > 0) {
+          const idx = turnRef.current % curHeroes.length;
+          turnRef.current += 1;
+
+          const actor = curHeroes[idx];
+          if (actor && actor.hp > 0) {
+            performHeroAttack(idx, actor.energy >= actor.maxEnergy);
+          }
+
+          if (turnRef.current % 3 === 0 && Date.now() >= enemyStunnedUntilRef.current) {
+            const attacker = aliveEnemies[Math.floor(Math.random() * aliveEnemies.length)];
+            const victimIdx = Math.floor(Math.random() * curHeroes.length);
+            const victim = curHeroes[victimIdx];
+            if (attacker && victim) {
+              setActiveEnemyAttackerId(attacker.id);
+              schedule(() => setActiveEnemyAttackerId(null), Math.max(100, Math.round(360 / spd)));
+              setHitHeroId(victim.id);
+              schedule(() => setHitHeroId(null), Math.max(90, Math.round(260 / spd)));
+
+              const { damage } = calculateAttackDamage(
+                attacker.atk * 0.55,
+                victim.def + eqRef.current.def,
+                0.08,
+                Math.random(),
+                Math.random()
+              );
+              const mob = mobileRef.current;
+              const hListDmg = mob ? HERO_POSITIONS_MOBILE : HERO_POSITIONS;
+              const pos = hListDmg[victimIdx] || hListDmg[0];
+              const minHp = Math.round(getEffMaxHp(victim) * 0.14);
+              setHeroStates((prev) =>
+                prev.map((h) => (h.id === victim.id ? { ...h, hp: Math.max(minHp, h.hp - damage) } : h))
+              );
+              addProjectile({
+                fromX: 62,
+                fromY: 64,
+                toX: pos.left + 4,
+                toY: 100 - pos.bottom - 16,
+                kind: 'slash',
+              });
+              addFloat(`-${damage}`, pos.left + 6, 100 - pos.bottom - 20, '#fda4af', false);
+
+              if (petRef.current.hasDivineDragon) {
+                const reflected = Math.max(1, Math.round(damage * 0.2));
+                setEnemyStates((prev) =>
+                  prev.map((e) =>
+                    e.id === attacker.id ? { ...e, hp: Math.max(0, e.hp - reflected) } : e
+                  )
+                );
+                addFloat(`ОТРАЖЕНИЕ ${reflected}`, 68, 42, '#c4b5fd', false);
+              }
+            }
           }
         }
       }
-    }, intervalMs);
-    return () => window.clearInterval(timer);
+
+      timerId = window.setTimeout(tick, nextDelay);
+    };
+
+    timerId = window.setTimeout(tick, 180);
+    return () => {
+      active = false;
+      window.clearTimeout(timerId);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isPaused, autoMode, speed, heroStates, enemyStates, eqBonus, petBonus, guildAtkPct]);
+  }, []);
 
   const handleTreeClick = () => {
     soundManager.playBell();
@@ -558,12 +641,35 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           <button
             onClick={() => {
               soundManager.playClick();
-              setSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1));
+              if (!speed2xUnlocked && !speed4xUnlocked) {
+                onOpenStore();
+                return;
+              }
+              setSpeed((s) => {
+                if (s === 1) return speed2xUnlocked ? 2 : speed4xUnlocked ? 4 : 1;
+                if (s === 2) return speed4xUnlocked ? 4 : 1;
+                return 1;
+              });
             }}
             aria-label={`Скорость боя ${speed}x`}
-            className="frost-btn bg-[#0284c7] px-2 py-0.5 lg:px-4 lg:py-1.5 flex items-center gap-1 lg:gap-1.5 font-heading font-bold text-[10px] lg:text-sm text-white cursor-pointer tabular-nums"
+            title={
+              !speed2xUnlocked && !speed4xUnlocked
+                ? 'Откройте скорость x2 / x4 в Магазине'
+                : 'Переключить скорость боя'
+            }
+            className={`frost-btn px-2 py-0.5 lg:px-4 lg:py-1.5 flex items-center gap-1 lg:gap-1.5 font-heading font-bold text-[10px] lg:text-sm text-white cursor-pointer tabular-nums ${
+              speed === 4
+                ? 'bg-gradient-to-r from-rose-600 to-amber-500 shadow-[0_0_16px_rgba(251,191,36,0.55)]'
+                : speed === 2
+                ? 'bg-sky-500'
+                : 'bg-[#0284c7]'
+            }`}
           >
-            <FastForward className="w-3 h-3 lg:w-4 lg:h-4" />
+            {!speed2xUnlocked && !speed4xUnlocked ? (
+              <Lock className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-amber-200" />
+            ) : (
+              <FastForward className="w-3 h-3 lg:w-4 lg:h-4" />
+            )}
             <span>{speed}x</span>
           </button>
 
@@ -625,14 +731,16 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           </button>
         </div>
 
-        {/* Heroes Formation (Multi-stage animated + rarity auras) */}
+        {/* Heroes Formation (Zoomed-in crisp PC framing + grounded upright animations) */}
         {heroStates.map((hero, idx) => {
           const pos = heroPosList[idx] || heroPosList[0];
           const isAttacking = activeAttackHero === hero.id;
+          const isHeroHit = hitHeroId === hero.id;
           const effMax = getEffMaxHp(hero);
           const hpPct = Math.max(0, Math.min(100, (hero.hp / effMax) * 100));
           const idleClass = getIdleClass(hero.attackStyle);
           const attackClass = getAttackAnimClass(activeAttackStyle);
+          const animClass = isAttacking ? attackClass : isHeroHit ? 'animate-hero-hit' : idleClass;
           const rm = RARITY_META[hero.rarity];
           const showAura =
             hero.rarity === 'legendary' ||
@@ -656,55 +764,63 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
               className="absolute flex flex-col items-center cursor-pointer select-none"
             >
               {/* HP Bar */}
-              <div className="mb-0.5 md:mb-1 flex items-center gap-0.5 md:gap-1">
-                <PixelElementIcon element={hero.element} size={isMobile ? 10 : 13} />
-                <div className={`w-10 md:w-16 h-2 md:h-2.5 bg-[#07101d] border ${rm.borderClass} p-[1px]`}>
+              <div className="mb-0.5 lg:mb-1 flex items-center gap-0.5 lg:gap-1">
+                <PixelElementIcon element={hero.element} size={isMobile ? 10 : 15} />
+                <div className={`w-10 lg:w-20 h-2 lg:h-3 bg-[#07101d] border ${rm.borderClass} p-[1px]`}>
                   <div
                     className="h-full bg-gradient-to-r from-emerald-500 to-lime-300 transition-all duration-150"
                     style={{ width: `${hpPct}%` }}
                   />
                 </div>
               </div>
-              <span className="text-[7px] md:text-[9px] font-pixel text-white pixel-text-shadow tabular-nums mb-0.5 leading-none">
+              <span className="text-[7px] lg:text-[10px] font-pixel text-white pixel-text-shadow tabular-nums mb-0.5 leading-none">
                 {hero.hp}
               </span>
 
-              {/* Kinetic animated sprite */}
+              {/* Grounded kinetic sprite (no left-right tilt!) */}
               <div
-                className={isAttacking ? attackClass : idleClass}
-                style={{ animationDelay: isAttacking ? '0ms' : `${idx * 220}ms` }}
+                className={animClass}
+                style={{
+                  animationDelay: isAttacking || isHeroHit ? '0ms' : `${idx * 240}ms`,
+                  animationDuration: isAttacking
+                    ? `${Math.max(0.14, 0.42 / speed)}s`
+                    : isHeroHit
+                    ? `${Math.max(0.12, 0.28 / speed)}s`
+                    : undefined,
+                }}
               >
-                <HeroSprite spriteKey={hero.spriteKey} name={hero.name} size={isMobile ? 68 : 120} />
+                <HeroSprite spriteKey={hero.spriteKey} name={hero.name} size={isMobile ? 68 : 158} />
               </div>
 
               {/* Ground contact shadow + rarity aura ring */}
               {showAura && (
                 <div
-                  className="w-12 md:w-20 h-3 md:h-4 -mt-2 md:-mt-3 rounded-full pointer-events-none animate-pulse-aura"
+                  className="w-12 lg:w-24 h-3 lg:h-5 -mt-2 lg:-mt-4 rounded-full pointer-events-none animate-pulse-aura"
                   style={{
                     border: `2px solid ${rm.color}`,
-                    boxShadow: `0 0 12px ${rm.color}`,
+                    boxShadow: `0 0 16px ${rm.color}`,
                   }}
                 />
               )}
-              <div className="w-10 md:w-16 h-2 md:h-3 -mt-2 md:-mt-3 rounded-full bg-[#040a14]/65 pointer-events-none" />
+              <div className="w-10 lg:w-22 h-2 lg:h-3.5 -mt-2 lg:-mt-3 rounded-full bg-[#040a14]/70 pointer-events-none" />
             </div>
           );
         })}
 
-        {/* Enemies Formation */}
+        {/* Enemies Formation (Zoomed-in on PC + live lunge attacks!) */}
         {enemyStates.map((enemy, idx) => {
           if (enemy.hp <= 0) return null;
           const pos = posList[idx] || posList[0];
           const isHit = hitEnemyId === enemy.id;
+          const isEnemyAttacking = activeEnemyAttackerId === enemy.id;
           const hpPct = Math.max(0, Math.min(100, (enemy.hp / enemy.maxHp) * 100));
           const spriteSize = isMobile
             ? enemy.isBoss
               ? 100
               : 68
             : enemy.isBoss
-            ? 172
-            : 122;
+            ? 228
+            : 162;
 
           return (
             <div
@@ -712,17 +828,17 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
               style={{
                 right: `${pos.right}%`,
                 bottom: `${pos.bottom}%`,
-                zIndex: 30 - Math.min(20, Math.round(pos.bottom * 0.5)),
+                zIndex: isEnemyAttacking ? 35 : 30 - Math.min(20, Math.round(pos.bottom * 0.5)),
               }}
               className="absolute flex flex-col items-center select-none pointer-events-none"
             >
-              <div className="flex items-center gap-0.5 md:gap-1 mb-0.5">
-                {enemy.isBoss && <PixelSnowflake size={isMobile ? 11 : 14} />}
+              <div className="flex items-center gap-0.5 lg:gap-1 mb-0.5">
+                {enemy.isBoss && <PixelSnowflake size={isMobile ? 11 : 16} />}
                 <span
                   className={`font-heading font-bold pixel-text-shadow whitespace-nowrap ${
                     enemy.isBoss
-                      ? 'text-cyan-200 text-[10px] md:text-sm'
-                      : 'text-rose-100 text-[9px] md:text-[10px]'
+                      ? 'text-cyan-200 text-[10px] lg:text-base'
+                      : 'text-rose-100 text-[9px] lg:text-xs'
                   }`}
                 >
                   {enemy.name}
@@ -730,8 +846,8 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
               </div>
               <div
                 className={`${
-                  enemy.isBoss ? 'w-16 md:w-28 h-2 md:h-3' : 'w-11 md:w-16 h-2 md:h-2.5'
-                } bg-[#07101d] border border-[#07101d] p-[1px] mb-0.5 md:mb-1`}
+                  enemy.isBoss ? 'w-16 lg:w-36 h-2 lg:h-3.5' : 'w-11 lg:w-20 h-2 lg:h-3'
+                } bg-[#07101d] border border-[#07101d] p-[1px] mb-0.5 lg:mb-1`}
               >
                 <div
                   className={`h-full transition-all duration-150 ${
@@ -744,15 +860,30 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
               </div>
 
               <div
-                className={isHit ? 'animate-enemy-hit' : enemy.isBoss ? 'animate-idle-heavy' : 'animate-idle-bob'}
-                style={{ animationDelay: isHit ? '0ms' : `${idx * 260}ms` }}
+                className={
+                  isHit
+                    ? 'animate-enemy-hit'
+                    : isEnemyAttacking
+                    ? 'animate-enemy-lunge'
+                    : enemy.isBoss
+                    ? 'animate-idle-heavy'
+                    : 'animate-idle-bob'
+                }
+                style={{
+                  animationDelay: isHit || isEnemyAttacking ? '0ms' : `${idx * 260}ms`,
+                  animationDuration: isEnemyAttacking
+                    ? `${Math.max(0.14, 0.36 / speed)}s`
+                    : isHit
+                    ? `${Math.max(0.1, 0.28 / speed)}s`
+                    : undefined,
+                }}
               >
                 <EnemySprite spriteKey={enemy.spriteKey} name={enemy.name} size={spriteSize} />
               </div>
               <div
                 className={`${
-                  enemy.isBoss ? 'w-16 md:w-28 h-2.5 md:h-4' : 'w-11 md:w-16 h-2 md:h-3'
-                } -mt-2 md:-mt-3 rounded-full bg-[#040a14]/70`}
+                  enemy.isBoss ? 'w-16 lg:w-36 h-2.5 lg:h-5' : 'w-11 lg:w-22 h-2 lg:h-3.5'
+                } -mt-2 lg:-mt-4 rounded-full bg-[#040a14]/75`}
               />
             </div>
           );

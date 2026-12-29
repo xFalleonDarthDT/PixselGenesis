@@ -185,16 +185,70 @@ export interface GoldPack {
   diamondsCost: number;
   goldAmount: number;
   label: string;
+  visual: 'stack' | 'bag' | 'chest' | 'vault' | 'hoard';
   bonusTag?: string;
+  featured?: boolean;
 }
 
-/** Fair tiered gold packs ranging from 100 to 10 000 diamonds */
+export interface GemPack {
+  id: string;
+  label: string;
+  gemsAmount: number;
+  rubyCost: number;
+  visual: 'handful' | 'pouch' | 'chest' | 'mountain';
+  badge?: string;
+  featured?: boolean;
+}
+
+export const SPEED_UNLOCK_COSTS = {
+  speed2x: 1200,
+  speed4x: 4500,
+} as const;
+
+export const FREE_GEM_COOLDOWN_MS = 30 * 60 * 1000;
+
+export const GEM_PACKS: GemPack[] = [
+  {
+    id: 'gem_handful',
+    label: 'Горсть кристаллов',
+    gemsAmount: 180,
+    rubyCost: 0,
+    visual: 'handful',
+    badge: 'БЕСПЛАТНО',
+  },
+  {
+    id: 'gem_pouch',
+    label: 'Мешок кристаллов',
+    gemsAmount: 650,
+    rubyCost: 2,
+    visual: 'pouch',
+  },
+  {
+    id: 'gem_chest',
+    label: 'Сундук кристаллов',
+    gemsAmount: 1900,
+    rubyCost: 5,
+    visual: 'chest',
+    badge: 'ХИТ',
+  },
+  {
+    id: 'gem_mountain',
+    label: 'Гора кристаллов',
+    gemsAmount: 5400,
+    rubyCost: 12,
+    visual: 'mountain',
+    badge: 'ВЫГОДА +50%',
+    featured: true,
+  },
+];
+
+/** Generous tiered gold packs from coin stack to overflowing treasure chest */
 export const GOLD_PACKS: GoldPack[] = [
-  { id: 'gp_100', diamondsCost: 100, goldAmount: 2500, label: 'Малый мешочек' },
-  { id: 'gp_500', diamondsCost: 500, goldAmount: 14000, label: 'Кошель путника', bonusTag: '+12%' },
-  { id: 'gp_1500', diamondsCost: 1500, goldAmount: 46000, label: 'Ящик торговца', bonusTag: '+22%' },
-  { id: 'gp_4000', diamondsCost: 4000, goldAmount: 135000, label: 'Сундук казначея', bonusTag: '+35%' },
-  { id: 'gp_10000', diamondsCost: 10000, goldAmount: 380000, label: 'Императорская казна', bonusTag: '+52%' },
+  { id: 'gp_100', diamondsCost: 100, goldAmount: 12000, label: 'Стопка монет', visual: 'stack' },
+  { id: 'gp_500', diamondsCost: 500, goldAmount: 68000, label: 'Кошель путника', visual: 'bag', bonusTag: '+13%' },
+  { id: 'gp_1500', diamondsCost: 1500, goldAmount: 230000, label: 'Мешок золота', visual: 'chest', bonusTag: 'ХИТ' },
+  { id: 'gp_4000', diamondsCost: 4000, goldAmount: 720000, label: 'Ящик казначея', visual: 'vault', bonusTag: 'ВЫГОДА +50%' },
+  { id: 'gp_10000', diamondsCost: 10000, goldAmount: 2100000, label: 'Гора золота', visual: 'hoard', bonusTag: 'ВЫГОДА +75%', featured: true },
 ];
 
 export function compareRarity(a: Rarity, b: Rarity): number {

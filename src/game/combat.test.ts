@@ -27,11 +27,13 @@ import {
 import {
   ACCESSORY_CHEST_RATES,
   BASE_RARITY_ORDER,
+  GEM_PACKS,
   GOLD_PACKS,
   HERO_CHEST_RATES,
   MYTHIC_CHEST_RATES,
   PET_CHEST_RATES,
   RARITY_ORDER,
+  SPEED_UNLOCK_COSTS,
   XMAS_CHEST_RATES,
 } from './rarity';
 import {
@@ -193,7 +195,12 @@ test('V1.0 start state, rarity stat jumps, gold packs, and winter calendar', () 
   }
 
   assert.equal(GOLD_PACKS[0].diamondsCost, 100);
+  assert.equal(GOLD_PACKS[0].goldAmount, 12000);
   assert.equal(GOLD_PACKS[GOLD_PACKS.length - 1].diamondsCost, 10000);
+  assert.equal(GOLD_PACKS[GOLD_PACKS.length - 1].goldAmount, 2100000);
+  assert.equal(GEM_PACKS.length, 4);
+  assert.equal(GEM_PACKS[0].rubyCost, 0);
+  assert.ok(SPEED_UNLOCK_COSTS.speed2x > 0 && SPEED_UNLOCK_COSTS.speed4x > SPEED_UNLOCK_COSTS.speed2x);
   assert.equal(WINTER_CALENDAR.length, 7);
 });
 
@@ -303,6 +310,9 @@ test('V1.5 x100 summon costs, cheaper ruby summon, and full saveSystem round-tri
     bestWave: 29,
     pityEpic: 4,
     pityLegendary: 31,
+    speed2xUnlocked: true,
+    speed4xUnlocked: true,
+    freeGemNextAt: 1700001800000,
     guildLevel: 3,
     guildXp: 1500,
     claimedDay: 2,
@@ -331,6 +341,9 @@ test('V1.5 x100 summon costs, cheaper ruby summon, and full saveSystem round-tri
   assert.equal(decoded!.diamonds, 35000);
   assert.equal(decoded!.gold, 125000);
   assert.equal(decoded!.ice, 145);
+  assert.equal(decoded!.speed2xUnlocked, true);
+  assert.equal(decoded!.speed4xUnlocked, true);
+  assert.equal(decoded!.freeGemNextAt, 1700001800000);
   assert.equal(decoded!.guildLevel, 3);
 
   const restoredHeroes = restoreHeroesFromSave(decoded!.heroes, INITIAL_HEROES);

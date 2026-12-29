@@ -200,6 +200,9 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
     guildXp: clampInt(obj.guildXp, 0, 0, 100000000),
     claimedDay: clampInt(obj.claimedDay, 0, 0, WINTER_CALENDAR.length),
     nextClaimAt: clampInt(obj.nextClaimAt, 0, 0, 9999999999999),
+    speed2xUnlocked: obj.speed2xUnlocked === true,
+    speed4xUnlocked: obj.speed4xUnlocked === true,
+    freeGemNextAt: clampInt(obj.freeGemNextAt, 0, 0, 9999999999999),
     heroes,
     pets,
     items,
@@ -224,6 +227,9 @@ export function buildSaveSnapshot(params: {
   guildXp: number;
   claimedDay: number;
   nextClaimAt: number;
+  speed2xUnlocked?: boolean;
+  speed4xUnlocked?: boolean;
+  freeGemNextAt?: number;
   heroes: Hero[];
   pets: Pet[];
   items: Item[];
@@ -281,6 +287,9 @@ export function buildSaveSnapshot(params: {
     guildXp: params.guildXp,
     claimedDay: params.claimedDay,
     nextClaimAt: params.nextClaimAt,
+    speed2xUnlocked: params.speed2xUnlocked === true,
+    speed4xUnlocked: params.speed4xUnlocked === true,
+    freeGemNextAt: clampInt(params.freeGemNextAt ?? 0, 0, 0, 9999999999999),
     heroes,
     pets,
     items,

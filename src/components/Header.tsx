@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { soundManager } from '../utils/audio';
 import { TabType } from '../types';
@@ -29,6 +29,35 @@ interface HeaderProps {
   onOpenSettings: () => void;
 }
 
+function useRollingNumber(target: number, duration = 420): number {
+  const [display, setDisplay] = useState(target);
+  const prevRef = useRef(target);
+
+  useEffect(() => {
+    const startVal = prevRef.current;
+    if (startVal === target) return;
+    const diff = target - startVal;
+    const startedAt = performance.now();
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - startedAt) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setDisplay(Math.round(startVal + diff * eased));
+      if (p < 1) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        prevRef.current = target;
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [target, duration]);
+
+  return display;
+}
+
 export const Header: React.FC<HeaderProps> = ({
   playerName,
   playerLevel,
@@ -45,6 +74,11 @@ export const Header: React.FC<HeaderProps> = ({
   setActiveTab,
   onOpenSettings,
 }) => {
+  const animDiamonds = useRollingNumber(diamonds);
+  const animGold = useRollingNumber(gold);
+  const animRubies = useRollingNumber(rubies);
+  const animIce = useRollingNumber(ice);
+
   return (
     <header className="bg-gradient-to-r from-[#16345c] via-[#1b4070] to-[#16345c] border-b-2 border-[#5994cc] px-2 lg:px-3 py-1 lg:py-2 flex items-center justify-between gap-1.5 lg:gap-2 z-40 relative shrink-0 shadow-[0_4px_14px_rgba(6,18,38,0.3)]">
       {/* Left: Player Level & XP */}
@@ -113,27 +147,43 @@ export const Header: React.FC<HeaderProps> = ({
             title="Лёд (Новогоднее событие)"
           >
             <PixelIceCrystal size={14} />
-            <span className="font-pixel text-[9px] lg:text-[10px] text-sky-200">{ice}</span>
+            <span className="font-pixel text-[9px] lg:text-[10px] text-sky-200">{animIce}</span>
           </button>
           <div className="w-[1px] h-3.5 bg-[#5994cc]" />
           <div className="flex items-center gap-1" title="Рубины">
             <PixelRuby size={13} />
-            <span className="font-pixel text-[9px] lg:text-[10px] text-rose-100">{rubies}</span>
+            <span className="font-pixel text-[9px] lg:text-[10px] text-rose-100">{animRubies}</span>
           </div>
           <div className="w-[1px] h-3.5 bg-[#5994cc]" />
-          <div className="flex items-center gap-1" title="Алмазы">
+          <button
+            type="button"
+            onClick={() => {
+              soundManager.playClick();
+              setActiveTab('store');
+            }}
+            className="flex items-center gap-1 cursor-pointer hover:brightness-125"
+            title="Кристаллы — открыть Магазин"
+          >
             <PixelDiamond size={13} />
             <span className="font-pixel text-[9px] lg:text-[10px] text-cyan-100">
-              {diamonds >= 10000 ? `${Math.floor(diamonds / 1000)}k` : diamonds.toLocaleString()}
+              {animDiamonds >= 10000 ? `${Math.floor(animDiamonds / 1000)}k` : animDiamonds.toLocaleString()}
             </span>
-          </div>
+          </button>
           <div className="w-[1px] h-3.5 bg-[#5994cc] hidden sm:block" />
-          <div className="hidden sm:flex items-center gap-1" title="Золото">
+          <button
+            type="button"
+            onClick={() => {
+              soundManager.playClick();
+              setActiveTab('store');
+            }}
+            className="hidden sm:flex items-center gap-1 cursor-pointer hover:brightness-125"
+            title="Золото — открыть Магазин"
+          >
             <PixelCoin size={14} />
             <span className="font-pixel text-[9px] lg:text-[10px] text-amber-100">
-              {gold >= 100000 ? `${Math.floor(gold / 1000)}k` : gold.toLocaleString()}
+              {animGold >= 100000 ? `${Math.floor(animGold / 1000)}k` : animGold.toLocaleString()}
             </span>
-          </div>
+          </button>
         </div>
 
         <button

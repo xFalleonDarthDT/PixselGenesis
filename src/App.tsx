@@ -49,12 +49,15 @@ import {
 } from './game/combat';
 import {
   ACCESSORY_CHEST_RATES,
+  FREE_GEM_COOLDOWN_MS,
+  GEM_PACKS,
   getHighestRarity,
   GOLD_PACKS,
   HERO_CHEST_RATES,
   MYTHIC_CHEST_RATES,
   PET_CHEST_RATES,
   RARITY_META,
+  SPEED_UNLOCK_COSTS,
   XMAS_CHEST_RATES,
 } from './game/rarity';
 import {
@@ -82,6 +85,7 @@ import { PetsModal } from './components/PetsModal';
 import { GuildModal } from './components/GuildModal';
 import { QuestsModal } from './components/QuestsModal';
 import { ShopModal } from './components/ShopModal';
+import { GemStoreModal } from './components/GemStoreModal';
 import { RanksModal } from './components/RanksModal';
 import { EventModal } from './components/EventModal';
 import { SettingsModal } from './components/SettingsModal';
@@ -246,6 +250,9 @@ export default function App() {
 
   const [pityEpic, setPityEpic] = useState(() => initialSave?.pityEpic ?? 0);
   const [pityLegendary, setPityLegendary] = useState(() => initialSave?.pityLegendary ?? 0);
+  const [speed2xUnlocked, setSpeed2xUnlocked] = useState(() => initialSave?.speed2xUnlocked ?? false);
+  const [speed4xUnlocked, setSpeed4xUnlocked] = useState(() => initialSave?.speed4xUnlocked ?? false);
+  const [freeGemNextAt, setFreeGemNextAt] = useState(() => initialSave?.freeGemNextAt ?? 0);
 
   const [heroes, setHeroes] = useState<Hero[]>(() =>
     initialSave ? restoreHeroesFromSave(initialSave.heroes, INITIAL_HEROES) : INITIAL_HEROES
@@ -291,6 +298,9 @@ export default function App() {
     setGuild({ level: snap.guildLevel, xp: snap.guildXp });
     setPityEpic(snap.pityEpic);
     setPityLegendary(snap.pityLegendary);
+    setSpeed2xUnlocked(snap.speed2xUnlocked);
+    setSpeed4xUnlocked(snap.speed4xUnlocked);
+    setFreeGemNextAt(snap.freeGemNextAt);
     setHeroes(restoreHeroesFromSave(snap.heroes, INITIAL_HEROES));
     setEnemies(snap.wave > 1 ? buildWaveEnemies(snap.wave) : INITIAL_ENEMIES);
     setItems(restoreItemsFromSave(snap.items, ACCESSORY_POOL));
@@ -315,6 +325,9 @@ export default function App() {
         bestWave,
         pityEpic,
         pityLegendary,
+        speed2xUnlocked,
+        speed4xUnlocked,
+        freeGemNextAt,
         guildLevel: guild.level,
         guildXp: guild.xp,
         claimedDay: calendar.claimedDay,
@@ -337,6 +350,9 @@ export default function App() {
       bestWave,
       pityEpic,
       pityLegendary,
+      speed2xUnlocked,
+      speed4xUnlocked,
+      freeGemNextAt,
       guild.level,
       guild.xp,
       calendar.claimedDay,
@@ -441,7 +457,7 @@ export default function App() {
   const lastCloudDigestRef = useRef<string>('');
   useEffect(() => {
     if (!user || !user.emailVerified) return;
-    const digest = `${wave}|${bestWave}|${diamonds}|${gold}|${rubies}|${ice}|${Object.values(heroes).filter((h) => h.unlocked).length}|${playerLevel}`;
+    const digest = `${wave}|${bestWave}|${diamonds}|${gold}|${rubies}|${ice}|${speed2xUnlocked ? 1 : 0}${speed4xUnlocked ? 1 : 0}|${Object.values(heroes).filter((h) => h.unlocked).length}|${playerLevel}`;
     if (digest === lastCloudDigestRef.current) return;
 
     const timer = window.setTimeout(() => {
@@ -451,7 +467,7 @@ export default function App() {
         .catch(() => {});
     }, 8000);
     return () => window.clearTimeout(timer);
-  }, [user, wave, bestWave, diamonds, gold, rubies, ice, heroes, playerLevel]);
+  }, [user, wave, bestWave, diamonds, gold, rubies, ice, speed2xUnlocked, speed4xUnlocked, heroes, playerLevel]);
 
   const handleSyncCloudNow = async () => {
     if (!user || !user.emailVerified) return;
@@ -950,6 +966,33 @@ export default function App() {
     return true;
   };
 
+  const handleClaimGemPack = (packId: string): boolean => {
+    const pack = GEM_PACKS.find((p) => p.id === packId);
+    if (!pack) return false;
+    if (pack.rubyCost === 0) {
+      if (Date.now() < freeGemNextAt) return false;
+      setFreeGemNextAt(Date.now() + FREE_GEM_COOLDOWN_MS);
+    } else {
+      if (rubies < pack.rubyCost) return false;
+      setRubies((prev) => prev - pack.rubyCost);
+    }
+    setDiamonds((prev) => prev + pack.gemsAmount);
+    return true;
+  };
+
+  const handleBuySpeedUnlock = (tier: '2x' | '4x'): boolean => {
+    if (tier === '2x') {
+      if (speed2xUnlocked || diamonds < SPEED_UNLOCK_COSTS.speed2x) return false;
+      setDiamonds((prev) => prev - SPEED_UNLOCK_COSTS.speed2x);
+      setSpeed2xUnlocked(true);
+      return true;
+    }
+    if (speed4xUnlocked || diamonds < SPEED_UNLOCK_COSTS.speed4x) return false;
+    setDiamonds((prev) => prev - SPEED_UNLOCK_COSTS.speed4x);
+    setSpeed4xUnlocked(true);
+    return true;
+  };
+
   const handleDonate = (amount: number): boolean => {
     if (gold < amount) return false;
     setGold((prev) => prev - amount);
@@ -1064,8 +1107,11 @@ export default function App() {
             eqBonus={eqBonus}
             petBonus={petBonus}
             guildAtkPct={guildAtkPct}
+            speed2xUnlocked={speed2xUnlocked}
+            speed4xUnlocked={speed4xUnlocked}
             onVictory={handleVictory}
             onOpenShop={() => setActiveTab('shop')}
+            onOpenStore={() => setActiveTab('store')}
             onOpenEvent={() => setActiveTab('event')}
             onTreeClick={handleTreeClick}
           />
@@ -1120,7 +1166,20 @@ export default function App() {
               onOpenHeroChest={handleOpenHeroChest}
               onOpenPetChest={handleOpenPetChest}
               onOpenAccessoryChest={handleOpenAccessoryChest}
+            />
+          )}
+
+          {activeTab === 'store' && (
+            <GemStoreModal
+              diamonds={diamonds}
+              rubies={rubies}
+              gold={gold}
+              speed2xUnlocked={speed2xUnlocked}
+              speed4xUnlocked={speed4xUnlocked}
+              freeGemNextAt={freeGemNextAt}
+              onClaimGemPack={handleClaimGemPack}
               onBuyGoldPack={handleBuyGoldPack}
+              onBuySpeedUnlock={handleBuySpeedUnlock}
             />
           )}
 

@@ -183,15 +183,15 @@ export const RanksModal: React.FC<RanksModalProps> = ({
   };
 
   return (
-    <ScreenBackdrop theme="citadel" className="p-3 sm:p-5 md:p-6 overflow-y-auto gap-3 sm:gap-5">
-      <div className="frost-panel bg-[#173660]/90 px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2.5">
-          <PixelTrophy size={28} />
+    <ScreenBackdrop theme="citadel" className="p-2 sm:p-3 lg:p-4 overflow-y-auto gap-2 sm:gap-2.5 lg:gap-3">
+      <div className="frost-panel bg-[#173660]/90 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <PixelTrophy size={24} />
           <div>
-            <h2 className="font-heading font-bold text-lg sm:text-2xl text-white pixel-text-shadow leading-tight">
+            <h2 className="font-heading font-bold text-base sm:text-xl text-white pixel-text-shadow leading-tight">
               Живой рейтинг игроков
             </h2>
-            <p className="text-[11px] sm:text-xs text-sky-100">
+            <p className="hidden sm:block text-[11px] text-sky-100">
               Только настоящие игроки — без ботов.
             </p>
           </div>
@@ -377,10 +377,10 @@ export const RanksModal: React.FC<RanksModalProps> = ({
       )}
 
       {/* Player preview card */}
-      <div className="frost-panel-amber bg-[#1a3a66]/92 p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-          <div className="w-12 h-12 sm:w-14 sm:h-14 bg-[#10294d] border-2 border-[#6ab0e8] flex items-center justify-center shrink-0">
-            <HeroSprite spriteKey={featuredHeroKey} name={playerName} size={44} />
+      <div className="frost-panel-amber bg-[#1a3a66]/92 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-10 h-10 bg-[#10294d] border-2 border-[#6ab0e8] flex items-center justify-center shrink-0">
+            <HeroSprite spriteKey={featuredHeroKey} name={playerName} size={36} />
           </div>
           <div className="min-w-0">
             <div className="font-heading font-bold text-base sm:text-lg text-white flex items-center gap-2 truncate">
@@ -408,7 +408,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
 
       {/* Live Ranking Table */}
       <div className="frost-panel bg-[#173660]/92 overflow-hidden">
-        <div className="grid grid-cols-12 bg-[#122b4f] px-2.5 sm:px-4 py-2.5 text-[11px] sm:text-xs font-heading font-bold text-amber-300 border-b-2 border-[#4a7bb0]">
+        <div className="grid grid-cols-12 bg-[#122b4f] px-2.5 sm:px-3 py-1.5 text-[10px] sm:text-xs font-heading font-bold text-amber-300 border-b-2 border-[#4a7bb0]">
           <div className="col-span-2 text-center">#</div>
           <div className="col-span-5">Игрок</div>
           <div className="col-span-3 sm:col-span-2 text-center">Сила</div>
@@ -416,17 +416,17 @@ export const RanksModal: React.FC<RanksModalProps> = ({
         </div>
 
         {loading ? (
-          <div className="py-12 flex flex-col items-center justify-center gap-3 text-sky-100">
-            <PixelSnowflake size={30} />
-            <span className="text-xs sm:text-sm font-bold">Загрузка живых игроков...</span>
+          <div className="py-8 flex flex-col items-center justify-center gap-2 text-sky-100">
+            <PixelSnowflake size={26} />
+            <span className="text-xs font-bold">Загрузка живых игроков...</span>
           </div>
         ) : entries.length === 0 ? (
-          <div className="py-10 sm:py-14 px-4 flex flex-col items-center justify-center gap-2.5 text-center">
-            <PixelRankBadge rank={1} size={56} />
-            <div className="font-heading font-bold text-lg sm:text-xl text-white">
+          <div className="py-7 sm:py-9 px-4 flex flex-col items-center justify-center gap-2 text-center">
+            <PixelRankBadge rank={1} size={46} />
+            <div className="font-heading font-bold text-base sm:text-lg text-white">
               Пока никто не записал свой рекорд
             </div>
-            <p className="text-[11px] sm:text-xs text-sky-100 max-w-sm">
+            <p className="text-[11px] text-sky-100 max-w-sm">
               Войди через Google или почту и нажми «Опубликовать», чтобы стать первым чемпионом!
             </p>
           </div>
@@ -438,7 +438,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
               return (
                 <div
                   key={entry.uid}
-                  className={`grid grid-cols-12 px-2 sm:px-4 py-2.5 items-center transition-colors ${
+                  className={`grid grid-cols-12 px-2 sm:px-3 py-1.5 items-center transition-colors ${
                     rank === 1
                       ? 'bg-[#3b3519]/80'
                       : rank === 2
@@ -451,14 +451,14 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                   }`}
                 >
                   <div className="col-span-2 flex items-center justify-center">
-                    <PixelRankBadge rank={rank} size={rank <= 3 ? 42 : 34} />
+                    <PixelRankBadge rank={rank} size={rank <= 3 ? 34 : 28} />
                   </div>
-                  <div className="col-span-5 flex items-center gap-2 sm:gap-3 min-w-0">
-                    <div className="hidden sm:flex w-10 h-10 bg-[#10294d] border-2 border-[#6ab0e8] items-center justify-center shrink-0">
+                  <div className="col-span-5 flex items-center gap-2 min-w-0">
+                    <div className="hidden sm:flex w-8 h-8 bg-[#10294d] border border-[#6ab0e8] items-center justify-center shrink-0">
                       <HeroSprite
                         spriteKey={entry.avatarHeroKey}
                         name={entry.displayName}
-                        size={36}
+                        size={30}
                       />
                     </div>
                     <div className="min-w-0">

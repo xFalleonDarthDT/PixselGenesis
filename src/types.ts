@@ -6,6 +6,7 @@ export type TabType =
   | 'guild'
   | 'quests'
   | 'shop'
+  | 'store'
   | 'ranks'
   | 'event';
 
@@ -226,7 +227,7 @@ export interface Projectile {
     | 'heal';
 }
 
-export type ShopCategory = 'heroes' | 'pets' | 'accessories' | 'gold';
+export type ShopCategory = 'heroes' | 'pets' | 'accessories';
 
 export interface ChestPullResult {
   category: 'heroes' | 'pets' | 'accessories';
@@ -281,6 +282,9 @@ export interface GameSaveSnapshot {
   guildXp: number;
   claimedDay: number;
   nextClaimAt: number;
+  speed2xUnlocked: boolean;
+  speed4xUnlocked: boolean;
+  freeGemNextAt: number;
   heroes: Record<string, HeroSaveState>;
   pets: Record<string, PetSaveState>;
   items: Record<string, ItemSaveState>;
