@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Item } from '../types';
 import { RARITY_META } from '../game/rarity';
 import { computeEquipmentBonuses } from '../game/combat';
@@ -18,6 +18,9 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   onOpenShopAccessories,
 }) => {
   const bonus = computeEquipmentBonuses(items);
+  const [selectedId, setSelectedId] = useState<string>(items[0]?.id ?? '');
+  const selectedItem = items.find((it) => it.id === selectedId) ?? items[0];
+  const selMeta = selectedItem ? RARITY_META[selectedItem.rarity] : RARITY_META.common;
 
   return (
     <div className="flex-1 bg-[#0e1929] p-5 md:p-6 overflow-y-auto flex flex-col gap-5">
@@ -29,7 +32,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
               Сумка и аксессуары
             </h2>
             <p className="text-xs text-sky-200/85">
-              Надевайте оружие, броню и амулеты — бонус действует сразу на весь отряд!
+              Нажмите на любой предмет, чтобы посмотреть бонусы и экипировать его справа.
             </p>
           </div>
         </div>
@@ -57,59 +60,113 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {items.map((item) => {
-            const r = RARITY_META[item.rarity];
-            return (
-              <div
-                key={item.id}
-                className={`${r.bgCardClass} border-2 ${r.borderClass} p-4 flex flex-col gap-3`}
-                style={item.equipped ? { boxShadow: r.glowShadow } : undefined}
-              >
-                <div className="flex items-center gap-3">
-                  <div className={`w-16 h-16 bg-[#08101c] border-2 ${r.borderClass} flex items-center justify-center shrink-0`}>
-                    <ItemSprite spriteKey={item.spriteKey} name={item.name} size={48} />
-                  </div>
-                  <div className="min-w-0">
-                    <span className={`text-[9px] font-bold border px-1.5 py-0.5 ${r.badgeClass}`}>
-                      {r.label}
-                    </span>
-                    <h3 className="font-heading font-bold text-lg text-white leading-tight truncate mt-1">
-                      {item.name}
-                    </h3>
-                    <div className="text-xs font-pixel text-amber-200 mt-0.5 tabular-nums">
-                      x{item.count}
-                    </div>
-                  </div>
-                </div>
-
-                <p className="text-xs text-sky-100/80 leading-relaxed">{item.description}</p>
-
-                {(item.stats.atk || item.stats.def || item.stats.hp || item.stats.atkPct || item.stats.critPct) && (
-                  <div className="flex flex-wrap gap-2 text-xs font-bold tabular-nums pt-2 border-t border-white/10">
-                    {item.stats.atk && <span className="text-amber-300">+{item.stats.atk} АТК</span>}
-                    {item.stats.def && <span className="text-sky-300">+{item.stats.def} ЗАЩ</span>}
-                    {item.stats.hp && <span className="text-emerald-300">+{item.stats.hp} ОЗ</span>}
-                    {item.stats.atkPct && <span className="text-yellow-300">+{item.stats.atkPct}% АТК</span>}
-                    {item.stats.critPct && <span className="text-rose-300">+{item.stats.critPct}% Крит</span>}
-                  </div>
-                )}
-
+        <div className="flex flex-col lg:flex-row gap-5 items-start">
+          <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 w-full">
+            {items.map((item) => {
+              const r = RARITY_META[item.rarity];
+              const isSelected = selectedItem?.id === item.id;
+              return (
                 <button
+                  key={item.id}
+                  type="button"
                   onClick={() => {
                     soundManager.playClick();
-                    onToggleEquip(item.id);
+                    setSelectedId(item.id);
                   }}
-                  className={`frost-btn mt-auto py-2 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer ${
-                    item.equipped ? 'bg-[#15803d] text-white' : 'bg-[#0284c7] text-white'
-                  }`}
+                  className={`${r.bgCardClass} border-2 ${
+                    isSelected ? 'border-white ring-2 ring-sky-300/60' : r.borderClass
+                  } p-4 flex flex-col gap-3 text-left cursor-pointer transition-all hover:brightness-110`}
+                  style={item.equipped ? { boxShadow: r.glowShadow } : undefined}
                 >
-                  {item.equipped && <Check className="w-3.5 h-3.5" />}
-                  <span>{item.equipped ? 'Надето' : 'Надеть'}</span>
+                  <div className="flex items-center gap-3">
+                    <div className={`w-16 h-16 bg-[#08101c] border-2 ${r.borderClass} flex items-center justify-center shrink-0`}>
+                      <ItemSprite spriteKey={item.spriteKey} name={item.name} size={48} />
+                    </div>
+                    <div className="min-w-0">
+                      <span className={`text-[9px] font-bold border px-1.5 py-0.5 ${r.badgeClass}`}>
+                        {r.label}
+                      </span>
+                      <h3 className="font-heading font-bold text-lg text-white leading-tight truncate mt-1">
+                        {item.name}
+                      </h3>
+                      <div className="text-xs font-pixel text-amber-200 mt-0.5 tabular-nums">
+                        x{item.count} {item.equipped ? '· Надето' : ''}
+                      </div>
+                    </div>
+                  </div>
                 </button>
+              );
+            })}
+          </div>
+
+          {selectedItem && (
+            <aside className="w-full lg:w-[340px] shrink-0 frost-panel bg-[#101c2f] p-4 flex flex-col gap-3.5">
+              <div className="flex items-center justify-between border-b border-[#294366] pb-2">
+                <span className={`text-[10px] font-bold border px-2 py-0.5 ${selMeta.badgeClass}`}>
+                  {selMeta.label}
+                </span>
+                <span className="font-pixel text-[10px] text-amber-200 tabular-nums">
+                  x{selectedItem.count}
+                </span>
               </div>
-            );
-          })}
+
+              <div className={`h-36 bg-[#070f1c] border-2 ${selMeta.borderClass} flex items-center justify-center`}>
+                <div className="animate-idle-hover">
+                  <ItemSprite spriteKey={selectedItem.spriteKey} name={selectedItem.name} size={86} />
+                </div>
+              </div>
+
+              <div>
+                <h3 className="font-heading font-bold text-2xl text-white leading-tight">
+                  {selectedItem.name}
+                </h3>
+                <p className="text-xs text-sky-100/85 mt-1 leading-relaxed">
+                  {selectedItem.description}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 text-xs font-bold tabular-nums">
+                {selectedItem.stats.atk && (
+                  <div className="bg-[#091324] border border-white/10 px-2.5 py-1.5 text-amber-300">
+                    +{selectedItem.stats.atk} АТК
+                  </div>
+                )}
+                {selectedItem.stats.def && (
+                  <div className="bg-[#091324] border border-white/10 px-2.5 py-1.5 text-sky-300">
+                    +{selectedItem.stats.def} ЗАЩ
+                  </div>
+                )}
+                {selectedItem.stats.hp && (
+                  <div className="bg-[#091324] border border-white/10 px-2.5 py-1.5 text-emerald-300">
+                    +{selectedItem.stats.hp} ОЗ
+                  </div>
+                )}
+                {selectedItem.stats.atkPct && (
+                  <div className="bg-[#091324] border border-white/10 px-2.5 py-1.5 text-yellow-300">
+                    +{selectedItem.stats.atkPct}% АТК
+                  </div>
+                )}
+                {selectedItem.stats.critPct && (
+                  <div className="bg-[#091324] border border-white/10 px-2.5 py-1.5 text-rose-300">
+                    +{selectedItem.stats.critPct}% Крит
+                  </div>
+                )}
+              </div>
+
+              <button
+                onClick={() => {
+                  soundManager.playClick();
+                  onToggleEquip(selectedItem.id);
+                }}
+                className={`frost-btn w-full py-2.5 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer ${
+                  selectedItem.equipped ? 'bg-[#15803d] text-white' : 'bg-[#0284c7] text-white'
+                }`}
+              >
+                {selectedItem.equipped && <Check className="w-3.5 h-3.5" />}
+                <span>{selectedItem.equipped ? 'Снять с отряда' : 'Надеть на отряд'}</span>
+              </button>
+            </aside>
+          )}
         </div>
       )}
     </div>

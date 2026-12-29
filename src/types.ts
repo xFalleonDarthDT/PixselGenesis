@@ -143,6 +143,10 @@ export interface Pet {
   rarity: Rarity;
   level: number;
   bonus: string;
+  abilityName?: string;
+  abilityDescription?: string;
+  rageDescription?: string;
+  loreDescription?: string;
   atkPctBonus: number;
   hpPctBonus: number;
   critPctBonus: number;

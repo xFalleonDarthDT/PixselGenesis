@@ -8,6 +8,7 @@ import {
   computeEquipmentBonuses,
   computePetBonuses,
   computeWaveReward,
+  evaluateDivineDragonStrike,
   getAscendShardCost,
   getBossDistance,
   getHeroUpgradeCost,
@@ -197,13 +198,44 @@ test('V1.2 unique models, Divine Dragon pet bonuses, and elite Mythic heroes', (
 
   const pb = computePetBonuses(INITIAL_PETS.map((p) => ({ ...p, unlocked: p.rarity === 'divine' })));
   assert.deepEqual(pb, {
-    atkPct: 380,
-    hpPct: 320,
-    critPct: 40,
-    goldPct: 100,
-    critDmgPct: 35,
-    snowPct: 25,
+    atkPct: 240,
+    hpPct: 200,
+    critPct: 25,
+    goldPct: 0,
+    critDmgPct: 55,
+    snowPct: 0,
+    hasDivineDragon: true,
   });
+
+  const normalHit = evaluateDivineDragonStrike({
+    hasDragon: true,
+    hitNumber: 1,
+    lowestHeroHpRatio: 0.85,
+    targetMaxHp: 10000,
+    stunRoll: 0.1,
+  });
+  assert.equal(normalHit.isThirdStrike, false);
+  assert.equal(normalHit.armorIgnorePct, 0);
+  assert.equal(normalHit.lightningBonus, 0);
+  assert.equal(normalHit.isEnraged, false);
+
+  const thirdHitEnraged = evaluateDivineDragonStrike({
+    hasDragon: true,
+    hitNumber: 3,
+    lowestHeroHpRatio: 0.25,
+    targetMaxHp: 10000,
+    stunRoll: 0.2,
+  });
+  assert.equal(thirdHitEnraged.isThirdStrike, true);
+  assert.equal(thirdHitEnraged.armorIgnorePct, 0.5);
+  assert.equal(thirdHitEnraged.lightningBonus, 1000);
+  assert.equal(thirdHitEnraged.isEnraged, true);
+  assert.equal(thirdHitEnraged.isAoe, true);
+  assert.equal(thirdHitEnraged.didStun, true);
+
+  const fullDefDmg = calculateAttackDamage(1000, 100, 0, 0.9, 0.5, 1.65, 0).damage;
+  const piercedDefDmg = calculateAttackDamage(1000, 100, 0, 0.9, 0.5, 1.65, 0.5).damage;
+  assert.ok(piercedDefDmg > fullDefDmg, '50% armor ignore should deal more damage');
 
   const baseGold = computeWaveReward(1, 0).gold;
   const boostedGold = computeWaveReward(1, 100).gold;

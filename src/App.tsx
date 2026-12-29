@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { auth, googleProvider, testFirestoreConnection } from './firebase';
 import {
@@ -48,16 +48,37 @@ import { soundManager } from './utils/audio';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { BattleArena } from './components/BattleArena';
-import { HeroesModal } from './components/HeroesModal';
-import { InventoryModal } from './components/InventoryModal';
-import { PetsModal } from './components/PetsModal';
-import { GuildModal } from './components/GuildModal';
-import { QuestsModal } from './components/QuestsModal';
-import { ShopModal } from './components/ShopModal';
-import { RanksModal } from './components/RanksModal';
-import { DAY_MS, EventModal } from './components/EventModal';
-import { SettingsModal } from './components/SettingsModal';
 import { ShaderOverlay } from './components/ShaderOverlay';
+
+const HeroesModal = lazy(() =>
+  import('./components/HeroesModal').then((m) => ({ default: m.HeroesModal }))
+);
+const InventoryModal = lazy(() =>
+  import('./components/InventoryModal').then((m) => ({ default: m.InventoryModal }))
+);
+const PetsModal = lazy(() =>
+  import('./components/PetsModal').then((m) => ({ default: m.PetsModal }))
+);
+const GuildModal = lazy(() =>
+  import('./components/GuildModal').then((m) => ({ default: m.GuildModal }))
+);
+const QuestsModal = lazy(() =>
+  import('./components/QuestsModal').then((m) => ({ default: m.QuestsModal }))
+);
+const ShopModal = lazy(() =>
+  import('./components/ShopModal').then((m) => ({ default: m.ShopModal }))
+);
+const RanksModal = lazy(() =>
+  import('./components/RanksModal').then((m) => ({ default: m.RanksModal }))
+);
+const EventModal = lazy(() =>
+  import('./components/EventModal').then((m) => ({ default: m.EventModal }))
+);
+const SettingsModal = lazy(() =>
+  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
+);
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const SETTINGS_STORAGE_KEY = 'pac_winter_settings_v2';
 const CALENDAR_STORAGE_KEY = 'pac_winter_calendar_v1';
@@ -655,80 +676,82 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'heroes' && (
-          <HeroesModal
-            heroes={heroes}
-            gold={gold}
-            onUpgradeHero={handleUpgradeHero}
-            onAscendHero={handleAscendHero}
-            onToggleSquad={handleToggleSquad}
-          />
-        )}
+        <Suspense fallback={<div className="flex-1 bg-[#0e1929]" />}>
+          {activeTab === 'heroes' && (
+            <HeroesModal
+              heroes={heroes}
+              gold={gold}
+              onUpgradeHero={handleUpgradeHero}
+              onAscendHero={handleAscendHero}
+              onToggleSquad={handleToggleSquad}
+            />
+          )}
 
-        {activeTab === 'inventory' && (
-          <InventoryModal
-            items={items}
-            onToggleEquip={handleToggleEquip}
-            onOpenShopAccessories={() => setActiveTab('shop')}
-          />
-        )}
+          {activeTab === 'inventory' && (
+            <InventoryModal
+              items={items}
+              onToggleEquip={handleToggleEquip}
+              onOpenShopAccessories={() => setActiveTab('shop')}
+            />
+          )}
 
-        {activeTab === 'pets' && (
-          <PetsModal pets={pets} onOpenShopPets={() => setActiveTab('shop')} />
-        )}
+          {activeTab === 'pets' && (
+            <PetsModal pets={pets} onOpenShopPets={() => setActiveTab('shop')} />
+          )}
 
-        {activeTab === 'guild' && (
-          <GuildModal
-            gold={gold}
-            guildLevel={guild.level}
-            guildXp={guild.xp}
-            onDonate={handleDonate}
-          />
-        )}
+          {activeTab === 'guild' && (
+            <GuildModal
+              gold={gold}
+              guildLevel={guild.level}
+              guildXp={guild.xp}
+              onDonate={handleDonate}
+            />
+          )}
 
-        {activeTab === 'quests' && (
-          <QuestsModal
-            quests={quests}
-            progress={questProgress}
-            onClaimQuest={handleClaimQuest}
-          />
-        )}
+          {activeTab === 'quests' && (
+            <QuestsModal
+              quests={quests}
+              progress={questProgress}
+              onClaimQuest={handleClaimQuest}
+            />
+          )}
 
-        {activeTab === 'shop' && (
-          <ShopModal
-            diamonds={diamonds}
-            rubies={rubies}
-            pityEpic={pityEpic}
-            pityLegendary={pityLegendary}
-            onOpenHeroChest={handleOpenHeroChest}
-            onOpenPetChest={handleOpenPetChest}
-            onOpenAccessoryChest={handleOpenAccessoryChest}
-            onBuyGoldPack={handleBuyGoldPack}
-          />
-        )}
+          {activeTab === 'shop' && (
+            <ShopModal
+              diamonds={diamonds}
+              rubies={rubies}
+              pityEpic={pityEpic}
+              pityLegendary={pityLegendary}
+              onOpenHeroChest={handleOpenHeroChest}
+              onOpenPetChest={handleOpenPetChest}
+              onOpenAccessoryChest={handleOpenAccessoryChest}
+              onBuyGoldPack={handleBuyGoldPack}
+            />
+          )}
 
-        {activeTab === 'ranks' && (
-          <RanksModal
-            user={user}
-            playerName={settings.playerName}
-            playerLevel={playerLevel}
-            bestWave={bestWave}
-            squadPower={squadPower}
-            featuredHeroKey={featuredHeroKey}
-            onSignIn={handleSignIn}
-            onSignOut={handleSignOut}
-          />
-        )}
+          {activeTab === 'ranks' && (
+            <RanksModal
+              user={user}
+              playerName={settings.playerName}
+              playerLevel={playerLevel}
+              bestWave={bestWave}
+              squadPower={squadPower}
+              featuredHeroKey={featuredHeroKey}
+              onSignIn={handleSignIn}
+              onSignOut={handleSignOut}
+            />
+          )}
 
-        {activeTab === 'event' && (
-          <EventModal
-            claimedDay={calendar.claimedDay}
-            nextClaimAt={calendar.nextClaimAt}
-            snowflakes={snowflakes}
-            onClaimDailyGift={handleClaimDailyGift}
-            onBuySnowflakeOffer={handleBuySnowflakeOffer}
-          />
-        )}
+          {activeTab === 'event' && (
+            <EventModal
+              claimedDay={calendar.claimedDay}
+              nextClaimAt={calendar.nextClaimAt}
+              snowflakes={snowflakes}
+              onClaimDailyGift={handleClaimDailyGift}
+              onBuySnowflakeOffer={handleBuySnowflakeOffer}
+            />
+          )}
+        </Suspense>
       </div>
 
       {/* Unified single ultra-vanilla shader */}
@@ -738,11 +761,13 @@ export default function App() {
       />
 
       {showSettings && (
-        <SettingsModal
-          settings={settings}
-          onChange={handleUpdateSettings}
-          onClose={() => setShowSettings(false)}
-        />
+        <Suspense fallback={null}>
+          <SettingsModal
+            settings={settings}
+            onChange={handleUpdateSettings}
+            onClose={() => setShowSettings(false)}
+          />
+        </Suspense>
       )}
     </div>
   );

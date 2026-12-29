@@ -10,7 +10,12 @@ import {
   SnowDensity,
 } from '../types';
 import { BG_WINTER_FESTIVAL, BATTLE_BG_SHRINE } from '../assets/sprites';
-import { calculateAttackDamage, EquipmentBonuses, PetBonuses } from '../game/combat';
+import {
+  calculateAttackDamage,
+  EquipmentBonuses,
+  evaluateDivineDragonStrike,
+  PetBonuses,
+} from '../game/combat';
 import { RARITY_META } from '../game/rarity';
 import { soundManager } from '../utils/audio';
 import { SnowOverlay } from './SnowOverlay';
@@ -140,6 +145,8 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
 
   const victoryTriggeredRef = useRef(false);
   const turnRef = useRef(0);
+  const heroHitCountRef = useRef(0);
+  const enemyStunnedUntilRef = useRef(0);
   const timeoutIdsRef = useRef<number[]>([]);
 
   const squadKey = heroes.map((h) => `${h.id}:${h.level}:${h.stars}`).join('|');
@@ -304,8 +311,23 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     // Impact sparks burst at enemy!
     addSparks(toX + 2, toY + 2, sparkColor);
 
+    const lowestHpRatio = heroStates.reduce((minRatio, h) => {
+      if (h.hp <= 0) return minRatio;
+      const effMax = getEffMaxHp(h);
+      return Math.min(minRatio, effMax > 0 ? h.hp / effMax : 1);
+    }, 1);
+
+    heroHitCountRef.current += 1;
+    const dragonProc = evaluateDivineDragonStrike({
+      hasDragon: petBonus.hasDivineDragon,
+      hitNumber: heroHitCountRef.current,
+      lowestHeroHpRatio: lowestHpRatio,
+      targetMaxHp: target.maxHp,
+      stunRoll: Math.random(),
+    });
+
     const totalAtkPct = eqBonus.atkPct + petBonus.atkPct + guildAtkPct;
-    const boostedAtk = (hero.atk + eqBonus.atk) * (1 + totalAtkPct / 100);
+    const boostedAtk = (hero.atk + eqBonus.atk) * (1 + totalAtkPct / 100) * (dragonProc.isEnraged ? 2 : 1);
     const baseAtk = isUlt ? boostedAtk * 2.5 : boostedAtk * 1.12;
     const critChance = Math.min(0.95, (isUlt ? 0.55 : 0.22) + (eqBonus.critPct + petBonus.critPct) / 100);
     const critMultiplier = 1.65 + petBonus.critDmgPct / 100;
@@ -315,19 +337,31 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
       critChance,
       Math.random(),
       Math.random(),
-      critMultiplier
+      critMultiplier,
+      dragonProc.armorIgnorePct
     );
+    const totalDamage = damage + dragonProc.lightningBonus;
+
+    if (dragonProc.isThirdStrike) {
+      addProjectile({ fromX, fromY, toX, toY, kind: 'lightning' });
+      addSparks(toX + 2, toY + 2, '#38bdf8');
+    }
+    if (dragonProc.didStun) {
+      enemyStunnedUntilRef.current = Date.now() + 1400;
+      addFloat('ОГЛУШЕНИЕ!', toX, toY - 14, '#38bdf8', true);
+    }
 
     if (isCrit && !isUlt) triggerShake();
 
-    const affectedIds = isUlt ? livingEnemies.map((e) => e.id) : [target.id];
+    const isAoeHit = isUlt || dragonProc.isAoe;
+    const affectedIds = isAoeHit ? livingEnemies.map((e) => e.id) : [target.id];
 
     setHitEnemyId(target.id);
     schedule(() => setHitEnemyId(null), 280);
 
     setEnemyStates((prev) => {
       const updated = prev.map((e) =>
-        affectedIds.includes(e.id) ? { ...e, hp: Math.max(0, e.hp - damage) } : e
+        affectedIds.includes(e.id) ? { ...e, hp: Math.max(0, e.hp - totalDamage) } : e
       );
       const allDead = updated.every((e) => e.hp <= 0);
       if (allDead && !victoryTriggeredRef.current) {
@@ -342,10 +376,18 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
       addFloat(`${hero.skillName}!`, 50, 22, RARITY_META[hero.rarity].color, true);
       livingEnemies.forEach((e, idx) => {
         const p = posList[idx] || posList[0];
-        addFloat(`${damage}!`, 100 - p.right - 4, 100 - p.bottom - 22, '#fef08a', true);
+        addFloat(`${totalDamage}!`, 100 - p.right - 4, 100 - p.bottom - 22, '#fef08a', true);
       });
+    } else if (dragonProc.isThirdStrike) {
+      addFloat(`НЕБЕСНАЯ КАРА! ${totalDamage}`, toX, toY - 8, '#7dd3fc', true);
     } else {
-      addFloat(isCrit ? `${damage}!` : `${damage}`, toX, toY - 6, isCrit ? '#fde047' : sparkColor, isCrit);
+      addFloat(
+        isCrit ? `${totalDamage}!` : `${totalDamage}`,
+        toX,
+        toY - 6,
+        isCrit ? '#fde047' : sparkColor,
+        isCrit
+      );
     }
 
     setHeroStates((prev) =>
@@ -359,7 +401,13 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
 
   useEffect(() => {
     if (isPaused || !autoMode) return;
-    const intervalMs = Math.max(360, Math.round(980 / speed));
+    const lowestHpRatio = heroStates.reduce((minRatio, h) => {
+      if (h.hp <= 0) return minRatio;
+      const effMax = getEffMaxHp(h);
+      return Math.min(minRatio, effMax > 0 ? h.hp / effMax : 1);
+    }, 1);
+    const dragonFurySpeedBoost = petBonus.hasDivineDragon && lowestHpRatio < 0.3 ? 3 : 1;
+    const intervalMs = Math.max(160, Math.round(980 / (speed * dragonFurySpeedBoost)));
     const timer = window.setInterval(() => {
       if (victoryTriggeredRef.current) return;
       const aliveHeroes = heroStates.filter((h) => h.hp > 0);
@@ -374,7 +422,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
         performHeroAttack(idx, actor.energy >= actor.maxEnergy);
       }
 
-      if (turnRef.current % 3 === 0) {
+      if (turnRef.current % 3 === 0 && Date.now() >= enemyStunnedUntilRef.current) {
         const attacker = aliveEnemies[Math.floor(Math.random() * aliveEnemies.length)];
         const victimIdx = Math.floor(Math.random() * heroStates.length);
         const victim = heroStates[victimIdx];
@@ -392,6 +440,16 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
             prev.map((h) => (h.id === victim.id ? { ...h, hp: Math.max(minHp, h.hp - damage) } : h))
           );
           addFloat(`-${damage}`, pos.left + 6, 100 - pos.bottom - 20, '#fda4af', false);
+
+          if (petBonus.hasDivineDragon) {
+            const reflected = Math.max(1, Math.round(damage * 0.2));
+            setEnemyStates((prev) =>
+              prev.map((e) =>
+                e.id === attacker.id ? { ...e, hp: Math.max(0, e.hp - reflected) } : e
+              )
+            );
+            addFloat(`ОТРАЖЕНИЕ ${reflected}`, 68, 42, '#c4b5fd', false);
+          }
         }
       }
     }, intervalMs);

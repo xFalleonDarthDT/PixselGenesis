@@ -1,64 +1,41 @@
-import bgWinterFestival from './images/bg_winter_festival_1798499648616.jpg';
-import battleBgShrine from './images/battle_bg_shrine_1798496641890.jpg';
-
-import heroFlameCaptain from './sprites/hero_flame_captain.png';
-import heroHolyKnight from './sprites/hero_holy_knight.png';
-import heroClayAlchemist from './sprites/hero_clay_alchemist.png';
-import heroGoldSniper from './sprites/hero_gold_sniper.png';
-import heroKunoichi from './sprites/hero_kunoichi.png';
-import heroFrostMage from './sprites/hero_frost_mage.png';
-import heroAuroraRonin from './sprites/hero_aurora_ronin.png';
-import heroFestivalBrawler from './sprites/hero_festival_brawler.png';
-import heroSakuraHealer from './sprites/hero_sakura_healer.png';
-import heroStormArcher from './sprites/hero_storm_archer.png';
-import heroThunderValkyrie from './sprites/hero_thunder_valkyrie.png';
-import heroBloodReaper from './sprites/hero_blood_reaper.png';
-import heroEmberWizard from './sprites/hero_ember_wizard.png';
-import heroIcePaladin from './sprites/hero_ice_paladin.png';
-import heroJadeRonin from './sprites/hero_jade_ronin.png';
-import heroArchonBlades from './sprites/hero_archon_blades.png';
-import heroEmberEmpress from './sprites/hero_ember_empress.png';
-import heroCelestialSeraph from './sprites/hero_celestial_seraph.png';
-
-import petDivineDragon from './sprites/pet_divine_dragon.png';
-
-import enemyShadowSamurai from './sprites/enemy_shadow_samurai.png';
-import enemyCrimsonOni from './sprites/enemy_crimson_oni.png';
-import enemyFrostGolem from './sprites/enemy_frost_golem.png';
-import bossBlizzardLord from './sprites/boss_blizzard_lord.png';
-
-export const BG_WINTER_FESTIVAL = bgWinterFestival;
-export const BATTLE_BG_SHRINE = battleBgShrine;
+export const BG_WINTER_FESTIVAL = new URL(
+  './images/bg_winter_festival_1798499648616.jpg',
+  import.meta.url
+).href;
+export const BATTLE_BG_SHRINE = new URL(
+  './images/battle_bg_shrine_1798496641890.jpg',
+  import.meta.url
+).href;
 
 export const HERO_SPRITE_MAP = {
-  captain: heroFlameCaptain,
-  knight: heroHolyKnight,
-  alchemist: heroClayAlchemist,
-  sniper: heroGoldSniper,
-  kunoichi: heroKunoichi,
-  frost_mage: heroFrostMage,
-  aurora_ronin: heroAuroraRonin,
-  festival_brawler: heroFestivalBrawler,
-  sakura_healer: heroSakuraHealer,
-  storm_archer: heroStormArcher,
-  thunder_valkyrie: heroThunderValkyrie,
-  blood_reaper: heroBloodReaper,
-  ember_wizard: heroEmberWizard,
-  ice_paladin: heroIcePaladin,
-  jade_ronin: heroJadeRonin,
-  archon_blades: heroArchonBlades,
-  ember_empress: heroEmberEmpress,
-  celestial_seraph: heroCelestialSeraph,
+  captain: new URL('./sprites/hero_flame_captain.png', import.meta.url).href,
+  knight: new URL('./sprites/hero_holy_knight.png', import.meta.url).href,
+  alchemist: new URL('./sprites/hero_clay_alchemist.png', import.meta.url).href,
+  sniper: new URL('./sprites/hero_gold_sniper.png', import.meta.url).href,
+  kunoichi: new URL('./sprites/hero_kunoichi.png', import.meta.url).href,
+  frost_mage: new URL('./sprites/hero_frost_mage.png', import.meta.url).href,
+  aurora_ronin: new URL('./sprites/hero_aurora_ronin.png', import.meta.url).href,
+  festival_brawler: new URL('./sprites/hero_festival_brawler.png', import.meta.url).href,
+  sakura_healer: new URL('./sprites/hero_sakura_healer.png', import.meta.url).href,
+  storm_archer: new URL('./sprites/hero_storm_archer.png', import.meta.url).href,
+  thunder_valkyrie: new URL('./sprites/hero_thunder_valkyrie.png', import.meta.url).href,
+  blood_reaper: new URL('./sprites/hero_blood_reaper.png', import.meta.url).href,
+  ember_wizard: new URL('./sprites/hero_ember_wizard.png', import.meta.url).href,
+  ice_paladin: new URL('./sprites/hero_ice_paladin.png', import.meta.url).href,
+  jade_ronin: new URL('./sprites/hero_jade_ronin.png', import.meta.url).href,
+  archon_blades: new URL('./sprites/hero_archon_blades.png', import.meta.url).href,
+  ember_empress: new URL('./sprites/hero_ember_empress.png', import.meta.url).href,
+  celestial_seraph: new URL('./sprites/hero_celestial_seraph.png', import.meta.url).href,
 };
 
 export const PET_IMAGE_MAP = {
-  divine_dragon: petDivineDragon,
+  divine_dragon: new URL('./sprites/pet_divine_dragon.png', import.meta.url).href,
 };
 
 export const ENEMY_SPRITE_MAP = {
-  samurai: enemyShadowSamurai,
-  oni: enemyCrimsonOni,
-  boss: bossBlizzardLord,
-  golem: enemyFrostGolem,
-  blizzard_lord: bossBlizzardLord,
+  samurai: new URL('./sprites/enemy_shadow_samurai.png', import.meta.url).href,
+  oni: new URL('./sprites/enemy_crimson_oni.png', import.meta.url).href,
+  boss: new URL('./sprites/boss_blizzard_lord.png', import.meta.url).href,
+  golem: new URL('./sprites/enemy_frost_golem.png', import.meta.url).href,
+  blizzard_lord: new URL('./sprites/boss_blizzard_lord.png', import.meta.url).href,
 };

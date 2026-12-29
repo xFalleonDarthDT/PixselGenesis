@@ -12,15 +12,55 @@ export function calculateAttackDamage(
   critChance: number,
   rngRoll: number,
   varianceRoll: number,
-  critMultiplier = 1.65
+  critMultiplier = 1.65,
+  armorIgnorePct = 0
 ): DamageResult {
+  const effectiveDef = Math.max(0, targetDef) * (1 - Math.max(0, Math.min(1, armorIgnorePct)));
   const variance = 0.85 + Math.max(0, Math.min(1, varianceRoll)) * 0.3;
-  const mitigation = 100 / (100 + Math.max(0, targetDef) * 0.6);
+  const mitigation = 100 / (100 + effectiveDef * 0.6);
   const base = Math.max(1, Math.round(atk * variance * mitigation));
   const isCrit = rngRoll < critChance;
   return {
     damage: isCrit ? Math.round(base * critMultiplier) : base,
     isCrit,
+  };
+}
+
+export interface DivineProcResult {
+  isThirdStrike: boolean;
+  isEnraged: boolean;
+  armorIgnorePct: number;
+  lightningBonus: number;
+  isAoe: boolean;
+  didStun: boolean;
+}
+
+export function evaluateDivineDragonStrike(params: {
+  hasDragon: boolean;
+  hitNumber: number;
+  lowestHeroHpRatio: number;
+  targetMaxHp: number;
+  stunRoll: number;
+}): DivineProcResult {
+  if (!params.hasDragon) {
+    return {
+      isThirdStrike: false,
+      isEnraged: false,
+      armorIgnorePct: 0,
+      lightningBonus: 0,
+      isAoe: false,
+      didStun: false,
+    };
+  }
+  const isThirdStrike = params.hitNumber > 0 && params.hitNumber % 3 === 0;
+  const isEnraged = params.lowestHeroHpRatio < 0.3;
+  return {
+    isThirdStrike,
+    isEnraged,
+    armorIgnorePct: isThirdStrike ? 0.5 : 0,
+    lightningBonus: isThirdStrike ? Math.max(1, Math.round(params.targetMaxHp * 0.1)) : 0,
+    isAoe: isEnraged,
+    didStun: isEnraged && params.stunRoll < 0.4,
   };
 }
 
@@ -86,6 +126,7 @@ export interface PetBonuses {
   goldPct: number;
   critDmgPct: number;
   snowPct: number;
+  hasDivineDragon: boolean;
 }
 
 export function computeEquipmentBonuses(items: Item[]): EquipmentBonuses {
@@ -106,7 +147,7 @@ export function computeEquipmentBonuses(items: Item[]): EquipmentBonuses {
 export function computePetBonuses(pets: Pet[]): PetBonuses {
   return pets
     .filter((p) => p.unlocked)
-    .reduce(
+    .reduce<PetBonuses>(
       (acc, p) => ({
         atkPct: acc.atkPct + (p.atkPctBonus ?? 0),
         hpPct: acc.hpPct + (p.hpPctBonus ?? 0),
@@ -114,15 +155,32 @@ export function computePetBonuses(pets: Pet[]): PetBonuses {
         goldPct: acc.goldPct + (p.goldPctBonus ?? 0),
         critDmgPct: acc.critDmgPct + (p.critDmgPctBonus ?? 0),
         snowPct: acc.snowPct + (p.snowPctBonus ?? 0),
+        hasDivineDragon: acc.hasDivineDragon || p.id === 'pet_divine_dragon',
       }),
-      { atkPct: 0, hpPct: 0, critPct: 0, goldPct: 0, critDmgPct: 0, snowPct: 0 }
+      {
+        atkPct: 0,
+        hpPct: 0,
+        critPct: 0,
+        goldPct: 0,
+        critDmgPct: 0,
+        snowPct: 0,
+        hasDivineDragon: false,
+      }
     );
 }
 
 export function calculateSquadPower(
   heroes: Hero[],
   eqBonus: EquipmentBonuses = { atk: 0, def: 0, hp: 0, critPct: 0, atkPct: 0 },
-  petBonus: PetBonuses = { atkPct: 0, hpPct: 0, critPct: 0, goldPct: 0, critDmgPct: 0, snowPct: 0 },
+  petBonus: PetBonuses = {
+    atkPct: 0,
+    hpPct: 0,
+    critPct: 0,
+    goldPct: 0,
+    critDmgPct: 0,
+    snowPct: 0,
+    hasDivineDragon: false,
+  },
   guildLevel = 0
 ): number {
   const guildAtkPct = guildLevel * 5;
