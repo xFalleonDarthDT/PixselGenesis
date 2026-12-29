@@ -3,6 +3,7 @@ import { Pet } from '../types';
 import { RARITY_META } from '../game/rarity';
 import { soundManager } from '../utils/audio';
 import { PetSprite, PixelEgg, PixelLightningVfx } from './PixelArt';
+import { BG_DIVINE_DRAGON_STORM } from '../assets/sprites';
 import { CheckCircle2, Flame, Lock, Shield, Sparkles, Zap } from 'lucide-react';
 
 interface PetsModalProps {
@@ -69,42 +70,45 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
               isSelected ? 'ring-2 ring-white/40' : ''
             }`}
           >
-            <div className="divine-card-inner min-h-[340px] p-5 md:p-7 flex flex-col xl:flex-row items-center gap-6">
-              {/* Sweeping RGB prism & storm backdrop */}
+            <div className="divine-card-inner min-h-[410px] p-5 md:p-7 flex flex-col xl:flex-row items-center gap-6">
+              {/* Custom celestial storm ruins backdrop + living atmospheric drift */}
+              <img
+                src={BG_DIVINE_DRAGON_STORM}
+                alt=""
+                referrerPolicy="no-referrer"
+                className="absolute inset-0 w-full h-full object-cover object-center animate-bg-storm-drift pointer-events-none opacity-85"
+                aria-hidden="true"
+              />
+              {/* Measured contrast scrim so text stays razor-sharp while ruins shine behind dragon */}
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    'linear-gradient(90deg, rgba(5,10,24,0.22) 0%, rgba(6,12,28,0.68) 42%, rgba(5,10,24,0.88) 100%)',
+                }}
+              />
+
+              {/* Iridescent rainbow holographic shimmer & specular prism sweeps */}
+              <div className="divine-prism-shimmer" />
               <div className="divine-shine" />
 
-              {/* Storm sky SVG backdrop: mountain silhouettes, clouds, magic rune circle & animated lightning bolts */}
+              {/* Flashing lightning bolts over storm sky */}
               <svg
-                viewBox="0 0 1000 380"
+                viewBox="0 0 1000 420"
                 preserveAspectRatio="none"
-                className="absolute inset-0 w-full h-full pointer-events-none opacity-80"
+                className="absolute inset-0 w-full h-full pointer-events-none"
                 aria-hidden="true"
               >
-                <defs>
-                  <radialGradient id="dragonSkyGlow" cx="22%" cy="50%" r="48%">
-                    <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.45" />
-                    <stop offset="45%" stopColor="#6366f1" stopOpacity="0.22" />
-                    <stop offset="100%" stopColor="#050b18" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-                <rect width="1000" height="380" fill="url(#dragonSkyGlow)" />
-                {/* Distant stormy jagged horizon */}
-                <path
-                  d="M0 380 L0 300 L90 250 L175 295 L260 220 L360 305 L480 265 L610 315 L740 245 L870 295 L1000 240 L1000 380 Z"
-                  fill="#050b18"
-                  opacity="0.72"
-                />
-                {/* Flashing storm lightning bolts */}
                 <g className="animate-storm-flash">
                   <path
-                    d="M95 15 L125 90 L105 95 L145 190 L118 194 L165 290 L132 195 L155 192 L120 102 L140 97 Z"
-                    fill="#7dd3fc"
-                    opacity="0.7"
+                    d="M90 10 L122 92 L102 98 L144 198 L116 202 L166 310 L132 204 L154 200 L118 104 L138 98 Z"
+                    fill="#e0f2fe"
+                    opacity="0.72"
                   />
                   <path
-                    d="M360 10 L338 82 L362 86 L325 182 L354 185 L318 280 L345 190 L318 186 L345 90 L322 86 Z"
-                    fill="#f8fafc"
-                    opacity="0.65"
+                    d="M350 8 L328 84 L352 88 L314 188 L344 192 L308 294 L336 196 L310 192 L338 92 L316 88 Z"
+                    fill="#ffffff"
+                    opacity="0.6"
                   />
                 </g>
               </svg>
@@ -119,29 +123,32 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
               ))}
 
               {/* Giant Living Animated Dragon Stage (Tall & Long Presence) */}
-              <div className="relative flex items-center justify-center w-full xl:w-[320px] h-64 md:h-72 shrink-0">
-                <div className="divine-aura absolute inset-3 rounded-full pointer-events-none" />
-                {/* Rotating celestial rune circle behind dragon */}
+              <div className="relative flex items-center justify-center w-full xl:w-[340px] h-72 md:h-80 xl:h-[360px] shrink-0">
+                <div className="divine-aura absolute inset-2 rounded-full pointer-events-none" />
+                {/* Rotating celestial rainbow-tipped rune circle behind dragon */}
                 <svg
-                  viewBox="0 0 220 220"
-                  className="absolute w-64 h-64 pointer-events-none animate-rune-spin opacity-60"
+                  viewBox="0 0 240 240"
+                  className="absolute w-72 h-72 pointer-events-none animate-rune-spin opacity-75"
                   aria-hidden="true"
                 >
-                  <circle cx="110" cy="110" r="98" fill="none" stroke="#7dd3fc" strokeWidth="1.5" strokeDasharray="8 6" />
-                  <circle cx="110" cy="110" r="78" fill="none" stroke="#fde047" strokeWidth="1" strokeDasharray="4 8" />
-                  <polygon points="110,14 195,158 25,158" fill="none" stroke="#c084fc" strokeWidth="1.2" />
-                  <polygon points="110,206 195,62 25,62" fill="none" stroke="#38bdf8" strokeWidth="1.2" />
+                  <circle cx="120" cy="120" r="106" fill="none" stroke="#38bdf8" strokeWidth="1.6" strokeDasharray="8 6" />
+                  <circle cx="120" cy="120" r="84" fill="none" stroke="#fde047" strokeWidth="1.2" strokeDasharray="4 8" />
+                  <polygon points="120,14 212,174 28,174" fill="none" stroke="#f472b6" strokeWidth="1.4" />
+                  <polygon points="120,226 212,66 28,66" fill="none" stroke="#6ee7b7" strokeWidth="1.4" />
                 </svg>
 
-                <div className="absolute -left-2 top-6 opacity-70 animate-storm-flash pointer-events-none">
-                  <PixelLightningVfx size={38} />
+                <div className="absolute left-0 top-6 opacity-85 animate-storm-flash pointer-events-none">
+                  <PixelLightningVfx size={44} />
                 </div>
-                <div className="absolute right-0 bottom-8 opacity-70 animate-storm-flash pointer-events-none" style={{ animationDelay: '1.8s' }}>
-                  <PixelLightningVfx size={34} />
+                <div className="absolute right-1 bottom-8 opacity-85 animate-storm-flash pointer-events-none" style={{ animationDelay: '1.6s' }}>
+                  <PixelLightningVfx size={40} />
+                </div>
+                <div className="absolute right-4 top-8 opacity-75 animate-storm-flash pointer-events-none" style={{ animationDelay: '0.8s' }}>
+                  <PixelLightningVfx size={30} />
                 </div>
 
                 <div className="relative z-10 animate-dragon-soar">
-                  <PetSprite spriteKey={pet.spriteKey} name={pet.name} size={236} />
+                  <PetSprite spriteKey={pet.spriteKey} name={pet.name} size={276} />
                 </div>
               </div>
 
@@ -289,14 +296,26 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
             </div>
 
             <div
-              className={`relative h-44 bg-[#070f1d] border-2 ${selectedMeta.borderClass} flex items-center justify-center overflow-hidden`}
+              className={`relative h-48 bg-[#070f1d] border-2 ${selectedMeta.borderClass} flex items-center justify-center overflow-hidden`}
               style={selectedPet.rarity === 'divine' ? { boxShadow: selectedMeta.glowShadow } : undefined}
             >
-              <div className={selectedPet.rarity === 'divine' ? 'animate-dragon-soar' : 'animate-idle-hover'}>
+              {selectedPet.rarity === 'divine' && (
+                <>
+                  <img
+                    src={BG_DIVINE_DRAGON_STORM}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    className="absolute inset-0 w-full h-full object-cover animate-bg-storm-drift opacity-80 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <div className="divine-prism-shimmer" />
+                </>
+              )}
+              <div className={`relative z-10 ${selectedPet.rarity === 'divine' ? 'animate-dragon-soar' : 'animate-idle-hover'}`}>
                 <PetSprite
                   spriteKey={selectedPet.spriteKey}
                   name={selectedPet.name}
-                  size={selectedPet.rarity === 'divine' ? 148 : 112}
+                  size={selectedPet.rarity === 'divine' ? 168 : 112}
                 />
               </div>
               {!selectedPet.unlocked && (

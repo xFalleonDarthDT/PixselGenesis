@@ -314,51 +314,75 @@
   );
 }
 
-/* Divine rarity animated RGB-rainbow celestial storm card */
-@keyframes rgbRainbowBorder {
-  0% { background-position: 0% 50%; filter: drop-shadow(0 0 18px rgba(255, 56, 100, 0.45)); }
-  25% { background-position: 50% 100%; filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.55)); }
-  50% { background-position: 100% 50%; filter: drop-shadow(0 0 22px rgba(52, 211, 153, 0.5)); }
-  75% { background-position: 50% 0%; filter: drop-shadow(0 0 22px rgba(192, 132, 252, 0.55)); }
-  100% { background-position: 0% 50%; filter: drop-shadow(0 0 18px rgba(255, 56, 100, 0.45)); }
+/* Divine rarity true RGB-rainbow backlight & celestial storm card */
+@keyframes rgbRainbowFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes rgbHaloSpin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.03); }
+  100% { transform: rotate(360deg) scale(1); }
 }
 
 @keyframes divineShineSweep {
-  0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
-  18% { opacity: 0.65; }
-  45% { transform: translateX(240%) skewX(-22deg); opacity: 0; }
-  100% { transform: translateX(240%) skewX(-22deg); opacity: 0; }
+  0% { transform: translateX(-160%) skewX(-22deg); opacity: 0; }
+  18% { opacity: 0.72; }
+  48% { transform: translateX(260%) skewX(-22deg); opacity: 0; }
+  100% { transform: translateX(260%) skewX(-22deg); opacity: 0; }
+}
+
+@keyframes prismShimmer {
+  0% { transform: translateX(-30%) translateY(0%); opacity: 0.28; }
+  50% { transform: translateX(30%) translateY(-4%); opacity: 0.52; }
+  100% { transform: translateX(-30%) translateY(0%); opacity: 0.28; }
+}
+
+@keyframes bgStormDrift {
+  0%, 100% { transform: scale(1.03) translate(0px, 0px); }
+  50% { transform: scale(1.08) translate(-10px, -4px); }
 }
 
 @keyframes divineSparkle {
-  0%, 100% { transform: scale(0.45) translateY(0); opacity: 0.2; }
-  50% { transform: scale(1.3) translateY(-12px); opacity: 1; }
+  0% { transform: scale(0.4) translateY(8px); opacity: 0; }
+  35% { transform: scale(1.35) translateY(-6px); opacity: 1; }
+  100% { transform: scale(0.5) translateY(-28px); opacity: 0; }
 }
 
 @keyframes dragonSoar {
   0%, 100% {
-    transform: translateY(0px) scale(1, 1) rotate(-1.2deg);
-    filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.85)) drop-shadow(0 0 6px rgba(255, 255, 255, 0.55));
+    transform: translateY(0px) scale(1, 1) rotate(-1.5deg);
+    filter:
+      drop-shadow(0 0 18px rgba(56, 189, 248, 0.9))
+      drop-shadow(0 0 8px rgba(255, 255, 255, 0.65));
   }
-  25% {
-    transform: translateY(-9px) scale(1.03, 0.98) rotate(0.8deg);
-    filter: drop-shadow(0 0 26px rgba(168, 85, 247, 0.8)) drop-shadow(0 0 12px rgba(56, 189, 248, 0.95));
+  20% {
+    transform: translateY(-10px) scale(1.04, 0.97) rotate(0.6deg);
+    filter:
+      drop-shadow(0 0 24px rgba(168, 85, 247, 0.85))
+      drop-shadow(0 0 12px rgba(56, 189, 248, 0.95));
   }
-  50% {
-    transform: translateY(-14px) scale(1.05, 1.04) rotate(1.6deg);
-    filter: drop-shadow(0 0 30px rgba(250, 204, 21, 0.68)) drop-shadow(0 0 14px rgba(125, 211, 252, 0.95));
+  48% {
+    transform: translateY(-17px) scale(1.06, 1.05) rotate(1.8deg);
+    filter:
+      drop-shadow(0 0 28px rgba(250, 204, 21, 0.72))
+      drop-shadow(0 0 14px rgba(34, 211, 238, 0.95));
   }
-  75% {
-    transform: translateY(-6px) scale(0.99, 1.02) rotate(-0.4deg);
-    filter: drop-shadow(0 0 22px rgba(34, 211, 238, 0.9)) drop-shadow(0 0 8px rgba(255, 255, 255, 0.6));
+  74% {
+    transform: translateY(-7px) scale(0.98, 1.03) rotate(-0.8deg);
+    filter:
+      drop-shadow(0 0 24px rgba(52, 211, 153, 0.8))
+      drop-shadow(0 0 10px rgba(255, 255, 255, 0.7));
   }
 }
 
 @keyframes stormFlash {
-  0%, 62%, 70%, 100% { opacity: 0.14; transform: scale(0.98); }
-  64% { opacity: 0.95; transform: scale(1.04); filter: brightness(1.8); }
-  67% { opacity: 0.35; transform: scale(1.0); }
-  68% { opacity: 0.88; transform: scale(1.03); }
+  0%, 60%, 70%, 100% { opacity: 0.16; transform: scale(0.98); }
+  62% { opacity: 1; transform: scale(1.05); filter: brightness(2.1); }
+  66% { opacity: 0.35; transform: scale(1.0); }
+  68% { opacity: 0.92; transform: scale(1.03); }
 }
 
 @keyframes runeSpin {
@@ -368,46 +392,98 @@
 }
 
 @keyframes rgbTextCycle {
-  0%, 100% { background-position: 0% 50%; }
+  0% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
 .divine-card {
   position: relative;
   padding: 4px;
+  isolation: isolate;
   background: linear-gradient(
-    115deg,
-    #ff2a6d,
-    #ff8c1a,
-    #fde047,
-    #34d399,
-    #22d3ee,
+    90deg,
+    #ff004c,
+    #ff7a00,
+    #ffee00,
+    #00ff7f,
+    #00e5ff,
     #3b82f6,
     #a855f7,
-    #ec4899,
-    #ff2a6d
+    #ff00aa,
+    #ff004c,
+    #ff7a00,
+    #ffee00
   );
-  background-size: 360% 360%;
-  animation: rgbRainbowBorder 4.5s linear infinite;
+  background-size: 200% 200%;
+  animation: rgbRainbowFlow 3.4s linear infinite;
+}
+
+.divine-card::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    #ff004c,
+    #ff7a00,
+    #ffee00,
+    #00ff7f,
+    #00e5ff,
+    #3b82f6,
+    #a855f7,
+    #ff00aa,
+    #ff004c
+  );
+  background-size: 200% 200%;
+  filter: blur(16px);
+  opacity: 0.85;
+  animation: rgbRainbowFlow 3.4s linear infinite;
+  pointer-events: none;
 }
 
 .divine-card-inner {
   position: relative;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 20% 42%, rgba(56, 189, 248, 0.34) 0%, transparent 48%),
-    radial-gradient(circle at 75% 18%, rgba(168, 85, 247, 0.24) 0%, transparent 46%),
-    radial-gradient(circle at 42% 88%, rgba(250, 204, 21, 0.16) 0%, transparent 42%),
-    linear-gradient(135deg, #060d1f 0%, #0d1638 42%, #131130 72%, #071326 100%);
+  background: #050a18;
 }
 
 .rgb-rainbow-text {
-  background: linear-gradient(90deg, #fef08a, #7dd3fc, #f9a8d4, #6ee7b7, #fde047);
-  background-size: 260% 100%;
+  background: linear-gradient(
+    90deg,
+    #ff6b8b,
+    #ffb347,
+    #fff176,
+    #69f0ae,
+    #40c4ff,
+    #b388ff,
+    #ff80ab,
+    #ff6b8b
+  );
+  background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: rgbTextCycle 5s ease-in-out infinite;
+  animation: rgbTextCycle 4s linear infinite;
+}
+
+.divine-prism-shimmer {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 15%,
+    rgba(255, 0, 102, 0.16) 28%,
+    rgba(255, 220, 0, 0.15) 38%,
+    rgba(0, 255, 160, 0.16) 50%,
+    rgba(0, 212, 255, 0.18) 62%,
+    rgba(168, 85, 247, 0.18) 74%,
+    transparent 86%
+  );
+  mix-blend-mode: screen;
+  animation: prismShimmer 6s ease-in-out infinite;
 }
 
 .divine-shine {
@@ -417,7 +493,7 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 255, 255, 0.24) 50%,
     transparent 100%
   );
   pointer-events: none;
@@ -427,32 +503,39 @@
 .divine-sparkle {
   position: absolute;
   pointer-events: none;
-  animation: divineSparkle 2.3s ease-in-out infinite;
+  animation: divineSparkle 2.4s ease-in-out infinite;
 }
 
 .divine-aura {
   background: conic-gradient(
     from 0deg,
-    rgba(255, 42, 109, 0.35),
-    rgba(253, 224, 71, 0.32),
-    rgba(52, 211, 153, 0.35),
-    rgba(56, 189, 248, 0.45),
-    rgba(168, 85, 247, 0.38),
-    rgba(255, 42, 109, 0.35)
+    rgba(255, 0, 76, 0.45),
+    rgba(255, 136, 0, 0.42),
+    rgba(255, 238, 0, 0.4),
+    rgba(0, 255, 128, 0.45),
+    rgba(0, 229, 255, 0.5),
+    rgba(59, 130, 246, 0.48),
+    rgba(168, 85, 247, 0.48),
+    rgba(255, 0, 76, 0.45)
   );
-  filter: blur(18px);
-  animation: runeSpin 12s linear infinite;
+  filter: blur(20px);
+  animation: rgbHaloSpin 8s linear infinite;
+}
+
+.animate-bg-storm-drift {
+  animation: bgStormDrift 14s ease-in-out infinite;
 }
 
 .animate-dragon-soar {
   transform-origin: center center;
-  animation: dragonSoar 3.2s ease-in-out infinite;
+  animation: dragonSoar 2.9s ease-in-out infinite;
 }
 
 .animate-storm-flash {
-  animation: stormFlash 4.8s ease-in-out infinite;
+  animation: stormFlash 4.4s ease-in-out infinite;
 }
 
 .animate-rune-spin {
-  animation: runeSpin 22s linear infinite;
+  animation: runeSpin 20s linear infinite;
 }
+

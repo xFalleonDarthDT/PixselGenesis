@@ -6,6 +6,10 @@ export const BATTLE_BG_SHRINE = new URL(
   './images/battle_bg_shrine_1798496641890.jpg',
   import.meta.url
 ).href;
+export const BG_DIVINE_DRAGON_STORM = new URL(
+  './images/bg_divine_dragon_storm_1798507706252.jpg',
+  import.meta.url
+).href;
 
 export const HERO_SPRITE_MAP = {
   captain: new URL('./sprites/hero_flame_captain.png', import.meta.url).href,
