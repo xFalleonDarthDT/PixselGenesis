@@ -46,7 +46,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ];
 
   return (
-    <aside className="w-full md:w-[88px] bg-gradient-to-r md:bg-gradient-to-b from-[#17365e] via-[#132c4f] to-[#102442] border-t-2 md:border-t-0 md:border-r-2 border-[#5994cc] flex flex-row md:flex-col items-center py-1 px-1 md:px-0 md:py-2.5 gap-1 md:gap-1.5 z-30 shrink-0 overflow-x-auto md:overflow-x-hidden md:overflow-y-auto shadow-[0_-4px_14px_rgba(6,18,38,0.35)] md:shadow-[4px_0_16px_rgba(6,18,38,0.35)]">
+    <aside className="w-[62px] lg:w-[88px] bg-gradient-to-b from-[#17365e] via-[#132c4f] to-[#102442] border-r-2 border-[#5994cc] flex flex-col items-center py-0.5 lg:py-2.5 gap-0.5 lg:gap-1.5 z-30 shrink-0 overflow-x-hidden overflow-y-auto shadow-[4px_0_16px_rgba(6,18,38,0.35)]">
       {menuItems.map((item) => {
         const isActive = activeTab === item.id;
         return (
@@ -58,21 +58,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
             }}
             aria-label={item.label}
             aria-current={isActive ? 'page' : undefined}
-            className={`relative min-w-[52px] flex-1 md:flex-none md:w-[74px] py-1 md:py-1.5 px-1 flex flex-col items-center justify-center gap-0.5 md:gap-1 cursor-pointer border-2 transition-all shrink-0 ${
+            className={`relative w-[54px] lg:w-[74px] py-0.5 lg:py-1.5 px-0.5 flex flex-col items-center justify-center gap-0 lg:gap-1 cursor-pointer border-2 transition-all shrink-0 ${
               isActive
                 ? `bg-gradient-to-b ${item.accent} border-[#e0f2fe] text-white shadow-[0_0_12px_rgba(125,211,252,0.5)]`
                 : 'bg-[#1c3e6b]/90 border-[#4272a6] text-sky-50 hover:bg-[#244e85] hover:border-[#8cd3ff] hover:brightness-110'
             }`}
           >
             {item.badge && (
-              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 md:w-3 md:h-3 bg-rose-500 border-2 border-[#09111e]" />
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 lg:w-3 lg:h-3 bg-rose-500 border-2 border-[#09111e]" />
             )}
-            <div className="flex items-center justify-center drop-shadow-[0_2px_0_rgba(6,14,28,0.65)] scale-90 md:scale-110">
+            <div className="flex items-center justify-center drop-shadow-[0_2px_0_rgba(6,14,28,0.65)] scale-[0.7] lg:scale-110 leading-none">
               {item.icon}
             </div>
-            <span className="font-heading font-bold text-[9px] md:text-[10px] leading-tight whitespace-nowrap pixel-text-shadow">
-              <span className="md:hidden">{item.shortLabel}</span>
-              <span className="hidden md:inline">{item.label}</span>
+            <span className="font-heading font-bold text-[7.5px] lg:text-[10px] leading-none whitespace-nowrap pixel-text-shadow -mt-0.5 lg:mt-0">
+              <span className="lg:hidden">{item.shortLabel}</span>
+              <span className="hidden lg:inline">{item.label}</span>
             </span>
           </button>
         );

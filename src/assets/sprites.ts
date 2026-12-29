@@ -22,6 +22,10 @@ export const BG_GOLDEN_GUILDHALL = new URL(
   './images/bg_golden_guildhall_1798510005711.jpg',
   import.meta.url
 ).href;
+export const BG_XMAS_EVENT_BANNER = new URL(
+  './images/xmas_banner_bg_1798539105876.jpg',
+  import.meta.url
+).href;
 
 export const HERO_SPRITE_MAP = {
   captain: new URL('./sprites/hero_flame_captain.png', import.meta.url).href,
@@ -42,6 +46,14 @@ export const HERO_SPRITE_MAP = {
   archon_blades: new URL('./sprites/hero_archon_blades.png', import.meta.url).href,
   ember_empress: new URL('./sprites/hero_ember_empress.png', import.meta.url).href,
   celestial_seraph: new URL('./sprites/hero_celestial_seraph.png', import.meta.url).href,
+  xmas_ginger: new URL('./sprites/hero_xmas_ginger.png', import.meta.url).href,
+  xmas_bell: new URL('./sprites/hero_xmas_bell.png', import.meta.url).href,
+  xmas_nutcracker: new URL('./sprites/hero_xmas_nutcracker.png', import.meta.url).href,
+  xmas_reindeer: new URL('./sprites/hero_xmas_reindeer.png', import.meta.url).href,
+  xmas_krampus: new URL('./sprites/hero_xmas_krampus.png', import.meta.url).href,
+  xmas_frost_queen: new URL('./sprites/hero_xmas_frost_queen.png', import.meta.url).href,
+  xmas_santa: new URL('./sprites/hero_xmas_santa.png', import.meta.url).href,
+  xmas_snow_vixen: new URL('./sprites/hero_xmas_snow_vixen.png', import.meta.url).href,
 };
 
 export const PET_IMAGE_MAP = {

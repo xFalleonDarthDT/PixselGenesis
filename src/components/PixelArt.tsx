@@ -1275,3 +1275,35 @@ export const PixelBannerUsers: React.FC<{ size?: number }> = ({ size = 28 }) => 
     }}
   />
 );
+
+export const PixelIceCrystal: React.FC<{ size?: number; className?: string }> = ({
+  size = 18,
+  className = '',
+}) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 14 14"
+    shapeRendering="crispEdges"
+    className={`pixelated shrink-0 ${className}`}
+    aria-hidden="true"
+  >
+    <rect x="6" y="0" width="2" height="1" fill="#09111e" />
+    <rect x="5" y="1" width="4" height="1" fill="#09111e" />
+    <rect x="4" y="2" width="6" height="2" fill="#09111e" />
+    <rect x="2" y="4" width="10" height="4" fill="#09111e" />
+    <rect x="3" y="8" width="8" height="2" fill="#09111e" />
+    <rect x="4" y="10" width="6" height="2" fill="#09111e" />
+    <rect x="6" y="12" width="2" height="2" fill="#09111e" />
+    <rect x="6" y="1" width="2" height="2" fill="#e0f2fe" />
+    <rect x="5" y="2" width="4" height="2" fill="#7dd3fc" />
+    <rect x="3" y="4" width="8" height="3" fill="#38bdf8" />
+    <rect x="4" y="4" width="3" height="2" fill="#f0f9ff" />
+    <rect x="8" y="4" width="2" height="4" fill="#0284c7" />
+    <rect x="4" y="7" width="6" height="2" fill="#0ea5e9" />
+    <rect x="5" y="9" width="4" height="2" fill="#0284c7" />
+    <rect x="6" y="11" width="2" height="2" fill="#0369a1" />
+    <rect x="4" y="6" width="1" height="2" fill="#bae6fd" />
+  </svg>
+);
+

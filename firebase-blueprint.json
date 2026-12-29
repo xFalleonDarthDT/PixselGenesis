@@ -51,7 +51,15 @@
             "jade_ronin",
             "archon_blades",
             "ember_empress",
-            "celestial_seraph"
+            "celestial_seraph",
+            "xmas_ginger",
+            "xmas_bell",
+            "xmas_nutcracker",
+            "xmas_reindeer",
+            "xmas_krampus",
+            "xmas_frost_queen",
+            "xmas_santa",
+            "xmas_snow_vixen"
           ]
         },
         "createdAt": {
@@ -119,6 +127,10 @@
         "snowflakes": {
           "type": "integer",
           "description": "Winter event snowflakes balance."
+        },
+        "ice": {
+          "type": "integer",
+          "description": "New Year event ice crystal currency balance."
         },
         "wave": {
           "type": "integer",
@@ -193,6 +205,7 @@
         "diamonds",
         "gold",
         "snowflakes",
+        "ice",
         "wave",
         "bestWave",
         "pityEpic",

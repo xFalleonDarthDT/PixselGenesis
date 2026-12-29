@@ -324,6 +324,10 @@ export function getRubySummonCost(count: number): number {
   return count >= 10 ? 36 : 4;
 }
 
+export function getIceSummonCost(count: number): number {
+  return count >= 10 ? 135 : 15;
+}
+
 /** Tougher, fairer diamond economy: +3 per wave, +15 & 1 ruby per boss wave */
 export function computeWaveReward(
   wave: number,
@@ -335,15 +339,18 @@ export function computeWaveReward(
   diamonds: number;
   rubies: number;
   snowflakes: number;
+  ice: number;
 } {
   const isBossWave = wave % 5 === 0;
   const baseGold = 95 * wave * (isBossWave ? 2.4 : 1);
   const baseSnow = isBossWave ? 12 : 3;
+  const baseIce = isBossWave ? 8 : 2;
   return {
     gold: Math.round(baseGold * (1 + Math.max(0, goldPctBonus) / 100)),
     xp: isBossWave ? 45 : 18,
     diamonds: isBossWave ? 15 : 3,
     rubies: isBossWave ? 1 : 0,
     snowflakes: Math.round(baseSnow * (1 + Math.max(0, snowPctBonus) / 100)),
+    ice: baseIce,
   };
 }

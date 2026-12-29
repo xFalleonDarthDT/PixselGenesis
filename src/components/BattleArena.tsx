@@ -63,10 +63,10 @@ const HERO_POSITIONS = [
 ];
 
 const HERO_POSITIONS_MOBILE = [
-  { left: 22, bottom: 26 },
-  { left: 3, bottom: 28 },
-  { left: 22, bottom: 8 },
-  { left: 3, bottom: 9 },
+  { left: 25, bottom: 16 },
+  { left: 12, bottom: 18 },
+  { left: 21, bottom: 4 },
+  { left: 7, bottom: 5 },
 ];
 
 const ENEMY_POSITIONS = [
@@ -76,9 +76,9 @@ const ENEMY_POSITIONS = [
 ];
 
 const ENEMY_POSITIONS_MOBILE = [
-  { right: 14, bottom: 28 },
-  { right: 3, bottom: 10 },
-  { right: 24, bottom: 9 },
+  { right: 22, bottom: 16 },
+  { right: 10, bottom: 4 },
+  { right: 32, bottom: 4 },
 ];
 
 const BOSS_POSITIONS = [
@@ -87,8 +87,8 @@ const BOSS_POSITIONS = [
 ];
 
 const BOSS_POSITIONS_MOBILE = [
-  { right: 8, bottom: 11 },
-  { right: 22, bottom: 28 },
+  { right: 18, bottom: 5 },
+  { right: 32, bottom: 16 },
 ];
 
 const SPARK_VECTORS = [
@@ -150,11 +150,14 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
   const [autoMode, setAutoMode] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
   const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+    typeof window !== 'undefined'
+      ? window.innerWidth < 1024 || window.innerHeight < 520
+      : false
   );
 
   useEffect(() => {
-    const onResize = () => setIsMobile(window.innerWidth < 768);
+    const onResize = () =>
+      setIsMobile(window.innerWidth < 1024 || window.innerHeight < 520);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
@@ -536,20 +539,20 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
 
         <SnowOverlay density={snowDensity} />
 
-        {/* Battle Controls: compact corner cluster on mobile, centered on desktop */}
-        <div className="absolute top-2 left-2 md:top-3 md:left-1/2 md:-translate-x-1/2 z-40 flex items-center gap-1 md:gap-2">
+        {/* Battle Controls: compact corner cluster on landscape phones, centered on desktop */}
+        <div className="absolute top-1.5 left-2 lg:top-3 lg:left-1/2 lg:-translate-x-1/2 z-40 flex items-center gap-1 lg:gap-2">
           <button
             onClick={() => {
               soundManager.playClick();
               setIsPaused((p) => !p);
             }}
             aria-label={isPaused ? 'Продолжить бой' : 'Пауза'}
-            className={`frost-btn px-2 py-1 md:px-4 md:py-1.5 flex items-center gap-1 md:gap-1.5 font-heading font-bold text-[11px] md:text-sm cursor-pointer ${
+            className={`frost-btn px-2 py-0.5 lg:px-4 lg:py-1.5 flex items-center gap-1 lg:gap-1.5 font-heading font-bold text-[10px] lg:text-sm cursor-pointer ${
               isPaused ? 'bg-[#e5a93c] text-[#09111e]' : 'bg-[#1a304d] text-white'
             }`}
           >
-            {isPaused ? <Play className="w-3.5 h-3.5 md:w-4 md:h-4" /> : <Pause className="w-3.5 h-3.5 md:w-4 md:h-4" />}
-            <span className="hidden md:inline">{isPaused ? 'ПРОДОЛЖИТЬ' : 'ПАУЗА'}</span>
+            {isPaused ? <Play className="w-3 h-3 lg:w-4 lg:h-4" /> : <Pause className="w-3 h-3 lg:w-4 lg:h-4" />}
+            <span className="hidden lg:inline">{isPaused ? 'ПРОДОЛЖИТЬ' : 'ПАУЗА'}</span>
           </button>
 
           <button
@@ -558,9 +561,9 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
               setSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1));
             }}
             aria-label={`Скорость боя ${speed}x`}
-            className="frost-btn bg-[#0284c7] px-2 py-1 md:px-4 md:py-1.5 flex items-center gap-1 md:gap-1.5 font-heading font-bold text-[11px] md:text-sm text-white cursor-pointer tabular-nums"
+            className="frost-btn bg-[#0284c7] px-2 py-0.5 lg:px-4 lg:py-1.5 flex items-center gap-1 lg:gap-1.5 font-heading font-bold text-[10px] lg:text-sm text-white cursor-pointer tabular-nums"
           >
-            <FastForward className="w-3.5 h-3.5 md:w-4 md:h-4" />
+            <FastForward className="w-3 h-3 lg:w-4 lg:h-4" />
             <span>{speed}x</span>
           </button>
 
@@ -570,13 +573,13 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
               setAutoMode((a) => !a);
             }}
             aria-label={autoMode ? 'Автоматический бой' : 'Ручной бой'}
-            className={`frost-btn px-2 py-1 md:px-4 md:py-1.5 flex items-center gap-1 md:gap-1.5 font-heading font-bold text-[11px] md:text-sm cursor-pointer ${
+            className={`frost-btn px-2 py-0.5 lg:px-4 lg:py-1.5 flex items-center gap-1 lg:gap-1.5 font-heading font-bold text-[10px] lg:text-sm cursor-pointer ${
               autoMode ? 'bg-[#16a34a] text-white' : 'bg-[#2a3b52] text-slate-200'
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5 md:w-4 md:h-4" />
-            <span className="md:hidden">{autoMode ? 'Авто' : 'Руч.'}</span>
-            <span className="hidden md:inline">{autoMode ? 'Автоматический' : 'Ручной'}</span>
+            <Sparkles className="w-3 h-3 lg:w-4 lg:h-4" />
+            <span className="lg:hidden">{autoMode ? 'Авто' : 'Руч.'}</span>
+            <span className="hidden lg:inline">{autoMode ? 'Автоматический' : 'Ручной'}</span>
           </button>
         </div>
 
@@ -599,25 +602,25 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           </div>
         )}
 
-        {/* Right Festive Button: compact top-right chip on mobile, bottom-right card on desktop */}
-        <div className="absolute top-2 right-2 md:top-auto md:right-3 md:bottom-4 z-40 flex flex-col items-end gap-2">
+        {/* Right Festive Button: compact top-right chip on landscape phones, bottom-right card on desktop */}
+        <div className="absolute top-1.5 right-2 lg:top-auto lg:right-3 lg:bottom-4 z-40 flex flex-col items-end gap-2">
           <button
             onClick={() => {
               soundManager.playBell();
               onOpenEvent();
             }}
             aria-label="Новый год — Пикселмас"
-            className="frost-panel-amber bg-[#11243b]/95 hover:bg-[#193352] px-2 py-1 md:px-3 md:py-2 flex flex-row md:flex-col items-center gap-1.5 md:gap-1 cursor-pointer transition-transform hover:scale-105"
+            className="frost-panel-amber bg-[#11243b]/95 hover:bg-[#193352] px-2 py-1 lg:px-3 lg:py-2 flex flex-row lg:flex-col items-center gap-1.5 lg:gap-1 cursor-pointer transition-transform hover:scale-105"
           >
-            <div className="hidden md:flex items-center gap-1">
+            <div className="hidden lg:flex items-center gap-1">
               <PixelOrnament color="red" size={14} />
               <span className="text-[10px] font-bold text-amber-300 whitespace-nowrap">Новый год</span>
               <PixelOrnament color="gold" size={14} />
             </div>
-            <PixelGiftBox size={isMobile ? 22 : 38} />
-            <div className="flex flex-col items-start md:items-center leading-tight">
-              <span className="font-heading font-bold text-[11px] md:text-sm text-white leading-none">Пикселмас</span>
-              <span className="text-[8px] md:text-[9px] font-pixel text-rose-300 mt-0.5">ПОДАРОК!</span>
+            <PixelGiftBox size={isMobile ? 20 : 38} />
+            <div className="flex flex-col items-start lg:items-center leading-tight">
+              <span className="font-heading font-bold text-[10px] lg:text-sm text-white leading-none">Пикселмас</span>
+              <span className="text-[7px] lg:text-[9px] font-pixel text-rose-300 mt-0.5">ИВЕНТ!</span>
             </div>
           </button>
         </div>
@@ -959,8 +962,8 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
       </div>
 
       {/* Bottom Rarity-Colored Squad Bar + Chest Button */}
-      <div className="bg-[#0b1524]/95 border-t-2 border-[#35547a] px-1.5 sm:px-3 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2.5 z-40 shrink-0">
-        <div className="flex-1 grid grid-cols-4 gap-1 sm:gap-2 min-w-0">
+      <div className="bg-[#0b1524]/95 border-t-2 border-[#35547a] px-2 lg:px-3 py-1 lg:py-2 flex items-center gap-1.5 lg:gap-2.5 z-40 shrink-0">
+        <div className="flex-1 grid grid-cols-4 gap-1.5 lg:gap-2 min-w-0">
           {heroStates.slice(0, 4).map((hero, idx) => {
             const effMax = getEffMaxHp(hero);
             const hpPct = Math.max(0, Math.min(100, (hero.hp / effMax) * 100));
@@ -972,33 +975,33 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
               <button
                 key={hero.id}
                 onClick={() => performHeroAttack(idx, readyUlt)}
-                className={`${rm.bgCardClass} border-2 ${rm.borderClass} p-1 sm:p-1.5 flex flex-col sm:flex-row items-center gap-1 sm:gap-2 text-center sm:text-left cursor-pointer transition-all min-w-0`}
+                className={`${rm.bgCardClass} border-2 ${rm.borderClass} p-1 lg:p-1.5 flex flex-row items-center gap-1.5 lg:gap-2 text-left cursor-pointer transition-all min-w-0`}
                 style={readyUlt ? { boxShadow: rm.glowShadow } : undefined}
               >
-                <div className={`w-10 h-10 sm:w-12 sm:h-12 bg-[#08101c] border-2 ${rm.borderClass} flex items-center justify-center shrink-0 overflow-hidden`}>
-                  <HeroSprite spriteKey={hero.spriteKey} name={hero.name} size={isMobile ? 38 : 46} />
+                <div className={`w-8 h-8 lg:w-12 lg:h-12 bg-[#08101c] border-2 ${rm.borderClass} flex items-center justify-center shrink-0 overflow-hidden`}>
+                  <HeroSprite spriteKey={hero.spriteKey} name={hero.name} size={isMobile ? 30 : 46} />
                 </div>
                 <div className="w-full flex-1 min-w-0 flex flex-col gap-0.5">
-                  <div className="hidden sm:flex items-center justify-between gap-1">
-                    <span className="font-heading font-bold text-xs text-white truncate">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="font-heading font-bold text-[10px] lg:text-xs text-white truncate">
                       {hero.name}
                     </span>
-                    <span className={`font-pixel text-[8px] ${rm.textClass} tabular-nums shrink-0`}>
+                    <span className={`hidden sm:inline font-pixel text-[8px] ${rm.textClass} tabular-nums shrink-0`}>
                       Ур.{hero.level}
                     </span>
                   </div>
-                  <div className="hidden sm:flex items-center gap-0.5">
+                  <div className="hidden lg:flex items-center gap-0.5">
                     {Array.from({ length: 5 }).map((_, i) => (
                       <PixelStar key={i} size={9} filled={i < hero.stars} />
                     ))}
                   </div>
-                  <div className="w-full h-1.5 sm:h-2 bg-[#07101d]">
+                  <div className="w-full h-1.5 lg:h-2 bg-[#07101d]">
                     <div
                       className="h-full bg-gradient-to-r from-emerald-500 to-lime-300 transition-all duration-150"
                       style={{ width: `${hpPct}%` }}
                     />
                   </div>
-                  <div className="w-full h-1 sm:h-1.5 bg-[#07101d]">
+                  <div className="w-full h-1 lg:h-1.5 bg-[#07101d]">
                     <div
                       className={`h-full transition-all duration-150 ${
                         readyUlt ? 'bg-amber-300' : 'bg-sky-400'
@@ -1018,10 +1021,10 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
             soundManager.playClick();
             onOpenShop();
           }}
-          className="frost-panel-amber frost-btn bg-gradient-to-b from-[#e5a93c] to-[#b45309] px-2 sm:px-4 py-1 flex flex-col items-center justify-center gap-0.5 shrink-0 cursor-pointer"
+          className="frost-panel-amber frost-btn bg-gradient-to-b from-[#e5a93c] to-[#b45309] px-2.5 lg:px-4 py-1 flex flex-col items-center justify-center gap-0.5 shrink-0 cursor-pointer"
         >
-          <PixelChest variant="hero" size={isMobile ? 24 : 30} />
-          <span className="font-heading font-bold text-[10px] sm:text-xs text-[#09111e] leading-none">
+          <PixelChest variant="hero" size={isMobile ? 20 : 30} />
+          <span className="font-heading font-bold text-[10px] lg:text-xs text-[#09111e] leading-none">
             Призыв
           </span>
         </button>

@@ -16,6 +16,7 @@ function toFirestoreSavePayload(uid: string, snapshot: GameSaveSnapshot) {
     diamonds: Math.max(0, Math.round(snapshot.diamonds)),
     gold: Math.max(0, Math.round(snapshot.gold)),
     snowflakes: Math.max(0, Math.round(snapshot.snowflakes)),
+    ice: Math.max(0, Math.round(snapshot.ice)),
     wave: Math.max(1, Math.round(snapshot.wave)),
     bestWave: Math.max(0, Math.round(snapshot.bestWave)),
     pityEpic: Math.max(0, Math.round(snapshot.pityEpic)),

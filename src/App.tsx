@@ -1,4 +1,4 @@
-import { ComponentType, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
@@ -40,6 +40,7 @@ import {
   computeWaveReward,
   getBossDistance,
   getHeroUpgradeCost,
+  getIceSummonCost,
   getRubySummonCost,
   getSummonCost,
   pickFromPoolByRarity,
@@ -54,6 +55,7 @@ import {
   MYTHIC_CHEST_RATES,
   PET_CHEST_RATES,
   RARITY_META,
+  XMAS_CHEST_RATES,
 } from './game/rarity';
 import {
   buildSaveSnapshot,
@@ -73,54 +75,16 @@ import { Sidebar } from './components/Sidebar';
 import { BattleArena } from './components/BattleArena';
 import { ShaderOverlay } from './components/ShaderOverlay';
 import { ErrorBoundary } from './components/ErrorBoundary';
-
-function lazyWithRetry<T extends ComponentType<any>>(
-  loader: () => Promise<{ default: T }>
-) {
-  return lazy(async () => {
-    const delays = [350, 800, 1500];
-    let lastError: unknown;
-    for (let attempt = 0; attempt <= delays.length; attempt++) {
-      try {
-        return await loader();
-      } catch (err) {
-        lastError = err;
-        if (attempt < delays.length) {
-          await new Promise((resolve) => window.setTimeout(resolve, delays[attempt]));
-        }
-      }
-    }
-    throw lastError;
-  });
-}
-
-const HeroesModal = lazyWithRetry(() =>
-  import('./components/HeroesModal').then((m) => ({ default: m.HeroesModal }))
-);
-const InventoryModal = lazyWithRetry(() =>
-  import('./components/InventoryModal').then((m) => ({ default: m.InventoryModal }))
-);
-const PetsModal = lazyWithRetry(() =>
-  import('./components/PetsModal').then((m) => ({ default: m.PetsModal }))
-);
-const GuildModal = lazyWithRetry(() =>
-  import('./components/GuildModal').then((m) => ({ default: m.GuildModal }))
-);
-const QuestsModal = lazyWithRetry(() =>
-  import('./components/QuestsModal').then((m) => ({ default: m.QuestsModal }))
-);
-const ShopModal = lazyWithRetry(() =>
-  import('./components/ShopModal').then((m) => ({ default: m.ShopModal }))
-);
-const RanksModal = lazyWithRetry(() =>
-  import('./components/RanksModal').then((m) => ({ default: m.RanksModal }))
-);
-const EventModal = lazyWithRetry(() =>
-  import('./components/EventModal').then((m) => ({ default: m.EventModal }))
-);
-const SettingsModal = lazyWithRetry(() =>
-  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
-);
+import { LandscapeGate } from './components/LandscapeGate';
+import { HeroesModal } from './components/HeroesModal';
+import { InventoryModal } from './components/InventoryModal';
+import { PetsModal } from './components/PetsModal';
+import { GuildModal } from './components/GuildModal';
+import { QuestsModal } from './components/QuestsModal';
+import { ShopModal } from './components/ShopModal';
+import { RanksModal } from './components/RanksModal';
+import { EventModal } from './components/EventModal';
+import { SettingsModal } from './components/SettingsModal';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -265,6 +229,7 @@ export default function App() {
   const [diamonds, setDiamonds] = useState(() => initialSave?.diamonds ?? 0);
   const [gold, setGold] = useState(() => initialSave?.gold ?? 0);
   const [snowflakes, setSnowflakes] = useState(() => initialSave?.snowflakes ?? 0);
+  const [ice, setIce] = useState(() => initialSave?.ice ?? 0);
   const [wave, setWave] = useState(() => initialSave?.wave ?? 1);
   const [bestWave, setBestWave] = useState(() => initialSave?.bestWave ?? 0);
 
@@ -319,6 +284,7 @@ export default function App() {
     setDiamonds(snap.diamonds);
     setGold(snap.gold);
     setSnowflakes(snap.snowflakes);
+    setIce(snap.ice);
     setWave(snap.wave);
     setBestWave(snap.bestWave);
     setCalendar({ claimedDay: snap.claimedDay, nextClaimAt: snap.nextClaimAt });
@@ -344,6 +310,7 @@ export default function App() {
         diamonds,
         gold,
         snowflakes,
+        ice,
         wave,
         bestWave,
         pityEpic,
@@ -365,6 +332,7 @@ export default function App() {
       diamonds,
       gold,
       snowflakes,
+      ice,
       wave,
       bestWave,
       pityEpic,
@@ -473,7 +441,7 @@ export default function App() {
   const lastCloudDigestRef = useRef<string>('');
   useEffect(() => {
     if (!user || !user.emailVerified) return;
-    const digest = `${wave}|${bestWave}|${diamonds}|${gold}|${rubies}|${Object.values(heroes).filter((h) => h.unlocked).length}|${playerLevel}`;
+    const digest = `${wave}|${bestWave}|${diamonds}|${gold}|${rubies}|${ice}|${Object.values(heroes).filter((h) => h.unlocked).length}|${playerLevel}`;
     if (digest === lastCloudDigestRef.current) return;
 
     const timer = window.setTimeout(() => {
@@ -483,7 +451,7 @@ export default function App() {
         .catch(() => {});
     }, 8000);
     return () => window.clearTimeout(timer);
-  }, [user, wave, bestWave, diamonds, gold, rubies, heroes, playerLevel]);
+  }, [user, wave, bestWave, diamonds, gold, rubies, ice, heroes, playerLevel]);
 
   const handleSyncCloudNow = async () => {
     if (!user || !user.emailVerified) return;
@@ -658,6 +626,7 @@ export default function App() {
     setDiamonds((prev) => prev + reward.diamonds);
     if (reward.rubies > 0) setRubies((prev) => prev + reward.rubies);
     if (reward.snowflakes > 0) setSnowflakes((prev) => prev + reward.snowflakes);
+    if (reward.ice > 0) setIce((prev) => prev + reward.ice);
 
     setPlayerXp((prev) => {
       const next = prev + reward.xp;
@@ -752,7 +721,8 @@ export default function App() {
         nextPityLeg += 1;
       }
 
-      const hero = pickFromPoolByRarity(heroes, rarity, Math.random());
+      const regularPool = heroes.filter((h) => !h.eventOnly);
+      const hero = pickFromPoolByRarity(regularPool.length > 0 ? regularPool : heroes, rarity, Math.random());
       const alreadyOwned = unlockedMap.get(hero.id) === true;
 
       if (!alreadyOwned) {
@@ -796,6 +766,74 @@ export default function App() {
       items: pulledMeta,
     };
   };
+
+  const handleOpenXmasChest = (count: 1 | 10): ChestPullResult | null => {
+    const cost = getIceSummonCost(count);
+    if (ice < cost) return null;
+    const xmasPool = heroes.filter((h) => h.eventOnly === 'xmas');
+    if (xmasPool.length === 0) return null;
+    setIce((prev) => prev - cost);
+
+    const unlockedMap = new Map(heroes.map((h) => [h.id, h.unlocked]));
+    const pulledMeta: ChestPullResult['items'] = [];
+    const pulledRarities: Rarity[] = [];
+    const unlockSet = new Set<string>();
+    const shardsAdd: Record<string, number> = {};
+
+    for (let i = 0; i < count; i++) {
+      const rarity = rollRarity(XMAS_CHEST_RATES, Math.random());
+      pulledRarities.push(rarity);
+      const hero = pickFromPoolByRarity(xmasPool, rarity, Math.random());
+      const alreadyOwned = unlockedMap.get(hero.id) === true;
+
+      if (!alreadyOwned) {
+        unlockedMap.set(hero.id, true);
+        unlockSet.add(hero.id);
+        pulledMeta.push({
+          id: hero.id,
+          name: hero.name,
+          rarity: hero.rarity,
+          isNew: true,
+          heroSpriteKey: hero.spriteKey,
+        });
+      } else {
+        const gain = RARITY_META[hero.rarity].dupShards;
+        shardsAdd[hero.id] = (shardsAdd[hero.id] ?? 0) + gain;
+        pulledMeta.push({
+          id: hero.id,
+          name: hero.name,
+          rarity: hero.rarity,
+          isNew: false,
+          shardsGained: gain,
+          heroSpriteKey: hero.spriteKey,
+        });
+      }
+    }
+
+    setHeroes((prev) =>
+      prev.map((h) => ({
+        ...h,
+        unlocked: h.unlocked || unlockSet.has(h.id),
+        shards: h.shards + (shardsAdd[h.id] ?? 0),
+      }))
+    );
+    setQuestProgress((prev) => ({ ...prev, summonsDone: prev.summonsDone + count }));
+
+    return {
+      category: 'heroes',
+      highestRarity: getHighestRarity(pulledRarities),
+      items: pulledMeta,
+    };
+  };
+
+  const handleAddIceReward = useCallback(
+    (iceGain: number, snowGain: number, diamondGain: number) => {
+      if (iceGain > 0) setIce((prev) => prev + iceGain);
+      if (snowGain > 0) setSnowflakes((prev) => prev + snowGain);
+      if (diamondGain > 0) setDiamonds((prev) => prev + diamondGain);
+    },
+    []
+  );
 
   const handleOpenPetChest = (count: 1 | 5): ChestPullResult | null => {
     const cost = count === 1 ? 400 : 1800;
@@ -941,7 +979,13 @@ export default function App() {
     return true;
   };
 
-  const handleBuySnowflakeOffer = (offerId: 'gold' | 'diamonds' | 'ruby'): boolean => {
+  const handleBuySnowflakeOffer = (offerId: 'gold' | 'diamonds' | 'ruby' | 'ice'): boolean => {
+    if (offerId === 'ice') {
+      if (snowflakes < 20) return false;
+      setSnowflakes((prev) => prev - 20);
+      setIce((prev) => prev + 12);
+      return true;
+    }
     if (offerId === 'gold') {
       if (snowflakes < 20) return false;
       setSnowflakes((prev) => prev - 20);
@@ -975,11 +1019,14 @@ export default function App() {
   const handleTreeClick = () => {
     setGold((prev) => prev + 15);
     setSnowflakes((prev) => prev + 1);
+    setIce((prev) => prev + 1);
     setQuestProgress((prev) => ({ ...prev, treesClicked: prev.treesClicked + 1 }));
   };
 
   return (
     <div className="flex flex-col h-dvh w-screen overflow-hidden bg-[#132c4f] text-slate-100">
+      <LandscapeGate />
+
       <Header
         playerName={settings.playerName}
         playerLevel={playerLevel}
@@ -987,6 +1034,7 @@ export default function App() {
         diamonds={diamonds}
         rubies={rubies}
         gold={gold}
+        ice={ice}
         wave={wave}
         bestWave={bestWave}
         bossIn={bossIn}
@@ -996,7 +1044,8 @@ export default function App() {
         onOpenSettings={() => setShowSettings(true)}
       />
 
-      <div className="flex flex-col-reverse md:flex-row flex-1 overflow-hidden min-h-0">
+      {/* Always horizontal RPG shell (left sidebar + wide main area) */}
+      <div className="flex flex-row flex-1 overflow-hidden min-h-0">
         <Sidebar
           activeTab={activeTab}
           setActiveTab={setActiveTab}
@@ -1023,87 +1072,88 @@ export default function App() {
         )}
 
         <ErrorBoundary key={activeTab} onReset={() => setActiveTab('battle')}>
-          <Suspense fallback={<div className="flex-1 bg-[#163259]" />}>
-            {activeTab === 'heroes' && (
-              <HeroesModal
-                heroes={heroes}
-                gold={gold}
-                onUpgradeHero={handleUpgradeHero}
-                onAscendHero={handleAscendHero}
-                onToggleSquad={handleToggleSquad}
-              />
-            )}
+          {activeTab === 'heroes' && (
+            <HeroesModal
+              heroes={heroes}
+              gold={gold}
+              onUpgradeHero={handleUpgradeHero}
+              onAscendHero={handleAscendHero}
+              onToggleSquad={handleToggleSquad}
+            />
+          )}
 
-            {activeTab === 'inventory' && (
-              <InventoryModal
-                items={items}
-                onToggleEquip={handleToggleEquip}
-                onOpenShopAccessories={() => setActiveTab('shop')}
-              />
-            )}
+          {activeTab === 'inventory' && (
+            <InventoryModal
+              items={items}
+              onToggleEquip={handleToggleEquip}
+              onOpenShopAccessories={() => setActiveTab('shop')}
+            />
+          )}
 
-            {activeTab === 'pets' && (
-              <PetsModal pets={pets} onOpenShopPets={() => setActiveTab('shop')} />
-            )}
+          {activeTab === 'pets' && (
+            <PetsModal pets={pets} onOpenShopPets={() => setActiveTab('shop')} />
+          )}
 
-            {activeTab === 'guild' && (
-              <GuildModal
-                gold={gold}
-                guildLevel={guild.level}
-                guildXp={guild.xp}
-                onDonate={handleDonate}
-              />
-            )}
+          {activeTab === 'guild' && (
+            <GuildModal
+              gold={gold}
+              guildLevel={guild.level}
+              guildXp={guild.xp}
+              onDonate={handleDonate}
+            />
+          )}
 
-            {activeTab === 'quests' && (
-              <QuestsModal
-                quests={quests}
-                progress={questProgress}
-                onClaimQuest={handleClaimQuest}
-              />
-            )}
+          {activeTab === 'quests' && (
+            <QuestsModal
+              quests={quests}
+              progress={questProgress}
+              onClaimQuest={handleClaimQuest}
+            />
+          )}
 
-            {activeTab === 'shop' && (
-              <ShopModal
-                diamonds={diamonds}
-                rubies={rubies}
-                pityEpic={pityEpic}
-                pityLegendary={pityLegendary}
-                onOpenHeroChest={handleOpenHeroChest}
-                onOpenPetChest={handleOpenPetChest}
-                onOpenAccessoryChest={handleOpenAccessoryChest}
-                onBuyGoldPack={handleBuyGoldPack}
-              />
-            )}
+          {activeTab === 'shop' && (
+            <ShopModal
+              diamonds={diamonds}
+              rubies={rubies}
+              pityEpic={pityEpic}
+              pityLegendary={pityLegendary}
+              onOpenHeroChest={handleOpenHeroChest}
+              onOpenPetChest={handleOpenPetChest}
+              onOpenAccessoryChest={handleOpenAccessoryChest}
+              onBuyGoldPack={handleBuyGoldPack}
+            />
+          )}
 
-            {activeTab === 'ranks' && (
-              <RanksModal
-                user={user}
-                emailVerified={emailVerified}
-                playerName={settings.playerName}
-                playerLevel={playerLevel}
-                bestWave={bestWave}
-                squadPower={squadPower}
-                featuredHeroKey={featuredHeroKey}
-                onSignIn={handleSignIn}
-                onEmailSignIn={handleEmailSignIn}
-                onEmailSignUp={handleEmailSignUp}
-                onResendVerification={handleResendVerification}
-                onRefreshAuthUser={handleRefreshAuthUser}
-                onSignOut={handleSignOut}
-              />
-            )}
+          {activeTab === 'ranks' && (
+            <RanksModal
+              user={user}
+              emailVerified={emailVerified}
+              playerName={settings.playerName}
+              playerLevel={playerLevel}
+              bestWave={bestWave}
+              squadPower={squadPower}
+              featuredHeroKey={featuredHeroKey}
+              onSignIn={handleSignIn}
+              onEmailSignIn={handleEmailSignIn}
+              onEmailSignUp={handleEmailSignUp}
+              onResendVerification={handleResendVerification}
+              onRefreshAuthUser={handleRefreshAuthUser}
+              onSignOut={handleSignOut}
+            />
+          )}
 
-            {activeTab === 'event' && (
-              <EventModal
-                claimedDay={calendar.claimedDay}
-                nextClaimAt={calendar.nextClaimAt}
-                snowflakes={snowflakes}
-                onClaimDailyGift={handleClaimDailyGift}
-                onBuySnowflakeOffer={handleBuySnowflakeOffer}
-              />
-            )}
-          </Suspense>
+          {activeTab === 'event' && (
+            <EventModal
+              claimedDay={calendar.claimedDay}
+              nextClaimAt={calendar.nextClaimAt}
+              snowflakes={snowflakes}
+              ice={ice}
+              onClaimDailyGift={handleClaimDailyGift}
+              onBuySnowflakeOffer={handleBuySnowflakeOffer}
+              onOpenXmasChest={handleOpenXmasChest}
+              onAddIceReward={handleAddIceReward}
+            />
+          )}
         </ErrorBoundary>
       </div>
 
@@ -1116,30 +1166,28 @@ export default function App() {
 
       {showSettings && (
         <ErrorBoundary onReset={() => setShowSettings(false)}>
-          <Suspense fallback={null}>
-            <SettingsModal
-              settings={settings}
-              user={user}
-              emailVerified={emailVerified}
-              saveSummary={{
-                wave,
-                bestWave,
-                unlockedHeroes: unlockedHeroesCount,
-                totalHeroes: heroes.length,
-                lastSavedAt,
-                cloudStatus,
-              }}
-              onChange={handleUpdateSettings}
-              onExportSaveCode={handleExportSaveCode}
-              onImportSaveCode={handleImportSaveCode}
-              onSignIn={handleSignIn}
-              onResendVerification={handleResendVerification}
-              onRefreshAuthUser={handleRefreshAuthUser}
-              onSyncCloudNow={handleSyncCloudNow}
-              onLoadCloudNow={handleLoadCloudNow}
-              onClose={() => setShowSettings(false)}
-            />
-          </Suspense>
+          <SettingsModal
+            settings={settings}
+            user={user}
+            emailVerified={emailVerified}
+            saveSummary={{
+              wave,
+              bestWave,
+              unlockedHeroes: unlockedHeroesCount,
+              totalHeroes: heroes.length,
+              lastSavedAt,
+              cloudStatus,
+            }}
+            onChange={handleUpdateSettings}
+            onExportSaveCode={handleExportSaveCode}
+            onImportSaveCode={handleImportSaveCode}
+            onSignIn={handleSignIn}
+            onResendVerification={handleResendVerification}
+            onRefreshAuthUser={handleRefreshAuthUser}
+            onSyncCloudNow={handleSyncCloudNow}
+            onLoadCloudNow={handleLoadCloudNow}
+            onClose={() => setShowSettings(false)}
+          />
         </ErrorBoundary>
       )}
     </div>

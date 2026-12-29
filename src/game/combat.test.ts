@@ -12,6 +12,7 @@ import {
   getAscendShardCost,
   getBossDistance,
   getHeroUpgradeCost,
+  getIceSummonCost,
   getRubySummonCost,
   getSummonCost,
   rollRarity,
@@ -31,6 +32,7 @@ import {
   MYTHIC_CHEST_RATES,
   PET_CHEST_RATES,
   RARITY_ORDER,
+  XMAS_CHEST_RATES,
 } from './rarity';
 import {
   ACCESSORY_POOL,
@@ -44,15 +46,21 @@ import { Hero, Item } from '../types';
 
 const sampleHero: Hero = INITIAL_HEROES[0];
 
-test('INITIAL_HEROES has 18 heroes covering all 5 base rarities', () => {
-  assert.equal(INITIAL_HEROES.length, 18);
+test('INITIAL_HEROES has 26 heroes (18 regular + 8 Christmas event) covering all 5 base rarities', () => {
+  assert.equal(INITIAL_HEROES.length, 26);
+  assert.equal(INITIAL_HEROES.filter((h) => h.eventOnly === 'xmas').length, 8);
+  assert.equal(INITIAL_HEROES.filter((h) => !h.eventOnly).length, 18);
+  const vixen = INITIAL_HEROES.find((h) => h.id === 'hero_xmas_snow_vixen');
+  assert.ok(vixen, 'Missing xmas mythic hero');
+  assert.equal(vixen.rarity, 'mythic');
+  assert.equal(vixen.eventOnly, 'xmas');
   for (const r of BASE_RARITY_ORDER) {
     assert.ok(INITIAL_HEROES.some((h) => h.rarity === r), `Missing rarity: ${r}`);
   }
 });
 
 test('all gacha drop tables sum to exactly 100%', () => {
-  for (const table of [HERO_CHEST_RATES, MYTHIC_CHEST_RATES, PET_CHEST_RATES, ACCESSORY_CHEST_RATES]) {
+  for (const table of [HERO_CHEST_RATES, MYTHIC_CHEST_RATES, XMAS_CHEST_RATES, PET_CHEST_RATES, ACCESSORY_CHEST_RATES]) {
     const sum = RARITY_ORDER.reduce((acc, r) => acc + table[r], 0);
     assert.equal(Math.round(sum * 100) / 100, 100);
   }
@@ -191,7 +199,7 @@ test('V1.0 start state, rarity stat jumps, gold packs, and winter calendar', () 
 
 test('V1.2 unique models, Divine Dragon pet bonuses, and elite Mythic heroes', () => {
   const heroSprites = new Set(INITIAL_HEROES.map((h) => h.spriteKey));
-  assert.equal(heroSprites.size, 18, 'Every hero must have a unique spriteKey');
+  assert.equal(heroSprites.size, 26, 'Every hero must have a unique spriteKey');
 
   const petSprites = new Set(INITIAL_PETS.map((p) => p.spriteKey));
   assert.equal(petSprites.size, 7, 'Every pet must have a unique spriteKey');
@@ -275,6 +283,8 @@ test('V1.5 x100 summon costs, cheaper ruby summon, and full saveSystem round-tri
   assert.equal(getSummonCost(100), 29000);
   assert.equal(getRubySummonCost(1), 4);
   assert.equal(getRubySummonCost(10), 36);
+  assert.equal(getIceSummonCost(1), 15);
+  assert.equal(getIceSummonCost(10), 135);
 
   const moddedHeroes = INITIAL_HEROES.map((h) =>
     h.id === 'hero_archon'
@@ -288,6 +298,7 @@ test('V1.5 x100 summon costs, cheaper ruby summon, and full saveSystem round-tri
     diamonds: 35000,
     gold: 125000,
     snowflakes: 88,
+    ice: 145,
     wave: 27,
     bestWave: 29,
     pityEpic: 4,
@@ -319,6 +330,7 @@ test('V1.5 x100 summon costs, cheaper ruby summon, and full saveSystem round-tri
   assert.equal(decoded!.rubies, 12);
   assert.equal(decoded!.diamonds, 35000);
   assert.equal(decoded!.gold, 125000);
+  assert.equal(decoded!.ice, 145);
   assert.equal(decoded!.guildLevel, 3);
 
   const restoredHeroes = restoreHeroesFromSave(decoded!.heroes, INITIAL_HEROES);

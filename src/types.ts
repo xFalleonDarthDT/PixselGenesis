@@ -29,7 +29,15 @@ export type HeroSpriteKey =
   | 'jade_ronin'
   | 'archon_blades'
   | 'ember_empress'
-  | 'celestial_seraph';
+  | 'celestial_seraph'
+  | 'xmas_ginger'
+  | 'xmas_bell'
+  | 'xmas_nutcracker'
+  | 'xmas_reindeer'
+  | 'xmas_krampus'
+  | 'xmas_frost_queen'
+  | 'xmas_santa'
+  | 'xmas_snow_vixen';
 
 export type EnemySpriteKey = 'samurai' | 'oni' | 'boss' | 'golem' | 'blizzard_lord';
 export type ItemSpriteKey =
@@ -108,6 +116,7 @@ export interface Hero {
   inSquad: boolean;
   shards: number;
   role: 'warrior' | 'mage' | 'sniper' | 'support' | 'tank';
+  eventOnly?: 'xmas';
 }
 
 export interface Enemy {
@@ -263,6 +272,7 @@ export interface GameSaveSnapshot {
   diamonds: number;
   gold: number;
   snowflakes: number;
+  ice: number;
   wave: number;
   bestWave: number;
   pityEpic: number;

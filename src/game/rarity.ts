@@ -153,6 +153,15 @@ export const MYTHIC_CHEST_RATES: DropTable = {
   divine: 0,
 };
 
+export const XMAS_CHEST_RATES: DropTable = {
+  common: 44,
+  rare: 30,
+  epic: 17,
+  legendary: 7,
+  mythic: 2,
+  divine: 0,
+};
+
 export const PET_CHEST_RATES: DropTable = {
   common: 47.6,
   rare: 30,

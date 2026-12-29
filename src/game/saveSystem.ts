@@ -191,6 +191,7 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
     diamonds: clampInt(obj.diamonds, 0, 0, 1000000000),
     gold: clampInt(obj.gold, 0, 0, 1000000000000),
     snowflakes: clampInt(obj.snowflakes, 0, 0, 100000000),
+    ice: clampInt(obj.ice, 0, 0, 100000000),
     wave: clampInt(obj.wave, 1, 1, 100000),
     bestWave: clampInt(obj.bestWave, 0, 0, 100000),
     pityEpic: clampInt(obj.pityEpic, 0, 0, 100),
@@ -214,6 +215,7 @@ export function buildSaveSnapshot(params: {
   diamonds: number;
   gold: number;
   snowflakes: number;
+  ice?: number;
   wave: number;
   bestWave: number;
   pityEpic: number;
@@ -270,6 +272,7 @@ export function buildSaveSnapshot(params: {
     diamonds: params.diamonds,
     gold: params.gold,
     snowflakes: params.snowflakes,
+    ice: clampInt(params.ice ?? 0, 0, 0, 100000000),
     wave: params.wave,
     bestWave: params.bestWave,
     pityEpic: params.pityEpic,

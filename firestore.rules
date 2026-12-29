@@ -45,7 +45,15 @@ service cloud.firestore {
         'jade_ronin',
         'archon_blades',
         'ember_empress',
-        'celestial_seraph'
+        'celestial_seraph',
+        'xmas_ginger',
+        'xmas_bell',
+        'xmas_nutcracker',
+        'xmas_reindeer',
+        'xmas_krampus',
+        'xmas_frost_queen',
+        'xmas_santa',
+        'xmas_snow_vixen'
       ];
     }
 
@@ -104,6 +112,9 @@ service cloud.firestore {
         && data.snowflakes is int
         && data.snowflakes >= 0
         && data.snowflakes <= 100000000
+        && data.ice is int
+        && data.ice >= 0
+        && data.ice <= 100000000
         && data.wave is int
         && data.wave >= 1
         && data.wave <= 100000
@@ -223,6 +234,7 @@ service cloud.firestore {
           'diamonds',
           'gold',
           'snowflakes',
+          'ice',
           'wave',
           'bestWave',
           'pityEpic',
@@ -249,6 +261,7 @@ service cloud.firestore {
           'diamonds',
           'gold',
           'snowflakes',
+          'ice',
           'wave',
           'bestWave',
           'pityEpic',
@@ -284,6 +297,7 @@ service cloud.firestore {
           'diamonds',
           'gold',
           'snowflakes',
+          'ice',
           'wave',
           'bestWave',
           'pityEpic',
