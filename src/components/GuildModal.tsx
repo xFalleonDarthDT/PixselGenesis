@@ -4,30 +4,30 @@ import { PixelGuildCastle, PixelCoin } from './PixelArt';
 
 interface GuildModalProps {
   gold: number;
+  guildLevel: number;
+  guildXp: number;
   onDonate: (amount: number) => boolean;
 }
 
-export const GuildModal: React.FC<GuildModalProps> = ({ gold, onDonate }) => {
-  const [guildXp, setGuildXp] = useState(0);
-  const [guildLevel, setGuildLevel] = useState(1);
+const XP_PER_LEVEL = 5000;
+const DONATE_COST = 2500;
+const DONATE_XP = 500;
+
+export const GuildModal: React.FC<GuildModalProps> = ({
+  gold,
+  guildLevel,
+  guildXp,
+  onDonate,
+}) => {
   const [notice, setNotice] = useState<string | null>(null);
 
   const handleDonate = () => {
-    const amount = 2500;
-    if (!onDonate(amount)) {
+    if (!onDonate(DONATE_COST)) {
       setNotice('Недостаточно золота для взноса.');
       return;
     }
     soundManager.playBell();
-    setGuildXp((prev) => {
-      const next = prev + 500;
-      if (next >= 5000) {
-        setGuildLevel((l) => l + 1);
-        return next - 5000;
-      }
-      return next;
-    });
-    setNotice('Взнос принят! +500 опыта ордену.');
+    setNotice(`Взнос принят! +${DONATE_XP} опыта ордену. Прогресс сохранён.`);
   };
 
   return (
@@ -39,7 +39,7 @@ export const GuildModal: React.FC<GuildModalProps> = ({ gold, onDonate }) => {
             Гильдия «Северный Клинок»
           </h2>
           <p className="text-xs text-sky-200/85">
-            Развивайте зимнюю крепость ордена и получайте усиление урона.
+            Развивайте зимнюю крепость ордена — прогресс сохраняется навсегда и усиливает отряд.
           </p>
         </div>
       </div>
@@ -54,21 +54,23 @@ export const GuildModal: React.FC<GuildModalProps> = ({ gold, onDonate }) => {
               <div className="font-heading font-bold text-xl text-white">
                 Цитадель · Уровень {guildLevel}
               </div>
-              <div className="text-xs text-emerald-300 font-bold mt-0.5">
+              <div className="text-xs text-emerald-300 font-bold mt-0.5 tabular-nums">
                 Бонус отряду: +{guildLevel * 5}% к атаке и золоту
               </div>
             </div>
           </div>
           <div className="text-right tabular-nums">
             <div className="text-[10px] text-sky-200">Опыт крепости</div>
-            <div className="font-pixel text-xs text-amber-300 mt-1">{guildXp} / 5000</div>
+            <div className="font-pixel text-xs text-amber-300 mt-1">
+              {guildXp} / {XP_PER_LEVEL}
+            </div>
           </div>
         </div>
 
         <div className="w-full h-3.5 bg-[#08101c] border border-[#08101c] p-[1px]">
           <div
             className="h-full bg-gradient-to-r from-sky-400 to-cyan-200 transition-all duration-300"
-            style={{ width: `${Math.min(100, (guildXp / 5000) * 100)}%` }}
+            style={{ width: `${Math.min(100, (guildXp / XP_PER_LEVEL) * 100)}%` }}
           />
         </div>
 
@@ -81,9 +83,9 @@ export const GuildModal: React.FC<GuildModalProps> = ({ gold, onDonate }) => {
 
           <button
             onClick={handleDonate}
-            disabled={gold < 2500}
+            disabled={gold < DONATE_COST}
             className={`frost-btn px-5 py-2 text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
-              gold >= 2500
+              gold >= DONATE_COST
                 ? 'bg-[#e5a93c] text-[#09111e]'
                 : 'bg-[#1e2f45] text-slate-400 cursor-not-allowed'
             }`}

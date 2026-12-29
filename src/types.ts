@@ -30,6 +30,8 @@ export type HeroSpriteKey =
 
 export type EnemySpriteKey = 'samurai' | 'oni' | 'boss' | 'golem' | 'blizzard_lord';
 export type ItemSpriteKey =
+  | 'pine_charm'
+  | 'iron_dagger'
   | 'flame_sword'
   | 'mithril_armor'
   | 'mana_crystal'
@@ -122,6 +124,8 @@ export interface Item {
     atk?: number;
     hp?: number;
     def?: number;
+    critPct?: number;
+    atkPct?: number;
   };
   spriteKey: ItemSpriteKey;
   count: number;
@@ -136,6 +140,9 @@ export interface Pet {
   level: number;
   bonus: string;
   atkPctBonus: number;
+  hpPctBonus: number;
+  critPctBonus: number;
+  goldPctBonus: number;
   unlocked: boolean;
   spriteKey: PetSpriteKey;
   shards: number;

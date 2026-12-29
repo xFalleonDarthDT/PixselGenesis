@@ -43,15 +43,6 @@ export const HeroSprite: React.FC<{
   className?: string;
 }> = ({ spriteKey, name, size = 120, className = '' }) => {
   const src = HERO_SPRITE_MAP[spriteKey];
-  const filter =
-    spriteKey === 'kunoichi'
-      ? 'hue-rotate(260deg) saturate(1.4) brightness(0.95)'
-      : spriteKey === 'ice_paladin'
-      ? 'hue-rotate(155deg) saturate(1.15) brightness(1.06)'
-      : spriteKey === 'jade_ronin'
-      ? 'hue-rotate(-75deg) saturate(1.35) brightness(1.04)'
-      : undefined;
-
   return (
     <img
       src={src}
@@ -60,7 +51,7 @@ export const HeroSprite: React.FC<{
       height={size}
       referrerPolicy="no-referrer"
       className={`pixelated object-contain select-none pointer-events-none drop-shadow-[0_4px_0_rgba(7,13,24,0.85)] ${className}`}
-      style={{ width: size, height: size, filter }}
+      style={{ width: size, height: size }}
     />
   );
 };
@@ -73,9 +64,7 @@ export const EnemySprite: React.FC<{
 }> = ({ spriteKey, name, size = 128, className = '' }) => {
   const src = ENEMY_SPRITE_MAP[spriteKey];
   const filter =
-    spriteKey === 'oni'
-      ? 'hue-rotate(-38deg) saturate(1.55) brightness(1.04) contrast(1.08)'
-      : spriteKey === 'boss' || spriteKey === 'blizzard_lord'
+    spriteKey === 'boss' || spriteKey === 'blizzard_lord'
       ? 'drop-shadow(0 0 12px rgba(103,232,249,0.5))'
       : undefined;
 
@@ -451,43 +440,103 @@ export const PixelScroll: React.FC<{ size?: number }> = ({ size = 24 }) => (
   />
 );
 
-/* ---------------- PET SPRITES (6 TOTAL) ---------------- */
+/* ---------------- PET SPRITES (6 COMPLETELY UNIQUE MODELS) ---------------- */
 
-const DRAGON_ROWS = [
-  '..K..K..........',
-  '.KCKKCK...KKK...',
-  '.KBBBBBK.KBBBK..',
-  'KBBBWKBKKBBWWBK.',
-  'KBBBBBBKBBWWBK..',
-  '.KBBWWKBBBBBK...',
-  '..KWWBBBBBBBK...',
-  '..KBWWBBBBWBKK..',
-  '.KBBK.KBBK.KBBK.',
-  '.KKKK.KKKK..KK..',
+// 1. Forest Spirit (Common) — glowing emerald moss sprite with leaf sprout & dewdrop cheeks
+const SPIRIT_ROWS = [
+  '.......KKK......',
+  '......KLGGK.....',
+  '.....KLLGGK.....',
+  '......KKKGGK....',
+  '....KKGGGGGGK...',
+  '...KGGLLLLLGGK..',
+  '..KGLWGGGGGWLGK.',
+  '..KGLLKEGKELLGK.',
+  '..KGGPPPPPPGGGK.',
+  '..KGGLLLLLLGGGK.',
+  '...KGGDDDDDGGK..',
+  '....KDDK..KDDK..',
+  '.....KK....KK...',
 ];
+
+// 2. Ice Owl (Common) — plump round snowy owl with ear tufts, big amber eyes & spread blue wings
+const OWL_ROWS = [
+  '..KK........KK..',
+  '.KCCK..KK..KCCK.',
+  '.KSSKKSWWSSKSSK.',
+  '..KSSWWWWWWSSK..',
+  '.KBBWKYWKWYKWBK.',
+  'KBBBWKOWWOKWBBBK',
+  'KBSSWWWWWWWWSSBK',
+  'KBBWWSSWWSSWWBBK',
+  '.KBBWWWWWWWWBBK.',
+  '..KBBSSWWSSBBK..',
+  '...KKKKYYKKKK...',
+  '.....KY..YK.....',
+  '.....KK..KK.....',
+];
+
+// 3. Samurai Cat (Rare) — calico white cat with crimson headband, golden coin & katana on back
 const CAT_ROWS = [
-  '.KK....KK.......',
-  'KPPK..KPPK..KK..',
-  'KWWKKKKWWK.KSSK.',
-  'KWWWWWWWWKKSSK..',
-  'KWWKWWKWWKKSK...',
-  'KWWWPWWWWK.K....',
-  '.KKBBBBKK.......',
-  '.KBBBBBBK.......',
-  '..KBBKBBK.......',
-  '..KK..KK........',
+  '............KK..',
+  '.KK....KK..KSK..',
+  'KPPK..KPPKKSK...',
+  'KWWKKKKWWKSK....',
+  'KRRRRRRRRRRK....',
+  'KWWKEWKWKEWK....',
+  'KWWWWWPWWWWK....',
+  '.KKNNYNNNK......',
+  '.KNNNNNNNK......',
+  '.KNNWWNWNK..KK..',
+  '..KNKNNK...KWWK.',
+  '..KK..KK...KKKK.',
 ];
+
+// 4. Flame Fox (Epic) — sleek orange-gold kitsune with twin blazing tails
 const FOX_ROWS = [
-  '.KK....KK...KK..',
-  'KGGK..KGGK.KGGK.',
-  'KLLKKKKLLKKLGGK.',
-  'KLLLLLLLLKKLGK..',
-  'KLWKEEKWLK.KK...',
-  'KLLLLLLLLK......',
-  '.KLLWWLLK.......',
-  '..KGGGGK........',
-  '..KGGKGGK.......',
-  '..KK..KK........',
+  '.KK...KK....KK..',
+  'KOOOKKOO...KYWK.',
+  'KOOOOOOK..KOOYK.',
+  'KOORROOK.KROOOK.',
+  'KOEWWEOOKRRROK..',
+  'KOOWWOOOKRRRK...',
+  '.KOWWWOKKOOOK...',
+  '..KOOOKKOOOOOK..',
+  '..KROOK.KOOOK...',
+  '..KRRK..KRRK....',
+  '.KRRK....KRRK...',
+  '.KKK......KKK...',
+];
+
+// 5. Frost Crystal Dragon (Legendary) — winged sky-cyan & violet drake with crown horns
+const DRAGON_ROWS = [
+  '.KK.KK..........',
+  'KYYKYYK....KKKK.',
+  '.KBBBBK...KPVVPK',
+  'KBBWKBK..KPVVVPK',
+  'KBBBBBBKKPVBBPK.',
+  '.KBBCCKKBBBBBK..',
+  '..KCCCBBBBBBKK..',
+  '..KCCBBBCCCCBK..',
+  '.KBBK.KBBK.KCBK.',
+  '.KBBK.KBBK..KCK.',
+  'KKKK..KKKK...KK.',
+];
+
+// 6. Celestial Aurora Wolf (Mythic) — regal crimson-gold astral wolf with glowing mane & star tail
+const WOLF_ROWS = [
+  '....K.KK.K...KK.',
+  '...KYKRRYK..KCCK',
+  '..KRRRRRRYKKCWYK',
+  '.KRRKRRRKYYKCYK.',
+  'KRWWKRRRKYYKKK..',
+  'KRRRRRRRKRRK....',
+  '.KGGGGGGRRRRK...',
+  '..KRWWWRRRGGK...',
+  '..KRRKKRRK.KK...',
+  '..KRRK.KRRK.....',
+  '.KYYK...KYYK....',
+  '.KKK.....KKK....',
 ];
 
 export const PetSprite: React.FC<{ spriteKey: PetSpriteKey; size?: number; name?: string }> = ({
@@ -495,47 +544,188 @@ export const PetSprite: React.FC<{ spriteKey: PetSpriteKey; size?: number; name?
   size = 56,
   name,
 }) => {
-  if (spriteKey === 'dragon')
-    return <PixelGrid rows={DRAGON_ROWS} palette={{ K: '#09111e', B: '#0ea5e9', C: '#bae6fd', W: '#f0f9ff' }} size={size} title={name} />;
-  if (spriteKey === 'celestial_wolf')
-    return <PixelGrid rows={DRAGON_ROWS} palette={{ K: '#09111e', B: '#dc2626', C: '#fde047', W: '#fef2f2' }} size={size} title={name} />;
-  if (spriteKey === 'samurai_cat')
-    return <PixelGrid rows={CAT_ROWS} palette={{ K: '#09111e', W: '#f8fafc', P: '#f472b6', B: '#334155', S: '#94a3b8' }} size={size} title={name} />;
-  if (spriteKey === 'ice_owl')
-    return <PixelGrid rows={CAT_ROWS} palette={{ K: '#09111e', W: '#e0f2fe', P: '#38bdf8', B: '#0369a1', S: '#7dd3fc' }} size={size} title={name} />;
-  if (spriteKey === 'flame_fox')
-    return <PixelGrid rows={FOX_ROWS} palette={{ K: '#09111e', L: '#fb923c', G: '#dc2626', W: '#fef08a', E: '#450a0a' }} size={size} title={name} />;
-  return <PixelGrid rows={FOX_ROWS} palette={{ K: '#09111e', L: '#4ade80', G: '#15803d', W: '#f8fafc', E: '#052e16' }} size={size} title={name} />;
+  if (spriteKey === 'forest_spirit') {
+    return (
+      <PixelGrid
+        rows={SPIRIT_ROWS}
+        palette={{ K: '#09111e', G: '#16a34a', L: '#86efac', D: '#14532d', W: '#f0fdf4', E: '#052e16', P: '#f9a8d4' }}
+        size={size}
+        title={name}
+      />
+    );
+  }
+  if (spriteKey === 'ice_owl') {
+    return (
+      <PixelGrid
+        rows={OWL_ROWS}
+        palette={{ K: '#09111e', W: '#f8fafc', S: '#cbd5e1', B: '#1d4ed8', C: '#7dd3fc', Y: '#facc15', O: '#f97316' }}
+        size={size}
+        title={name}
+      />
+    );
+  }
+  if (spriteKey === 'samurai_cat') {
+    return (
+      <PixelGrid
+        rows={CAT_ROWS}
+        palette={{ K: '#09111e', W: '#fef3c7', P: '#fb7185', R: '#e11d48', E: '#1e293b', N: '#334155', Y: '#facc15', S: '#94a3b8' }}
+        size={size}
+        title={name}
+      />
+    );
+  }
+  if (spriteKey === 'flame_fox') {
+    return (
+      <PixelGrid
+        rows={FOX_ROWS}
+        palette={{ K: '#09111e', O: '#f97316', R: '#dc2626', Y: '#fde047', W: '#fffbeb', E: '#450a0a' }}
+        size={size}
+        title={name}
+      />
+    );
+  }
+  if (spriteKey === 'dragon') {
+    return (
+      <PixelGrid
+        rows={DRAGON_ROWS}
+        palette={{ K: '#09111e', B: '#0284c7', C: '#7dd3fc', W: '#f0f9ff', P: '#7c3aed', V: '#c4b5fd', Y: '#fde047' }}
+        size={size}
+        title={name}
+      />
+    );
+  }
+  return (
+    <PixelGrid
+      rows={WOLF_ROWS}
+      palette={{ K: '#09111e', R: '#dc2626', G: '#7f1d1d', Y: '#facc15', C: '#22d3ee', W: '#fef2f2' }}
+      size={size}
+      title={name}
+    />
+  );
 };
 
-/* ---------------- ITEM SPRITES ---------------- */
+/* ---------------- ITEM SPRITES (9+ COMPLETELY UNIQUE MODELS) ---------------- */
 
-const SWORD_ROWS = [
+// Common: Pine Wreath Charm
+const PINE_CHARM_ROWS = [
+  '.....KK.....',
+  '....KYYK....',
+  '..KKGGGGKK..',
+  '.KGLLGLLGGK.',
+  'KGLKRRRRKGGK',
+  'KGGGRKKRGGGK',
+  'KGGGRRRRGGGK',
+  '.KGGLLLLGGK.',
+  '..KGGGGGGK..',
+  '...KKYYKK...',
+  '.....KK.....',
+];
+
+// Common: Scout Iron Dagger
+const DAGGER_ROWS = [
   '..........KK',
-  '.........KWK',
-  '........KOWK',
-  '.......KOFWK',
-  '......KOOFK.',
-  '.....KOOFK..',
-  '..KK.KFFK...',
-  '..KGGKKK....',
-  '...KGGK.....',
+  '.........KSK',
+  '........KWSK',
+  '.......KWSSK',
+  '......KSSKK.',
+  '...KKKSSK...',
+  '...KGGKK....',
   '..KBBK......',
   '.KBBK.......',
+  'KKDK........',
+  '.KK.........',
+];
+
+// Rare: Storm Lightning Amulet
+const STORM_AMULET_ROWS = [
+  '...K.KK.K...',
+  '..KSSKKSSK..',
+  '.KS..KK..SK.',
+  '..KBBBBBBK..',
+  '.KBBYYYYBBK.',
+  '.KBBYYKBBBK.',
+  '.KBBYYYYBBK.',
+  '.KBBBYYBBBK.',
+  '..KBDYYDBK..',
+  '...KBDDBK...',
+  '....KKKK....',
+];
+
+// Rare: Northern Mithril Cuirass
+const MITHRIL_ARMOR_ROWS = [
+  '.KKK....KKK.',
+  'KWWWKKKKWWWK',
+  'KSSSWWWWSSSK',
+  'KSSSWCCWSSSK',
+  '.KSSWCCWSSK.',
+  '.KSSWWWWSSK.',
+  '.KSSWBBWSSK.',
+  '..KSSBBSSK..',
+  '..KSSBBSSK..',
+  '...KKKKKK...',
+];
+
+// Epic: Winter Fairy Star Cloak
+const WINTER_COAT_ROWS = [
+  '...KKKKKK...',
+  '..KPPYYPPK..',
+  '.KPPPPPPPPK.',
+  '.KPVVYYVVPK.',
+  'KPPVVVVVVPPK',
+  'KPPVVWYVVPPK',
+  'KPPVVVVVVPPK',
+  'KDPVVWYVVPDK',
+  'KDDPPVVPPDDK',
+  '.KKK.KK.KKK.',
+];
+
+// Epic: Dragonflame Greatsword
+const FLAME_SWORD_ROWS = [
+  '.........KKK',
+  '........KWWK',
+  '.......KOYWK',
+  '......KFOOWK',
+  '.....KFFOOK.',
+  '....KRFFOK..',
+  '.KK.KRRKK...',
+  '.KGGKKRK....',
+  '..KGGGK.....',
+  '.KBBK.K.....',
+  'KYYK........',
   'KKKK........',
 ];
-const ARMOR_ROWS = [
-  '..KKKKKKKK..',
-  '.KCCKKKKCCK.',
-  'KCCWWKKWWCCK',
-  'KCCWWWWWWCCK',
-  'KCCWWGGWWCCK',
-  '.KCCWWWWCCK.',
-  '.KCCWWWWCCK.',
-  '.KCCWWWWCCK.',
-  '..KCCWWCCK..',
-  '..KKKKKKKK..',
+
+// Legendary: Absolute Zero Katana
+const FROST_BLADE_ROWS = [
+  '..........KK',
+  '.........KWW',
+  '........KCCK',
+  '.......KWWCK',
+  '......KCCWK.',
+  '.....KBCWK..',
+  '....KBBWK...',
+  '..KKKCCK....',
+  '..KWYKK.....',
+  '.KBBK.......',
+  'KSSK........',
+  'KKK.........',
 ];
+
+// Mythic: Eclipse Ruby Signet Ring
+const RING_ROWS = [
+  '...KKKKKK...',
+  '..KGRRRRGK..',
+  '.KGRWWRRRGK.',
+  'KGYKRRRRKYGK',
+  'KGK.KKKK.KGK',
+  'KGK..CC..KGK',
+  'KGGK....KGGK',
+  '.KGGKKKKGGK.',
+  '..KGGGGGGK..',
+  '...KKKKKK...',
+];
+
+// Mana Crystal fallback
 const CRYSTAL_ROWS = [
   '.....KK.....',
   '....KWWK....',
@@ -548,38 +738,30 @@ const CRYSTAL_ROWS = [
   '....KDDK....',
   '.....KK.....',
 ];
-const RING_ROWS = [
-  '...KKKKKK...',
-  '..KGRRGGGK..',
-  '.KGRRRWGGGK.',
-  'KGGKGGGGKGGK',
-  'KGK..KK..KGK',
-  'KGK......KGK',
-  'KGGK....KGGK',
-  '.KGGKKKKGGK.',
-  '..KGGGGGGK..',
-  '...KKKKKK...',
-];
 
 export const ItemSprite: React.FC<{ spriteKey: ItemSpriteKey; size?: number; name?: string }> = ({
   spriteKey,
   size = 48,
   name,
 }) => {
-  if (spriteKey === 'flame_sword')
-    return <PixelGrid rows={SWORD_ROWS} palette={{ K: '#09111e', W: '#fef08a', O: '#fb923c', F: '#dc2626', G: '#eab308', B: '#78350f' }} size={size} title={name} />;
-  if (spriteKey === 'frost_blade')
-    return <PixelGrid rows={SWORD_ROWS} palette={{ K: '#09111e', W: '#f0f9ff', O: '#7dd3fc', F: '#0284c7', G: '#cbd5e1', B: '#1e3a8a' }} size={size} title={name} />;
+  if (spriteKey === 'pine_charm')
+    return <PixelGrid rows={PINE_CHARM_ROWS} palette={{ K: '#09111e', G: '#15803d', L: '#4ade80', R: '#ef4444', Y: '#facc15' }} size={size} title={name} />;
+  if (spriteKey === 'iron_dagger')
+    return <PixelGrid rows={DAGGER_ROWS} palette={{ K: '#09111e', W: '#f1f5f9', S: '#94a3b8', G: '#d97706', B: '#78350f', D: '#451a03' }} size={size} title={name} />;
+  if (spriteKey === 'storm_amulet')
+    return <PixelGrid rows={STORM_AMULET_ROWS} palette={{ K: '#09111e', S: '#cbd5e1', B: '#2563eb', D: '#1e3a8a', Y: '#fde047' }} size={size} title={name} />;
   if (spriteKey === 'mithril_armor')
-    return <PixelGrid rows={ARMOR_ROWS} palette={{ K: '#09111e', C: '#38bdf8', W: '#e2e8f0', G: '#facc15' }} size={size} title={name} />;
+    return <PixelGrid rows={MITHRIL_ARMOR_ROWS} palette={{ K: '#09111e', W: '#f8fafc', S: '#94a3b8', C: '#38bdf8', B: '#0369a1' }} size={size} title={name} />;
   if (spriteKey === 'winter_coat')
-    return <PixelGrid rows={ARMOR_ROWS} palette={{ K: '#09111e', C: '#e11d48', W: '#f8fafc', G: '#fde047' }} size={size} title={name} />;
-  if (spriteKey === 'ruby_ring')
-    return <PixelGrid rows={RING_ROWS} palette={{ K: '#09111e', G: '#facc15', R: '#ef4444', W: '#fecaca' }} size={size} title={name} />;
+    return <PixelGrid rows={WINTER_COAT_ROWS} palette={{ K: '#09111e', P: '#7c3aed', V: '#a855f7', D: '#4c1d95', Y: '#facc15', W: '#fef9c3' }} size={size} title={name} />;
+  if (spriteKey === 'flame_sword')
+    return <PixelGrid rows={FLAME_SWORD_ROWS} palette={{ K: '#09111e', W: '#fef9c3', Y: '#facc15', O: '#f97316', F: '#ea580c', R: '#dc2626', G: '#eab308', B: '#78350f' }} size={size} title={name} />;
+  if (spriteKey === 'frost_blade')
+    return <PixelGrid rows={FROST_BLADE_ROWS} palette={{ K: '#09111e', W: '#f0f9ff', C: '#38bdf8', B: '#0284c7', Y: '#fde047', S: '#64748b' }} size={size} title={name} />;
   if (spriteKey === 'aurora_crown')
     return <PixelCrown size={size} />;
-  if (spriteKey === 'storm_amulet')
-    return <PixelGrid rows={CRYSTAL_ROWS} palette={{ K: '#09111e', W: '#fef9c3', C: '#facc15', B: '#a855f7', D: '#581c87' }} size={size} title={name} />;
+  if (spriteKey === 'ruby_ring')
+    return <PixelGrid rows={RING_ROWS} palette={{ K: '#09111e', G: '#facc15', Y: '#fef08a', R: '#ef4444', W: '#fecdd3', C: '#38bdf8' }} size={size} title={name} />;
   return <PixelGrid rows={CRYSTAL_ROWS} palette={{ K: '#09111e', W: '#e0f2fe', C: '#38bdf8', B: '#0284c7', D: '#1e3a8a' }} size={size} title={name} />;
 };
 

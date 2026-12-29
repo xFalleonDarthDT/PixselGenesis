@@ -26,6 +26,7 @@ import {
   buildWaveEnemies,
   calculateSquadPower,
   computeEquipmentBonuses,
+  computePetBonuses,
   computeWaveReward,
   getBossDistance,
   getHeroUpgradeCost,
@@ -60,6 +61,31 @@ import { ShaderOverlay } from './components/ShaderOverlay';
 
 const SETTINGS_STORAGE_KEY = 'pac_winter_settings_v2';
 const CALENDAR_STORAGE_KEY = 'pac_winter_calendar_v1';
+const GUILD_STORAGE_KEY = 'pac_winter_guild_v1';
+
+interface GuildState {
+  level: number;
+  xp: number;
+}
+
+function loadGuildState(): GuildState {
+  try {
+    const raw = window.localStorage.getItem(GUILD_STORAGE_KEY);
+    if (!raw) return { level: 1, xp: 0 };
+    const parsed = JSON.parse(raw) as Partial<GuildState>;
+    const level =
+      typeof parsed.level === 'number' && Number.isFinite(parsed.level) && parsed.level >= 1
+        ? Math.floor(parsed.level)
+        : 1;
+    const xp =
+      typeof parsed.xp === 'number' && Number.isFinite(parsed.xp) && parsed.xp >= 0
+        ? Math.floor(parsed.xp)
+        : 0;
+    return { level, xp };
+  } catch {
+    return { level: 1, xp: 0 };
+  }
+}
 
 interface CalendarState {
   claimedDay: number;
@@ -159,6 +185,7 @@ export default function App() {
   const [wave, setWave] = useState(1);
   const [bestWave, setBestWave] = useState(0);
   const [calendar, setCalendar] = useState<CalendarState>(() => loadCalendarState());
+  const [guild, setGuild] = useState<GuildState>(() => loadGuildState());
 
   const [pityEpic, setPityEpic] = useState(0);
   const [pityLegendary, setPityLegendary] = useState(0);
@@ -195,6 +222,14 @@ export default function App() {
       // Ignore storage quota errors
     }
   }, [calendar]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(GUILD_STORAGE_KEY, JSON.stringify(guild));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [guild]);
 
   useEffect(() => {
     testFirestoreConnection().catch(() => {});
@@ -239,11 +274,13 @@ export default function App() {
   const bossIn = getBossDistance(wave);
   const activeSquad = useMemo(() => heroes.filter((h) => h.unlocked && h.inSquad), [heroes]);
   const eqBonus = useMemo(() => computeEquipmentBonuses(items), [items]);
-  const petAtkPct = useMemo(
-    () => pets.filter((p) => p.unlocked).reduce((s, p) => s + p.atkPctBonus, 0),
-    [pets]
+  const petBonus = useMemo(() => computePetBonuses(pets), [pets]);
+  const guildAtkPct = guild.level * 5;
+  const totalGoldPct = petBonus.goldPct + guild.level * 5;
+  const squadPower = useMemo(
+    () => calculateSquadPower(heroes, eqBonus, petBonus, guild.level),
+    [heroes, eqBonus, petBonus, guild.level]
   );
-  const squadPower = useMemo(() => calculateSquadPower(heroes, eqBonus), [heroes, eqBonus]);
   const featuredHeroKey = activeSquad[0]?.spriteKey ?? 'aurora_ronin';
 
   const hasUpgradeAlert = heroes.some(
@@ -254,7 +291,7 @@ export default function App() {
   );
 
   const handleVictory = () => {
-    const reward = computeWaveReward(wave);
+    const reward = computeWaveReward(wave, totalGoldPct);
     setGold((prev) => prev + reward.gold);
     setDiamonds((prev) => prev + reward.diamonds);
     if (reward.rubies > 0) setRubies((prev) => prev + reward.rubies);
@@ -510,6 +547,13 @@ export default function App() {
   const handleDonate = (amount: number): boolean => {
     if (gold < amount) return false;
     setGold((prev) => prev - amount);
+    setGuild((prev) => {
+      const nextXp = prev.xp + 500;
+      if (nextXp >= 5000) {
+        return { level: prev.level + 1, xp: nextXp - 5000 };
+      }
+      return { ...prev, xp: nextXp };
+    });
     return true;
   };
 
@@ -601,7 +645,8 @@ export default function App() {
             snowDensity={settings.snowDensity}
             screenShake={settings.screenShake}
             eqBonus={eqBonus}
-            petAtkPct={petAtkPct}
+            petBonus={petBonus}
+            guildAtkPct={guildAtkPct}
             onVictory={handleVictory}
             onOpenShop={() => setActiveTab('shop')}
             onOpenEvent={() => setActiveTab('event')}
@@ -631,7 +676,14 @@ export default function App() {
           <PetsModal pets={pets} onOpenShopPets={() => setActiveTab('shop')} />
         )}
 
-        {activeTab === 'guild' && <GuildModal gold={gold} onDonate={handleDonate} />}
+        {activeTab === 'guild' && (
+          <GuildModal
+            gold={gold}
+            guildLevel={guild.level}
+            guildXp={guild.xp}
+            onDonate={handleDonate}
+          />
+        )}
 
         {activeTab === 'quests' && (
           <QuestsModal

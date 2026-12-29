@@ -6,6 +6,7 @@ import {
   calculateAttackDamage,
   calculateSquadPower,
   computeEquipmentBonuses,
+  computePetBonuses,
   computeWaveReward,
   getAscendShardCost,
   getBossDistance,
@@ -23,6 +24,7 @@ import {
   RARITY_ORDER,
 } from './rarity';
 import {
+  ACCESSORY_POOL,
   INITIAL_HEROES,
   INITIAL_ITEMS,
   INITIAL_PETS,
@@ -114,7 +116,7 @@ test('upgradeHeroStats, ascendHero, and computeEquipmentBonuses work accurately'
     },
   ];
   const bonus = computeEquipmentBonuses(items);
-  assert.deepEqual(bonus, { atk: 50, def: 0, hp: 0 });
+  assert.deepEqual(bonus, { atk: 50, def: 0, hp: 0, critPct: 0, atkPct: 0 });
   assert.ok(calculateSquadPower([sampleHero], bonus) > calculateSquadPower([sampleHero]));
 });
 
@@ -166,4 +168,32 @@ test('V1.0 start state, rarity stat jumps, gold packs, and winter calendar', () 
   assert.equal(GOLD_PACKS[0].diamondsCost, 100);
   assert.equal(GOLD_PACKS[GOLD_PACKS.length - 1].diamondsCost, 10000);
   assert.equal(WINTER_CALENDAR.length, 7);
+});
+
+test('V1.1 unique models, multi-stat pets/accessories, and mythic power scaling', () => {
+  const heroSprites = new Set(INITIAL_HEROES.map((h) => h.spriteKey));
+  assert.equal(heroSprites.size, INITIAL_HEROES.length, 'Every hero must have a unique spriteKey');
+
+  const petSprites = new Set(INITIAL_PETS.map((p) => p.spriteKey));
+  assert.equal(petSprites.size, INITIAL_PETS.length, 'Every pet must have a unique spriteKey');
+
+  const accSprites = new Set(ACCESSORY_POOL.map((a) => a.spriteKey));
+  assert.equal(accSprites.size, ACCESSORY_POOL.length, 'Every accessory must have a unique spriteKey');
+
+  const unlockedPets = INITIAL_PETS.map((p) => ({ ...p, unlocked: p.rarity === 'mythic' }));
+  const pb = computePetBonuses(unlockedPets);
+  assert.equal(pb.atkPct, 160);
+  assert.equal(pb.hpPct, 120);
+  assert.equal(pb.critPct, 22);
+  assert.equal(pb.goldPct, 45);
+
+  const baseGold = computeWaveReward(1, 0).gold;
+  const boostedGold = computeWaveReward(1, 50).gold;
+  assert.ok(boostedGold > baseGold);
+
+  const commonAvgAtk =
+    INITIAL_HEROES.filter((h) => h.rarity === 'common').reduce((s, h) => s + h.atk, 0) / 3;
+  const mythicAvgAtk =
+    INITIAL_HEROES.filter((h) => h.rarity === 'mythic').reduce((s, h) => s + h.atk, 0) / 2;
+  assert.ok(mythicAvgAtk >= commonAvgAtk * 25, 'Mythic ATK should dwarf Common ATK');
 });

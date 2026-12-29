@@ -10,7 +10,7 @@ import {
   SnowDensity,
 } from '../types';
 import { BG_WINTER_FESTIVAL, BATTLE_BG_SHRINE } from '../assets/sprites';
-import { calculateAttackDamage } from '../game/combat';
+import { calculateAttackDamage, EquipmentBonuses, PetBonuses } from '../game/combat';
 import { RARITY_META } from '../game/rarity';
 import { soundManager } from '../utils/audio';
 import { SnowOverlay } from './SnowOverlay';
@@ -41,8 +41,9 @@ interface BattleArenaProps {
   arenaTheme: ArenaTheme;
   snowDensity: SnowDensity;
   screenShake: boolean;
-  eqBonus: { atk: number; def: number; hp: number };
-  petAtkPct: number;
+  eqBonus: EquipmentBonuses;
+  petBonus: PetBonuses;
+  guildAtkPct: number;
   onVictory: () => void;
   onOpenShop: () => void;
   onOpenEvent: () => void;
@@ -115,7 +116,8 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
   snowDensity,
   screenShake,
   eqBonus,
-  petAtkPct,
+  petBonus,
+  guildAtkPct,
   onVictory,
   onOpenShop,
   onOpenEvent,
@@ -154,10 +156,13 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     };
   }, []);
 
+  const getEffMaxHp = (h: Hero) =>
+    Math.round((h.maxHp + eqBonus.hp) * (1 + petBonus.hpPct / 100));
+
   useEffect(() => {
     victoryTriggeredRef.current = false;
     setEnemyStates(enemies);
-    setHeroStates(heroes.map((h) => ({ ...h, hp: h.maxHp + eqBonus.hp })));
+    setHeroStates(heroes.map((h) => ({ ...h, hp: getEffMaxHp(h) })));
     setProjectiles([]);
     setSparks([]);
     setHitEnemyId(null);
@@ -169,12 +174,12 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     setHeroStates((prev) =>
       heroes.map((h) => {
         const existing = prev.find((p) => p.id === h.id);
-        const effMax = h.maxHp + eqBonus.hp;
-        return existing ? { ...h, hp: Math.min(effMax, existing.hp), energy: existing.energy } : h;
+        const effMax = getEffMaxHp(h);
+        return existing ? { ...h, hp: Math.min(effMax, existing.hp), energy: existing.energy } : { ...h, hp: effMax };
       })
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [squadKey, eqBonus.hp]);
+  }, [squadKey, eqBonus.hp, petBonus.hpPct]);
 
   const addFloat = (text: string, x: number, y: number, color: string, isCrit = false) => {
     const id = `${Date.now()}_${Math.random()}`;
@@ -281,10 +286,10 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     } else if (hero.attackStyle === 'sakura_heal' || hero.attackStyle === 'shield_bash') {
       soundManager.playBell();
       addProjectile({ fromX, fromY, toX, toY, kind: hero.attackStyle });
-      const healAmt = Math.round((hero.maxHp + eqBonus.hp) * 0.08);
+      const healAmt = Math.round(getEffMaxHp(hero) * 0.08);
       setHeroStates((prev) =>
         prev.map((h) =>
-          h.hp > 0 ? { ...h, hp: Math.min(h.maxHp + eqBonus.hp, h.hp + healAmt) } : h
+          h.hp > 0 ? { ...h, hp: Math.min(getEffMaxHp(h), h.hp + healAmt) } : h
         )
       );
       addFloat(`+${healAmt}`, fromX, fromY - 6, '#f9a8d4', false);
@@ -299,12 +304,14 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     // Impact sparks burst at enemy!
     addSparks(toX + 2, toY + 2, sparkColor);
 
-    const boostedAtk = (hero.atk + eqBonus.atk) * (1 + petAtkPct / 100);
+    const totalAtkPct = eqBonus.atkPct + petBonus.atkPct + guildAtkPct;
+    const boostedAtk = (hero.atk + eqBonus.atk) * (1 + totalAtkPct / 100);
     const baseAtk = isUlt ? boostedAtk * 2.5 : boostedAtk * 1.12;
+    const critChance = Math.min(0.95, (isUlt ? 0.55 : 0.22) + (eqBonus.critPct + petBonus.critPct) / 100);
     const { damage, isCrit } = calculateAttackDamage(
       baseAtk,
       18,
-      isUlt ? 0.55 : 0.25,
+      critChance,
       Math.random(),
       Math.random()
     );
@@ -378,7 +385,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
             Math.random()
           );
           const pos = HERO_POSITIONS[victimIdx] || HERO_POSITIONS[0];
-          const minHp = Math.round((victim.maxHp + eqBonus.hp) * 0.14);
+          const minHp = Math.round(getEffMaxHp(victim) * 0.14);
           setHeroStates((prev) =>
             prev.map((h) => (h.id === victim.id ? { ...h, hp: Math.max(minHp, h.hp - damage) } : h))
           );
@@ -388,7 +395,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     }, intervalMs);
     return () => window.clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isPaused, autoMode, speed, heroStates, enemyStates, eqBonus, petAtkPct]);
+  }, [isPaused, autoMode, speed, heroStates, enemyStates, eqBonus, petBonus, guildAtkPct]);
 
   const handleTreeClick = () => {
     soundManager.playBell();
@@ -509,7 +516,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
         {heroStates.map((hero, idx) => {
           const pos = HERO_POSITIONS[idx] || HERO_POSITIONS[0];
           const isAttacking = activeAttackHero === hero.id;
-          const effMax = hero.maxHp + eqBonus.hp;
+          const effMax = getEffMaxHp(hero);
           const hpPct = Math.max(0, Math.min(100, (hero.hp / effMax) * 100));
           const idleClass = getIdleClass(hero.attackStyle);
           const attackClass = getAttackAnimClass(activeAttackStyle);
@@ -827,7 +834,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
       <div className="bg-[#0b1524]/95 border-t-2 border-[#35547a] px-3 py-2 flex items-center gap-2.5 z-40 shrink-0 overflow-x-auto">
         <div className="flex-1 grid grid-cols-4 gap-2 min-w-[600px]">
           {heroStates.slice(0, 4).map((hero, idx) => {
-            const effMax = hero.maxHp + eqBonus.hp;
+            const effMax = getEffMaxHp(hero);
             const hpPct = Math.max(0, Math.min(100, (hero.hp / effMax) * 100));
             const enPct = Math.max(0, Math.min(100, (hero.energy / hero.maxEnergy) * 100));
             const readyUlt = hero.energy >= hero.maxEnergy;

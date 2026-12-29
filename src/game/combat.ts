@@ -1,4 +1,4 @@
-import { Enemy, Hero, Item, Rarity } from '../types';
+import { Enemy, Hero, Item, Pet, Rarity } from '../types';
 import { DropTable, RARITY_META, RARITY_ORDER } from './rarity';
 
 export interface DamageResult {
@@ -70,11 +70,22 @@ export function ascendHero(hero: Hero): Hero {
   };
 }
 
-export function computeEquipmentBonuses(items: Item[]): {
+export interface EquipmentBonuses {
   atk: number;
   def: number;
   hp: number;
-} {
+  critPct: number;
+  atkPct: number;
+}
+
+export interface PetBonuses {
+  atkPct: number;
+  hpPct: number;
+  critPct: number;
+  goldPct: number;
+}
+
+export function computeEquipmentBonuses(items: Item[]): EquipmentBonuses {
   return items
     .filter((it) => it.equipped)
     .reduce(
@@ -82,22 +93,47 @@ export function computeEquipmentBonuses(items: Item[]): {
         atk: acc.atk + (it.stats.atk ?? 0),
         def: acc.def + (it.stats.def ?? 0),
         hp: acc.hp + (it.stats.hp ?? 0),
+        critPct: acc.critPct + (it.stats.critPct ?? 0),
+        atkPct: acc.atkPct + (it.stats.atkPct ?? 0),
       }),
-      { atk: 0, def: 0, hp: 0 }
+      { atk: 0, def: 0, hp: 0, critPct: 0, atkPct: 0 }
     );
 }
 
-export function calculateSquadPower(heroes: Hero[], eqBonus = { atk: 0, def: 0, hp: 0 }): number {
+export function computePetBonuses(pets: Pet[]): PetBonuses {
+  return pets
+    .filter((p) => p.unlocked)
+    .reduce(
+      (acc, p) => ({
+        atkPct: acc.atkPct + (p.atkPctBonus ?? 0),
+        hpPct: acc.hpPct + (p.hpPctBonus ?? 0),
+        critPct: acc.critPct + (p.critPctBonus ?? 0),
+        goldPct: acc.goldPct + (p.goldPctBonus ?? 0),
+      }),
+      { atkPct: 0, hpPct: 0, critPct: 0, goldPct: 0 }
+    );
+}
+
+export function calculateSquadPower(
+  heroes: Hero[],
+  eqBonus: EquipmentBonuses = { atk: 0, def: 0, hp: 0, critPct: 0, atkPct: 0 },
+  petBonus: PetBonuses = { atkPct: 0, hpPct: 0, critPct: 0, goldPct: 0 },
+  guildLevel = 0
+): number {
+  const guildAtkPct = guildLevel * 5;
+  const atkMult = 1 + (eqBonus.atkPct + petBonus.atkPct + guildAtkPct) / 100;
+  const hpMult = 1 + petBonus.hpPct / 100;
+  const critMult = 1 + (eqBonus.critPct + petBonus.critPct) / 100;
   const squad = heroes.filter((h) => h.unlocked && h.inSquad);
   const heroPower = squad.reduce(
     (sum, h) =>
       sum +
-      (h.maxHp + eqBonus.hp) * 0.9 +
-      (h.atk + eqBonus.atk) * 5.2 +
-      (h.def + eqBonus.def) * 3.1 +
-      h.stars * 200 +
-      h.level * 120 +
-      RARITY_META[h.rarity].order * 180,
+      (h.maxHp + eqBonus.hp) * hpMult * 0.85 +
+      (h.atk + eqBonus.atk) * atkMult * critMult * 5.0 +
+      (h.def + eqBonus.def) * 3.0 +
+      h.stars * 240 +
+      h.level * 140 +
+      RARITY_META[h.rarity].order * 220,
     0
   );
   return Math.round(heroPower);
@@ -152,7 +188,7 @@ export function getBossDistance(wave: number): number {
  * and steadily hit walls that reward upgrades, chests, pets, and gear.
  */
 export function buildWaveEnemies(wave: number): Enemy[] {
-  const scale = Math.pow(1.22, Math.max(0, wave - 1));
+  const scale = Math.pow(1.24, Math.max(0, wave - 1));
   const isBossWave = wave % 5 === 0;
 
   if (isBossWave) {
@@ -161,9 +197,9 @@ export function buildWaveEnemies(wave: number): Enemy[] {
         id: `wave_${wave}_boss`,
         name: 'Повелитель Метели',
         level: wave + 2,
-        hp: Math.round(740 * scale),
-        maxHp: Math.round(740 * scale),
-        atk: Math.round(42 * scale),
+        hp: Math.round(980 * scale),
+        maxHp: Math.round(980 * scale),
+        atk: Math.round(54 * scale),
         spriteKey: 'blizzard_lord',
         isBoss: true,
       },
@@ -171,9 +207,9 @@ export function buildWaveEnemies(wave: number): Enemy[] {
         id: `wave_${wave}_guard`,
         name: 'Ледяной Голем',
         level: wave,
-        hp: Math.round(280 * scale),
-        maxHp: Math.round(280 * scale),
-        atk: Math.round(24 * scale),
+        hp: Math.round(390 * scale),
+        maxHp: Math.round(390 * scale),
+        atk: Math.round(32 * scale),
         spriteKey: 'golem',
         isBoss: false,
       },
@@ -185,9 +221,9 @@ export function buildWaveEnemies(wave: number): Enemy[] {
       id: `wave_${wave}_e1`,
       name: 'Ледяной Голем',
       level: wave,
-      hp: Math.round(220 * scale),
-      maxHp: Math.round(220 * scale),
-      atk: Math.round(20 * scale),
+      hp: Math.round(310 * scale),
+      maxHp: Math.round(310 * scale),
+      atk: Math.round(28 * scale),
       spriteKey: 'golem',
       isBoss: false,
     },
@@ -195,9 +231,9 @@ export function buildWaveEnemies(wave: number): Enemy[] {
       id: `wave_${wave}_e2`,
       name: 'Теневой Самурай',
       level: wave,
-      hp: Math.round(175 * scale),
-      maxHp: Math.round(175 * scale),
-      atk: Math.round(18 * scale),
+      hp: Math.round(240 * scale),
+      maxHp: Math.round(240 * scale),
+      atk: Math.round(25 * scale),
       spriteKey: 'samurai',
       isBoss: false,
     },
@@ -205,9 +241,9 @@ export function buildWaveEnemies(wave: number): Enemy[] {
       id: `wave_${wave}_e3`,
       name: 'Багровый Они',
       level: wave + 1,
-      hp: Math.round(190 * scale),
-      maxHp: Math.round(190 * scale),
-      atk: Math.round(19 * scale),
+      hp: Math.round(275 * scale),
+      maxHp: Math.round(275 * scale),
+      atk: Math.round(27 * scale),
       spriteKey: 'oni',
       isBoss: false,
     },
@@ -219,7 +255,7 @@ export function getSummonCost(count: number): number {
 }
 
 /** Tougher, fairer diamond economy: +3 per wave, +15 & 1 ruby per boss wave */
-export function computeWaveReward(wave: number): {
+export function computeWaveReward(wave: number, goldPctBonus = 0): {
   gold: number;
   xp: number;
   diamonds: number;
@@ -227,8 +263,9 @@ export function computeWaveReward(wave: number): {
   snowflakes: number;
 } {
   const isBossWave = wave % 5 === 0;
+  const baseGold = 95 * wave * (isBossWave ? 2.4 : 1);
   return {
-    gold: Math.round(95 * wave * (isBossWave ? 2.4 : 1)),
+    gold: Math.round(baseGold * (1 + Math.max(0, goldPctBonus) / 100)),
     xp: isBossWave ? 45 : 18,
     diamonds: isBossWave ? 15 : 3,
     rubies: isBossWave ? 1 : 0,

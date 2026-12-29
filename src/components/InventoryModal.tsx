@@ -33,10 +33,12 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
             </p>
           </div>
         </div>
-        <div className="frost-panel bg-[#132236] px-4 py-1.5 flex items-center gap-3 text-xs font-bold tabular-nums">
+        <div className="frost-panel bg-[#132236] px-4 py-1.5 flex flex-wrap items-center gap-2.5 text-xs font-bold tabular-nums">
           <span className="text-amber-300">+{bonus.atk} АТК</span>
           <span className="text-sky-300">+{bonus.def} ЗАЩ</span>
           <span className="text-emerald-300">+{bonus.hp} ОЗ</span>
+          {bonus.atkPct > 0 && <span className="text-yellow-300">+{bonus.atkPct}% АТК</span>}
+          {bonus.critPct > 0 && <span className="text-rose-300">+{bonus.critPct}% Крит</span>}
         </div>
       </div>
 
@@ -83,11 +85,13 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
 
                 <p className="text-xs text-sky-100/80 leading-relaxed">{item.description}</p>
 
-                {(item.stats.atk || item.stats.def || item.stats.hp) && (
+                {(item.stats.atk || item.stats.def || item.stats.hp || item.stats.atkPct || item.stats.critPct) && (
                   <div className="flex flex-wrap gap-2 text-xs font-bold tabular-nums pt-2 border-t border-white/10">
                     {item.stats.atk && <span className="text-amber-300">+{item.stats.atk} АТК</span>}
                     {item.stats.def && <span className="text-sky-300">+{item.stats.def} ЗАЩ</span>}
                     {item.stats.hp && <span className="text-emerald-300">+{item.stats.hp} ОЗ</span>}
+                    {item.stats.atkPct && <span className="text-yellow-300">+{item.stats.atkPct}% АТК</span>}
+                    {item.stats.critPct && <span className="text-rose-300">+{item.stats.critPct}% Крит</span>}
                   </div>
                 )}
 
