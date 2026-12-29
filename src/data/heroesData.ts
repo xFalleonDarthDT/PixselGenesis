@@ -2,14 +2,9 @@ import { Hero, Enemy, Item, Pet, Quest } from '../types';
 import { buildWaveEnemies } from '../game/combat';
 
 /**
- * V1.0 Balanced 15-Hero Roster:
+ * V1.2 Balanced 18-Hero Roster:
  * - Start with ONLY the 3 Common (зелёные) heroes unlocked & in squad!
- * - Clear, exciting stat jumps per rarity:
- *   Common:    HP ~320-380,   ATK ~32-42,    DEF ~18-26
- *   Rare:      HP ~680-920,   ATK ~76-98,    DEF ~44-68
- *   Epic:      HP ~1350-2000, ATK ~165-230,  DEF ~88-138
- *   Legendary: HP ~2800-3600, ATK ~390-490,  DEF ~170-240
- *   Mythic:    HP ~5800-6900, ATK ~860-980,  DEF ~320-400
+ * - Clear, exciting stat jumps per rarity, topped by the 3 elite V1.2 Mythic heroes.
  */
 export const INITIAL_HEROES: Hero[] = [
   // -------- COMMON (зелёный — ONLY starting unlocked heroes!) --------
@@ -411,6 +406,85 @@ export const INITIAL_HEROES: Hero[] = [
     shards: 0,
     role: 'sniper',
   },
+  // -------- V1.2 ELITE MYTHIC HEROES (significantly stronger than older Mythics) --------
+  {
+    id: 'hero_archon',
+    name: 'Архонт Сияния',
+    title: 'Хранитель Клинка Зари',
+    rarity: 'mythic',
+    element: 'light',
+    stars: 5,
+    level: 1,
+    maxLevel: 100,
+    hp: 26500,
+    maxHp: 26500,
+    atk: 3900,
+    def: 980,
+    speed: 176,
+    energy: 0,
+    maxEnergy: 100,
+    upgradeMultiplier: 1.25,
+    spriteKey: 'archon_blades',
+    attackStyle: 'frost_slash',
+    skillName: 'Двойной Рассвет',
+    skillDescription: 'Парные клинки небесной плазмы рассекают броню врагов волной чистого света.',
+    unlocked: false,
+    inSquad: false,
+    shards: 0,
+    role: 'warrior',
+  },
+  {
+    id: 'hero_empress',
+    name: 'Императрица Пламени',
+    title: 'Владычица Солнца',
+    rarity: 'mythic',
+    element: 'fire',
+    stars: 5,
+    level: 1,
+    maxLevel: 100,
+    hp: 20500,
+    maxHp: 20500,
+    atk: 4500,
+    def: 760,
+    speed: 186,
+    energy: 0,
+    maxEnergy: 100,
+    upgradeMultiplier: 1.28,
+    spriteKey: 'ember_empress',
+    attackStyle: 'fireball',
+    skillName: 'Солнечная Сверхновая',
+    skillDescription: 'Обрушивает яростную солнечную вспышку с колоссальным уроном по полю боя.',
+    unlocked: false,
+    inSquad: false,
+    shards: 0,
+    role: 'mage',
+  },
+  {
+    id: 'hero_seraph',
+    name: 'Серафим Небес',
+    title: 'Вестница Света',
+    rarity: 'mythic',
+    element: 'light',
+    stars: 5,
+    level: 1,
+    maxLevel: 100,
+    hp: 23000,
+    maxHp: 23000,
+    atk: 3100,
+    def: 860,
+    speed: 172,
+    energy: 0,
+    maxEnergy: 100,
+    upgradeMultiplier: 1.22,
+    spriteKey: 'celestial_seraph',
+    attackStyle: 'sakura_heal',
+    skillName: 'Благодать Небес',
+    skillDescription: 'Сияющие крылья исцеляют весь отряд и поражают врагов волной небесной энергии.',
+    unlocked: false,
+    inSquad: false,
+    shards: 0,
+    role: 'support',
+  },
 ];
 
 export const INITIAL_ENEMIES: Enemy[] = buildWaveEnemies(1);
@@ -586,6 +660,22 @@ export const INITIAL_PETS: Pet[] = [
     goldPctBonus: 45,
     unlocked: false,
     spriteKey: 'celestial_wolf',
+    shards: 0,
+  },
+  {
+    id: 'pet_divine_dragon',
+    name: 'Небесный Костяной Дракон',
+    rarity: 'divine',
+    level: 1,
+    bonus: '+380% АТК · +320% ОЗ · +40% Крит · +35% Крит. урон · +100% Золота · +25% Снежинок',
+    atkPctBonus: 380,
+    hpPctBonus: 320,
+    critPctBonus: 40,
+    goldPctBonus: 100,
+    critDmgPctBonus: 35,
+    snowPctBonus: 25,
+    unlocked: false,
+    spriteKey: 'divine_dragon',
     shards: 0,
   },
 ];

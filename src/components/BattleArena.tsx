@@ -308,12 +308,14 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     const boostedAtk = (hero.atk + eqBonus.atk) * (1 + totalAtkPct / 100);
     const baseAtk = isUlt ? boostedAtk * 2.5 : boostedAtk * 1.12;
     const critChance = Math.min(0.95, (isUlt ? 0.55 : 0.22) + (eqBonus.critPct + petBonus.critPct) / 100);
+    const critMultiplier = 1.65 + petBonus.critDmgPct / 100;
     const { damage, isCrit } = calculateAttackDamage(
       baseAtk,
       18,
       critChance,
       Math.random(),
-      Math.random()
+      Math.random(),
+      critMultiplier
     );
 
     if (isCrit && !isUlt) triggerShake();
@@ -521,7 +523,11 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           const idleClass = getIdleClass(hero.attackStyle);
           const attackClass = getAttackAnimClass(activeAttackStyle);
           const rm = RARITY_META[hero.rarity];
-          const showAura = hero.rarity === 'legendary' || hero.rarity === 'mythic' || isAttacking;
+          const showAura =
+            hero.rarity === 'legendary' ||
+            hero.rarity === 'mythic' ||
+            hero.rarity === 'divine' ||
+            isAttacking;
 
           return (
             <div

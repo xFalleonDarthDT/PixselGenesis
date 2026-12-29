@@ -1,5 +1,5 @@
 import React from 'react';
-import { HERO_SPRITE_MAP, ENEMY_SPRITE_MAP } from '../assets/sprites';
+import { HERO_SPRITE_MAP, ENEMY_SPRITE_MAP, PET_IMAGE_MAP } from '../assets/sprites';
 import { HeroSpriteKey, EnemySpriteKey, ItemSpriteKey, PetSpriteKey } from '../types';
 
 const PixelGrid: React.FC<{
@@ -544,6 +544,19 @@ export const PetSprite: React.FC<{ spriteKey: PetSpriteKey; size?: number; name?
   size = 56,
   name,
 }) => {
+  if (spriteKey === 'divine_dragon') {
+    return (
+      <img
+        src={PET_IMAGE_MAP.divine_dragon}
+        alt={name ?? 'Небесный Костяной Дракон'}
+        width={size}
+        height={size}
+        referrerPolicy="no-referrer"
+        className="pixelated object-contain select-none pointer-events-none drop-shadow-[0_0_16px_rgba(56,189,248,0.85)]"
+        style={{ width: size, height: size }}
+      />
+    );
+  }
   if (spriteKey === 'forest_spirit') {
     return (
       <PixelGrid

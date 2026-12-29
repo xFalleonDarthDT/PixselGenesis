@@ -9,7 +9,7 @@ export type TabType =
   | 'ranks'
   | 'event';
 
-export type Rarity = 'common' | 'rare' | 'epic' | 'legendary' | 'mythic';
+export type Rarity = 'common' | 'rare' | 'epic' | 'legendary' | 'mythic' | 'divine';
 
 export type HeroSpriteKey =
   | 'captain'
@@ -26,7 +26,10 @@ export type HeroSpriteKey =
   | 'blood_reaper'
   | 'ember_wizard'
   | 'ice_paladin'
-  | 'jade_ronin';
+  | 'jade_ronin'
+  | 'archon_blades'
+  | 'ember_empress'
+  | 'celestial_seraph';
 
 export type EnemySpriteKey = 'samurai' | 'oni' | 'boss' | 'golem' | 'blizzard_lord';
 export type ItemSpriteKey =
@@ -46,7 +49,8 @@ export type PetSpriteKey =
   | 'forest_spirit'
   | 'ice_owl'
   | 'flame_fox'
-  | 'celestial_wolf';
+  | 'celestial_wolf'
+  | 'divine_dragon';
 
 export type AttackStyle =
   | 'slash'
@@ -143,6 +147,8 @@ export interface Pet {
   hpPctBonus: number;
   critPctBonus: number;
   goldPctBonus: number;
+  critDmgPctBonus?: number;
+  snowPctBonus?: number;
   unlocked: boolean;
   spriteKey: PetSpriteKey;
   shards: number;

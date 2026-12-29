@@ -313,3 +313,67 @@
     transparent 4px
   );
 }
+
+/* Divine rarity animated celestial card */
+@keyframes divineBorderFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes divineShineSweep {
+  0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+  18% { opacity: 0.7; }
+  45% { transform: translateX(220%) skewX(-22deg); opacity: 0; }
+  100% { transform: translateX(220%) skewX(-22deg); opacity: 0; }
+}
+
+@keyframes divineSparkle {
+  0%, 100% { transform: scale(0.4) translateY(0); opacity: 0.2; }
+  50% { transform: scale(1.25) translateY(-10px); opacity: 1; }
+}
+
+.divine-card {
+  position: relative;
+  padding: 3px;
+  background: linear-gradient(125deg, #fde047, #38bdf8, #e0f2fe, #a78bfa, #facc15, #22d3ee);
+  background-size: 320% 320%;
+  animation: divineBorderFlow 4.2s ease-in-out infinite;
+  box-shadow:
+    0 0 28px rgba(56, 189, 248, 0.55),
+    0 0 52px rgba(250, 204, 21, 0.28);
+}
+
+.divine-card-inner {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 22% 45%, rgba(56, 189, 248, 0.28) 0%, transparent 52%),
+    radial-gradient(circle at 82% 20%, rgba(250, 204, 21, 0.18) 0%, transparent 45%),
+    linear-gradient(135deg, #091830 0%, #15143b 52%, #0a1f36 100%);
+}
+
+.divine-shine {
+  position: absolute;
+  inset: 0;
+  width: 36%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(224, 242, 254, 0.28) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: divineShineSweep 3.8s ease-in-out infinite;
+}
+
+.divine-sparkle {
+  position: absolute;
+  pointer-events: none;
+  animation: divineSparkle 2.4s ease-in-out infinite;
+}
+
+.divine-aura {
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.42) 0%, rgba(250, 204, 21, 0.16) 45%, transparent 72%);
+  animation: pulseAura 2.4s ease-in-out infinite;
+}

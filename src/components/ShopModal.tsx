@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ChestPullResult, ShopCategory } from '../types';
 import {
   ACCESSORY_CHEST_RATES,
+  BASE_RARITY_ORDER,
   DropTable,
   GOLD_PACKS,
   HERO_CHEST_RATES,
@@ -33,22 +34,39 @@ interface ShopModalProps {
   onBuyGoldPack: (packId: string) => boolean;
 }
 
-const RateBar: React.FC<{ table: DropTable }> = ({ table }) => (
-  <div className="grid grid-cols-5 gap-1.5 w-full text-center tabular-nums">
-    {RARITY_ORDER.map((r) => {
-      const m = RARITY_META[r];
-      return (
-        <div
-          key={r}
-          className={`border ${m.borderClass} bg-[#091220] px-1.5 py-1 flex flex-col items-center`}
-        >
-          <span className={`text-[9px] font-bold ${m.textClass}`}>{m.shortLabel}</span>
-          <span className="font-pixel text-[9px] text-white mt-0.5">{table[r]}%</span>
-        </div>
-      );
-    })}
-  </div>
-);
+const RateBar: React.FC<{ table: DropTable }> = ({ table }) => {
+  const showDivine = table.divine > 0;
+  const order = showDivine ? RARITY_ORDER : BASE_RARITY_ORDER;
+  return (
+    <div
+      className={`grid ${
+        showDivine ? 'grid-cols-3 sm:grid-cols-6' : 'grid-cols-5'
+      } gap-1.5 w-full text-center tabular-nums`}
+    >
+      {order.map((r) => {
+        const m = RARITY_META[r];
+        const isDivine = r === 'divine';
+        return (
+          <div
+            key={r}
+            className={`border ${m.borderClass} ${
+              isDivine
+                ? 'bg-gradient-to-b from-[#132f57] to-[#1a1842] shadow-[0_0_12px_rgba(56,189,248,0.55)]'
+                : 'bg-[#091220]'
+            } px-1.5 py-1 flex flex-col items-center`}
+          >
+            <span className={`text-[9px] font-bold ${isDivine ? 'text-amber-200' : m.textClass}`}>
+              {m.shortLabel}
+            </span>
+            <span className={`font-pixel text-[9px] mt-0.5 ${isDivine ? 'text-cyan-200' : 'text-white'}`}>
+              {table[r]}%
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
 
 export const ShopModal: React.FC<ShopModalProps> = ({
   diamonds,
@@ -182,7 +200,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             <div>
               <h3 className="font-heading font-bold text-2xl text-white">Зимний Сундук Героев</h3>
               <p className="text-xs text-sky-200/80 mt-1">
-                15 героев всех редкостей. Дубликаты дают осколки для вознесения звёзд!
+                18 героев всех редкостей. Дубликаты дают осколки для вознесения звёзд!
               </p>
             </div>
 
@@ -238,7 +256,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             <div>
               <h3 className="font-heading font-bold text-2xl text-red-300">Королевский Алый Сундук</h3>
               <p className="text-xs text-rose-100/80 mt-1">
-                Открывается за рубины боссов. Лучший шанс выбить Алого Жнеца и Теневую Куноичи!
+                Открывается за рубины боссов. Лучший шанс выбить Архонта Сияния, Императрицу Пламени и Серафим Небес!
               </p>
             </div>
 
@@ -266,14 +284,14 @@ export const ShopModal: React.FC<ShopModalProps> = ({
 
       {/* ---------------- PET CHEST ---------------- */}
       {category === 'pets' && (
-        <div className="max-w-xl frost-panel bg-[#102827] border-emerald-500 p-6 flex flex-col items-center gap-4 text-center">
+        <div className="max-w-2xl frost-panel bg-[#102827] border-emerald-500 p-6 flex flex-col items-center gap-4 text-center">
           <div className="py-2 animate-idle-bob">
             <PixelChest variant="pet" size={120} />
           </div>
           <div>
             <h3 className="font-heading font-bold text-2xl text-emerald-300">Сундук Питомцев</h3>
             <p className="text-xs text-emerald-100/80 mt-1">
-              Только верные питомцы — от Духа Инея до мифического Алого Волка Авроры.
+              Только верные питомцы — включая первого божественного Небесного Костяного Дракона (0.4%)!
             </p>
           </div>
           <RateBar table={PET_CHEST_RATES} />
@@ -475,6 +493,53 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 >
                   {chestResult.items.map((entry, idx) => {
                     const rm = RARITY_META[entry.rarity];
+                    const isDivine = entry.rarity === 'divine';
+                    const cardContent = (
+                      <>
+                        {isDivine && <div className="divine-shine" />}
+                        <span className={`relative z-10 text-[9px] font-bold border px-1.5 py-0.5 ${rm.badgeClass}`}>
+                          {rm.shortLabel}
+                        </span>
+                        <div className="relative z-10 w-16 h-16 flex items-center justify-center">
+                          {entry.heroSpriteKey && (
+                            <HeroSprite spriteKey={entry.heroSpriteKey} name={entry.name} size={62} />
+                          )}
+                          {entry.petSpriteKey && (
+                            <PetSprite spriteKey={entry.petSpriteKey} name={entry.name} size={isDivine ? 60 : 52} />
+                          )}
+                          {entry.itemSpriteKey && (
+                            <ItemSprite spriteKey={entry.itemSpriteKey} name={entry.name} size={48} />
+                          )}
+                        </div>
+                        <span className="relative z-10 font-heading font-bold text-xs text-white leading-tight">
+                          {entry.name}
+                        </span>
+                        {entry.isNew ? (
+                          <span className="relative z-10 text-[9px] font-pixel text-amber-300">НОВОЕ!</span>
+                        ) : entry.shardsGained ? (
+                          <span className="relative z-10 text-[9px] font-pixel text-cyan-200">
+                            +{entry.shardsGained} ОСК.
+                          </span>
+                        ) : entry.subtitle ? (
+                          <span className="relative z-10 text-[10px] text-sky-200/80">{entry.subtitle}</span>
+                        ) : null}
+                      </>
+                    );
+
+                    if (isDivine) {
+                      return (
+                        <div
+                          key={`${entry.id}_${idx}`}
+                          className="divine-card animate-card-pop"
+                          style={{ animationDelay: `${idx * 45}ms` }}
+                        >
+                          <div className="divine-card-inner p-2.5 flex flex-col items-center gap-1.5 text-center h-full">
+                            {cardContent}
+                          </div>
+                        </div>
+                      );
+                    }
+
                     return (
                       <div
                         key={`${entry.id}_${idx}`}
@@ -484,32 +549,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                           animationDelay: `${idx * 45}ms`,
                         }}
                       >
-                        <span className={`text-[9px] font-bold border px-1.5 py-0.5 ${rm.badgeClass}`}>
-                          {rm.shortLabel}
-                        </span>
-                        <div className="w-16 h-16 flex items-center justify-center">
-                          {entry.heroSpriteKey && (
-                            <HeroSprite spriteKey={entry.heroSpriteKey} name={entry.name} size={62} />
-                          )}
-                          {entry.petSpriteKey && (
-                            <PetSprite spriteKey={entry.petSpriteKey} name={entry.name} size={52} />
-                          )}
-                          {entry.itemSpriteKey && (
-                            <ItemSprite spriteKey={entry.itemSpriteKey} name={entry.name} size={48} />
-                          )}
-                        </div>
-                        <span className="font-heading font-bold text-xs text-white leading-tight">
-                          {entry.name}
-                        </span>
-                        {entry.isNew ? (
-                          <span className="text-[9px] font-pixel text-amber-300">НОВОЕ!</span>
-                        ) : entry.shardsGained ? (
-                          <span className="text-[9px] font-pixel text-cyan-200">
-                            +{entry.shardsGained} ОСК.
-                          </span>
-                        ) : entry.subtitle ? (
-                          <span className="text-[10px] text-sky-200/80">{entry.subtitle}</span>
-                        ) : null}
+                        {cardContent}
                       </div>
                     );
                   })}

@@ -18,7 +18,8 @@ export interface RarityMeta {
   order: number;
 }
 
-export const RARITY_ORDER: Rarity[] = ['common', 'rare', 'epic', 'legendary', 'mythic'];
+export const RARITY_ORDER: Rarity[] = ['common', 'rare', 'epic', 'legendary', 'mythic', 'divine'];
+export const BASE_RARITY_ORDER: Rarity[] = ['common', 'rare', 'epic', 'legendary', 'mythic'];
 
 export const RARITY_META: Record<Rarity, RarityMeta> = {
   common: {
@@ -106,6 +107,23 @@ export const RARITY_META: Record<Rarity, RarityMeta> = {
     dupShards: 40,
     order: 5,
   },
+  divine: {
+    id: 'divine',
+    label: 'Божественный',
+    shortLabel: 'БОЖ.',
+    color: '#38bdf8',
+    borderClass: 'border-cyan-300',
+    bgCardClass: 'bg-gradient-to-br from-[#0e2647] via-[#1b1846] to-[#2c1a38]',
+    badgeClass: 'bg-gradient-to-r from-amber-300 via-cyan-300 to-violet-300 text-[#07101f] border-white font-extrabold',
+    textClass: 'text-cyan-200',
+    glowShadow: '0 0 28px rgba(56, 189, 248, 0.72), 0 0 44px rgba(250, 204, 21, 0.35)',
+    upgradeBaseCost: 4800,
+    hpGain: 2400,
+    atkGain: 540,
+    defGain: 180,
+    dupShards: 60,
+    order: 6,
+  },
 };
 
 export interface DropTable {
@@ -114,6 +132,7 @@ export interface DropTable {
   epic: number;
   legendary: number;
   mythic: number;
+  divine: number;
 }
 
 export const HERO_CHEST_RATES: DropTable = {
@@ -122,6 +141,7 @@ export const HERO_CHEST_RATES: DropTable = {
   epic: 14,
   legendary: 5,
   mythic: 1,
+  divine: 0,
 };
 
 export const MYTHIC_CHEST_RATES: DropTable = {
@@ -130,14 +150,16 @@ export const MYTHIC_CHEST_RATES: DropTable = {
   epic: 27,
   legendary: 14,
   mythic: 4,
+  divine: 0,
 };
 
 export const PET_CHEST_RATES: DropTable = {
-  common: 48,
+  common: 47.6,
   rare: 30,
   epic: 15,
   legendary: 5.5,
   mythic: 1.5,
+  divine: 0.4,
 };
 
 export const ACCESSORY_CHEST_RATES: DropTable = {
@@ -146,6 +168,7 @@ export const ACCESSORY_CHEST_RATES: DropTable = {
   epic: 15,
   legendary: 5.8,
   mythic: 1.2,
+  divine: 0,
 };
 
 export interface GoldPack {

@@ -17,6 +17,7 @@ import {
 } from './combat';
 import {
   ACCESSORY_CHEST_RATES,
+  BASE_RARITY_ORDER,
   GOLD_PACKS,
   HERO_CHEST_RATES,
   MYTHIC_CHEST_RATES,
@@ -34,9 +35,9 @@ import { Hero, Item } from '../types';
 
 const sampleHero: Hero = INITIAL_HEROES[0];
 
-test('INITIAL_HEROES has 15 heroes covering all 5 rarities', () => {
-  assert.equal(INITIAL_HEROES.length, 15);
-  for (const r of RARITY_ORDER) {
+test('INITIAL_HEROES has 18 heroes covering all 5 base rarities', () => {
+  assert.equal(INITIAL_HEROES.length, 18);
+  for (const r of BASE_RARITY_ORDER) {
     assert.ok(INITIAL_HEROES.some((h) => h.rarity === r), `Missing rarity: ${r}`);
   }
 });
@@ -46,6 +47,7 @@ test('all gacha drop tables sum to exactly 100%', () => {
     const sum = RARITY_ORDER.reduce((acc, r) => acc + table[r], 0);
     assert.equal(Math.round(sum * 100) / 100, 100);
   }
+  assert.equal(PET_CHEST_RATES.divine, 0.4);
 });
 
 test('rollRarity follows realistic weights and enforces pity guarantees', () => {
@@ -60,9 +62,13 @@ test('rollRarity follows realistic weights and enforces pity guarantees', () => 
   // common is remaining 50% -> 0.50..1.0
   assert.equal(rollRarity(HERO_CHEST_RATES, 0.75), 'common');
 
+  // Divine pet roll (0.4%)
+  assert.equal(rollRarity(PET_CHEST_RATES, 0.001), 'divine');
+  assert.equal(rollRarity(PET_CHEST_RATES, 0.01), 'mythic');
+
   // Pity guarantees
   const epicGuarantee = rollRarity(HERO_CHEST_RATES, 0.99, 9, 0);
-  assert.ok(['epic', 'legendary', 'mythic'].includes(epicGuarantee));
+  assert.ok(['epic', 'legendary', 'mythic', 'divine'].includes(epicGuarantee));
   const legGuarantee = rollRarity(HERO_CHEST_RATES, 0.9, 0, 49);
   assert.ok(['legendary', 'mythic'].includes(legGuarantee));
 });
@@ -73,7 +79,8 @@ test('per-rarity upgrade costs differ sharply and scale with level', () => {
   const eCost = getHeroUpgradeCost(1, 'epic', 1);
   const lCost = getHeroUpgradeCost(1, 'legendary', 1);
   const mCost = getHeroUpgradeCost(1, 'mythic', 1);
-  assert.ok(cCost < rCost && rCost < eCost && eCost < lCost && lCost < mCost);
+  const dCost = getHeroUpgradeCost(1, 'divine', 1);
+  assert.ok(cCost < rCost && rCost < eCost && eCost < lCost && lCost < mCost && mCost < dCost);
   assert.ok(getHeroUpgradeCost(2, 'legendary', 1) > lCost);
   assert.ok(getHeroUpgradeCost(1, 'epic', 1.15) > eCost);
 });
@@ -122,10 +129,12 @@ test('upgradeHeroStats, ascendHero, and computeEquipmentBonuses work accurately'
 
 test('calculateAttackDamage, getBossDistance, buildWaveEnemies, and rewards', () => {
   const crit = calculateAttackDamage(100, 0, 0.5, 0.1, 0.5);
+  const boostedCrit = calculateAttackDamage(100, 0, 0.5, 0.1, 0.5, 2.0);
   const normal = calculateAttackDamage(100, 0, 0.5, 0.9, 0.5);
   assert.equal(crit.isCrit, true);
   assert.equal(normal.isCrit, false);
   assert.ok(crit.damage > normal.damage);
+  assert.ok(boostedCrit.damage > crit.damage);
 
   assert.equal(getBossDistance(1), 4);
   assert.equal(getBossDistance(5), 0);
@@ -138,6 +147,7 @@ test('calculateAttackDamage, getBossDistance, buildWaveEnemies, and rewards', ()
   assert.equal(getSummonCost(10), 3150);
   assert.equal(computeWaveReward(1).diamonds, 3);
   assert.equal(computeWaveReward(1).snowflakes, 3);
+  assert.ok(computeWaveReward(1, 0, 25).snowflakes > computeWaveReward(1, 0, 0).snowflakes);
   assert.ok(computeWaveReward(5).rubies > 0);
   assert.equal(computeWaveReward(5).diamonds, 15);
   assert.equal(computeWaveReward(5).snowflakes, 12);
@@ -158,9 +168,9 @@ test('V1.0 start state, rarity stat jumps, gold packs, and winter calendar', () 
     const list = INITIAL_HEROES.filter((h) => h.rarity === r);
     return list.reduce((s, h) => s + h.maxHp, 0) / list.length;
   };
-  for (let i = 0; i < RARITY_ORDER.length - 1; i++) {
-    const lo = RARITY_ORDER[i];
-    const hi = RARITY_ORDER[i + 1];
+  for (let i = 0; i < BASE_RARITY_ORDER.length - 1; i++) {
+    const lo = BASE_RARITY_ORDER[i];
+    const hi = BASE_RARITY_ORDER[i + 1];
     assert.ok(avgAtk(lo) < avgAtk(hi), `${lo} atk should be < ${hi} atk`);
     assert.ok(avgHp(lo) < avgHp(hi), `${lo} hp should be < ${hi} hp`);
   }
@@ -170,30 +180,51 @@ test('V1.0 start state, rarity stat jumps, gold packs, and winter calendar', () 
   assert.equal(WINTER_CALENDAR.length, 7);
 });
 
-test('V1.1 unique models, multi-stat pets/accessories, and mythic power scaling', () => {
+test('V1.2 unique models, Divine Dragon pet bonuses, and elite Mythic heroes', () => {
   const heroSprites = new Set(INITIAL_HEROES.map((h) => h.spriteKey));
-  assert.equal(heroSprites.size, INITIAL_HEROES.length, 'Every hero must have a unique spriteKey');
+  assert.equal(heroSprites.size, 18, 'Every hero must have a unique spriteKey');
 
   const petSprites = new Set(INITIAL_PETS.map((p) => p.spriteKey));
-  assert.equal(petSprites.size, INITIAL_PETS.length, 'Every pet must have a unique spriteKey');
+  assert.equal(petSprites.size, 7, 'Every pet must have a unique spriteKey');
 
   const accSprites = new Set(ACCESSORY_POOL.map((a) => a.spriteKey));
-  assert.equal(accSprites.size, ACCESSORY_POOL.length, 'Every accessory must have a unique spriteKey');
+  assert.equal(accSprites.size, 9, 'Every accessory must have a unique spriteKey');
 
-  const unlockedPets = INITIAL_PETS.map((p) => ({ ...p, unlocked: p.rarity === 'mythic' }));
-  const pb = computePetBonuses(unlockedPets);
-  assert.equal(pb.atkPct, 160);
-  assert.equal(pb.hpPct, 120);
-  assert.equal(pb.critPct, 22);
-  assert.equal(pb.goldPct, 45);
+  const divinePets = INITIAL_PETS.filter((p) => p.rarity === 'divine');
+  assert.equal(divinePets.length, 1);
+  assert.equal(divinePets[0].id, 'pet_divine_dragon');
+  assert.equal(divinePets[0].unlocked, false);
+
+  const pb = computePetBonuses(INITIAL_PETS.map((p) => ({ ...p, unlocked: p.rarity === 'divine' })));
+  assert.deepEqual(pb, {
+    atkPct: 380,
+    hpPct: 320,
+    critPct: 40,
+    goldPct: 100,
+    critDmgPct: 35,
+    snowPct: 25,
+  });
 
   const baseGold = computeWaveReward(1, 0).gold;
-  const boostedGold = computeWaveReward(1, 50).gold;
+  const boostedGold = computeWaveReward(1, 100).gold;
   assert.ok(boostedGold > baseGold);
+
+  const reaper = INITIAL_HEROES.find((h) => h.id === 'hero_reaper')!;
+  const kunoichi = INITIAL_HEROES.find((h) => h.id === 'hero_kunoichi')!;
+  const maxOldHp = Math.max(reaper.maxHp, kunoichi.maxHp);
+  const maxOldAtk = Math.max(reaper.atk, kunoichi.atk);
+
+  for (const id of ['hero_archon', 'hero_empress', 'hero_seraph']) {
+    const hero = INITIAL_HEROES.find((h) => h.id === id)!;
+    assert.ok(hero, `Missing hero ${id}`);
+    assert.equal(hero.unlocked, false);
+    assert.ok(hero.maxHp > maxOldHp, `${id} HP should exceed older Mythics`);
+    assert.ok(hero.atk > maxOldAtk, `${id} ATK should exceed older Mythics`);
+  }
 
   const commonAvgAtk =
     INITIAL_HEROES.filter((h) => h.rarity === 'common').reduce((s, h) => s + h.atk, 0) / 3;
-  const mythicAvgAtk =
-    INITIAL_HEROES.filter((h) => h.rarity === 'mythic').reduce((s, h) => s + h.atk, 0) / 2;
+  const mythicHeroes = INITIAL_HEROES.filter((h) => h.rarity === 'mythic');
+  const mythicAvgAtk = mythicHeroes.reduce((s, h) => s + h.atk, 0) / mythicHeroes.length;
   assert.ok(mythicAvgAtk >= commonAvgAtk * 25, 'Mythic ATK should dwarf Common ATK');
 });

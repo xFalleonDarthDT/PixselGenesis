@@ -16,6 +16,11 @@ import heroBloodReaper from './sprites/hero_blood_reaper.png';
 import heroEmberWizard from './sprites/hero_ember_wizard.png';
 import heroIcePaladin from './sprites/hero_ice_paladin.png';
 import heroJadeRonin from './sprites/hero_jade_ronin.png';
+import heroArchonBlades from './sprites/hero_archon_blades.png';
+import heroEmberEmpress from './sprites/hero_ember_empress.png';
+import heroCelestialSeraph from './sprites/hero_celestial_seraph.png';
+
+import petDivineDragon from './sprites/pet_divine_dragon.png';
 
 import enemyShadowSamurai from './sprites/enemy_shadow_samurai.png';
 import enemyCrimsonOni from './sprites/enemy_crimson_oni.png';
@@ -41,6 +46,13 @@ export const HERO_SPRITE_MAP = {
   ember_wizard: heroEmberWizard,
   ice_paladin: heroIcePaladin,
   jade_ronin: heroJadeRonin,
+  archon_blades: heroArchonBlades,
+  ember_empress: heroEmberEmpress,
+  celestial_seraph: heroCelestialSeraph,
+};
+
+export const PET_IMAGE_MAP = {
+  divine_dragon: petDivineDragon,
 };
 
 export const ENEMY_SPRITE_MAP = {

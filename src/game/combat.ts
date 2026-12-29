@@ -11,14 +11,15 @@ export function calculateAttackDamage(
   targetDef: number,
   critChance: number,
   rngRoll: number,
-  varianceRoll: number
+  varianceRoll: number,
+  critMultiplier = 1.65
 ): DamageResult {
   const variance = 0.85 + Math.max(0, Math.min(1, varianceRoll)) * 0.3;
   const mitigation = 100 / (100 + Math.max(0, targetDef) * 0.6);
   const base = Math.max(1, Math.round(atk * variance * mitigation));
   const isCrit = rngRoll < critChance;
   return {
-    damage: isCrit ? Math.round(base * 1.65) : base,
+    damage: isCrit ? Math.round(base * critMultiplier) : base,
     isCrit,
   };
 }
@@ -83,6 +84,8 @@ export interface PetBonuses {
   hpPct: number;
   critPct: number;
   goldPct: number;
+  critDmgPct: number;
+  snowPct: number;
 }
 
 export function computeEquipmentBonuses(items: Item[]): EquipmentBonuses {
@@ -109,21 +112,23 @@ export function computePetBonuses(pets: Pet[]): PetBonuses {
         hpPct: acc.hpPct + (p.hpPctBonus ?? 0),
         critPct: acc.critPct + (p.critPctBonus ?? 0),
         goldPct: acc.goldPct + (p.goldPctBonus ?? 0),
+        critDmgPct: acc.critDmgPct + (p.critDmgPctBonus ?? 0),
+        snowPct: acc.snowPct + (p.snowPctBonus ?? 0),
       }),
-      { atkPct: 0, hpPct: 0, critPct: 0, goldPct: 0 }
+      { atkPct: 0, hpPct: 0, critPct: 0, goldPct: 0, critDmgPct: 0, snowPct: 0 }
     );
 }
 
 export function calculateSquadPower(
   heroes: Hero[],
   eqBonus: EquipmentBonuses = { atk: 0, def: 0, hp: 0, critPct: 0, atkPct: 0 },
-  petBonus: PetBonuses = { atkPct: 0, hpPct: 0, critPct: 0, goldPct: 0 },
+  petBonus: PetBonuses = { atkPct: 0, hpPct: 0, critPct: 0, goldPct: 0, critDmgPct: 0, snowPct: 0 },
   guildLevel = 0
 ): number {
   const guildAtkPct = guildLevel * 5;
   const atkMult = 1 + (eqBonus.atkPct + petBonus.atkPct + guildAtkPct) / 100;
   const hpMult = 1 + petBonus.hpPct / 100;
-  const critMult = 1 + (eqBonus.critPct + petBonus.critPct) / 100;
+  const critMult = 1 + ((eqBonus.critPct + petBonus.critPct) / 100) * (1 + petBonus.critDmgPct / 100);
   const squad = heroes.filter((h) => h.unlocked && h.inSquad);
   const heroPower = squad.reduce(
     (sum, h) =>
@@ -149,16 +154,17 @@ export function rollRarity(
     return rngRoll < 0.2 ? 'mythic' : 'legendary';
   }
   if (pityEpic >= 9) {
-    const epicPool = table.epic + table.legendary + table.mythic;
+    const epicPool = table.epic + table.legendary + table.mythic + table.divine;
     const x = Math.max(0, Math.min(0.9999, rngRoll)) * epicPool;
-    if (x < table.mythic) return 'mythic';
-    if (x < table.mythic + table.legendary) return 'legendary';
+    if (x < table.divine) return 'divine';
+    if (x < table.divine + table.mythic) return 'mythic';
+    if (x < table.divine + table.mythic + table.legendary) return 'legendary';
     return 'epic';
   }
 
   const total = RARITY_ORDER.reduce((sum, r) => sum + table[r], 0);
   let cursor = Math.max(0, Math.min(0.9999, rngRoll)) * total;
-  const orderDesc: Rarity[] = ['mythic', 'legendary', 'epic', 'rare', 'common'];
+  const orderDesc: Rarity[] = ['divine', 'mythic', 'legendary', 'epic', 'rare', 'common'];
   for (const r of orderDesc) {
     cursor -= table[r];
     if (cursor <= 0) return r;
@@ -255,7 +261,11 @@ export function getSummonCost(count: number): number {
 }
 
 /** Tougher, fairer diamond economy: +3 per wave, +15 & 1 ruby per boss wave */
-export function computeWaveReward(wave: number, goldPctBonus = 0): {
+export function computeWaveReward(
+  wave: number,
+  goldPctBonus = 0,
+  snowPctBonus = 0
+): {
   gold: number;
   xp: number;
   diamonds: number;
@@ -264,11 +274,12 @@ export function computeWaveReward(wave: number, goldPctBonus = 0): {
 } {
   const isBossWave = wave % 5 === 0;
   const baseGold = 95 * wave * (isBossWave ? 2.4 : 1);
+  const baseSnow = isBossWave ? 12 : 3;
   return {
     gold: Math.round(baseGold * (1 + Math.max(0, goldPctBonus) / 100)),
     xp: isBossWave ? 45 : 18,
     diamonds: isBossWave ? 15 : 3,
     rubies: isBossWave ? 1 : 0,
-    snowflakes: isBossWave ? 12 : 3,
+    snowflakes: Math.round(baseSnow * (1 + Math.max(0, snowPctBonus) / 100)),
   };
 }

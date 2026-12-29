@@ -291,7 +291,7 @@ export default function App() {
   );
 
   const handleVictory = () => {
-    const reward = computeWaveReward(wave, totalGoldPct);
+    const reward = computeWaveReward(wave, totalGoldPct, petBonus.snowPct);
     setGold((prev) => prev + reward.gold);
     setDiamonds((prev) => prev + reward.diamonds);
     if (reward.rubies > 0) setRubies((prev) => prev + reward.rubies);
@@ -378,7 +378,7 @@ export default function App() {
       const rarity = rollRarity(table, Math.random(), nextPityEpic, nextPityLeg);
       pulledRarities.push(rarity);
 
-      if (rarity === 'mythic' || rarity === 'legendary') {
+      if (rarity === 'divine' || rarity === 'mythic' || rarity === 'legendary') {
         nextPityLeg = 0;
         nextPityEpic = 0;
       } else if (rarity === 'epic') {
@@ -458,6 +458,7 @@ export default function App() {
           rarity: pet.rarity,
           isNew: true,
           petSpriteKey: pet.spriteKey,
+          subtitle: `+${pet.atkPctBonus}% АТК`,
         });
       } else {
         const gain = RARITY_META[pet.rarity].dupShards;

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Hero, Rarity } from '../types';
 import { getAscendShardCost, getHeroUpgradeCost } from '../game/combat';
-import { RARITY_META, RARITY_ORDER } from '../game/rarity';
+import { BASE_RARITY_ORDER, RARITY_META } from '../game/rarity';
 import { soundManager } from '../utils/audio';
 import {
   HeroSprite,
@@ -96,7 +96,7 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
         >
           Все ({heroes.length})
         </button>
-        {RARITY_ORDER.map((r) => {
+        {BASE_RARITY_ORDER.map((r) => {
           const m = RARITY_META[r];
           const cnt = heroes.filter((h) => h.rarity === r).length;
           return (
@@ -134,12 +134,12 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
                   <HeroSprite
                     spriteKey={hero.spriteKey}
                     name={hero.name}
-                    size={72}
-                    className={hero.unlocked ? '' : 'grayscale opacity-45'}
+                    size={76}
+                    className={hero.unlocked ? '' : 'brightness-90'}
                   />
                   {!hero.unlocked && (
-                    <div className="absolute inset-0 bg-[#060c18]/55 flex items-center justify-center">
-                      <Lock className="w-6 h-6 text-slate-200" />
+                    <div className="absolute top-1 right-1 bg-[#060c18]/90 border border-white/25 p-1">
+                      <Lock className="w-3.5 h-3.5 text-slate-200" />
                     </div>
                   )}
                 </div>
