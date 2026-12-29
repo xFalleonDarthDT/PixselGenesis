@@ -917,7 +917,7 @@ export default function App() {
           ? `+${picked.stats.atk} АТК`
           : picked.stats.def
           ? `+${picked.stats.def} ЗАЩ`
-          : `+${picked.stats.hp} ОЗ`,
+          : `+${picked.stats.hp} ХП`,
       });
     }
 

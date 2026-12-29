@@ -71,8 +71,8 @@ export function getHeroUpgradeCost(
 ): number {
   const lvl = Math.max(1, Math.floor(level));
   const base = RARITY_META[rarity].upgradeBaseCost;
-  const scaling = 1 + (lvl - 1) * 0.16;
-  return Math.max(80, Math.round(base * lvl * scaling * multiplier));
+  const scaling = 1 + (lvl - 1) * 0.08;
+  return Math.max(50, Math.round(base * lvl * scaling * multiplier));
 }
 
 export function getAscendShardCost(currentStars: number): number {
@@ -82,9 +82,10 @@ export function getAscendShardCost(currentStars: number): number {
 export function upgradeHeroStats(hero: Hero): Hero {
   const meta = RARITY_META[hero.rarity];
   const nextLevel = hero.level + 1;
-  const hpInc = Math.round(meta.hpGain * hero.upgradeMultiplier);
-  const atkInc = Math.round(meta.atkGain * hero.upgradeMultiplier);
-  const defInc = Math.round(meta.defGain * hero.upgradeMultiplier);
+  const lvlBonus = 1 + Math.floor((hero.level - 1) / 10) * 0.25;
+  const hpInc = Math.round(meta.hpGain * hero.upgradeMultiplier * lvlBonus);
+  const atkInc = Math.round(meta.atkGain * hero.upgradeMultiplier * lvlBonus);
+  const defInc = Math.round(meta.defGain * hero.upgradeMultiplier * lvlBonus);
   const nextMaxHp = hero.maxHp + hpInc;
   return {
     ...hero,
@@ -208,8 +209,8 @@ export function rollRarity(
   pityEpic = 0,
   pityLegendary = 0
 ): Rarity {
-  if (pityLegendary >= 49) {
-    return rngRoll < 0.2 ? 'mythic' : 'legendary';
+  if (pityLegendary >= 79) {
+    return rngRoll < 0.05 ? 'mythic' : 'legendary';
   }
   if (pityEpic >= 9) {
     const epicPool = table.epic + table.legendary + table.mythic + table.divine;
@@ -252,7 +253,7 @@ export function getBossDistance(wave: number): number {
  * and steadily hit walls that reward upgrades, chests, pets, and gear.
  */
 export function buildWaveEnemies(wave: number): Enemy[] {
-  const scale = Math.pow(1.24, Math.max(0, wave - 1));
+  const scale = Math.pow(1.135, Math.max(0, wave - 1));
   const isBossWave = wave % 5 === 0;
 
   if (isBossWave) {
@@ -261,9 +262,9 @@ export function buildWaveEnemies(wave: number): Enemy[] {
         id: `wave_${wave}_boss`,
         name: 'Повелитель Метели',
         level: wave + 2,
-        hp: Math.round(980 * scale),
-        maxHp: Math.round(980 * scale),
-        atk: Math.round(54 * scale),
+        hp: Math.round(720 * scale),
+        maxHp: Math.round(720 * scale),
+        atk: Math.round(46 * scale),
         spriteKey: 'blizzard_lord',
         isBoss: true,
       },
@@ -271,9 +272,9 @@ export function buildWaveEnemies(wave: number): Enemy[] {
         id: `wave_${wave}_guard`,
         name: 'Ледяной Голем',
         level: wave,
-        hp: Math.round(390 * scale),
-        maxHp: Math.round(390 * scale),
-        atk: Math.round(32 * scale),
+        hp: Math.round(290 * scale),
+        maxHp: Math.round(290 * scale),
+        atk: Math.round(28 * scale),
         spriteKey: 'golem',
         isBoss: false,
       },
@@ -285,9 +286,9 @@ export function buildWaveEnemies(wave: number): Enemy[] {
       id: `wave_${wave}_e1`,
       name: 'Ледяной Голем',
       level: wave,
-      hp: Math.round(310 * scale),
-      maxHp: Math.round(310 * scale),
-      atk: Math.round(28 * scale),
+      hp: Math.round(240 * scale),
+      maxHp: Math.round(240 * scale),
+      atk: Math.round(24 * scale),
       spriteKey: 'golem',
       isBoss: false,
     },
@@ -295,9 +296,9 @@ export function buildWaveEnemies(wave: number): Enemy[] {
       id: `wave_${wave}_e2`,
       name: 'Теневой Самурай',
       level: wave,
-      hp: Math.round(240 * scale),
-      maxHp: Math.round(240 * scale),
-      atk: Math.round(25 * scale),
+      hp: Math.round(190 * scale),
+      maxHp: Math.round(190 * scale),
+      atk: Math.round(22 * scale),
       spriteKey: 'samurai',
       isBoss: false,
     },
@@ -305,9 +306,9 @@ export function buildWaveEnemies(wave: number): Enemy[] {
       id: `wave_${wave}_e3`,
       name: 'Багровый Они',
       level: wave + 1,
-      hp: Math.round(275 * scale),
-      maxHp: Math.round(275 * scale),
-      atk: Math.round(27 * scale),
+      hp: Math.round(215 * scale),
+      maxHp: Math.round(215 * scale),
+      atk: Math.round(23 * scale),
       spriteKey: 'oni',
       isBoss: false,
     },
@@ -342,7 +343,7 @@ export function computeWaveReward(
   ice: number;
 } {
   const isBossWave = wave % 5 === 0;
-  const baseGold = 95 * wave * (isBossWave ? 2.4 : 1);
+  const baseGold = 150 * wave * (isBossWave ? 2.6 : 1);
   const baseSnow = isBossWave ? 12 : 3;
   const baseIce = isBossWave ? 8 : 2;
   return {

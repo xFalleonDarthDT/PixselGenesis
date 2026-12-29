@@ -359,7 +359,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                       ГАРАНТ ЭПИК: <span className="text-white">{pityEpic}/10</span>
                     </div>
                     <div className="font-pixel text-[7px] sm:text-[9px] text-amber-300 mt-0.5 sm:mt-1">
-                      ЛЕГЕНДА: <span className="text-white">{pityLegendary}/50</span>
+                      ЛЕГЕНДА: <span className="text-white">{pityLegendary}/80</span>
                     </div>
                   </div>
                   <button

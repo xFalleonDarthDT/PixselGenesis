@@ -64,30 +64,30 @@ test('all gacha drop tables sum to exactly 100%', () => {
     const sum = RARITY_ORDER.reduce((acc, r) => acc + table[r], 0);
     assert.equal(Math.round(sum * 100) / 100, 100);
   }
-  assert.equal(PET_CHEST_RATES.divine, 0.4);
+  assert.equal(PET_CHEST_RATES.divine, 0.1);
 });
 
 test('rollRarity follows realistic weights and enforces pity guarantees', () => {
-  // mythic is 1% -> roll < 0.01
-  assert.equal(rollRarity(HERO_CHEST_RATES, 0.005), 'mythic');
-  // legendary is next 5% -> 0.01..0.06
-  assert.equal(rollRarity(HERO_CHEST_RATES, 0.03), 'legendary');
-  // epic is next 14% -> 0.06..0.20
-  assert.equal(rollRarity(HERO_CHEST_RATES, 0.12), 'epic');
-  // rare is next 30% -> 0.20..0.50
-  assert.equal(rollRarity(HERO_CHEST_RATES, 0.35), 'rare');
-  // common is remaining 50% -> 0.50..1.0
+  // mythic is 0.2% -> roll < 0.002
+  assert.equal(rollRarity(HERO_CHEST_RATES, 0.001), 'mythic');
+  // legendary is next 2% -> 0.002..0.022
+  assert.equal(rollRarity(HERO_CHEST_RATES, 0.015), 'legendary');
+  // epic is next 9% -> 0.022..0.112
+  assert.equal(rollRarity(HERO_CHEST_RATES, 0.07), 'epic');
+  // rare is next 27% -> 0.112..0.382
+  assert.equal(rollRarity(HERO_CHEST_RATES, 0.25), 'rare');
+  // common is remaining 61.8% -> 0.382..1.0
   assert.equal(rollRarity(HERO_CHEST_RATES, 0.75), 'common');
 
-  // Divine pet roll (0.4%)
-  assert.equal(rollRarity(PET_CHEST_RATES, 0.001), 'divine');
-  assert.equal(rollRarity(PET_CHEST_RATES, 0.01), 'mythic');
+  // Divine pet roll (0.1%)
+  assert.equal(rollRarity(PET_CHEST_RATES, 0.0005), 'divine');
+  assert.equal(rollRarity(PET_CHEST_RATES, 0.003), 'mythic');
 
   // Pity guarantees
   const epicGuarantee = rollRarity(HERO_CHEST_RATES, 0.99, 9, 0);
   assert.ok(['epic', 'legendary', 'mythic', 'divine'].includes(epicGuarantee));
-  const legGuarantee = rollRarity(HERO_CHEST_RATES, 0.9, 0, 49);
-  assert.ok(['legendary', 'mythic'].includes(legGuarantee));
+  assert.equal(rollRarity(HERO_CHEST_RATES, 0.9, 0, 79), 'legendary');
+  assert.equal(rollRarity(HERO_CHEST_RATES, 0.02, 0, 79), 'mythic');
 });
 
 test('per-rarity upgrade costs differ sharply and scale with level', () => {

@@ -195,7 +195,7 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
                   <div className="border-2 border-rose-400/60 bg-[#1a0b1e]/88 p-3.5 flex flex-col gap-1.5">
                     <div className="flex items-center gap-1.5 text-xs font-heading font-bold text-rose-200">
                       <Flame className="w-4 h-4 text-rose-400 shrink-0" />
-                      <span>Ярость (ОЗ ниже 30%)</span>
+                      <span>Ярость (ХП ниже 30%)</span>
                     </div>
                     <p className="text-xs text-rose-100/90 leading-relaxed">
                       {pet.rageDescription}
@@ -352,7 +352,7 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
               <div className="bg-[#2c193d] border border-rose-400/55 p-3 flex flex-col gap-1">
                 <div className="flex items-center gap-1.5 text-xs font-heading font-bold text-rose-200">
                   <Flame className="w-3.5 h-3.5 text-rose-400" />
-                  <span>Ярость (ОЗ ниже 30%)</span>
+                  <span>Ярость (ХП ниже 30%)</span>
                 </div>
                 <p className="text-[11px] text-rose-100/90 leading-snug">
                   {selectedPet.rageDescription}
@@ -366,7 +366,7 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
                   АТК: +{selectedPet.atkPctBonus}%
                 </div>
                 <div className="bg-[#122b52] border border-[#4476ab] px-2.5 py-1.5 text-emerald-300 font-bold">
-                  ОЗ: +{selectedPet.hpPctBonus}%
+                  ХП: +{selectedPet.hpPctBonus}%
                 </div>
                 <div className="bg-[#122b52] border border-[#4476ab] px-2.5 py-1.5 text-rose-300 font-bold">
                   Крит: +{selectedPet.critPctBonus}%

@@ -40,7 +40,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
         <div className="frost-panel bg-[#1c4070] px-4 py-1.5 flex flex-wrap items-center gap-2.5 text-xs font-bold tabular-nums">
           <span className="text-amber-300">+{bonus.atk} АТК</span>
           <span className="text-sky-200">+{bonus.def} ЗАЩ</span>
-          <span className="text-emerald-300">+{bonus.hp} ОЗ</span>
+          <span className="text-emerald-300">+{bonus.hp} ХП</span>
           {bonus.atkPct > 0 && <span className="text-yellow-300">+{bonus.atkPct}% АТК</span>}
           {bonus.critPct > 0 && <span className="text-rose-300">+{bonus.critPct}% Крит</span>}
         </div>
@@ -139,7 +139,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                 )}
                 {selectedItem.stats.hp && (
                   <div className="bg-[#122b52] border border-[#4476ab] px-2.5 py-1.5 text-emerald-300">
-                    +{selectedItem.stats.hp} ОЗ
+                    +{selectedItem.stats.hp} ХП
                   </div>
                 )}
                 {selectedItem.stats.atkPct && (

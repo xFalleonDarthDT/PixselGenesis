@@ -258,7 +258,7 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
               <div className="col-span-7 flex flex-col gap-1 lg:gap-1.5 tabular-nums text-[10px] lg:text-xs">
                 <div className="bg-[#122b52] border border-[#4476ab] px-2 lg:px-2.5 py-1 lg:py-1.5 flex items-center justify-between">
                   <span className="flex items-center gap-1 text-sky-100">
-                    <PixelHeart size={12} /> ОЗ
+                    <PixelHeart size={12} /> ХП
                   </span>
                   <span className="font-pixel text-[9px] lg:text-[11px] text-emerald-300">{selectedHero.maxHp.toLocaleString()}</span>
                 </div>
@@ -321,7 +321,7 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
                 />
               </div>
               <span className="text-[11px] text-purple-100/90">
-                Бонус вознесения: +25% ОЗ и +26% АТК за каждую звезду
+                Бонус вознесения: +25% ХП и +26% АТК за каждую звезду
               </span>
             </div>
 
