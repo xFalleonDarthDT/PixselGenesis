@@ -75,6 +75,140 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "PlayerSave": {
+      "title": "PlayerSave",
+      "description": "Private full game progress snapshot keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "version": {
+          "type": "integer",
+          "description": "Save schema version."
+        },
+        "clientUpdatedAt": {
+          "type": "integer",
+          "description": "Epoch milliseconds of the latest client save."
+        },
+        "playerLevel": {
+          "type": "integer",
+          "description": "Player account level."
+        },
+        "playerXp": {
+          "type": "integer",
+          "description": "Player XP toward the next level."
+        },
+        "rubies": {
+          "type": "integer",
+          "description": "Rubies balance."
+        },
+        "diamonds": {
+          "type": "integer",
+          "description": "Diamonds balance."
+        },
+        "gold": {
+          "type": "integer",
+          "description": "Gold balance."
+        },
+        "snowflakes": {
+          "type": "integer",
+          "description": "Winter event snowflakes balance."
+        },
+        "wave": {
+          "type": "integer",
+          "description": "Current wave number."
+        },
+        "bestWave": {
+          "type": "integer",
+          "description": "Best wave cleared."
+        },
+        "pityEpic": {
+          "type": "integer",
+          "description": "Summon pity counter for Epic rarity."
+        },
+        "pityLegendary": {
+          "type": "integer",
+          "description": "Summon pity counter for Legendary rarity."
+        },
+        "guildLevel": {
+          "type": "integer",
+          "description": "Guild hall level."
+        },
+        "guildXp": {
+          "type": "integer",
+          "description": "Guild hall XP."
+        },
+        "claimedDay": {
+          "type": "integer",
+          "description": "Calendar days claimed."
+        },
+        "nextClaimAt": {
+          "type": "integer",
+          "description": "Timestamp when the next daily calendar reward opens."
+        },
+        "heroes": {
+          "type": "object",
+          "description": "Map of hero ID to HeroSaveState."
+        },
+        "pets": {
+          "type": "object",
+          "description": "Map of pet ID to PetSaveState."
+        },
+        "items": {
+          "type": "object",
+          "description": "Map of accessory ID to ItemSaveState."
+        },
+        "questsClaimed": {
+          "type": "object",
+          "description": "Map of quest ID to claimed boolean."
+        },
+        "questProgress": {
+          "type": "object",
+          "description": "Map of quest counter key to integer progress."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "version",
+        "clientUpdatedAt",
+        "playerLevel",
+        "playerXp",
+        "rubies",
+        "diamonds",
+        "gold",
+        "snowflakes",
+        "wave",
+        "bestWave",
+        "pityEpic",
+        "pityLegendary",
+        "guildLevel",
+        "guildXp",
+        "claimedDay",
+        "nextClaimAt",
+        "heroes",
+        "pets",
+        "items",
+        "questsClaimed",
+        "questProgress",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -83,6 +217,12 @@
         "$ref": "#/entities/LeaderboardEntry"
       },
       "description": "Public leaderboard entries keyed by Firebase Auth UID (zero PII stored)."
+    },
+    "/saves/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PlayerSave"
+      },
+      "description": "Owner-only full game save snapshots keyed by Firebase Auth UID."
     }
   }
 }

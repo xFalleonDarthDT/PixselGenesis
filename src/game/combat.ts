@@ -315,7 +315,13 @@ export function buildWaveEnemies(wave: number): Enemy[] {
 }
 
 export function getSummonCost(count: number): number {
-  return count === 1 ? 350 : 3150;
+  if (count >= 100) return 29000;
+  if (count >= 10) return 3150;
+  return 350;
+}
+
+export function getRubySummonCost(count: number): number {
+  return count >= 10 ? 36 : 4;
 }
 
 /** Tougher, fairer diamond economy: +3 per wave, +15 & 1 ruby per boss wave */

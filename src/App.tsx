@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { ComponentType, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { auth, googleProvider, testFirestoreConnection } from './firebase';
 import {
   ChestPullResult,
   Enemy,
+  GameSaveSnapshot,
   GameSettings,
   Hero,
   Item,
@@ -30,6 +31,7 @@ import {
   computeWaveReward,
   getBossDistance,
   getHeroUpgradeCost,
+  getRubySummonCost,
   getSummonCost,
   pickFromPoolByRarity,
   rollRarity,
@@ -44,37 +46,70 @@ import {
   PET_CHEST_RATES,
   RARITY_META,
 } from './game/rarity';
+import {
+  buildSaveSnapshot,
+  decodeSaveCode,
+  encodeSaveCode,
+  loadLocalSave,
+  restoreHeroesFromSave,
+  restoreItemsFromSave,
+  restorePetsFromSave,
+  restoreQuestsFromSave,
+  saveLocalSave,
+} from './game/saveSystem';
+import { loadCloudSave, saveCloudSave } from './services/cloudSave';
 import { soundManager } from './utils/audio';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { BattleArena } from './components/BattleArena';
 import { ShaderOverlay } from './components/ShaderOverlay';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
-const HeroesModal = lazy(() =>
+function lazyWithRetry<T extends ComponentType<any>>(
+  loader: () => Promise<{ default: T }>
+) {
+  return lazy(async () => {
+    const delays = [350, 800, 1500];
+    let lastError: unknown;
+    for (let attempt = 0; attempt <= delays.length; attempt++) {
+      try {
+        return await loader();
+      } catch (err) {
+        lastError = err;
+        if (attempt < delays.length) {
+          await new Promise((resolve) => window.setTimeout(resolve, delays[attempt]));
+        }
+      }
+    }
+    throw lastError;
+  });
+}
+
+const HeroesModal = lazyWithRetry(() =>
   import('./components/HeroesModal').then((m) => ({ default: m.HeroesModal }))
 );
-const InventoryModal = lazy(() =>
+const InventoryModal = lazyWithRetry(() =>
   import('./components/InventoryModal').then((m) => ({ default: m.InventoryModal }))
 );
-const PetsModal = lazy(() =>
+const PetsModal = lazyWithRetry(() =>
   import('./components/PetsModal').then((m) => ({ default: m.PetsModal }))
 );
-const GuildModal = lazy(() =>
+const GuildModal = lazyWithRetry(() =>
   import('./components/GuildModal').then((m) => ({ default: m.GuildModal }))
 );
-const QuestsModal = lazy(() =>
+const QuestsModal = lazyWithRetry(() =>
   import('./components/QuestsModal').then((m) => ({ default: m.QuestsModal }))
 );
-const ShopModal = lazy(() =>
+const ShopModal = lazyWithRetry(() =>
   import('./components/ShopModal').then((m) => ({ default: m.ShopModal }))
 );
-const RanksModal = lazy(() =>
+const RanksModal = lazyWithRetry(() =>
   import('./components/RanksModal').then((m) => ({ default: m.RanksModal }))
 );
-const EventModal = lazy(() =>
+const EventModal = lazyWithRetry(() =>
   import('./components/EventModal').then((m) => ({ default: m.EventModal }))
 );
-const SettingsModal = lazy(() =>
+const SettingsModal = lazyWithRetry(() =>
   import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
 );
 
@@ -89,7 +124,7 @@ interface GuildState {
   xp: number;
 }
 
-function loadGuildState(): GuildState {
+function loadLegacyGuildState(): GuildState {
   try {
     const raw = window.localStorage.getItem(GUILD_STORAGE_KEY);
     if (!raw) return { level: 1, xp: 0 };
@@ -113,13 +148,15 @@ interface CalendarState {
   nextClaimAt: number;
 }
 
-function loadCalendarState(): CalendarState {
+function loadLegacyCalendarState(): CalendarState {
   try {
     const raw = window.localStorage.getItem(CALENDAR_STORAGE_KEY);
     if (!raw) return { claimedDay: 0, nextClaimAt: 0 };
     const parsed = JSON.parse(raw) as Partial<CalendarState>;
     const claimedDay =
-      typeof parsed.claimedDay === 'number' && parsed.claimedDay >= 0 && parsed.claimedDay <= WINTER_CALENDAR.length
+      typeof parsed.claimedDay === 'number' &&
+      parsed.claimedDay >= 0 &&
+      parsed.claimedDay <= WINTER_CALENDAR.length
         ? Math.floor(parsed.claimedDay)
         : 0;
     const nextClaimAt =
@@ -135,6 +172,7 @@ function loadCalendarState(): CalendarState {
 const DEFAULT_SETTINGS: GameSettings = {
   playerName: 'Странник',
   shaderEnabled: true,
+  shaderPreset: 'bsl',
   shaderIntensity: 0.78,
   snowDensity: 'medium',
   arenaTheme: 'winter',
@@ -157,6 +195,12 @@ function loadSettings(): GameSettings {
         typeof parsed.shaderEnabled === 'boolean'
           ? parsed.shaderEnabled
           : DEFAULT_SETTINGS.shaderEnabled,
+      shaderPreset:
+        parsed.shaderPreset === 'bsl' ||
+        parsed.shaderPreset === 'aurora' ||
+        parsed.shaderPreset === 'vanilla'
+          ? parsed.shaderPreset
+          : DEFAULT_SETTINGS.shaderPreset,
       shaderIntensity:
         typeof parsed.shaderIntensity === 'number' &&
         parsed.shaderIntensity >= 0.2 &&
@@ -191,41 +235,147 @@ function loadSettings(): GameSettings {
 }
 
 export default function App() {
+  const initialSaveRef = useRef<GameSaveSnapshot | null | undefined>(undefined);
+  if (initialSaveRef.current === undefined) {
+    initialSaveRef.current = loadLocalSave();
+  }
+  const initialSave = initialSaveRef.current;
+
   const [activeTab, setActiveTab] = useState<TabType>('battle');
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
   const [showSettings, setShowSettings] = useState(false);
 
   const [user, setUser] = useState<User | null>(null);
+  const [lastSavedAt, setLastSavedAt] = useState<number>(() => initialSave?.updatedAt ?? Date.now());
+  const [cloudStatus, setCloudStatus] = useState<string | null>(null);
 
-  const [playerLevel, setPlayerLevel] = useState(1);
-  const [playerXp, setPlayerXp] = useState(0);
-  const [rubies, setRubies] = useState(0);
-  const [diamonds, setDiamonds] = useState(0);
-  const [gold, setGold] = useState(0);
-  const [snowflakes, setSnowflakes] = useState(0);
-  const [wave, setWave] = useState(1);
-  const [bestWave, setBestWave] = useState(0);
-  const [calendar, setCalendar] = useState<CalendarState>(() => loadCalendarState());
-  const [guild, setGuild] = useState<GuildState>(() => loadGuildState());
+  const [playerLevel, setPlayerLevel] = useState(() => initialSave?.playerLevel ?? 1);
+  const [playerXp, setPlayerXp] = useState(() => initialSave?.playerXp ?? 0);
+  const [rubies, setRubies] = useState(() => initialSave?.rubies ?? 0);
+  const [diamonds, setDiamonds] = useState(() => initialSave?.diamonds ?? 0);
+  const [gold, setGold] = useState(() => initialSave?.gold ?? 0);
+  const [snowflakes, setSnowflakes] = useState(() => initialSave?.snowflakes ?? 0);
+  const [wave, setWave] = useState(() => initialSave?.wave ?? 1);
+  const [bestWave, setBestWave] = useState(() => initialSave?.bestWave ?? 0);
 
-  const [pityEpic, setPityEpic] = useState(0);
-  const [pityLegendary, setPityLegendary] = useState(0);
+  const [calendar, setCalendar] = useState<CalendarState>(() =>
+    initialSave
+      ? { claimedDay: initialSave.claimedDay, nextClaimAt: initialSave.nextClaimAt }
+      : loadLegacyCalendarState()
+  );
+  const [guild, setGuild] = useState<GuildState>(() =>
+    initialSave
+      ? { level: initialSave.guildLevel, xp: initialSave.guildXp }
+      : loadLegacyGuildState()
+  );
 
-  const [heroes, setHeroes] = useState<Hero[]>(INITIAL_HEROES);
-  const [enemies, setEnemies] = useState<Enemy[]>(INITIAL_ENEMIES);
-  const [items, setItems] = useState<Item[]>(INITIAL_ITEMS);
-  const [pets, setPets] = useState<Pet[]>(INITIAL_PETS);
-  const [quests, setQuests] = useState<Quest[]>(INITIAL_QUESTS);
+  const [pityEpic, setPityEpic] = useState(() => initialSave?.pityEpic ?? 0);
+  const [pityLegendary, setPityLegendary] = useState(() => initialSave?.pityLegendary ?? 0);
 
-  const [questProgress, setQuestProgress] = useState<Record<Quest['progressKey'], number>>({
-    wavesCleared: 0,
-    heroesUpgraded: 0,
-    summonsDone: 0,
-    eventClaimed: 0,
-    shaderUsed: 0,
-    treesClicked: 0,
+  const [heroes, setHeroes] = useState<Hero[]>(() =>
+    initialSave ? restoreHeroesFromSave(initialSave.heroes, INITIAL_HEROES) : INITIAL_HEROES
+  );
+  const [enemies, setEnemies] = useState<Enemy[]>(() => {
+    const startWave = initialSave?.wave ?? 1;
+    return startWave > 1 ? buildWaveEnemies(startWave) : INITIAL_ENEMIES;
   });
+  const [items, setItems] = useState<Item[]>(() =>
+    initialSave ? restoreItemsFromSave(initialSave.items, ACCESSORY_POOL) : INITIAL_ITEMS
+  );
+  const [pets, setPets] = useState<Pet[]>(() =>
+    initialSave ? restorePetsFromSave(initialSave.pets, INITIAL_PETS) : INITIAL_PETS
+  );
+  const [quests, setQuests] = useState<Quest[]>(() =>
+    initialSave ? restoreQuestsFromSave(initialSave.questsClaimed, INITIAL_QUESTS) : INITIAL_QUESTS
+  );
 
+  const [questProgress, setQuestProgress] = useState<Record<Quest['progressKey'], number>>(() =>
+    initialSave
+      ? { ...initialSave.questProgress }
+      : {
+          wavesCleared: 0,
+          heroesUpgraded: 0,
+          summonsDone: 0,
+          eventClaimed: 0,
+          shaderUsed: 0,
+          treesClicked: 0,
+        }
+  );
+
+  const applySaveSnapshot = useCallback((snap: GameSaveSnapshot) => {
+    setPlayerLevel(snap.playerLevel);
+    setPlayerXp(snap.playerXp);
+    setRubies(snap.rubies);
+    setDiamonds(snap.diamonds);
+    setGold(snap.gold);
+    setSnowflakes(snap.snowflakes);
+    setWave(snap.wave);
+    setBestWave(snap.bestWave);
+    setCalendar({ claimedDay: snap.claimedDay, nextClaimAt: snap.nextClaimAt });
+    setGuild({ level: snap.guildLevel, xp: snap.guildXp });
+    setPityEpic(snap.pityEpic);
+    setPityLegendary(snap.pityLegendary);
+    setHeroes(restoreHeroesFromSave(snap.heroes, INITIAL_HEROES));
+    setEnemies(snap.wave > 1 ? buildWaveEnemies(snap.wave) : INITIAL_ENEMIES);
+    setItems(restoreItemsFromSave(snap.items, ACCESSORY_POOL));
+    setPets(restorePetsFromSave(snap.pets, INITIAL_PETS));
+    setQuests(restoreQuestsFromSave(snap.questsClaimed, INITIAL_QUESTS));
+    setQuestProgress({ ...snap.questProgress });
+    saveLocalSave(snap);
+    setLastSavedAt(Date.now());
+  }, []);
+
+  const currentSnapshot = useMemo(
+    () =>
+      buildSaveSnapshot({
+        playerLevel,
+        playerXp,
+        rubies,
+        diamonds,
+        gold,
+        snowflakes,
+        wave,
+        bestWave,
+        pityEpic,
+        pityLegendary,
+        guildLevel: guild.level,
+        guildXp: guild.xp,
+        claimedDay: calendar.claimedDay,
+        nextClaimAt: calendar.nextClaimAt,
+        heroes,
+        pets,
+        items,
+        quests,
+        questProgress,
+      }),
+    [
+      playerLevel,
+      playerXp,
+      rubies,
+      diamonds,
+      gold,
+      snowflakes,
+      wave,
+      bestWave,
+      pityEpic,
+      pityLegendary,
+      guild.level,
+      guild.xp,
+      calendar.claimedDay,
+      calendar.nextClaimAt,
+      heroes,
+      pets,
+      items,
+      quests,
+      questProgress,
+    ]
+  );
+
+  const latestSnapshotRef = useRef<GameSaveSnapshot>(currentSnapshot);
+  latestSnapshotRef.current = currentSnapshot;
+  const didHydrateRef = useRef(false);
+
+  // Persist settings locally
   useEffect(() => {
     soundManager.soundEnabled = settings.soundEnabled;
     soundManager.volume = settings.sfxVolume;
@@ -236,25 +386,48 @@ export default function App() {
     }
   }, [settings]);
 
+  // Persist legacy mirror keys for backwards compatibility
   useEffect(() => {
     try {
       window.localStorage.setItem(CALENDAR_STORAGE_KEY, JSON.stringify(calendar));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [calendar]);
-
-  useEffect(() => {
-    try {
       window.localStorage.setItem(GUILD_STORAGE_KEY, JSON.stringify(guild));
     } catch {
       // Ignore storage quota errors
     }
-  }, [guild]);
+  }, [calendar, guild]);
+
+  // Debounced full local save + immediate flush on unload/tab hide
+  useEffect(() => {
+    if (!didHydrateRef.current) {
+      didHydrateRef.current = true;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      saveLocalSave(currentSnapshot);
+      setLastSavedAt(Date.now());
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [currentSnapshot]);
 
   useEffect(() => {
+    const flushNow = () => saveLocalSave(latestSnapshotRef.current);
+    const onVisChange = () => {
+      if (document.visibilityState === 'hidden') flushNow();
+    };
+    window.addEventListener('beforeunload', flushNow);
+    window.addEventListener('pagehide', flushNow);
+    document.addEventListener('visibilitychange', onVisChange);
+    return () => {
+      window.removeEventListener('beforeunload', flushNow);
+      window.removeEventListener('pagehide', flushNow);
+      document.removeEventListener('visibilitychange', onVisChange);
+    };
+  }, []);
+
+  // Auth listener & initial cloud merge
+  useEffect(() => {
     testFirestoreConnection().catch(() => {});
-    const unsub = onAuthStateChanged(auth, (currentUser) => {
+    const unsub = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
       if (currentUser?.displayName && settings.playerName === DEFAULT_SETTINGS.playerName) {
         setSettings((prev) => ({
@@ -262,10 +435,75 @@ export default function App() {
           playerName: currentUser.displayName!.trim().slice(0, 24),
         }));
       }
+      if (currentUser && currentUser.emailVerified) {
+        try {
+          const cloud = await loadCloudSave(currentUser.uid);
+          if (cloud) {
+            const local = latestSnapshotRef.current;
+            const cloudHasMoreProgress =
+              cloud.bestWave > local.bestWave ||
+              cloud.wave > local.wave ||
+              (cloud.updatedAt > local.updatedAt && local.bestWave === 0 && local.wave === 1);
+            if (cloudHasMoreProgress) {
+              applySaveSnapshot(cloud);
+              setCloudStatus('Облачное сохранение загружено.');
+            }
+          }
+        } catch {
+          // Offline or temporary network failure — keep local save intact
+        }
+      }
     });
     return () => unsub();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Periodic background cloud sync for verified users (every 8s after meaningful changes)
+  const lastCloudDigestRef = useRef<string>('');
+  useEffect(() => {
+    if (!user || !user.emailVerified) return;
+    const digest = `${wave}|${bestWave}|${diamonds}|${gold}|${rubies}|${Object.values(heroes).filter((h) => h.unlocked).length}|${playerLevel}`;
+    if (digest === lastCloudDigestRef.current) return;
+
+    const timer = window.setTimeout(() => {
+      lastCloudDigestRef.current = digest;
+      saveCloudSave(user.uid, latestSnapshotRef.current)
+        .then(() => setCloudStatus('Облачное сохранение актуально.'))
+        .catch(() => {});
+    }, 8000);
+    return () => window.clearTimeout(timer);
+  }, [user, wave, bestWave, diamonds, gold, rubies, heroes, playerLevel]);
+
+  const handleSyncCloudNow = async () => {
+    if (!user || !user.emailVerified) return;
+    saveLocalSave(latestSnapshotRef.current);
+    await saveCloudSave(user.uid, latestSnapshotRef.current);
+    setCloudStatus('Сохранено в облако Firebase.');
+  };
+
+  const handleLoadCloudNow = async () => {
+    if (!user || !user.emailVerified) return;
+    const cloud = await loadCloudSave(user.uid);
+    if (cloud) {
+      applySaveSnapshot(cloud);
+      setCloudStatus('Загружено из облака Firebase.');
+    } else {
+      setCloudStatus('Облачное сохранение пока пусто — сначала нажмите «Сохранить в облако».');
+    }
+  };
+
+  const handleExportSaveCode = () => {
+    const snap = latestSnapshotRef.current;
+    saveLocalSave(snap);
+    return encodeSaveCode(snap);
+  };
+
+  const handleImportSaveCode = (code: string): boolean => {
+    const decoded = decodeSaveCode(code);
+    if (!decoded) return false;
+    applySaveSnapshot(decoded);
+    return true;
+  };
 
   const handleUpdateSettings = (patch: Partial<GameSettings>) => {
     setSettings((prev) => ({ ...prev, ...patch }));
@@ -303,6 +541,7 @@ export default function App() {
     [heroes, eqBonus, petBonus, guild.level]
   );
   const featuredHeroKey = activeSquad[0]?.spriteKey ?? 'aurora_ronin';
+  const unlockedHeroesCount = useMemo(() => heroes.filter((h) => h.unlocked).length, [heroes]);
 
   const hasUpgradeAlert = heroes.some(
     (h) => h.unlocked && gold >= getHeroUpgradeCost(h.level, h.rarity, h.upgradeMultiplier)
@@ -374,12 +613,13 @@ export default function App() {
   };
 
   const handleOpenHeroChest = (
-    count: 1 | 10,
+    count: 1 | 10 | 100,
     kind: 'normal' | 'mythic'
   ): ChestPullResult | null => {
     if (kind === 'mythic') {
-      if (rubies < 5) return null;
-      setRubies((prev) => prev - 5);
+      const rubyCost = getRubySummonCost(count);
+      if (rubies < rubyCost) return null;
+      setRubies((prev) => prev - rubyCost);
     } else {
       const cost = getSummonCost(count);
       if (diamonds < cost) return null;
@@ -533,7 +773,11 @@ export default function App() {
         rarity: picked.rarity,
         isNew: true,
         itemSpriteKey: picked.spriteKey,
-        subtitle: picked.stats.atk ? `+${picked.stats.atk} АТК` : picked.stats.def ? `+${picked.stats.def} ЗАЩ` : `+${picked.stats.hp} ОЗ`,
+        subtitle: picked.stats.atk
+          ? `+${picked.stats.atk} АТК`
+          : picked.stats.def
+          ? `+${picked.stats.def} ЗАЩ`
+          : `+${picked.stats.hp} ОЗ`,
       });
     }
 
@@ -676,98 +920,117 @@ export default function App() {
           />
         )}
 
-        <Suspense fallback={<div className="flex-1 bg-[#0e1929]" />}>
-          {activeTab === 'heroes' && (
-            <HeroesModal
-              heroes={heroes}
-              gold={gold}
-              onUpgradeHero={handleUpgradeHero}
-              onAscendHero={handleAscendHero}
-              onToggleSquad={handleToggleSquad}
-            />
-          )}
+        <ErrorBoundary key={activeTab} onReset={() => setActiveTab('battle')}>
+          <Suspense fallback={<div className="flex-1 bg-[#0e1929]" />}>
+            {activeTab === 'heroes' && (
+              <HeroesModal
+                heroes={heroes}
+                gold={gold}
+                onUpgradeHero={handleUpgradeHero}
+                onAscendHero={handleAscendHero}
+                onToggleSquad={handleToggleSquad}
+              />
+            )}
 
-          {activeTab === 'inventory' && (
-            <InventoryModal
-              items={items}
-              onToggleEquip={handleToggleEquip}
-              onOpenShopAccessories={() => setActiveTab('shop')}
-            />
-          )}
+            {activeTab === 'inventory' && (
+              <InventoryModal
+                items={items}
+                onToggleEquip={handleToggleEquip}
+                onOpenShopAccessories={() => setActiveTab('shop')}
+              />
+            )}
 
-          {activeTab === 'pets' && (
-            <PetsModal pets={pets} onOpenShopPets={() => setActiveTab('shop')} />
-          )}
+            {activeTab === 'pets' && (
+              <PetsModal pets={pets} onOpenShopPets={() => setActiveTab('shop')} />
+            )}
 
-          {activeTab === 'guild' && (
-            <GuildModal
-              gold={gold}
-              guildLevel={guild.level}
-              guildXp={guild.xp}
-              onDonate={handleDonate}
-            />
-          )}
+            {activeTab === 'guild' && (
+              <GuildModal
+                gold={gold}
+                guildLevel={guild.level}
+                guildXp={guild.xp}
+                onDonate={handleDonate}
+              />
+            )}
 
-          {activeTab === 'quests' && (
-            <QuestsModal
-              quests={quests}
-              progress={questProgress}
-              onClaimQuest={handleClaimQuest}
-            />
-          )}
+            {activeTab === 'quests' && (
+              <QuestsModal
+                quests={quests}
+                progress={questProgress}
+                onClaimQuest={handleClaimQuest}
+              />
+            )}
 
-          {activeTab === 'shop' && (
-            <ShopModal
-              diamonds={diamonds}
-              rubies={rubies}
-              pityEpic={pityEpic}
-              pityLegendary={pityLegendary}
-              onOpenHeroChest={handleOpenHeroChest}
-              onOpenPetChest={handleOpenPetChest}
-              onOpenAccessoryChest={handleOpenAccessoryChest}
-              onBuyGoldPack={handleBuyGoldPack}
-            />
-          )}
+            {activeTab === 'shop' && (
+              <ShopModal
+                diamonds={diamonds}
+                rubies={rubies}
+                pityEpic={pityEpic}
+                pityLegendary={pityLegendary}
+                onOpenHeroChest={handleOpenHeroChest}
+                onOpenPetChest={handleOpenPetChest}
+                onOpenAccessoryChest={handleOpenAccessoryChest}
+                onBuyGoldPack={handleBuyGoldPack}
+              />
+            )}
 
-          {activeTab === 'ranks' && (
-            <RanksModal
-              user={user}
-              playerName={settings.playerName}
-              playerLevel={playerLevel}
-              bestWave={bestWave}
-              squadPower={squadPower}
-              featuredHeroKey={featuredHeroKey}
-              onSignIn={handleSignIn}
-              onSignOut={handleSignOut}
-            />
-          )}
+            {activeTab === 'ranks' && (
+              <RanksModal
+                user={user}
+                playerName={settings.playerName}
+                playerLevel={playerLevel}
+                bestWave={bestWave}
+                squadPower={squadPower}
+                featuredHeroKey={featuredHeroKey}
+                onSignIn={handleSignIn}
+                onSignOut={handleSignOut}
+              />
+            )}
 
-          {activeTab === 'event' && (
-            <EventModal
-              claimedDay={calendar.claimedDay}
-              nextClaimAt={calendar.nextClaimAt}
-              snowflakes={snowflakes}
-              onClaimDailyGift={handleClaimDailyGift}
-              onBuySnowflakeOffer={handleBuySnowflakeOffer}
-            />
-          )}
-        </Suspense>
+            {activeTab === 'event' && (
+              <EventModal
+                claimedDay={calendar.claimedDay}
+                nextClaimAt={calendar.nextClaimAt}
+                snowflakes={snowflakes}
+                onClaimDailyGift={handleClaimDailyGift}
+                onBuySnowflakeOffer={handleBuySnowflakeOffer}
+              />
+            )}
+          </Suspense>
+        </ErrorBoundary>
       </div>
 
-      {/* Unified single ultra-vanilla shader */}
+      {/* Minecraft-style volumetric & atmospheric shader overlay */}
       <ShaderOverlay
         enabled={settings.shaderEnabled}
+        preset={settings.shaderPreset}
         intensity={settings.shaderIntensity}
       />
 
       {showSettings && (
-        <Suspense fallback={null}>
-          <SettingsModal
-            settings={settings}
-            onChange={handleUpdateSettings}
-            onClose={() => setShowSettings(false)}
-          />
-        </Suspense>
+        <ErrorBoundary onReset={() => setShowSettings(false)}>
+          <Suspense fallback={null}>
+            <SettingsModal
+              settings={settings}
+              user={user}
+              saveSummary={{
+                wave,
+                bestWave,
+                unlockedHeroes: unlockedHeroesCount,
+                totalHeroes: heroes.length,
+                lastSavedAt,
+                cloudStatus,
+              }}
+              onChange={handleUpdateSettings}
+              onExportSaveCode={handleExportSaveCode}
+              onImportSaveCode={handleImportSaveCode}
+              onSignIn={handleSignIn}
+              onSyncCloudNow={handleSyncCloudNow}
+              onLoadCloudNow={handleLoadCloudNow}
+              onClose={() => setShowSettings(false)}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
     </div>
   );

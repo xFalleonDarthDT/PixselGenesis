@@ -12,10 +12,17 @@ import {
   getAscendShardCost,
   getBossDistance,
   getHeroUpgradeCost,
+  getRubySummonCost,
   getSummonCost,
   rollRarity,
   upgradeHeroStats,
 } from './combat';
+import {
+  buildSaveSnapshot,
+  decodeSaveCode,
+  encodeSaveCode,
+  restoreHeroesFromSave,
+} from './saveSystem';
 import {
   ACCESSORY_CHEST_RATES,
   BASE_RARITY_ORDER,
@@ -30,6 +37,7 @@ import {
   INITIAL_HEROES,
   INITIAL_ITEMS,
   INITIAL_PETS,
+  INITIAL_QUESTS,
   WINTER_CALENDAR,
 } from '../data/heroesData';
 import { Hero, Item } from '../types';
@@ -260,3 +268,65 @@ test('V1.2 unique models, Divine Dragon pet bonuses, and elite Mythic heroes', (
   const mythicAvgAtk = mythicHeroes.reduce((s, h) => s + h.atk, 0) / mythicHeroes.length;
   assert.ok(mythicAvgAtk >= commonAvgAtk * 25, 'Mythic ATK should dwarf Common ATK');
 });
+
+test('V1.5 x100 summon costs, cheaper ruby summon, and full saveSystem round-trip', () => {
+  assert.equal(getSummonCost(1), 350);
+  assert.equal(getSummonCost(10), 3150);
+  assert.equal(getSummonCost(100), 29000);
+  assert.equal(getRubySummonCost(1), 4);
+  assert.equal(getRubySummonCost(10), 36);
+
+  const moddedHeroes = INITIAL_HEROES.map((h) =>
+    h.id === 'hero_archon'
+      ? { ...h, unlocked: true, inSquad: true, level: 12, stars: 6, shards: 45 }
+      : h
+  );
+  const snapshot = buildSaveSnapshot({
+    playerLevel: 14,
+    playerXp: 65,
+    rubies: 12,
+    diamonds: 35000,
+    gold: 125000,
+    snowflakes: 88,
+    wave: 27,
+    bestWave: 29,
+    pityEpic: 4,
+    pityLegendary: 31,
+    guildLevel: 3,
+    guildXp: 1500,
+    claimedDay: 2,
+    nextClaimAt: 1700000000000,
+    heroes: moddedHeroes,
+    pets: INITIAL_PETS,
+    items: [],
+    quests: INITIAL_QUESTS,
+    questProgress: {
+      wavesCleared: 26,
+      heroesUpgraded: 15,
+      summonsDone: 100,
+      eventClaimed: 2,
+      shaderUsed: 1,
+      treesClicked: 5,
+    },
+  });
+
+  const code = encodeSaveCode(snapshot);
+  assert.ok(code.startsWith('PAC1:'));
+  const decoded = decodeSaveCode(code);
+  assert.ok(decoded);
+  assert.equal(decoded!.wave, 27);
+  assert.equal(decoded!.bestWave, 29);
+  assert.equal(decoded!.rubies, 12);
+  assert.equal(decoded!.diamonds, 35000);
+  assert.equal(decoded!.gold, 125000);
+  assert.equal(decoded!.guildLevel, 3);
+
+  const restoredHeroes = restoreHeroesFromSave(decoded!.heroes, INITIAL_HEROES);
+  const restoredArchon = restoredHeroes.find((h) => h.id === 'hero_archon')!;
+  assert.equal(restoredArchon.unlocked, true);
+  assert.equal(restoredArchon.inSquad, true);
+  assert.equal(restoredArchon.level, 12);
+  assert.equal(restoredArchon.shards, 45);
+  assert.ok(restoredArchon.atk > INITIAL_HEROES.find((h) => h.id === 'hero_archon')!.atk);
+});
+

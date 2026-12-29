@@ -1,10 +1,26 @@
 // Web Audio API synthesized retro RPG sound effects
 class SoundManager {
   private ctx: AudioContext | null = null;
+  private unlocked: boolean = false;
   public soundEnabled: boolean = true;
   public volume: number = 0.7;
 
-  private init() {
+  constructor() {
+    if (typeof window !== 'undefined') {
+      const unlock = () => {
+        this.unlocked = true;
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      };
+      window.addEventListener('pointerdown', unlock, { once: true, capture: true });
+      window.addEventListener('keydown', unlock, { once: true, capture: true });
+    }
+  }
+
+  private init(forceUnlock = false) {
+    if (forceUnlock) this.unlocked = true;
+    if (!this.unlocked) return;
     if (!this.ctx && typeof window !== 'undefined') {
       const AudioCtx =
         window.AudioContext ||
@@ -22,7 +38,7 @@ class SoundManager {
 
   playClick() {
     if (!this.soundEnabled || this.volume <= 0) return;
-    this.init();
+    this.init(true);
     if (!this.ctx) return;
 
     const osc = this.ctx.createOscillator();

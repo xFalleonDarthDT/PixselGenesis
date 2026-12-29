@@ -10,6 +10,10 @@ export const BG_DIVINE_DRAGON_STORM = new URL(
   './images/bg_divine_dragon_storm_1798507706252.jpg',
   import.meta.url
 ).href;
+export const BG_MYTHIC_BANNER_SANCTUM = new URL(
+  './images/bg_mythic_banner_sanctum_1798508346828.jpg',
+  import.meta.url
+).href;
 
 export const HERO_SPRITE_MAP = {
   captain: new URL('./sprites/hero_flame_captain.png', import.meta.url).href,

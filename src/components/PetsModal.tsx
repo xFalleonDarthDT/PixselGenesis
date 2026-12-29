@@ -76,15 +76,15 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
                 src={BG_DIVINE_DRAGON_STORM}
                 alt=""
                 referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full object-cover object-center animate-bg-storm-drift pointer-events-none opacity-85"
+                className="absolute inset-0 w-full h-full object-cover object-center animate-bg-storm-drift pointer-events-none brightness-125 contrast-105 saturate-125"
                 aria-hidden="true"
               />
-              {/* Measured contrast scrim so text stays razor-sharp while ruins shine behind dragon */}
+              {/* Subtle edge tint only at right text side so full storm art shines clearly */}
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    'linear-gradient(90deg, rgba(5,10,24,0.22) 0%, rgba(6,12,28,0.68) 42%, rgba(5,10,24,0.88) 100%)',
+                    'linear-gradient(90deg, rgba(5,10,24,0) 0%, rgba(5,10,24,0.18) 55%, rgba(5,10,24,0.34) 100%)',
                 }}
               />
 
@@ -305,7 +305,7 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
                     src={BG_DIVINE_DRAGON_STORM}
                     alt=""
                     referrerPolicy="no-referrer"
-                    className="absolute inset-0 w-full h-full object-cover animate-bg-storm-drift opacity-80 pointer-events-none"
+                    className="absolute inset-0 w-full h-full object-cover animate-bg-storm-drift brightness-125 contrast-105 saturate-125 pointer-events-none"
                     aria-hidden="true"
                   />
                   <div className="divine-prism-shimmer" />

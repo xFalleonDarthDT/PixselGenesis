@@ -74,6 +74,74 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidPlayerSave(data) {
+      return data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == request.auth.uid
+        && data.version is int
+        && data.version >= 1
+        && data.version <= 100
+        && data.clientUpdatedAt is int
+        && data.clientUpdatedAt >= 0
+        && data.clientUpdatedAt <= 9999999999999
+        && data.playerLevel is int
+        && data.playerLevel >= 1
+        && data.playerLevel <= 1000
+        && data.playerXp is int
+        && data.playerXp >= 0
+        && data.playerXp <= 100000000
+        && data.rubies is int
+        && data.rubies >= 0
+        && data.rubies <= 100000000
+        && data.diamonds is int
+        && data.diamonds >= 0
+        && data.diamonds <= 1000000000
+        && data.gold is int
+        && data.gold >= 0
+        && data.gold <= 1000000000000
+        && data.snowflakes is int
+        && data.snowflakes >= 0
+        && data.snowflakes <= 100000000
+        && data.wave is int
+        && data.wave >= 1
+        && data.wave <= 100000
+        && data.bestWave is int
+        && data.bestWave >= 0
+        && data.bestWave <= 100000
+        && data.pityEpic is int
+        && data.pityEpic >= 0
+        && data.pityEpic <= 100
+        && data.pityLegendary is int
+        && data.pityLegendary >= 0
+        && data.pityLegendary <= 100
+        && data.guildLevel is int
+        && data.guildLevel >= 1
+        && data.guildLevel <= 1000
+        && data.guildXp is int
+        && data.guildXp >= 0
+        && data.guildXp <= 100000000
+        && data.claimedDay is int
+        && data.claimedDay >= 0
+        && data.claimedDay <= 30
+        && data.nextClaimAt is int
+        && data.nextClaimAt >= 0
+        && data.nextClaimAt <= 9999999999999
+        && data.heroes is map
+        && data.heroes.size() <= 64
+        && data.pets is map
+        && data.pets.size() <= 32
+        && data.items is map
+        && data.items.size() <= 64
+        && data.questsClaimed is map
+        && data.questsClaimed.size() <= 32
+        && data.questProgress is map
+        && data.questProgress.size() <= 16
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // Connectivity probe document (read-only)
     match /test/connection {
       allow get: if true;
@@ -125,6 +193,110 @@ service cloud.firestore {
           'playerLevel',
           'power',
           'avatarHeroKey',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId;
+    }
+
+    // Private owner-only cloud game save keyed by Firebase Auth UID
+    match /saves/{userId} {
+      allow get: if isVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId;
+
+      allow list: if false;
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidPlayerSave(incoming())
+        && incoming().keys().hasAll([
+          'uid',
+          'version',
+          'clientUpdatedAt',
+          'playerLevel',
+          'playerXp',
+          'rubies',
+          'diamonds',
+          'gold',
+          'snowflakes',
+          'wave',
+          'bestWave',
+          'pityEpic',
+          'pityLegendary',
+          'guildLevel',
+          'guildXp',
+          'claimedDay',
+          'nextClaimAt',
+          'heroes',
+          'pets',
+          'items',
+          'questsClaimed',
+          'questProgress',
+          'createdAt',
+          'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'uid',
+          'version',
+          'clientUpdatedAt',
+          'playerLevel',
+          'playerXp',
+          'rubies',
+          'diamonds',
+          'gold',
+          'snowflakes',
+          'wave',
+          'bestWave',
+          'pityEpic',
+          'pityLegendary',
+          'guildLevel',
+          'guildXp',
+          'claimedDay',
+          'nextClaimAt',
+          'heroes',
+          'pets',
+          'items',
+          'questsClaimed',
+          'questProgress',
+          'createdAt',
+          'updatedAt'
+        ])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidPlayerSave(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'version',
+          'clientUpdatedAt',
+          'playerLevel',
+          'playerXp',
+          'rubies',
+          'diamonds',
+          'gold',
+          'snowflakes',
+          'wave',
+          'bestWave',
+          'pityEpic',
+          'pityLegendary',
+          'guildLevel',
+          'guildXp',
+          'claimedDay',
+          'nextClaimAt',
+          'heroes',
+          'pets',
+          'items',
+          'questsClaimed',
+          'questProgress',
           'updatedAt'
         ]);
 

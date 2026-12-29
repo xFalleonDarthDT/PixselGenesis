@@ -1,12 +1,27 @@
 import React, { useEffect, useState } from 'react';
-import { GameSettings, SnowDensity, ArenaTheme } from '../types';
+import { User } from 'firebase/auth';
+import { GameSettings, SnowDensity, ArenaTheme, ShaderPreset } from '../types';
 import { soundManager } from '../utils/audio';
-import { Maximize2, Minimize2, X, Volume2, VolumeX } from 'lucide-react';
+import { Maximize2, Minimize2, X, Volume2, VolumeX, Cloud, Download, Upload, Copy, Check } from 'lucide-react';
 import { PixelGear, PixelSnowflake, PixelOrnament } from './PixelArt';
 
 interface SettingsModalProps {
   settings: GameSettings;
+  user: User | null;
+  saveSummary: {
+    wave: number;
+    bestWave: number;
+    unlockedHeroes: number;
+    totalHeroes: number;
+    lastSavedAt: number;
+    cloudStatus: string | null;
+  };
   onChange: (next: Partial<GameSettings>) => void;
+  onExportSaveCode: () => string;
+  onImportSaveCode: (code: string) => boolean;
+  onSignIn: () => void;
+  onSyncCloudNow: () => Promise<void>;
+  onLoadCloudNow: () => Promise<void>;
   onClose: () => void;
 }
 
@@ -22,9 +37,43 @@ const ARENA_OPTIONS: Array<{ id: ArenaTheme; label: string }> = [
   { id: 'shrine', label: 'Ночной храм' },
 ];
 
-export const SettingsModal: React.FC<SettingsModalProps> = ({ settings, onChange, onClose }) => {
+const SHADER_PRESETS: Array<{ id: ShaderPreset; label: string; desc: string }> = [
+  {
+    id: 'bsl',
+    label: 'BSL Классик',
+    desc: 'Объёмные лучи солнца, тёплое свечение фонарей, утренний туман и сочный контраст',
+  },
+  {
+    id: 'aurora',
+    label: 'Ночное Сияние',
+    desc: 'Полярные переливы, лунный свет, морозная дымка и ледяные блики',
+  },
+  {
+    id: 'vanilla',
+    label: 'Ультра Ванилла',
+    desc: 'Мягкая цветокоррекция и деликатное свечение без тяжёлых лучей',
+  },
+];
+
+export const SettingsModal: React.FC<SettingsModalProps> = ({
+  settings,
+  user,
+  saveSummary,
+  onChange,
+  onExportSaveCode,
+  onImportSaveCode,
+  onSignIn,
+  onSyncCloudNow,
+  onLoadCloudNow,
+  onClose,
+}) => {
   const [isFullscreen, setIsFullscreen] = useState(Boolean(document.fullscreenElement));
   const [nameDraft, setNameDraft] = useState(settings.playerName);
+  const [exportedCode, setExportedCode] = useState('');
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [importDraft, setImportDraft] = useState('');
+  const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
+  const [cloudBusy, setCloudBusy] = useState(false);
 
   useEffect(() => {
     const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
@@ -53,6 +102,67 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ settings, onChange
     }
   };
 
+  const handleExport = async () => {
+    soundManager.playClick();
+    const code = onExportSaveCode();
+    setExportedCode(code);
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedCode(true);
+      setSaveFeedback('Код сохранения скопирован в буфер обмена.');
+      window.setTimeout(() => setCopiedCode(false), 2000);
+    } catch {
+      setSaveFeedback('Код сохранения создан ниже — выделите и скопируйте его.');
+    }
+  };
+
+  const handleImport = () => {
+    soundManager.playClick();
+    if (!importDraft.trim()) {
+      setSaveFeedback('Вставьте код сохранения перед загрузкой.');
+      return;
+    }
+    const ok = onImportSaveCode(importDraft);
+    if (ok) {
+      soundManager.playBell();
+      setImportDraft('');
+      setSaveFeedback('Прогресс успешно восстановлен из кода!');
+    } else {
+      setSaveFeedback('Неверный код сохранения. Проверьте, что код скопирован целиком.');
+    }
+  };
+
+  const handleCloudUpload = async () => {
+    soundManager.playClick();
+    setCloudBusy(true);
+    try {
+      await onSyncCloudNow();
+      soundManager.playBell();
+      setSaveFeedback('Прогресс сохранён в облако Firebase.');
+    } catch {
+      setSaveFeedback('Не удалось сохранить в облако. Проверьте подключение.');
+    } finally {
+      setCloudBusy(false);
+    }
+  };
+
+  const handleCloudDownload = async () => {
+    soundManager.playClick();
+    setCloudBusy(true);
+    try {
+      await onLoadCloudNow();
+      soundManager.playBell();
+      setSaveFeedback('Облачное сохранение синхронизировано.');
+    } catch {
+      setSaveFeedback('Не удалось загрузить данные из облака.');
+    } finally {
+      setCloudBusy(false);
+    }
+  };
+
+  const activePresetMeta =
+    SHADER_PRESETS.find((p) => p.id === settings.shaderPreset) ?? SHADER_PRESETS[0];
+
   return (
     <div
       className="fixed inset-0 z-[200] bg-[#060c18]/80 flex items-center justify-center p-4"
@@ -63,7 +173,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ settings, onChange
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="frost-panel bg-[#132033] w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 flex flex-col gap-5 text-slate-100">
+      <div className="frost-panel bg-[#132033] w-full max-w-2xl max-h-[92vh] overflow-y-auto p-5 sm:p-6 flex flex-col gap-5 text-slate-100">
         {/* Header */}
         <div className="flex items-center justify-between border-b-2 border-[#2a4365] pb-3">
           <div className="flex items-center gap-2.5">
@@ -112,17 +222,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ settings, onChange
           </div>
         </div>
 
-        {/* Unified Ultra-Vanilla Shader Card */}
+        {/* Real Minecraft-style Shaders Card */}
         <div className="bg-[#0c1727] border-2 border-[#35547a] p-4 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 text-sm font-heading font-bold text-white">
                 <PixelOrnament color="gold" size={16} />
-                <span>Ванильный шейдер</span>
+                <span>Шейдеры освещения (Minecraft-стиль)</span>
               </div>
-              <p className="text-[11px] text-sky-200/80 mt-0.5">
-                Тёплый свет фонарей, мягкое северное сияние, виньетка и лёгкая ретро-глубина в одном шейдере.
-              </p>
+              <p className="text-[11px] text-sky-200/80 mt-0.5">{activePresetMeta.desc}</p>
             </div>
             <button
               onClick={() => {
@@ -133,29 +241,156 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ settings, onChange
                 settings.shaderEnabled ? 'bg-[#16a34a] text-white' : 'bg-[#2a3b52] text-slate-200'
               }`}
             >
-              {settings.shaderEnabled ? 'Вкл' : 'Выкл'}
+              {settings.shaderEnabled ? 'Шейдеры: ВКЛ' : 'Шейдеры: ВЫКЛ'}
             </button>
           </div>
 
           {settings.shaderEnabled && (
-            <div className="flex flex-col gap-1 pt-2 border-t border-[#1e334f]">
-              <div className="flex items-center justify-between text-[11px] text-sky-200">
-                <span>Насыщенность шейдера</span>
-                <span className="font-pixel text-[10px] text-amber-300 tabular-nums">
-                  {Math.round(settings.shaderIntensity * 100)}%
-                </span>
+            <div className="flex flex-col gap-3 pt-2 border-t border-[#1e334f]">
+              <div className="grid grid-cols-3 gap-2">
+                {SHADER_PRESETS.map((preset) => {
+                  const active = settings.shaderPreset === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      onClick={() => {
+                        soundManager.playClick();
+                        onChange({ shaderPreset: preset.id });
+                      }}
+                      className={`frost-btn py-2 px-2 text-xs font-bold cursor-pointer ${
+                        active ? 'bg-[#0284c7] text-white' : 'bg-[#172840] text-sky-100/85'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
               </div>
-              <input
-                type="range"
-                min={20}
-                max={100}
-                value={Math.round(settings.shaderIntensity * 100)}
-                onChange={(e) => onChange({ shaderIntensity: Number(e.target.value) / 100 })}
-                className="w-full accent-amber-400 cursor-pointer"
-                aria-label="Насыщенность ванильного шейдера"
-              />
+
+              <div className="flex flex-col gap-1">
+                <div className="flex items-center justify-between text-[11px] text-sky-200">
+                  <span>Сила объёмного света и тумана</span>
+                  <span className="font-pixel text-[10px] text-amber-300 tabular-nums">
+                    {Math.round(settings.shaderIntensity * 100)}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={20}
+                  max={100}
+                  value={Math.round(settings.shaderIntensity * 100)}
+                  onChange={(e) => onChange({ shaderIntensity: Number(e.target.value) / 100 })}
+                  className="w-full accent-amber-400 cursor-pointer"
+                  aria-label="Интенсивность шейдера"
+                />
+              </div>
             </div>
           )}
+        </div>
+
+        {/* Full Game Save & Cloud Backup Card */}
+        <div className="bg-[#0c1727] border-2 border-[#35547a] p-4 flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-sm font-heading font-bold text-white">
+                Сохранение и резервная копия игры
+              </div>
+              <p className="text-[11px] text-sky-200/85 mt-0.5 tabular-nums">
+                Автосохранение активно · Волна {saveSummary.wave} (рекорд {saveSummary.bestWave}) · Герои {saveSummary.unlockedHeroes}/{saveSummary.totalHeroes}
+              </p>
+            </div>
+            <span className="text-[10px] font-bold text-emerald-300 border border-emerald-500/60 bg-emerald-950/60 px-2 py-0.5">
+              {new Date(saveSummary.lastSavedAt).toLocaleTimeString('ru-RU', {
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+            </span>
+          </div>
+
+          {/* Cloud sync section */}
+          <div className="bg-[#091220] border border-[#243d5e] p-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs text-sky-100">
+              <Cloud className="w-4 h-4 text-sky-300 shrink-0" />
+              <span>
+                {user
+                  ? `Аккаунт Google: ${user.displayName ?? user.email ?? 'Подключён'}`
+                  : 'Войдите в Google для синхронизации между устройствами'}
+              </span>
+            </div>
+            {user ? (
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={handleCloudUpload}
+                  disabled={cloudBusy}
+                  className="frost-btn bg-[#0284c7] px-3 py-1.5 text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>Сохранить в облако</span>
+                </button>
+                <button
+                  onClick={handleCloudDownload}
+                  disabled={cloudBusy}
+                  className="frost-btn bg-[#1f3552] px-3 py-1.5 text-xs font-bold text-sky-100 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Загрузить из облака</span>
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={onSignIn}
+                className="frost-btn bg-[#0284c7] px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer"
+              >
+                Войти через Google
+              </button>
+            )}
+          </div>
+
+          {/* Portable Backup Code Export / Import */}
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={handleExport}
+                className="frost-btn bg-[#1d4ed8] px-3.5 py-1.5 text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer"
+              >
+                {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copiedCode ? 'Скопировано!' : 'Создать код сохранения'}</span>
+              </button>
+            </div>
+
+            {exportedCode && (
+              <input
+                type="text"
+                readOnly
+                value={exportedCode}
+                onFocus={(e) => e.currentTarget.select()}
+                className="w-full bg-[#08101c] border border-[#3b5e85] px-2.5 py-1.5 text-[11px] font-mono text-amber-200 select-all"
+                aria-label="Код сохранения для копирования"
+              />
+            )}
+
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={importDraft}
+                onChange={(e) => setImportDraft(e.target.value)}
+                placeholder="Вставьте код сохранения (PAC1:...) для восстановления"
+                className="flex-1 bg-[#08101c] border-2 border-[#2a4365] px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-300"
+              />
+              <button
+                onClick={handleImport}
+                className="frost-btn bg-[#16a34a] px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer shrink-0"
+              >
+                Восстановить
+              </button>
+            </div>
+
+            {(saveFeedback || saveSummary.cloudStatus) && (
+              <div className="text-[11px] text-amber-200 font-semibold">
+                {saveFeedback ?? saveSummary.cloudStatus}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Snowfall Density */}

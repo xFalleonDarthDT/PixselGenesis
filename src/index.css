@@ -539,3 +539,32 @@
   animation: runeSpin 20s linear infinite;
 }
 
+/* Minecraft-inspired BSL / Aurora Shader layers */
+@keyframes godRaysDrift {
+  0%, 100% { transform: translateX(-3%) skewX(-18deg) scaleY(1); opacity: 0.72; }
+  50% { transform: translateX(4%) skewX(-16deg) scaleY(1.04); opacity: 0.96; }
+}
+
+@keyframes fogDrift {
+  0%, 100% { transform: translateX(-4%); opacity: 0.65; }
+  50% { transform: translateX(4%); opacity: 0.95; }
+}
+
+@keyframes bloomPulse {
+  0%, 100% { transform: scale(1); opacity: 0.62; }
+  50% { transform: scale(1.06); opacity: 0.88; }
+}
+
+.shader-godrays {
+  animation: godRaysDrift 11s ease-in-out infinite;
+}
+
+.shader-fog-drift {
+  animation: fogDrift 14s ease-in-out infinite;
+}
+
+.shader-bloom-pulse {
+  animation: bloomPulse 5.5s ease-in-out infinite;
+}
+
+

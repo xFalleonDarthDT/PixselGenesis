@@ -69,10 +69,12 @@ export type AttackStyle =
 
 export type SnowDensity = 'off' | 'light' | 'medium' | 'blizzard';
 export type ArenaTheme = 'winter' | 'shrine';
+export type ShaderPreset = 'bsl' | 'aurora' | 'vanilla';
 
 export interface GameSettings {
   playerName: string;
   shaderEnabled: boolean;
+  shaderPreset: ShaderPreset;
   shaderIntensity: number; // 0.2 to 1
   snowDensity: SnowDensity;
   arenaTheme: ArenaTheme;
@@ -232,3 +234,47 @@ export interface ChestPullResult {
     subtitle?: string;
   }>;
 }
+
+export interface HeroSaveState {
+  unlocked: boolean;
+  inSquad: boolean;
+  level: number;
+  stars: number;
+  shards: number;
+}
+
+export interface PetSaveState {
+  unlocked: boolean;
+  level: number;
+  shards: number;
+}
+
+export interface ItemSaveState {
+  count: number;
+  equipped: boolean;
+}
+
+export interface GameSaveSnapshot {
+  version: number;
+  updatedAt: number;
+  playerLevel: number;
+  playerXp: number;
+  rubies: number;
+  diamonds: number;
+  gold: number;
+  snowflakes: number;
+  wave: number;
+  bestWave: number;
+  pityEpic: number;
+  pityLegendary: number;
+  guildLevel: number;
+  guildXp: number;
+  claimedDay: number;
+  nextClaimAt: number;
+  heroes: Record<string, HeroSaveState>;
+  pets: Record<string, PetSaveState>;
+  items: Record<string, ItemSaveState>;
+  questsClaimed: Record<string, boolean>;
+  questProgress: Record<Quest['progressKey'], number>;
+}
+
