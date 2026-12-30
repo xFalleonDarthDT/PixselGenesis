@@ -318,10 +318,10 @@ export const ProfileCardBanner: React.FC<ProfileCardBannerProps> = ({
                 <div className="flex items-center gap-1 lg:gap-1.5 min-w-0">
                   <Crown className="w-3 h-3 lg:w-4 lg:h-4 text-amber-300 drop-shadow-[0_0_6px_#f59e0b] shrink-0" />
                   <span
-                    className={`font-heading font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-white to-fuchsia-200 truncate ${
-                      compact ? 'text-[10px] sm:text-xs' : 'text-sm sm:text-lg lg:text-2xl'
+                    className={`font-heading font-extrabold text-white truncate leading-none ${
+                      compact ? 'text-[11px] sm:text-xs' : 'text-sm sm:text-lg lg:text-2xl'
                     }`}
-                    style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.95))' }}
+                    style={{ textShadow: '0 1px 2px #000, 0 0 5px rgba(0,0,0,0.98)' }}
                   >
                     {displayName}
                   </span>

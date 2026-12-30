@@ -42,7 +42,7 @@ export const HeroSprite: React.FC<{
   size?: number;
   className?: string;
 }> = ({ spriteKey, name, size = 120, className = '' }) => {
-  const src = HERO_SPRITE_MAP[spriteKey];
+  const src = HERO_SPRITE_MAP[spriteKey] ?? HERO_SPRITE_MAP.aurora_ronin;
   return (
     <img
       src={src}

@@ -177,144 +177,263 @@ export const RanksModal: React.FC<RanksModalProps> = ({
 
     if (isDragon) {
       return (
-        <div
-          className={`relative w-full overflow-visible flex items-center ${
-            isPodium ? 'justify-center py-0.5' : 'py-0.5'
-          }`}
-        >
-          {/* Outer Pulsing Aura extending freely outside the card */}
+        <div className="relative w-full overflow-visible flex flex-col items-center">
           <div
-            className={`pointer-events-none absolute ${options.variant === 'row' ? 'inset-x-0 -inset-y-[14%]' : '-inset-x-[4%] -inset-y-[18%]'} rounded-full animate-dragon-eclipse-aura z-0`}
-            style={{
-              background:
-                'radial-gradient(ellipse at center, rgba(217, 70, 239, 0.5) 0%, rgba(220, 38, 38, 0.34) 48%, rgba(245, 158, 11, 0.14) 72%, transparent 88%)',
-              filter: isPodium ? 'blur(7px)' : 'blur(10px)',
-            }}
-            aria-hidden="true"
-          />
-
-          {/* Equipped Frame (VIP or none) overlapping the left edge cleanly */}
-          <div
-            className={`relative z-30 shrink-0 overflow-visible ${
-              isPodium ? '-mr-2.5 scale-[0.66] sm:scale-[0.72] lg:scale-[0.84] -my-2' : '-mr-3 sm:-mr-3.5'
+            className={`relative w-full overflow-visible flex items-center ${
+              isPodium ? 'justify-center' : isSelf ? 'max-w-[350px] lg:max-w-[430px] mx-auto py-0.5' : 'py-0.5'
             }`}
           >
-            <AvatarWithFrame
-              avatarType={aType}
-              avatarHeroKey={aHero}
-              avatarCustomDataUrl={aCustom}
-              frameId={entryFrameId}
-              name={entry.displayName}
-              size={isSelf ? 'sm' : 'xs'}
-            />
-          </div>
-
-          {/* Frameless Dragon Chamber */}
-          <div
-            className={`relative flex-1 min-w-0 overflow-visible ${
-              isPodium
-                ? 'h-[38px] sm:h-[42px] lg:h-[52px]'
-                : isSelf
-                ? 'h-[54px] lg:h-[64px]'
-                : 'h-[48px] lg:h-[56px]'
-            }`}
-          >
+            {/* Outer Pulsing Aura extending freely outside the card */}
             <div
-              className="absolute z-[2] overflow-hidden pointer-events-none dragon-eclipse-sweep"
+              className={`pointer-events-none absolute ${
+                options.variant === 'row' ? 'inset-x-0 -inset-y-[14%]' : '-inset-x-[4%] -inset-y-[18%]'
+              } rounded-full animate-dragon-eclipse-aura z-0`}
               style={{
-                left: '1%',
-                right: isPodium ? '7%' : '9%',
-                top: isPodium ? '30%' : '32%',
-                bottom: isPodium ? '24%' : '26%',
                 background:
-                  'linear-gradient(135deg, rgba(22,7,32,0.95) 0%, rgba(40,10,36,0.9) 50%, rgba(20,5,24,0.95) 100%)',
+                  'radial-gradient(ellipse at center, rgba(217, 70, 239, 0.52) 0%, rgba(220, 38, 38, 0.36) 48%, rgba(245, 158, 11, 0.14) 72%, transparent 88%)',
+                filter: isPodium ? 'blur(8px)' : 'blur(10px)',
               }}
               aria-hidden="true"
             />
-            <img
-              src={CARD_ART_MAP.card_celestial_monarch}
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-fill pixelated pointer-events-none select-none z-10 animate-dragon-eclipse-glow"
-            />
+
+            {/* Equipped Frame (VIP or none) overlapping the left edge cleanly */}
             <div
-              className="absolute -inset-x-[3%] -inset-y-[18%] z-[18] pointer-events-none overflow-visible"
-              aria-hidden="true"
+              className={`relative z-30 shrink-0 overflow-visible ${
+                isPodium
+                  ? '-mr-3 sm:-mr-3.5 lg:-mr-3.5 scale-[0.68] sm:scale-[0.72] lg:scale-[0.98] -my-2'
+                  : '-mr-3 sm:-mr-3.5'
+              }`}
             >
-              <span
-                className="dragon-spark absolute bottom-[22%] left-[18%] w-1 h-1 rounded-full bg-fuchsia-300 shadow-[0_0_5px_#e879f9]"
-                style={{ ['--ember-x' as string]: '-5px', animationDelay: '0s' }}
-              />
-              <span
-                className="dragon-spark absolute bottom-[22%] right-[18%] w-1 h-1 rounded-full bg-amber-200 shadow-[0_0_5px_#fbbf24]"
-                style={{ ['--ember-x' as string]: '6px', animationDelay: '0.9s' }}
+              <AvatarWithFrame
+                avatarType={aType}
+                avatarHeroKey={aHero}
+                avatarCustomDataUrl={aCustom}
+                frameId={entryFrameId}
+                name={entry.displayName}
+                size={isSelf ? 'sm' : 'xs'}
               />
             </div>
 
-            {/* Name + Rank/Power inside chamber */}
+            {/* Frameless Dragon Chamber */}
             <div
-              className={`absolute z-20 flex items-center justify-between gap-1 min-w-0 ${
-                isPodium ? 'pl-1.5 pr-0.5 flex-col justify-center gap-0' : 'pl-4 pr-2'
+              className={`relative flex-1 min-w-0 overflow-visible ${
+                isPodium
+                  ? 'h-[44px] sm:h-[48px] lg:h-[68px] xl:h-[74px]'
+                  : isSelf
+                  ? 'h-[62px] sm:h-[66px] lg:h-[78px]'
+                  : 'h-[48px] lg:h-[56px]'
               }`}
-              style={{
-                left: '1%',
-                right: isPodium ? '5%' : '13%',
-                top: isPodium ? '30%' : '32%',
-                bottom: isPodium ? '24%' : '26%',
-              }}
             >
-              <div className="min-w-0 flex-1 flex flex-col justify-center leading-tight w-full">
-                {isSelf && options.rankLabel && (
-                  <div className="text-[7px] lg:text-[9px] font-pixel text-amber-200 leading-none truncate">
-                    {options.rankLabel}
-                  </div>
-                )}
-                <div className="flex items-center gap-0.5 lg:gap-1 min-w-0">
-                  {!isPodium && <Crown className="w-2.5 h-2.5 lg:w-3 lg:h-3 text-amber-300 shrink-0" />}
-                  <span
-                    className={`font-heading font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-white to-fuchsia-200 truncate ${
-                      isPodium ? 'text-[9px] sm:text-[9.5px] lg:text-[12.5px]' : 'text-[10px] lg:text-sm'
-                    }`}
-                    style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.95))' }}
-                  >
-                    {entry.displayName}
-                  </span>
-                  {isMe && !isSelf && (
-                    <span className="bg-amber-300 text-[#110b02] font-pixel text-[5.5px] px-1 py-0.2 shrink-0">
-                      ВЫ
-                    </span>
+              <div
+                className="absolute z-[2] overflow-hidden pointer-events-none dragon-eclipse-sweep"
+                style={{
+                  left: '1%',
+                  right: isPodium ? '7%' : '9%',
+                  top: '33%',
+                  bottom: '26%',
+                  background:
+                    'linear-gradient(135deg, rgba(18,6,28,0.97) 0%, rgba(38,9,34,0.94) 50%, rgba(16,4,22,0.97) 100%)',
+                }}
+                aria-hidden="true"
+              />
+              <img
+                src={CARD_ART_MAP.card_celestial_monarch}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-fill pixelated pointer-events-none select-none z-10 animate-dragon-eclipse-glow"
+              />
+              <div
+                className="absolute -inset-x-[3%] -inset-y-[18%] z-[18] pointer-events-none overflow-visible"
+                aria-hidden="true"
+              >
+                <span
+                  className="dragon-spark absolute bottom-[22%] left-[18%] w-1 h-1 rounded-full bg-fuchsia-300 shadow-[0_0_5px_#e879f9]"
+                  style={{ ['--ember-x' as string]: '-5px', animationDelay: '0s' }}
+                />
+                <span
+                  className="dragon-spark absolute bottom-[22%] right-[18%] w-1 h-1 rounded-full bg-amber-200 shadow-[0_0_5px_#fbbf24]"
+                  style={{ ['--ember-x' as string]: '6px', animationDelay: '0.9s' }}
+                />
+              </div>
+
+              {/* Crisp solid typography centered inside chamber (no bg-clip-text smearing!) */}
+              <div
+                className={`absolute z-20 flex items-center min-w-0 ${
+                  isPodium ? 'justify-center pl-2 pr-0.5' : 'justify-between gap-1.5 pl-4 sm:pl-5 pr-2'
+                }`}
+                style={{
+                  left: '1%',
+                  right: isPodium ? '7%' : '13%',
+                  top: isSelf ? '35%' : '33%',
+                  bottom: '27%',
+                }}
+              >
+                <div className={`min-w-0 flex-1 flex flex-col justify-center w-full ${isPodium ? 'items-center' : ''}`}>
+                  {isSelf && options.rankLabel && (
+                    <div
+                      className="text-[8.5px] lg:text-[10.5px] font-heading font-extrabold text-amber-200 leading-none truncate mb-0.5"
+                      style={{ textShadow: '0 1px 2px #000, 0 0 4px #000' }}
+                    >
+                      {options.rankLabel}
+                    </div>
                   )}
+                  <div className={`flex items-center gap-1 min-w-0 ${isPodium ? 'justify-center w-full' : ''}`}>
+                    {!isPodium && <Crown className="w-2.5 h-2.5 lg:w-3.5 lg:h-3.5 text-amber-300 shrink-0" />}
+                    <span
+                      className={`font-heading font-extrabold text-white truncate leading-none ${
+                        isPodium
+                          ? 'text-[9.5px] sm:text-[10.5px] lg:text-[14px] xl:text-[15.5px]'
+                          : isSelf
+                          ? 'text-[11px] lg:text-[15px]'
+                          : 'text-[10px] lg:text-sm'
+                      }`}
+                      style={{ textShadow: '0 1px 2px #000, 0 0 5px rgba(0,0,0,0.98)' }}
+                    >
+                      {entry.displayName}
+                    </span>
+                    {isMe && !isSelf && !isPodium && (
+                      <span className="bg-amber-300 text-[#110b02] font-pixel text-[5.5px] px-1 py-0.2 shrink-0">
+                        ВЫ
+                      </span>
+                    )}
+                  </div>
                 </div>
-                {isPodium && (
-                  <div className={`font-pixel text-[6.5px] lg:text-[8.5px] tabular-nums flex items-center gap-0.5 ${options.powerTextCls ?? 'text-amber-200'}`}>
-                    <Swords className="w-2 h-2 shrink-0" />
+                {!isPodium && (
+                  <div
+                    className="flex items-center gap-1 font-heading font-extrabold text-[10px] lg:text-xs text-amber-100 shrink-0 tabular-nums"
+                    style={{ textShadow: '0 1px 2px #000, 0 0 4px #000' }}
+                  >
+                    <Swords className="w-2.5 h-2.5 lg:w-3.5 lg:h-3.5 text-amber-300 shrink-0" />
                     <span>{powerVal}</span>
                   </div>
                 )}
               </div>
-              {!isPodium && (
-                <div className="flex items-center gap-1 font-pixel text-[8px] lg:text-[11px] text-amber-100 shrink-0 tabular-nums">
-                  <Swords className="w-2.5 h-2.5 lg:w-3.5 lg:h-3.5 text-amber-300 shrink-0" />
-                  <span>{powerVal}</span>
-                </div>
-              )}
             </div>
           </div>
+
+          {/* Crisp separate Power pill beneath podium nameplate so nickname never collides with ornate edges */}
+          {isPodium && (
+            <div
+              className={`relative z-30 -mt-1.5 inline-flex items-center gap-1 px-2 py-[2px] bg-[#12081c]/95 border border-amber-400/80 shadow-[0_2px_6px_rgba(0,0,0,0.9)] font-heading font-extrabold text-[9px] sm:text-[9.5px] lg:text-[11.5px] tabular-nums leading-none ${
+                options.powerTextCls ?? 'text-amber-200'
+              }`}
+            >
+              <Swords className="w-2.5 h-2.5 lg:w-3 lg:h-3 text-amber-300 shrink-0" />
+              <span>{powerVal}</span>
+            </div>
+          )}
         </div>
       );
     }
 
     if (isVip) {
       return (
+        <div className="relative w-full overflow-visible flex flex-col items-center">
+          <div className="relative w-full overflow-visible flex items-center py-0.5">
+            {/* Equipped Frame overlapping cleanly on the left */}
+            <div
+              className={`relative z-30 shrink-0 overflow-visible ${
+                isPodium
+                  ? '-mr-3 sm:-mr-3.5 lg:-mr-3.5 scale-[0.68] sm:scale-[0.72] lg:scale-[0.98] -my-2'
+                  : '-mr-3 sm:-mr-3.5'
+              }`}
+            >
+              <AvatarWithFrame
+                avatarType={aType}
+                avatarHeroKey={aHero}
+                avatarCustomDataUrl={aCustom}
+                frameId={entryFrameId}
+                name={entry.displayName}
+                size={isSelf ? 'sm' : 'xs'}
+              />
+            </div>
+
+            <div
+              className={`relative flex-1 min-w-0 overflow-hidden border border-amber-400/90 shadow-[0_0_12px_rgba(239,68,68,0.45)] iridescent-sweep flex items-center justify-between gap-1.5 ${
+                isPodium
+                  ? 'pl-2.5 pr-1 py-1.5 lg:py-2 min-h-[34px] lg:min-h-[44px]'
+                  : 'pl-5 pr-2.5 py-1.5 lg:py-2'
+              }`}
+              style={{ backgroundColor: '#120a18' }}
+            >
+              <img
+                src={CARD_ART_MAP.card_vip_emperor}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover opacity-80 pointer-events-none select-none"
+              />
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    'linear-gradient(90deg, rgba(8,9,15,0.84) 0%, rgba(12,14,24,0.52) 60%, rgba(8,9,15,0.86) 100%)',
+                }}
+              />
+              <div className={`relative z-10 min-w-0 flex-1 leading-tight ${isPodium ? 'text-center' : ''}`}>
+                {isSelf && options.rankLabel && (
+                  <div className="text-[9px] lg:text-[11px] font-heading font-extrabold text-amber-200 leading-none truncate mb-0.5">
+                    {options.rankLabel}
+                  </div>
+                )}
+                <div className={`flex items-center gap-1 min-w-0 ${isPodium ? 'justify-center' : ''}`}>
+                  {!isPodium && <Crown className="w-2.5 h-2.5 lg:w-3 lg:h-3 text-amber-300 shrink-0" />}
+                  <span
+                    className={`font-heading font-extrabold text-white truncate leading-none ${
+                      isPodium
+                        ? 'text-[9.5px] sm:text-[10.5px] lg:text-[14px] xl:text-[15.5px]'
+                        : 'text-[11px] lg:text-sm'
+                    }`}
+                    style={{ textShadow: '0 1px 2px #000, 0 0 4px #000' }}
+                  >
+                    {entry.displayName}
+                  </span>
+                  {isMe && !isSelf && !isPodium && (
+                    <span className="bg-amber-300 text-[#110b02] font-pixel text-[5.5px] px-1 py-0.2 shrink-0">
+                      ВЫ
+                    </span>
+                  )}
+                </div>
+              </div>
+              {!isPodium && (
+                <div className="relative z-10 flex items-center gap-1 font-heading font-extrabold text-[10px] lg:text-xs text-amber-100 shrink-0 tabular-nums">
+                  <Swords className="w-2.5 h-2.5 lg:w-3.5 lg:h-3.5 text-amber-300 shrink-0" />
+                  <span>{powerVal}</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {isPodium && (
+            <div
+              className={`relative z-30 -mt-1 inline-flex items-center gap-1 px-2 py-[2px] bg-[#12081c]/95 border border-amber-400/80 shadow-[0_2px_6px_rgba(0,0,0,0.9)] font-heading font-extrabold text-[9px] sm:text-[9.5px] lg:text-[11.5px] tabular-nums leading-none ${
+                options.powerTextCls ?? 'text-amber-200'
+              }`}
+            >
+              <Swords className="w-2.5 h-2.5 lg:w-3 lg:h-3 text-amber-300 shrink-0" />
+              <span>{powerVal}</span>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // Default Card — STILL displays equipped Frame (VIP wings/crown/chains overflow freely!)
+    return (
+      <div className="relative w-full overflow-visible flex flex-col items-center">
         <div
           className={`relative w-full overflow-visible flex items-center ${
-            isPodium ? 'py-0.5' : 'py-0.5'
+            isSelf
+              ? 'bg-gradient-to-r from-[#2c1518]/96 via-[#1a0e22]/96 to-[#251314]/96 border-2 border-[#fbbf24] shadow-[0_0_14px_rgba(251,191,36,0.35)] px-2 lg:px-3 py-1 lg:py-1.5 gap-1.5'
+              : isPodium
+              ? 'bg-[#130b21]/94 border border-amber-400/55 pl-0.5 pr-1 py-1 lg:py-1.5 gap-0.5 min-h-[34px] lg:min-h-[44px]'
+              : isMe
+              ? 'bg-[#3d2912]/85 border-l-4 border-amber-300 px-2 lg:px-3 py-1 lg:py-1.5 gap-1.5'
+              : 'bg-[#170e28]/78 border border-[#3b2950]/55 px-2 lg:px-3 py-1 lg:py-1.5 gap-1.5'
           }`}
         >
-          {/* Equipped Frame overlapping cleanly on the left */}
           <div
-            className={`relative z-30 shrink-0 overflow-visible ${
-              isPodium ? '-mr-2.5 scale-[0.66] sm:scale-[0.72] lg:scale-[0.84] -my-2' : '-mr-3 sm:-mr-3.5'
+            className={`relative z-20 shrink-0 overflow-visible ${
+              isPodium ? 'scale-[0.68] sm:scale-[0.72] lg:scale-[0.94] -my-2 -mx-1.5' : ''
             }`}
           >
             <AvatarWithFrame
@@ -326,123 +445,48 @@ export const RanksModal: React.FC<RanksModalProps> = ({
               size={isSelf ? 'sm' : 'xs'}
             />
           </div>
-
-          <div
-            className={`relative flex-1 min-w-0 overflow-hidden border border-amber-400/90 shadow-[0_0_12px_rgba(239,68,68,0.45)] iridescent-sweep flex items-center justify-between gap-1.5 ${
-              isPodium ? 'pl-2.5 pr-1 py-1' : 'pl-5 pr-2.5 py-1.5 lg:py-2'
-            }`}
-            style={{ backgroundColor: '#120a18' }}
-          >
-            <img
-              src={CARD_ART_MAP.card_vip_emperor}
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-cover opacity-80 pointer-events-none select-none"
-            />
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background:
-                  'linear-gradient(90deg, rgba(8,9,15,0.82) 0%, rgba(12,14,24,0.48) 60%, rgba(8,9,15,0.84) 100%)',
-              }}
-            />
-            <div className="relative z-10 min-w-0 flex-1 leading-tight">
-              {isSelf && options.rankLabel && (
-                <div className="text-[7px] lg:text-[9px] font-pixel text-amber-200 leading-none truncate">
-                  {options.rankLabel}
-                </div>
-              )}
-              <div className="flex items-center gap-1 min-w-0">
-                {!isPodium && <Crown className="w-2.5 h-2.5 lg:w-3 lg:h-3 text-amber-300 shrink-0" />}
-                  <span
-                  className={`font-heading font-extrabold text-white pixel-text-shadow truncate ${
-                    isPodium ? 'text-[9px] sm:text-[9.5px] lg:text-[12.5px]' : 'text-[11px] lg:text-sm'
-                  }`}
-                >
-                  {entry.displayName}
-                </span>
-                {isMe && !isSelf && (
-                  <span className="bg-amber-300 text-[#110b02] font-pixel text-[5.5px] px-1 py-0.2 shrink-0">
-                    ВЫ
-                  </span>
-                )}
-              </div>
-              {isPodium && (
-                <div className={`font-pixel text-[6.5px] lg:text-[8.5px] tabular-nums flex items-center gap-0.5 ${options.powerTextCls ?? 'text-amber-200'}`}>
-                  <Swords className="w-2 h-2 shrink-0" />
-                  <span>{powerVal}</span>
-                </div>
-              )}
-            </div>
-            {!isPodium && (
-              <div className="relative z-10 flex items-center gap-1 font-pixel text-[8px] lg:text-[11px] text-amber-100 shrink-0 tabular-nums">
-                <Swords className="w-2.5 h-2.5 lg:w-3.5 lg:h-3.5 text-amber-300 shrink-0" />
-                <span>{powerVal}</span>
+          <div className={`min-w-0 flex-1 leading-tight ${isPodium ? 'text-center' : ''}`}>
+            {isSelf && options.rankLabel && (
+              <div className="text-[9px] lg:text-[11px] font-bold text-amber-200 leading-none truncate">
+                {options.rankLabel}
               </div>
             )}
-          </div>
-        </div>
-      );
-    }
-
-    // Default Card — STILL displays equipped Frame (VIP wings/crown/chains overflow freely!)
-    return (
-      <div
-        className={`relative w-full overflow-visible flex items-center ${
-          isSelf
-            ? 'bg-gradient-to-r from-[#2c1518]/96 via-[#1a0e22]/96 to-[#251314]/96 border-2 border-[#fbbf24] shadow-[0_0_14px_rgba(251,191,36,0.35)] px-2 lg:px-3 py-1 lg:py-1.5 gap-1.5'
-            : isPodium
-            ? 'bg-[#130b21]/92 border border-amber-400/50 pl-0.5 pr-1 py-0.5 gap-1'
-            : isMe
-            ? 'bg-[#3d2912]/85 border-l-4 border-amber-300 px-2 lg:px-3 py-1 lg:py-1.5 gap-1.5'
-            : 'bg-[#170e28]/78 border border-[#3b2950]/55 px-2 lg:px-3 py-1 lg:py-1.5 gap-1.5'
-        }`}
-      >
-        <div
-          className={`relative z-20 shrink-0 overflow-visible ${
-            isPodium ? 'scale-[0.65] sm:scale-[0.72] lg:scale-[0.82] -my-2 -mx-1.5' : ''
-          }`}
-        >
-          <AvatarWithFrame
-            avatarType={aType}
-            avatarHeroKey={aHero}
-            avatarCustomDataUrl={aCustom}
-            frameId={entryFrameId}
-            name={entry.displayName}
-            size={isSelf ? 'sm' : 'xs'}
-          />
-        </div>
-        <div className={`min-w-0 flex-1 leading-tight ${isPodium ? 'text-left' : ''}`}>
-          {isSelf && options.rankLabel && (
-            <div className="text-[7.5px] lg:text-[10px] font-bold text-amber-200 leading-none truncate">
-              {options.rankLabel}
-            </div>
-          )}
-          <div className="flex items-center gap-1 min-w-0">
-            {isSelf && <Crown className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-amber-300 shrink-0" />}
-            <span
-              className={`font-heading font-extrabold text-white truncate ${
-                isPodium ? 'text-[9px] sm:text-[9.5px] lg:text-[12.5px]' : isSelf ? 'text-xs lg:text-base' : 'text-[11px] lg:text-sm'
-              }`}
-            >
-              {entry.displayName}
-            </span>
-            {isMe && !isSelf && (
-              <span className="bg-amber-300 text-[#110b02] font-pixel text-[5.5px] px-1 py-0.2 shrink-0">
-                ВЫ
+            <div className={`flex items-center gap-1 min-w-0 ${isPodium ? 'justify-center' : ''}`}>
+              {isSelf && <Crown className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-amber-300 shrink-0" />}
+              <span
+                className={`font-heading font-extrabold text-white truncate leading-none ${
+                  isPodium
+                    ? 'text-[9.5px] sm:text-[10.5px] lg:text-[14px] xl:text-[15.5px]'
+                    : isSelf
+                    ? 'text-xs lg:text-base'
+                    : 'text-[11px] lg:text-sm'
+                }`}
+                style={{ textShadow: '0 1px 2px #000' }}
+              >
+                {entry.displayName}
               </span>
-            )}
+              {isMe && !isSelf && !isPodium && (
+                <span className="bg-amber-300 text-[#110b02] font-pixel text-[5.5px] px-1 py-0.2 shrink-0">
+                  ВЫ
+                </span>
+              )}
+            </div>
           </div>
-          {isPodium && (
-            <div className={`font-pixel text-[6.5px] lg:text-[8.5px] tabular-nums flex items-center gap-0.5 ${options.powerTextCls ?? 'text-amber-200'}`}>
-              <Swords className="w-2 h-2 shrink-0" />
+          {!isPodium && (
+            <div className="flex items-center gap-1 font-heading font-extrabold text-[10px] lg:text-xs text-amber-100 shrink-0 tabular-nums">
+              <Swords className="w-2.5 h-2.5 lg:w-3.5 lg:h-3.5 text-slate-200 shrink-0" />
               <span>{powerVal}</span>
             </div>
           )}
         </div>
-        {!isPodium && (
-          <div className="flex items-center gap-1 font-pixel text-[8px] lg:text-[11px] text-amber-100 shrink-0 tabular-nums">
-            <Swords className="w-2.5 h-2.5 lg:w-3.5 lg:h-3.5 text-slate-200 shrink-0" />
+
+        {isPodium && (
+          <div
+            className={`relative z-30 -mt-1 inline-flex items-center gap-1 px-2 py-[2px] bg-[#12081c]/95 border border-amber-400/70 shadow-[0_2px_6px_rgba(0,0,0,0.9)] font-heading font-extrabold text-[9px] sm:text-[9.5px] lg:text-[11.5px] tabular-nums leading-none ${
+              options.powerTextCls ?? 'text-amber-200'
+            }`}
+          >
+            <Swords className="w-2.5 h-2.5 lg:w-3 lg:h-3 text-amber-300 shrink-0" />
             <span>{powerVal}</span>
           </div>
         )}
@@ -460,32 +504,32 @@ export const RanksModal: React.FC<RanksModalProps> = ({
             img: LB_PODIUM_GOLD,
             aspect: '664 / 1128',
             hole: { left: '32%', top: '20.5%', width: '36%', height: '21%' },
-            widthCls: 'w-[122px] sm:w-[132px] lg:w-[184px] xl:w-[202px]',
-            pedestalWidthCls: 'w-[82%]',
-            glow: 'drop-shadow(0 0 18px rgba(251, 191, 36, 0.72))',
+            widthCls: 'w-[144px] sm:w-[152px] lg:w-[224px] xl:w-[250px]',
+            pedestalWidthCls: 'w-[54%] sm:w-[56%] lg:w-[90%]',
+            glow: 'drop-shadow(0 0 18px rgba(251, 191, 36, 0.75))',
             textCls: 'text-amber-200',
-            spriteSize: 82,
+            spriteSize: 102,
           }
         : rank === 2
         ? {
             img: LB_PODIUM_SILVER,
             aspect: '689 / 1186',
             hole: { left: '23%', top: '14.5%', width: '54%', height: '31%' },
-            widthCls: 'w-[108px] sm:w-[116px] lg:w-[162px] xl:w-[178px]',
-            pedestalWidthCls: 'w-[80%]',
-            glow: 'drop-shadow(0 0 14px rgba(147, 197, 253, 0.58))',
+            widthCls: 'w-[130px] sm:w-[138px] lg:w-[196px] xl:w-[218px]',
+            pedestalWidthCls: 'w-[52%] sm:w-[54%] lg:w-[86%]',
+            glow: 'drop-shadow(0 0 14px rgba(147, 197, 253, 0.6))',
             textCls: 'text-sky-200',
-            spriteSize: 66,
+            spriteSize: 82,
           }
         : {
             img: LB_PODIUM_BRONZE,
             aspect: '632 / 1174',
             hole: { left: '24%', top: '14.5%', width: '52%', height: '28%' },
-            widthCls: 'w-[106px] sm:w-[114px] lg:w-[158px] xl:w-[174px]',
-            pedestalWidthCls: 'w-[78%]',
-            glow: 'drop-shadow(0 0 14px rgba(251, 146, 60, 0.52))',
+            widthCls: 'w-[126px] sm:w-[134px] lg:w-[192px] xl:w-[214px]',
+            pedestalWidthCls: 'w-[48%] sm:w-[50%] lg:w-[80%]',
+            glow: 'drop-shadow(0 0 14px rgba(251, 146, 60, 0.54))',
             textCls: 'text-orange-200',
-            spriteSize: 62,
+            spriteSize: 78,
           };
 
     const inner = (
@@ -514,9 +558,9 @@ export const RanksModal: React.FC<RanksModalProps> = ({
           />
         </div>
 
-        {/* Equipped Card + Equipped Frame Nameplate below pedestal (extends freely outside!) */}
+        {/* Equipped Card + Equipped Frame Nameplate below pedestal (wider to prevent nickname crowding!) */}
         {entry ? (
-          <div className="mt-1 w-full overflow-visible relative z-20">
+          <div className="mt-1 w-[140%] -ml-[20%] sm:w-[150%] sm:-ml-[25%] lg:w-[160%] lg:-ml-[30%] overflow-visible relative z-20">
             {renderEntryCardBadge(entry, {
               variant: 'podium',
               powerTextCls: cfg.textCls,
@@ -559,7 +603,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
 
           {/* 128x128 Winged Velvet Banner with Crown */}
           <div
-            className="relative mx-auto w-[220px] sm:w-[270px] lg:w-[340px] shrink-0"
+            className="relative mx-auto w-[190px] sm:w-[215px] lg:w-[320px] shrink-0"
             style={{
               aspectRatio: '1346 / 474',
               filter: 'drop-shadow(0 4px 12px rgba(245, 158, 11, 0.45))',
@@ -574,7 +618,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
             <div
               className="absolute inset-x-[23%] top-[44%] bottom-[22%] flex items-center justify-center pointer-events-none"
             >
-              <h2 className="font-heading font-extrabold text-xs sm:text-sm lg:text-xl text-amber-100 tracking-wide pixel-text-shadow whitespace-nowrap">
+              <h2 className="font-heading font-extrabold text-[11px] sm:text-xs lg:text-xl text-amber-100 tracking-wide pixel-text-shadow whitespace-nowrap">
                 Таблица лидеров
               </h2>
             </div>
@@ -599,12 +643,12 @@ export const RanksModal: React.FC<RanksModalProps> = ({
         {/* Main 2-Column Podium (Left) + Ranked Table (Right) */}
         <div className="flex-1 min-h-0 grid grid-cols-12 gap-1.5 lg:gap-3 p-1.5 lg:p-3 overflow-visible">
           {/* LEFT: TOP-3 Pixel-Art Podium + Your Rank Badge */}
-          <div className="col-span-7 lg:col-span-6 flex flex-col justify-between min-h-0 gap-2 lg:gap-3 overflow-visible">
+          <div className="col-span-7 flex flex-col justify-between min-h-0 gap-1.5 lg:gap-3 overflow-visible">
             {/* Podium Stage */}
-            <div className="relative flex-1 min-h-0 flex items-end justify-center gap-1 sm:gap-2 lg:gap-2.5 px-1 pb-2 pt-2 overflow-visible">
+            <div className="relative flex-1 min-h-0 flex items-end justify-center gap-1 sm:gap-1.5 lg:gap-2.5 px-1 pb-1.5 lg:pb-2 pt-1 overflow-visible">
               {/* Golden Sunburst Halo behind #1 */}
               <div
-                className="pointer-events-none absolute top-[4%] left-1/2 -translate-x-1/2 w-[170px] h-[170px] lg:w-[300px] lg:h-[300px] rounded-full opacity-80"
+                className="pointer-events-none absolute top-[4%] left-1/2 -translate-x-1/2 w-[170px] h-[170px] lg:w-[320px] lg:h-[320px] rounded-full opacity-85"
                 style={{
                   background:
                     'radial-gradient(circle, rgba(254,240,138,0.72) 0%, rgba(251,191,36,0.28) 38%, rgba(217,119,6,0.08) 62%, transparent 75%)',
@@ -655,7 +699,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
           </div>
 
           {/* RIGHT: #4..#300 Dark Obsidian-Violet Ranking Table */}
-          <div className="col-span-5 lg:col-span-6 flex flex-col min-h-0 bg-[#120b20]/88 border-2 border-[#c28e2b] shadow-[inset_0_0_18px_rgba(0,0,0,0.65)] overflow-hidden">
+          <div className="col-span-5 flex flex-col min-h-0 bg-[#120b20]/88 border-2 border-[#c28e2b] shadow-[inset_0_0_18px_rgba(0,0,0,0.65)] overflow-hidden">
             {/* Table Header */}
             <div className="flex items-center gap-1.5 lg:gap-2.5 px-2 lg:px-3 py-1.5 lg:py-2.5 bg-gradient-to-r from-[#281229] via-[#1c0e26] to-[#281229] border-b-2 border-[#d99b26] text-[9px] lg:text-sm font-heading font-extrabold text-amber-200 shrink-0">
               <div className="w-7 lg:w-9 text-center shrink-0">#</div>

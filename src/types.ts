@@ -344,4 +344,35 @@ export interface GameSaveSnapshot {
   iceTower?: IceTowerState;
   storeBuffs?: StoreBuffs;
   questsResetDate?: string;
+  achievementsClaimed?: Record<string, boolean>;
 }
+
+export interface ElementalResonance {
+  id: string;
+  label: string;
+  description: string;
+  atkPct: number;
+  hpPct: number;
+  critPct: number;
+  color: string;
+  active: boolean;
+}
+
+export interface AchievementDef {
+  id: string;
+  title: string;
+  description: string;
+  metric:
+    | 'bestWave'
+    | 'unlockedHeroes'
+    | 'unlockedPets'
+    | 'bossesCleared'
+    | 'towerBestFloor'
+    | 'summonsDone'
+    | 'guildLevel';
+  target: number;
+  rewardDiamonds: number;
+  rewardRubies: number;
+  rewardGold: number;
+}
+

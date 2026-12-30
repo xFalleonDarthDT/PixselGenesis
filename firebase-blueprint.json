@@ -81,23 +81,8 @@
           "type": "string",
           "description": "Equipped avatar frame identifier.",
           "enum": [
-            "frame_iron",
-            "frame_frost_crown",
-            "frame_golden_drip",
-            "frame_crimson_wings",
-            "frame_abyssal_storm",
-            "frame_celestial_prism"
-          ]
-        },
-        "titleId": {
-          "type": "string",
-          "description": "Equipped player title plaque identifier.",
-          "enum": [
-            "title_wanderer",
-            "title_storm_slayer",
-            "title_crimson_lion",
-            "title_winter_monarch",
-            "title_eclipse_lord"
+            "frame_none",
+            "frame_user_vip"
           ]
         },
         "cardId": {
@@ -105,10 +90,8 @@
           "description": "Equipped full profile card theme identifier.",
           "enum": [
             "card_default",
-            "card_glacial_star",
-            "card_infernal_blaze",
-            "card_obsidian_abyss",
-            "card_royal_eclipse"
+            "card_vip_emperor",
+            "card_celestial_monarch"
           ]
         },
         "createdAt": {
@@ -247,7 +230,24 @@
         },
         "profile": {
           "type": "object",
-          "description": "Player profile customization, bio, avatar, frames, titles, and cards."
+          "description": "Player profile customization, bio, avatar, frames, and cards."
+        },
+        "iceTower": {
+          "type": "object",
+          "description": "Ice Tower event progression state."
+        },
+        "storeBuffs": {
+          "type": "object",
+          "description": "Permanent store passive boosts."
+        },
+        "questsResetDate": {
+          "type": "string",
+          "description": "YYYY-MM-DD local key for daily quest resets.",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "achievementsClaimed": {
+          "type": "object",
+          "description": "Map of permanent achievement ID to claimed boolean."
         },
         "createdAt": {
           "type": "string",

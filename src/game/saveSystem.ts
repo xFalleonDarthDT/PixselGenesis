@@ -204,6 +204,13 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
     }
   }
 
+  const achievementsClaimed: Record<string, boolean> = {};
+  if (obj.achievementsClaimed && typeof obj.achievementsClaimed === 'object') {
+    for (const [id, v] of Object.entries(obj.achievementsClaimed as Record<string, unknown>)) {
+      if (typeof v === 'boolean') achievementsClaimed[id] = v;
+    }
+  }
+
   const questProgress: Record<Quest['progressKey'], number> = { ...DEFAULT_QUEST_PROGRESS };
   if (obj.questProgress && typeof obj.questProgress === 'object') {
     const qp = obj.questProgress as Record<string, unknown>;
@@ -329,6 +336,7 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
     iceTower,
     storeBuffs,
     questsResetDate,
+    achievementsClaimed,
   };
 }
 
@@ -360,6 +368,7 @@ export function buildSaveSnapshot(params: {
   iceTower?: IceTowerState;
   storeBuffs?: StoreBuffs;
   questsResetDate?: string;
+  achievementsClaimed?: Record<string, boolean>;
 }): GameSaveSnapshot {
   const heroes: GameSaveSnapshot['heroes'] = {};
   for (const h of params.heroes) {
@@ -424,6 +433,7 @@ export function buildSaveSnapshot(params: {
     iceTower: params.iceTower ?? { ...DEFAULT_ICE_TOWER, claimedChests: [] },
     storeBuffs: params.storeBuffs ?? { ...DEFAULT_STORE_BUFFS },
     questsResetDate: params.questsResetDate ?? getCurrentQuestDayKey(),
+    achievementsClaimed: { ...(params.achievementsClaimed ?? {}) },
   };
 }
 
@@ -647,6 +657,14 @@ export function mergeSaveSnapshots(
   const cDate = cloud.questsResetDate ?? getCurrentQuestDayKey();
   const newestDate = lDate >= cDate ? lDate : cDate;
 
+  const lAch = local.achievementsClaimed ?? {};
+  const cAch = cloud.achievementsClaimed ?? {};
+  const achIds = new Set([...Object.keys(lAch), ...Object.keys(cAch)]);
+  const mergedAchievements: Record<string, boolean> = {};
+  for (const id of achIds) {
+    mergedAchievements[id] = Boolean(lAch[id] || cAch[id]);
+  }
+
   return {
     version: CURRENT_SAVE_VERSION,
     updatedAt: Math.max(local.updatedAt, cloud.updatedAt),
@@ -677,6 +695,7 @@ export function mergeSaveSnapshots(
     iceTower: mergedIceTower,
     storeBuffs: mergedStoreBuffs,
     questsResetDate: newestDate,
+    achievementsClaimed: mergedAchievements,
   };
 }
 

@@ -98,7 +98,7 @@ import {
   sanitizeBio,
 } from './data/cosmeticsData';
 import { loadCloudSave, saveCloudSave } from './services/cloudSave';
-import { getLeaderboardCycleId, publishPlayerScore } from './services/leaderboard';
+import { deleteLeaderboardEntry, getLeaderboardCycleId, publishPlayerScore } from './services/leaderboard';
 import { soundManager } from './utils/audio';
 import { formatCompactNumber } from './utils/formatNumber';
 import { Header } from './components/Header';
@@ -107,6 +107,7 @@ import { BattleArena } from './components/BattleArena';
 import { ShaderOverlay } from './components/ShaderOverlay';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LandscapeGate } from './components/LandscapeGate';
+import { PixelPreloader } from './components/PixelPreloader';
 import { HeroesModal } from './components/HeroesModal';
 import { InventoryModal } from './components/InventoryModal';
 import { PetsModal } from './components/PetsModal';
@@ -118,6 +119,8 @@ import { RanksModal } from './components/RanksModal';
 import { EventModal } from './components/EventModal';
 import { SettingsModal } from './components/SettingsModal';
 import { ProfileModal } from './components/ProfileModal';
+import { ACHIEVEMENTS_POOL, getAchievementProgressValue } from './game/combat';
+
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -317,8 +320,12 @@ export default function App() {
   const [storeBuffs, setStoreBuffs] = useState<StoreBuffs>(() =>
     initialSave?.storeBuffs ? { ...DEFAULT_STORE_BUFFS, ...initialSave.storeBuffs } : { ...DEFAULT_STORE_BUFFS }
   );
+  const [isPreloaded, setIsPreloaded] = useState(false);
   const [questsResetDate, setQuestsResetDate] = useState<string>(
     () => initialSave?.questsResetDate ?? getCurrentQuestDayKey()
+  );
+  const [achievementsClaimed, setAchievementsClaimed] = useState<Record<string, boolean>>(
+    () => initialSave?.achievementsClaimed ?? {}
   );
 
   const applySaveSnapshot = useCallback((snap: GameSaveSnapshot) => {

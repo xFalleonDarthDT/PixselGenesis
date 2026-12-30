@@ -1,4 +1,4 @@
-import { Enemy, Hero, Item, Pet, Rarity } from '../types';
+import { AchievementDef, ElementalResonance, Enemy, Hero, Item, Pet, Rarity } from '../types';
 import { DropTable, RARITY_META, RARITY_ORDER } from './rarity';
 
 export interface DamageResult {
@@ -171,6 +171,109 @@ export function computePetBonuses(pets: Pet[]): PetBonuses {
     );
 }
 
+export function computeElementalResonance(squad: Hero[]): ElementalResonance {
+  const active = squad.filter((h) => h.unlocked && h.inSquad);
+  if (active.length < 2) {
+    return {
+      id: 'none',
+      label: 'Нет резонанса',
+      description: 'Поставьте в отряд 2+ героев одной или 4 разных стихий',
+      atkPct: 0,
+      hpPct: 0,
+      critPct: 0,
+      color: '#94a3b8',
+      active: false,
+    };
+  }
+  const counts: Record<Hero['element'], number> = {
+    fire: 0,
+    water: 0,
+    nature: 0,
+    light: 0,
+    dark: 0,
+  };
+  for (const h of active) {
+    counts[h.element] += 1;
+  }
+  const entries = (Object.entries(counts) as Array<[Hero['element'], number]>).sort((a, b) => b[1] - a[1]);
+  const [topEl, topCount] = entries[0];
+  const uniqueElements = entries.filter(([, c]) => c > 0).length;
+
+  const ELEMENT_COLORS: Record<Hero['element'], string> = {
+    fire: '#f97316',
+    water: '#38bdf8',
+    nature: '#22c55e',
+    light: '#facc15',
+    dark: '#c084fc',
+  };
+  const ELEMENT_NAMES: Record<Hero['element'], string> = {
+    fire: 'Огня',
+    water: 'Воды',
+    nature: 'Природы',
+    light: 'Света',
+    dark: 'Тьмы',
+  };
+
+  if (topCount >= 4) {
+    return {
+      id: `mono_4_${topEl}`,
+      label: `Абсолют ${ELEMENT_NAMES[topEl]} (4×)`,
+      description: '+32% АТК, +25% ХП и +12% Крит отряду',
+      atkPct: 32,
+      hpPct: 25,
+      critPct: 12,
+      color: ELEMENT_COLORS[topEl],
+      active: true,
+    };
+  }
+  if (topCount === 3) {
+    return {
+      id: `tri_${topEl}`,
+      label: `Триада ${ELEMENT_NAMES[topEl]} (3×)`,
+      description: '+20% АТК, +15% ХП и +6% Крит отряду',
+      atkPct: 20,
+      hpPct: 15,
+      critPct: 6,
+      color: ELEMENT_COLORS[topEl],
+      active: true,
+    };
+  }
+  if (active.length === 4 && uniqueElements === 4) {
+    return {
+      id: 'rainbow_4',
+      label: 'Союз стихий (4 стихии)',
+      description: '+24% АТК, +20% ХП и +10% Крит отряду',
+      atkPct: 24,
+      hpPct: 20,
+      critPct: 10,
+      color: '#38bdf8',
+      active: true,
+    };
+  }
+  if (topCount >= 2) {
+    return {
+      id: `duo_${topEl}`,
+      label: `Дуэт ${ELEMENT_NAMES[topEl]} (2×)`,
+      description: '+10% АТК и +8% ХП отряду',
+      atkPct: 10,
+      hpPct: 8,
+      critPct: 0,
+      color: ELEMENT_COLORS[topEl],
+      active: true,
+    };
+  }
+  return {
+    id: 'none',
+    label: 'Разрозненный строй',
+    description: 'Соберите 2/3/4 одной стихии или 4 разные стихии',
+    atkPct: 0,
+    hpPct: 0,
+    critPct: 0,
+    color: '#94a3b8',
+    active: false,
+  };
+}
+
 export function calculateSquadPower(
   heroes: Hero[],
   eqBonus: EquipmentBonuses = { atk: 0, def: 0, hp: 0, critPct: 0, atkPct: 0 },
@@ -185,12 +288,14 @@ export function calculateSquadPower(
   },
   guildLevel = 0,
   guildBonusPctOverride?: number,
-  permAtkPct = 0
+  permAtkPct = 0,
+  resonanceBonus: { atkPct: number; hpPct: number; critPct: number } = { atkPct: 0, hpPct: 0, critPct: 0 }
 ): number {
   const guildAtkPct = guildBonusPctOverride ?? guildLevel * 5;
-  const atkMult = 1 + (eqBonus.atkPct + petBonus.atkPct + guildAtkPct + permAtkPct) / 100;
-  const hpMult = 1 + petBonus.hpPct / 100;
-  const critMult = 1 + ((eqBonus.critPct + petBonus.critPct) / 100) * (1 + petBonus.critDmgPct / 100);
+  const atkMult = 1 + (eqBonus.atkPct + petBonus.atkPct + guildAtkPct + permAtkPct + resonanceBonus.atkPct) / 100;
+  const hpMult = 1 + (petBonus.hpPct + resonanceBonus.hpPct) / 100;
+  const critMult =
+    1 + ((eqBonus.critPct + petBonus.critPct + resonanceBonus.critPct) / 100) * (1 + petBonus.critDmgPct / 100);
   const squad = heroes.filter((h) => h.unlocked && h.inSquad);
   const heroPower = squad.reduce(
     (sum, h) =>
@@ -629,5 +734,106 @@ export function getNextQuestResetMs(nowMs = Date.now()): number {
 export function shouldResetDailyQuests(savedDayKey: string | undefined, nowMs = Date.now()): boolean {
   if (!savedDayKey) return false;
   return savedDayKey !== getCurrentQuestDayKey(nowMs);
+}
+
+/* =====================================================================
+   PERMANENT MILESTONE ACHIEVEMENTS («ДОСТИЖЕНИЯ»)
+   ===================================================================== */
+export const ACHIEVEMENTS_POOL: AchievementDef[] = [
+  {
+    id: 'ach_wave_15',
+    title: 'Покоритель Мороза I',
+    description: 'Дойдите до 15-й волны приключений.',
+    metric: 'bestWave',
+    target: 15,
+    rewardDiamonds: 750,
+    rewardRubies: 2,
+    rewardGold: 15000,
+  },
+  {
+    id: 'ach_wave_50',
+    title: 'Легенда Зимних Врат',
+    description: 'Дойдите до 50-й волны приключений.',
+    metric: 'bestWave',
+    target: 50,
+    rewardDiamonds: 2500,
+    rewardRubies: 6,
+    rewardGold: 75000,
+  },
+  {
+    id: 'ach_wave_100',
+    title: 'Владыка Вечной Зимы',
+    description: 'Дойдите до 100-й волны приключений.',
+    metric: 'bestWave',
+    target: 100,
+    rewardDiamonds: 7500,
+    rewardRubies: 15,
+    rewardGold: 250000,
+  },
+  {
+    id: 'ach_heroes_8',
+    title: 'Сбор Ордена',
+    description: 'Откройте 8 разных героев в коллекции.',
+    metric: 'unlockedHeroes',
+    target: 8,
+    rewardDiamonds: 1200,
+    rewardRubies: 3,
+    rewardGold: 25000,
+  },
+  {
+    id: 'ach_heroes_18',
+    title: 'Великая Армия',
+    description: 'Откройте 18 героев в коллекции.',
+    metric: 'unlockedHeroes',
+    target: 18,
+    rewardDiamonds: 4500,
+    rewardRubies: 10,
+    rewardGold: 120000,
+  },
+  {
+    id: 'ach_pets_3',
+    title: 'Хранитель Зверей',
+    description: 'Откройте 3 боевых питомцев.',
+    metric: 'unlockedPets',
+    target: 3,
+    rewardDiamonds: 1800,
+    rewardRubies: 5,
+    rewardGold: 40000,
+  },
+  {
+    id: 'ach_tower_25',
+    title: 'Восходитель Башни',
+    description: 'Покорите 25-й этаж Ледяной Башни.',
+    metric: 'towerBestFloor',
+    target: 25,
+    rewardDiamonds: 3500,
+    rewardRubies: 8,
+    rewardGold: 90000,
+  },
+  {
+    id: 'ach_bosses_25',
+    title: 'Сокрушитель Боссов',
+    description: 'Победите 25 волн с боссами.',
+    metric: 'bossesCleared',
+    target: 25,
+    rewardDiamonds: 2200,
+    rewardRubies: 6,
+    rewardGold: 60000,
+  },
+];
+
+export function getAchievementProgressValue(
+  def: AchievementDef,
+  stats: {
+    bestWave: number;
+    unlockedHeroes: number;
+    unlockedPets: number;
+    bossesCleared: number;
+    towerBestFloor: number;
+    summonsDone: number;
+    guildLevel: number;
+  }
+): number {
+  return Math.max(0, stats[def.metric] ?? 0);
 }
 

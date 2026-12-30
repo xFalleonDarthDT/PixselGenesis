@@ -1,7 +1,12 @@
 import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from '../firebase';
 import { GameSaveSnapshot } from '../types';
-import { sanitizeSnapshot } from '../game/saveSystem';
+import {
+  DEFAULT_ICE_TOWER,
+  DEFAULT_STORE_BUFFS,
+  sanitizeSnapshot,
+} from '../game/saveSystem';
+import { getCurrentQuestDayKey } from '../game/combat';
 import { createDefaultProfile } from '../data/cosmeticsData';
 
 const SAVES_COLLECTION = 'saves';
@@ -35,6 +40,10 @@ function toFirestoreSavePayload(uid: string, snapshot: GameSaveSnapshot) {
     questsClaimed: snapshot.questsClaimed,
     questProgress: snapshot.questProgress,
     profile: snapshot.profile ?? createDefaultProfile(),
+    iceTower: snapshot.iceTower ?? { ...DEFAULT_ICE_TOWER, claimedChests: [] },
+    storeBuffs: snapshot.storeBuffs ?? { ...DEFAULT_STORE_BUFFS },
+    questsResetDate: snapshot.questsResetDate ?? getCurrentQuestDayKey(),
+    achievementsClaimed: snapshot.achievementsClaimed ?? {},
   };
 }
 

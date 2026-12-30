@@ -1,5 +1,6 @@
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -45,9 +46,15 @@ export interface LeaderboardSnapshot {
   entries: LeaderboardEntry[];
 }
 
+export const OWNER_ADMIN_EMAIL = 'xdarthwaider@gmail.com';
+export function isOwnerAdmin(email?: string | null): boolean {
+  return (email ?? '').trim().toLowerCase() === OWNER_ADMIN_EMAIL;
+}
+
 const LEADERBOARD_PATH = 'leaderboard';
 export const LEADERBOARD_MAX_RANK = 300;
 export const LEADERBOARD_CYCLE_MS = 2 * 60 * 60 * 1000; // 2 hours
+export const SNAPSHOT_CACHE_TTL_MS = 20 * 1000; // 20 seconds fresh window so newly verified mobile/PC players appear immediately
 const SNAPSHOT_STORAGE_KEY = 'pac_leaderboard_snapshot_v1';
 
 export function getLeaderboardCycleId(nowMs = Date.now()): number {
@@ -82,6 +89,15 @@ export function mergeLeaderboardWithBots(
   return sortLeaderboardEntries(Array.from(byUid.values())).slice(0, LEADERBOARD_MAX_RANK);
 }
 
+export function invalidateLeaderboardCache(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(SNAPSHOT_STORAGE_KEY);
+  } catch {
+    // Ignore storage removal errors
+  }
+}
+
 export function loadCachedLeaderboardSnapshot(nowMs = Date.now()): LeaderboardSnapshot | null {
   if (typeof window === 'undefined') return null;
   try {
@@ -91,13 +107,16 @@ export function loadCachedLeaderboardSnapshot(nowMs = Date.now()): LeaderboardSn
     if (
       typeof parsed.cycleId !== 'number' ||
       parsed.cycleId !== getLeaderboardCycleId(nowMs) ||
+      typeof parsed.fetchedAt !== 'number' ||
+      !Number.isFinite(parsed.fetchedAt) ||
+      nowMs - parsed.fetchedAt > SNAPSHOT_CACHE_TTL_MS ||
       !Array.isArray(parsed.entries)
     ) {
       return null;
     }
     return {
       cycleId: parsed.cycleId,
-      fetchedAt: typeof parsed.fetchedAt === 'number' ? parsed.fetchedAt : nowMs,
+      fetchedAt: parsed.fetchedAt,
       entries: parsed.entries,
     };
   } catch {
@@ -128,29 +147,34 @@ export async function fetchLeaderboard(maxItems = LEADERBOARD_MAX_RANK): Promise
       limit(Math.min(LEADERBOARD_MAX_RANK, Math.max(1, maxItems)))
     );
     const snap = await getDocs(q);
-    const list: LeaderboardEntry[] = snap.docs.map((d) => {
-      const data = d.data();
-      const rawAvatarType = data.avatarType;
-      const avatarType: AvatarType =
-        rawAvatarType === 'custom' || rawAvatarType === 'blocked' ? rawAvatarType : 'hero';
-      const customUrl =
-        avatarType === 'custom' && isValidCustomAvatarDataUrl(data.avatarCustomDataUrl)
-          ? data.avatarCustomDataUrl
-          : '';
-      return {
-        uid: String(data.uid ?? d.id),
-        displayName: String(data.displayName ?? 'Игрок'),
-        bestWave: Number(data.bestWave ?? 1),
-        playerLevel: Number(data.playerLevel ?? 1),
-        power: Number(data.power ?? 0),
-        avatarHeroKey: (data.avatarHeroKey as HeroSpriteKey) ?? 'aurora_ronin',
-        bio: typeof data.bio === 'string' ? sanitizeBio(data.bio) : '',
-        avatarType: avatarType === 'custom' && !customUrl ? 'hero' : avatarType,
-        avatarCustomDataUrl: customUrl,
-        frameId: FRAME_ID_LIST.includes(data.frameId as FrameId) ? (data.frameId as FrameId) : 'frame_none',
-        cardId: CARD_ID_LIST.includes(data.cardId as ProfileCardId) ? (data.cardId as ProfileCardId) : 'card_default',
-      };
-    });
+    const list: LeaderboardEntry[] = snap.docs
+      .map((d) => {
+        const data = d.data();
+        const rawAvatarType = data.avatarType;
+        const avatarType: AvatarType =
+          rawAvatarType === 'custom' || rawAvatarType === 'blocked' ? rawAvatarType : 'hero';
+        const customUrl =
+          avatarType === 'custom' && isValidCustomAvatarDataUrl(data.avatarCustomDataUrl)
+            ? data.avatarCustomDataUrl
+            : '';
+        return {
+          uid: String(data.uid ?? d.id),
+          displayName: String(data.displayName ?? 'Игрок'),
+          bestWave: Number(data.bestWave ?? 1),
+          playerLevel: Number(data.playerLevel ?? 1),
+          power: Number(data.power ?? 0),
+          avatarHeroKey: (data.avatarHeroKey as HeroSpriteKey) ?? 'aurora_ronin',
+          bio: typeof data.bio === 'string' ? sanitizeBio(data.bio) : '',
+          avatarType: avatarType === 'custom' && !customUrl ? 'hero' : avatarType,
+          avatarCustomDataUrl: customUrl,
+          frameId: FRAME_ID_LIST.includes(data.frameId as FrameId) ? (data.frameId as FrameId) : 'frame_none',
+          cardId: CARD_ID_LIST.includes(data.cardId as ProfileCardId) ? (data.cardId as ProfileCardId) : 'card_default',
+        };
+      })
+      .filter((entry) => {
+        const name = entry.displayName.toLowerCase();
+        return !name.includes('xfalleondarth') && !name.includes('darthwaider') && entry.uid !== 'xdarthwaider';
+      });
     return sortLeaderboardEntries(list);
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, LEADERBOARD_PATH);
@@ -176,6 +200,22 @@ export async function getLeaderboardSnapshot(forceRefresh = false): Promise<Lead
   return snapshot;
 }
 
+export async function deleteLeaderboardEntry(uid: string): Promise<void> {
+  const user = auth.currentUser;
+  if (!user || !user.emailVerified || user.uid !== uid) return;
+  const docPath = `${LEADERBOARD_PATH}/${uid}`;
+  const docRef = doc(db, LEADERBOARD_PATH, uid);
+  try {
+    const existingSnap = await getDoc(docRef);
+    if (existingSnap.exists()) {
+      await deleteDoc(docRef);
+      invalidateLeaderboardCache();
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, docPath);
+  }
+}
+
 export async function publishPlayerScore(payload: {
   displayName: string;
   bestWave: number;
@@ -194,6 +234,10 @@ export async function publishPlayerScore(payload: {
   }
   if (!user.emailVerified) {
     throw new Error('EMAIL_NOT_VERIFIED');
+  }
+  // Never publish the owner account to the public leaderboard
+  if (isOwnerAdmin(user.email)) {
+    return;
   }
   const uid = user.uid;
   const docPath = `${LEADERBOARD_PATH}/${uid}`;
@@ -252,6 +296,7 @@ export async function publishPlayerScore(payload: {
         updatedAt: serverTimestamp(),
       });
     }
+    invalidateLeaderboardCache();
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, docPath);
   }

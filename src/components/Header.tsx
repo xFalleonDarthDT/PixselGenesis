@@ -148,7 +148,10 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 <div className="flex items-center gap-1 min-w-0">
                   <Crown className="w-2.5 h-2.5 lg:w-3 lg:h-3 text-amber-300 drop-shadow-[0_0_5px_#f59e0b] shrink-0" />
-                  <span className="font-heading font-extrabold text-[9.5px] sm:text-[11px] lg:text-xs text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-white to-fuchsia-200 truncate leading-none">
+                  <span
+                    className="font-heading font-extrabold text-[10px] sm:text-[11px] lg:text-xs text-white truncate leading-none"
+                    style={{ textShadow: '0 1px 2px #000, 0 0 4px rgba(0,0,0,0.95)' }}
+                  >
                     {playerName}
                   </span>
                 </div>
