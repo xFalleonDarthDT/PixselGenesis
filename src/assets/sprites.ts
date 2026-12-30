@@ -162,5 +162,5 @@ export const TITLE_ART_MAP = {
 export const CARD_ART_MAP = {
   card_default: new URL('./cosmetics/card_default.jpg', import.meta.url).href,
   card_vip_emperor: new URL('./cosmetics/card_royal_eclipse.jpg', import.meta.url).href,
-  card_celestial_monarch: new URL('./images/dragon_card_alpha.png', import.meta.url).href,
+  card_celestial_monarch: new URL('./images/dragon_card_chamber.png', import.meta.url).href,
 };

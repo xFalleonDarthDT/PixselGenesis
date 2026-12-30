@@ -8,10 +8,7 @@ import {
 import {
   CARD_ART_MAP,
   FRAME_ART_MAP,
-  VIP_FIRE_PIXEL,
-  VIP_WINGS_PIXEL,
 } from '../assets/sprites';
-import { getFrameMeta } from '../data/cosmeticsData';
 import { HeroSprite } from './PixelArt';
 import { Crown } from 'lucide-react';
 
@@ -43,8 +40,6 @@ export const AvatarWithFrame: React.FC<AvatarWithFrameProps> = ({
 }) => {
   const cfg = SIZE_MAP[size];
   const isVipFrame = frameId === 'frame_user_vip';
-  const meta = getFrameMeta(frameId);
-  const showDrips = Boolean(meta.hasGoldDrip);
 
   if (!isVipFrame) {
     return (
@@ -88,78 +83,14 @@ export const AvatarWithFrame: React.FC<AvatarWithFrameProps> = ({
       className={`relative inline-flex items-center justify-center shrink-0 select-none overflow-visible ${className}`}
       style={{ width: cfg.outer, height: cfg.outer }}
     >
-      {/* Yellow Radiant Light Aura bursting behind when 128x128 golden wings appear (3s on / 2s off) */}
+      {/* Inner Avatar Aperture Aligned Precisely to frame_user_vip.png Window (clean, zero fire/wings/glow overlays) */}
       <div
-        className="absolute -inset-[36%] pointer-events-none rounded-full animate-vip-wing-yellow-light"
+        className="absolute z-1 bg-[#10131c] flex items-center justify-center overflow-hidden"
         style={{
-          background:
-            'radial-gradient(circle, rgba(254, 240, 138, 0.95) 0%, rgba(250, 204, 21, 0.68) 38%, rgba(234, 179, 8, 0.16) 65%, transparent 78%)',
-          filter: 'blur(7px)',
-        }}
-        aria-hidden="true"
-      />
-
-      {/* Left & Right 128x128 Single Golden Seraph Wings (true alpha PNG, tightly fitted so text is never covered) */}
-      {size !== 'xs' && (
-        <>
-          <img
-            src={VIP_WINGS_PIXEL}
-            alt=""
-            aria-hidden="true"
-            className="absolute -left-[44%] top-[12%] w-[58%] h-[76%] object-contain pixelated pointer-events-none select-none animate-vip-wing-left z-0"
-            style={{
-              transformOrigin: 'right center',
-              filter:
-                'drop-shadow(0 0 6px rgba(254, 240, 138, 0.92)) drop-shadow(0 0 12px rgba(250, 204, 21, 0.78)) brightness(1.08)',
-            }}
-          />
-          <img
-            src={VIP_WINGS_PIXEL}
-            alt=""
-            aria-hidden="true"
-            className="absolute -right-[44%] top-[12%] w-[58%] h-[76%] object-contain pixelated pointer-events-none select-none animate-vip-wing-right-mirror z-0"
-            style={{
-              transformOrigin: 'left center',
-              filter:
-                'drop-shadow(0 0 6px rgba(254, 240, 138, 0.92)) drop-shadow(0 0 12px rgba(250, 204, 21, 0.78)) brightness(1.08)',
-            }}
-          />
-        </>
-      )}
-
-      {/* Hollow Blazing Pixel-Art Fire Ring (true alpha PNG, hugs frame perimeter tightly) */}
-      <div
-        className="absolute -inset-[16%] z-[2] pointer-events-none animate-vip-flame-cycle flex items-center justify-center"
-        aria-hidden="true"
-      >
-        <img
-          src={VIP_FIRE_PIXEL}
-          alt=""
-          className="w-full h-full object-contain pixelated vip-flame-tongue opacity-95"
-          style={{
-            filter: 'drop-shadow(0 0 8px rgba(239, 68, 68, 0.88)) brightness(1.06)',
-          }}
-        />
-      </div>
-
-      {/* Crimson-Red RGB Backlight Halo behind frame */}
-      <div
-        className="absolute inset-[2%] pointer-events-none rounded-full animate-vip-red-backlight z-0"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(239, 68, 68, 0.92) 34%, rgba(185, 28, 28, 0.62) 66%, transparent 84%)',
-        }}
-        aria-hidden="true"
-      />
-
-      {/* Inner Avatar Aperture Aligned Precisely to Sculpted Frame Window */}
-      <div
-        className="absolute z-1 bg-[#10131c] flex items-center justify-center overflow-hidden shadow-inner"
-        style={{
-          left: '22.5%',
-          top: '26%',
-          width: '55%',
-          height: '50.5%',
+          left: '23%',
+          top: '22%',
+          width: '54%',
+          height: '52%',
         }}
       >
         {avatarType === 'blocked' ? (
@@ -185,68 +116,16 @@ export const AvatarWithFrame: React.FC<AvatarWithFrameProps> = ({
             size={cfg.hero}
           />
         )}
-
-        {/* Rising Ember Sparks & Subtle Bottom Fire Glow inside avatar window */}
-        <div
-          className="absolute inset-0 z-10 pointer-events-none animate-vip-flame-cycle overflow-hidden"
-          aria-hidden="true"
-        >
-          <div
-            className="absolute inset-x-0 bottom-0 h-[42%]"
-            style={{
-              background:
-                'linear-gradient(to top, rgba(239, 68, 68, 0.55) 0%, rgba(251, 146, 60, 0.25) 55%, transparent 100%)',
-            }}
-          />
-          {size !== 'xs' && (
-            <>
-              <span
-                className="vip-ember-spark absolute bottom-1 left-[20%] w-1 h-1 rounded-full bg-amber-200 shadow-[0_0_5px_#f97316]"
-                style={{ ['--ember-x' as string]: '-4px', animationDelay: '0s' }}
-              />
-              <span
-                className="vip-ember-spark absolute bottom-1 left-[52%] w-1 h-1 rounded-full bg-yellow-100 shadow-[0_0_6px_#ef4444]"
-                style={{ ['--ember-x' as string]: '4px', animationDelay: '0.45s' }}
-              />
-              <span
-                className="vip-ember-spark absolute bottom-1 right-[20%] w-1 h-1 rounded-full bg-orange-300 shadow-[0_0_5px_#facc15]"
-                style={{ ['--ember-x' as string]: '-3px', animationDelay: '0.85s' }}
-              />
-            </>
-          )}
-        </div>
       </div>
 
-      {/* Ornate Winged Crystal Frame PNG Overlay with RGB Red Backlight */}
+      {/* Pure Crisp Ornate VIP Frame PNG (zero glow, zero fire, zero extra wings) */}
       <img
         src={frameArt}
         alt=""
         referrerPolicy="no-referrer"
         aria-hidden="true"
-        className="relative z-10 w-full h-full object-contain pointer-events-none select-none frame-prism-pulse"
-        style={{
-          filter:
-            'drop-shadow(0 0 10px rgba(239,68,68,0.92)) drop-shadow(0 0 16px rgba(250,204,21,0.72))',
-        }}
+        className="relative z-10 w-full h-full object-contain pointer-events-none select-none"
       />
-
-      {/* Animated Molten Golden Droplets */}
-      {showDrips && size !== 'xs' && (
-        <>
-          <span
-            className="gold-drip-drop z-20"
-            style={{ left: '24%', bottom: '3px', animationDelay: '0s' }}
-          />
-          <span
-            className="gold-drip-drop z-20"
-            style={{ left: '50%', bottom: '-2px', animationDelay: '0.68s' }}
-          />
-          <span
-            className="gold-drip-drop z-20"
-            style={{ right: '24%', bottom: '3px', animationDelay: '1.32s' }}
-          />
-        </>
-      )}
     </div>
   );
 };
@@ -297,15 +176,7 @@ export const ProfileCardBanner: React.FC<ProfileCardBannerProps> = ({
         } ${className}`}
       >
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 lg:gap-3">
-          <div
-            className={`flex items-center min-w-0 flex-1 ${
-              frameId === 'frame_user_vip'
-                ? compact
-                  ? 'pl-2 gap-4'
-                  : 'pl-3 gap-5 lg:pl-4 lg:gap-6'
-                : 'gap-2 lg:gap-3'
-            }`}
-          >
+          <div className="flex items-center min-w-0 flex-1 gap-2 lg:gap-3">
             <AvatarWithFrame
               avatarType={avatarType}
               avatarHeroKey={avatarHeroKey}
@@ -336,148 +207,142 @@ export const ProfileCardBanner: React.FC<ProfileCardBannerProps> = ({
     );
   }
 
-  // Exact 128x128 Winged Dragon Profile Card (true alpha PNG, animated eclipse aura, shimmer sweep & floating embers)
+  // Frameless 128x128 Dragon Chamber Card + Equipped Avatar Frame fused cleanly on the left (zero double frame!)
   if (isCelestialCard) {
+    const avatarSize: 'xs' | 'sm' | 'md' | 'lg' = compact ? 'sm' : 'md';
     return (
       <ContainerTag
         type={onClick ? 'button' : undefined}
         onClick={onClick}
-        className={`relative w-full text-left overflow-hidden flex items-center justify-center transition-transform py-1 ${
+        className={`relative w-full text-left overflow-visible flex items-center justify-center transition-transform ${
           onClick ? 'cursor-pointer hover:brightness-110' : ''
         } ${className}`}
       >
-        {/* Pulsing Crimson-Violet-Gold Eclipse Aura behind the entire banner */}
         <div
-          className="pointer-events-none absolute inset-x-[8%] inset-y-[12%] rounded-full animate-dragon-eclipse-aura"
-          style={{
-            background:
-              'radial-gradient(ellipse at center, rgba(217, 70, 239, 0.52) 0%, rgba(220, 38, 38, 0.36) 45%, rgba(245, 158, 11, 0.16) 72%, transparent 88%)',
-            filter: 'blur(14px)',
-          }}
-          aria-hidden="true"
-        />
-
-        <div
-          className={`relative w-full mx-auto animate-dragon-eclipse-glow ${compact ? 'max-w-[392px]' : 'max-w-[660px]'}`}
-          style={{
-            aspectRatio: '1357 / 459',
-          }}
+          className={`relative flex items-center justify-center w-full mx-auto overflow-visible ${
+            compact ? 'max-w-[430px]' : 'max-w-[680px]'
+          }`}
         >
-          {/* Real Avatar neatly fitted inside the EXACT LEFT golden winged square aperture */}
+          {/* Outer Pulsing Crimson-Violet-Gold Eclipse Aura extending freely outside */}
           <div
-            className="absolute z-[2] bg-[#0b0714] flex items-center justify-center overflow-hidden shadow-[inset_0_0_12px_rgba(192,38,211,0.5)]"
+            className="pointer-events-none absolute -inset-x-[4%] -inset-y-[18%] rounded-full animate-dragon-eclipse-aura z-0"
             style={{
-              left: '12.6%',
-              top: '34.5%',
-              width: '14.8%',
-              height: '39%',
-            }}
-          >
-            {avatarType === 'blocked' ? (
-              <div className="w-full h-full bg-white flex items-center justify-center">
-                <span className="font-heading font-black text-slate-950 text-xl">!</span>
-              </div>
-            ) : avatarType === 'custom' && avatarCustomDataUrl ? (
-              <img
-                src={avatarCustomDataUrl}
-                alt={displayName}
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <HeroSprite
-                spriteKey={avatarHeroKey}
-                name={displayName}
-                size={compact ? 56 : 112}
-                className="w-full h-full object-contain pixelated"
-              />
-            )}
-          </div>
-
-          {/* Solid Obsidian-Violet Chamber Backing + Animated Shimmer Sweep clipped cleanly to chamber */}
-          <div
-            className="absolute z-[3] overflow-hidden pointer-events-none dragon-eclipse-sweep"
-            style={{
-              left: '30.5%',
-              right: '9.5%',
-              top: '36.5%',
-              bottom: '26.5%',
               background:
-                'linear-gradient(135deg, rgba(22,7,32,0.94) 0%, rgba(40,10,36,0.9) 50%, rgba(20,5,24,0.95) 100%)',
+                'radial-gradient(ellipse at center, rgba(217, 70, 239, 0.56) 0%, rgba(220, 38, 38, 0.36) 46%, rgba(245, 158, 11, 0.16) 72%, transparent 88%)',
+              filter: 'blur(16px)',
             }}
             aria-hidden="true"
           />
 
-          {/* True Alpha Transparent Dragon Banner Artwork (zero black box!) */}
-          <img
-            src={CARD_ART_MAP.card_celestial_monarch}
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-fill pixelated pointer-events-none select-none z-10"
-          />
-
-          {/* Animated Eclipse Sparks & Dragon Embers */}
-          <div className="absolute inset-0 z-[18] pointer-events-none overflow-hidden" aria-hidden="true">
-            <span
-              className="dragon-spark absolute bottom-[22%] left-[18%] w-1.5 h-1.5 rounded-full bg-fuchsia-300 shadow-[0_0_8px_#e879f9]"
-              style={{ ['--ember-x' as string]: '-10px', animationDelay: '0s' }}
-            />
-            <span
-              className="dragon-spark absolute bottom-[24%] left-[44%] w-1 h-1 rounded-full bg-amber-200 shadow-[0_0_7px_#fbbf24]"
-              style={{ ['--ember-x' as string]: '10px', animationDelay: '0.55s' }}
-            />
-            <span
-              className="dragon-spark absolute bottom-[26%] left-[64%] w-1.5 h-1.5 rounded-full bg-rose-400 shadow-[0_0_8px_#ef4444]"
-              style={{ ['--ember-x' as string]: '-8px', animationDelay: '1.1s' }}
-            />
-            <span
-              className="dragon-spark absolute bottom-[20%] right-[16%] w-1.5 h-1.5 rounded-full bg-yellow-200 shadow-[0_0_9px_#f59e0b]"
-              style={{ ['--ember-x' as string]: '12px', animationDelay: '1.55s' }}
-            />
-            <span
-              className="dragon-spark absolute top-[24%] left-[28%] w-1 h-1 rounded-full bg-purple-300 shadow-[0_0_7px_#c084fc]"
-              style={{ ['--ember-x' as string]: '6px', animationDelay: '0.85s' }}
+          {/* Player's REAL Equipped Frame (VIP or none) overlapping the left edge seamlessly */}
+          <div
+            className={`relative z-30 shrink-0 overflow-visible ${
+              compact ? '-mr-3 sm:-mr-4' : '-mr-4 sm:-mr-6 lg:-mr-7'
+            }`}
+          >
+            <AvatarWithFrame
+              avatarType={avatarType}
+              avatarHeroKey={avatarHeroKey}
+              avatarCustomDataUrl={avatarCustomDataUrl}
+              frameId={frameId}
+              name={displayName}
+              size={avatarSize}
             />
           </div>
 
-          {/* Player Name, Level/Stats & Bio centered strictly inside the obsidian-violet center chamber */}
+          {/* Frameless Dragon Chamber Banner (true alpha PNG, dragon + flames + shimmer sweep + sparks) */}
           <div
-            className="absolute z-20 flex items-center justify-between gap-2 min-w-0 px-1.5 lg:px-3"
-            style={{
-              left: '32%',
-              right: '13%',
-              top: '39%',
-              bottom: '28%',
-            }}
+            className={`relative flex-1 min-w-0 overflow-visible animate-dragon-eclipse-glow ${
+              compact ? 'h-[62px] sm:h-[78px]' : 'h-[82px] sm:h-[112px] lg:h-[138px]'
+            }`}
           >
-            <div className="min-w-0 flex-1 flex flex-col justify-center leading-tight">
-              <div className="flex items-center gap-1 lg:gap-1.5 min-w-0">
-                <Crown className="w-3 h-3 lg:w-4 lg:h-4 text-amber-300 drop-shadow-[0_0_6px_#f59e0b] shrink-0" />
-                <span
-                  className={`font-heading font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-white to-fuchsia-200 truncate ${
-                    compact ? 'text-[11px] sm:text-sm' : 'text-sm sm:text-lg lg:text-2xl'
-                  }`}
-                  style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.95))' }}
-                >
-                  {displayName}
-                </span>
-              </div>
-              {subtitle && (
-                <div
-                  className={`text-amber-100/95 font-bold tabular-nums truncate pixel-text-shadow mt-0.5 ${
-                    compact ? 'text-[7.5px] sm:text-[9px]' : 'text-[9px] sm:text-[11px] lg:text-xs'
-                  }`}
-                >
-                  {subtitle}
-                </div>
-              )}
-              {bio && !compact && (
-                <p className="hidden sm:block text-[9px] lg:text-xs text-fuchsia-200/95 italic truncate pixel-text-shadow mt-0.5">
-                  «{bio}»
-                </p>
-              )}
+            {/* Obsidian-Violet Chamber Backing + Shimmer Sweep */}
+            <div
+              className="absolute z-[2] overflow-hidden pointer-events-none dragon-eclipse-sweep"
+              style={{
+                left: '1%',
+                right: '9%',
+                top: '34%',
+                bottom: '28%',
+                background:
+                  'linear-gradient(135deg, rgba(22,7,32,0.95) 0%, rgba(40,10,36,0.9) 50%, rgba(20,5,24,0.95) 100%)',
+              }}
+              aria-hidden="true"
+            />
+
+            {/* Frameless Dragon Banner Artwork */}
+            <img
+              src={CARD_ART_MAP.card_celestial_monarch}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-fill pixelated pointer-events-none select-none z-10"
+            />
+
+            {/* Floating Embers extending freely outside the card edges */}
+            <div className="absolute -inset-x-[4%] -inset-y-[18%] z-[18] pointer-events-none overflow-visible" aria-hidden="true">
+              <span
+                className="dragon-spark absolute bottom-[22%] left-[12%] w-1.5 h-1.5 rounded-full bg-fuchsia-300 shadow-[0_0_8px_#e879f9]"
+                style={{ ['--ember-x' as string]: '-10px', animationDelay: '0s' }}
+              />
+              <span
+                className="dragon-spark absolute bottom-[24%] left-[42%] w-1 h-1 rounded-full bg-amber-200 shadow-[0_0_7px_#fbbf24]"
+                style={{ ['--ember-x' as string]: '10px', animationDelay: '0.55s' }}
+              />
+              <span
+                className="dragon-spark absolute bottom-[26%] left-[64%] w-1.5 h-1.5 rounded-full bg-rose-400 shadow-[0_0_8px_#ef4444]"
+                style={{ ['--ember-x' as string]: '-8px', animationDelay: '1.1s' }}
+              />
+              <span
+                className="dragon-spark absolute bottom-[20%] right-[16%] w-1.5 h-1.5 rounded-full bg-yellow-200 shadow-[0_0_9px_#f59e0b]"
+                style={{ ['--ember-x' as string]: '12px', animationDelay: '1.55s' }}
+              />
+              <span
+                className="dragon-spark absolute top-[24%] left-[26%] w-1 h-1 rounded-full bg-purple-300 shadow-[0_0_7px_#c084fc]"
+                style={{ ['--ember-x' as string]: '6px', animationDelay: '0.85s' }}
+              />
             </div>
-            {rightSlot && <div className="shrink-0 relative z-30">{rightSlot}</div>}
+
+            {/* Player Name, Level/Stats & Bio centered strictly inside the obsidian-violet chamber */}
+            <div
+              className={`absolute z-20 flex items-center justify-between gap-2 min-w-0 ${
+                compact ? 'pl-5 sm:pl-6 pr-2' : 'pl-6 sm:pl-8 lg:pl-10 pr-3'
+              }`}
+              style={{
+                left: '2%',
+                right: '13%',
+                top: '36%',
+                bottom: '29%',
+              }}
+            >
+              <div className="min-w-0 flex-1 flex flex-col justify-center leading-tight">
+                <div className="flex items-center gap-1 lg:gap-1.5 min-w-0">
+                  <Crown className="w-3 h-3 lg:w-4 lg:h-4 text-amber-300 drop-shadow-[0_0_6px_#f59e0b] shrink-0" />
+                  <span
+                    className={`font-heading font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-white to-fuchsia-200 truncate ${
+                      compact ? 'text-[10px] sm:text-xs' : 'text-sm sm:text-lg lg:text-2xl'
+                    }`}
+                    style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.95))' }}
+                  >
+                    {displayName}
+                  </span>
+                </div>
+                {subtitle && (
+                  <div
+                    className={`text-amber-100/95 font-bold tabular-nums truncate pixel-text-shadow mt-0.5 ${
+                      compact ? 'text-[7px] sm:text-[8.5px]' : 'text-[9px] sm:text-[11px] lg:text-xs'
+                    }`}
+                  >
+                    {subtitle}
+                  </div>
+                )}
+                {bio && !compact && (
+                  <p className="hidden sm:block text-[9px] lg:text-xs text-fuchsia-200/95 italic truncate pixel-text-shadow mt-0.5">
+                    «{bio}»
+                  </p>
+                )}
+              </div>
+              {rightSlot && <div className="shrink-0 relative z-30">{rightSlot}</div>}
+            </div>
           </div>
         </div>
       </ContainerTag>
@@ -536,15 +401,7 @@ export const ProfileCardBanner: React.FC<ProfileCardBannerProps> = ({
 
       {/* Main Content (clean — zero extra accessory icons on card!) */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 lg:gap-3">
-        <div
-          className={`flex items-center min-w-0 flex-1 ${
-            frameId === 'frame_user_vip'
-              ? compact
-                ? 'pl-3 gap-5 lg:gap-6'
-                : 'pl-4 gap-6 lg:pl-6 lg:gap-8'
-              : 'gap-2.5 lg:gap-4'
-          }`}
-        >
+        <div className="flex items-center min-w-0 flex-1 gap-2.5 lg:gap-4">
           <AvatarWithFrame
             avatarType={avatarType}
             avatarHeroKey={avatarHeroKey}

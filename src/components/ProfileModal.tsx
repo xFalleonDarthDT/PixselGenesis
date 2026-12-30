@@ -144,7 +144,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
 
         {/* Live Profile Banner Preview */}
-        <div className="bg-[#0b0d13] border-b-2 border-[#3d4658] px-2.5 lg:px-5 py-1.5 lg:py-3 shrink-0 flex flex-col gap-1">
+        <div
+          className={`bg-[#0b0d13] border-b-2 border-[#3d4658] px-2.5 lg:px-5 shrink-0 flex flex-col gap-1 overflow-visible relative z-10 ${
+            profile.equippedCardId === 'card_celestial_monarch' ? 'py-4 lg:py-6' : 'py-1.5 lg:py-3'
+          }`}
+        >
           <div className="lg:hidden">
             <ProfileCardBanner
               cardId={profile.equippedCardId}
@@ -208,13 +212,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             <div className="grid grid-cols-2 gap-2 lg:gap-4">
               {/* Identity Form */}
               <div className="frost-panel bg-[#181c28] p-2 lg:p-4 flex flex-col gap-1.5 lg:gap-3">
-                <div
-                  className={`flex items-center ${
-                    profile.equippedFrameId === 'frame_user_vip'
-                      ? 'pl-2 gap-4 lg:pl-5 lg:gap-8'
-                      : 'gap-2 lg:gap-3'
-                  }`}
-                >
+                <div className="flex items-center gap-2.5 lg:gap-4">
                   <div className="lg:hidden shrink-0">
                     <AvatarWithFrame
                       avatarType={profile.avatarType}
@@ -350,24 +348,20 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 return (
                   <div
                     key={frame.id}
-                    className={`p-3 lg:p-4 border-2 flex flex-col justify-between gap-3 overflow-hidden ${
+                    className={`p-3 lg:p-4 border-2 flex flex-col justify-between gap-3 ${
                       frame.id === 'frame_user_vip'
-                        ? 'frost-panel-amber bg-[#221c15] border-amber-400/80 shadow-[0_0_16px_rgba(239,68,68,0.35)]'
+                        ? 'frost-panel-amber bg-[#221c15] border-amber-400/80'
                         : 'frost-panel bg-[#151924] border-slate-700'
                     }`}
                   >
-                    <div
-                      className={`flex items-center ${
-                        frame.id === 'frame_user_vip' ? 'pl-6 pr-1 gap-7 lg:pl-8 lg:gap-9' : 'gap-3'
-                      }`}
-                    >
+                    <div className="flex items-center gap-3">
                       <AvatarWithFrame
                         avatarType={profile.avatarType}
                         avatarHeroKey={profile.avatarHeroKey}
                         avatarCustomDataUrl={profile.avatarCustomDataUrl}
                         frameId={frame.id}
                         name={frame.name}
-                        size={frame.id === 'frame_user_vip' ? 'sm' : 'md'}
+                        size="md"
                       />
                       <div className="min-w-0 flex-1">
                         <span className={`text-[9px] font-pixel ${frame.id === 'frame_user_vip' ? 'text-amber-300' : 'text-slate-400'}`}>
@@ -460,25 +454,27 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 return (
                   <div
                     key={card.id}
-                    className={`p-2 lg:p-3 border-2 flex flex-col gap-2 ${
+                    className={`p-2 lg:p-3 flex flex-col gap-2 overflow-visible ${
                       card.id === 'card_celestial_monarch'
-                        ? 'frost-panel bg-[#140b18] border-fuchsia-400/80 shadow-[0_0_18px_rgba(192,38,211,0.38)]'
+                        ? 'bg-[#0b0712]/70 border border-fuchsia-400/25 rounded-sm pt-5 lg:pt-6'
                         : card.id === 'card_vip_emperor'
-                        ? 'frost-panel-amber bg-[#221c15] border-amber-400/80 shadow-[0_0_16px_rgba(239,68,68,0.35)]'
-                        : 'frost-panel bg-[#151924] border-slate-700'
+                        ? 'frost-panel-amber bg-[#221c15] border-2 border-amber-400/80 shadow-[0_0_16px_rgba(239,68,68,0.35)]'
+                        : 'frost-panel bg-[#151924] border-2 border-slate-700'
                     }`}
                   >
-                    <ProfileCardBanner
-                      cardId={card.id}
-                      frameId={profile.equippedFrameId}
-                      avatarType={profile.avatarType}
-                      avatarHeroKey={profile.avatarHeroKey}
-                      avatarCustomDataUrl={profile.avatarCustomDataUrl}
-                      displayName={nameDraft.trim() || playerName}
-                      bio={card.subtitle}
-                      subtitle={`Ур.${playerLevel} · Волна ${Math.max(1, bestWave)}`}
-                      compact
-                    />
+                    <div className={card.id === 'card_celestial_monarch' ? 'py-2 lg:py-3 overflow-visible' : ''}>
+                      <ProfileCardBanner
+                        cardId={card.id}
+                        frameId={profile.equippedFrameId}
+                        avatarType={profile.avatarType}
+                        avatarHeroKey={profile.avatarHeroKey}
+                        avatarCustomDataUrl={profile.avatarCustomDataUrl}
+                        displayName={nameDraft.trim() || playerName}
+                        bio={card.subtitle}
+                        subtitle={`Ур.${playerLevel} · Волна ${Math.max(1, bestWave)}`}
+                        compact
+                      />
+                    </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>

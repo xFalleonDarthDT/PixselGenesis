@@ -12,6 +12,7 @@ import {
 import { HeroSpriteKey, PlayerProfile } from '../types';
 import { getCardMeta, getFrameMeta } from '../data/cosmeticsData';
 import {
+  CARD_ART_MAP,
   LB_HEADER_BANNER,
   LB_PODIUM_BRONZE,
   LB_PODIUM_GOLD,
@@ -154,6 +155,301 @@ export const RanksModal: React.FC<RanksModalProps> = ({
     );
   };
 
+  const renderEntryCardBadge = (
+    entry: LeaderboardEntry,
+    options: {
+      variant: 'podium' | 'row' | 'self';
+      rankLabel?: string;
+      powerTextCls?: string;
+    }
+  ) => {
+    const isMe = entry.uid === myUid;
+    const entryFrameId = isMe ? profile.equippedFrameId : (entry.frameId ?? 'frame_none');
+    const entryCardId = isMe ? profile.equippedCardId : (entry.cardId ?? 'card_default');
+    const aType = isMe ? profile.avatarType : (entry.avatarType ?? 'hero');
+    const aHero = isMe ? myDisplayAvatarKey : entry.avatarHeroKey;
+    const aCustom = isMe ? profile.avatarCustomDataUrl : entry.avatarCustomDataUrl;
+    const isDragon = entryCardId === 'card_celestial_monarch';
+    const isVip = entryCardId === 'card_vip_emperor';
+    const powerVal = formatCompactNumber(getDisplayPower(entry));
+    const isPodium = options.variant === 'podium';
+    const isSelf = options.variant === 'self';
+
+    if (isDragon) {
+      return (
+        <div
+          className={`relative w-full overflow-visible flex items-center ${
+            isPodium ? 'justify-center py-0.5' : 'py-0.5'
+          }`}
+        >
+          {/* Outer Pulsing Aura extending freely outside the card */}
+          <div
+            className={`pointer-events-none absolute ${options.variant === 'row' ? 'inset-x-0 -inset-y-[14%]' : '-inset-x-[4%] -inset-y-[18%]'} rounded-full animate-dragon-eclipse-aura z-0`}
+            style={{
+              background:
+                'radial-gradient(ellipse at center, rgba(217, 70, 239, 0.5) 0%, rgba(220, 38, 38, 0.34) 48%, rgba(245, 158, 11, 0.14) 72%, transparent 88%)',
+              filter: isPodium ? 'blur(7px)' : 'blur(10px)',
+            }}
+            aria-hidden="true"
+          />
+
+          {/* Equipped Frame (VIP or none) overlapping the left edge cleanly */}
+          <div
+            className={`relative z-30 shrink-0 overflow-visible ${
+              isPodium ? '-mr-2.5 scale-[0.66] sm:scale-[0.72] lg:scale-[0.84] -my-2' : '-mr-3 sm:-mr-3.5'
+            }`}
+          >
+            <AvatarWithFrame
+              avatarType={aType}
+              avatarHeroKey={aHero}
+              avatarCustomDataUrl={aCustom}
+              frameId={entryFrameId}
+              name={entry.displayName}
+              size={isSelf ? 'sm' : 'xs'}
+            />
+          </div>
+
+          {/* Frameless Dragon Chamber */}
+          <div
+            className={`relative flex-1 min-w-0 overflow-visible ${
+              isPodium
+                ? 'h-[38px] sm:h-[42px] lg:h-[52px]'
+                : isSelf
+                ? 'h-[54px] lg:h-[64px]'
+                : 'h-[48px] lg:h-[56px]'
+            }`}
+          >
+            <div
+              className="absolute z-[2] overflow-hidden pointer-events-none dragon-eclipse-sweep"
+              style={{
+                left: '1%',
+                right: isPodium ? '7%' : '9%',
+                top: isPodium ? '30%' : '32%',
+                bottom: isPodium ? '24%' : '26%',
+                background:
+                  'linear-gradient(135deg, rgba(22,7,32,0.95) 0%, rgba(40,10,36,0.9) 50%, rgba(20,5,24,0.95) 100%)',
+              }}
+              aria-hidden="true"
+            />
+            <img
+              src={CARD_ART_MAP.card_celestial_monarch}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-fill pixelated pointer-events-none select-none z-10 animate-dragon-eclipse-glow"
+            />
+            <div
+              className="absolute -inset-x-[3%] -inset-y-[18%] z-[18] pointer-events-none overflow-visible"
+              aria-hidden="true"
+            >
+              <span
+                className="dragon-spark absolute bottom-[22%] left-[18%] w-1 h-1 rounded-full bg-fuchsia-300 shadow-[0_0_5px_#e879f9]"
+                style={{ ['--ember-x' as string]: '-5px', animationDelay: '0s' }}
+              />
+              <span
+                className="dragon-spark absolute bottom-[22%] right-[18%] w-1 h-1 rounded-full bg-amber-200 shadow-[0_0_5px_#fbbf24]"
+                style={{ ['--ember-x' as string]: '6px', animationDelay: '0.9s' }}
+              />
+            </div>
+
+            {/* Name + Rank/Power inside chamber */}
+            <div
+              className={`absolute z-20 flex items-center justify-between gap-1 min-w-0 ${
+                isPodium ? 'pl-1.5 pr-0.5 flex-col justify-center gap-0' : 'pl-4 pr-2'
+              }`}
+              style={{
+                left: '1%',
+                right: isPodium ? '5%' : '13%',
+                top: isPodium ? '30%' : '32%',
+                bottom: isPodium ? '24%' : '26%',
+              }}
+            >
+              <div className="min-w-0 flex-1 flex flex-col justify-center leading-tight w-full">
+                {isSelf && options.rankLabel && (
+                  <div className="text-[7px] lg:text-[9px] font-pixel text-amber-200 leading-none truncate">
+                    {options.rankLabel}
+                  </div>
+                )}
+                <div className="flex items-center gap-0.5 lg:gap-1 min-w-0">
+                  {!isPodium && <Crown className="w-2.5 h-2.5 lg:w-3 lg:h-3 text-amber-300 shrink-0" />}
+                  <span
+                    className={`font-heading font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-white to-fuchsia-200 truncate ${
+                      isPodium ? 'text-[9px] sm:text-[9.5px] lg:text-[12.5px]' : 'text-[10px] lg:text-sm'
+                    }`}
+                    style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.95))' }}
+                  >
+                    {entry.displayName}
+                  </span>
+                  {isMe && !isSelf && (
+                    <span className="bg-amber-300 text-[#110b02] font-pixel text-[5.5px] px-1 py-0.2 shrink-0">
+                      ВЫ
+                    </span>
+                  )}
+                </div>
+                {isPodium && (
+                  <div className={`font-pixel text-[6.5px] lg:text-[8.5px] tabular-nums flex items-center gap-0.5 ${options.powerTextCls ?? 'text-amber-200'}`}>
+                    <Swords className="w-2 h-2 shrink-0" />
+                    <span>{powerVal}</span>
+                  </div>
+                )}
+              </div>
+              {!isPodium && (
+                <div className="flex items-center gap-1 font-pixel text-[8px] lg:text-[11px] text-amber-100 shrink-0 tabular-nums">
+                  <Swords className="w-2.5 h-2.5 lg:w-3.5 lg:h-3.5 text-amber-300 shrink-0" />
+                  <span>{powerVal}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (isVip) {
+      return (
+        <div
+          className={`relative w-full overflow-visible flex items-center ${
+            isPodium ? 'py-0.5' : 'py-0.5'
+          }`}
+        >
+          {/* Equipped Frame overlapping cleanly on the left */}
+          <div
+            className={`relative z-30 shrink-0 overflow-visible ${
+              isPodium ? '-mr-2.5 scale-[0.66] sm:scale-[0.72] lg:scale-[0.84] -my-2' : '-mr-3 sm:-mr-3.5'
+            }`}
+          >
+            <AvatarWithFrame
+              avatarType={aType}
+              avatarHeroKey={aHero}
+              avatarCustomDataUrl={aCustom}
+              frameId={entryFrameId}
+              name={entry.displayName}
+              size={isSelf ? 'sm' : 'xs'}
+            />
+          </div>
+
+          <div
+            className={`relative flex-1 min-w-0 overflow-hidden border border-amber-400/90 shadow-[0_0_12px_rgba(239,68,68,0.45)] iridescent-sweep flex items-center justify-between gap-1.5 ${
+              isPodium ? 'pl-2.5 pr-1 py-1' : 'pl-5 pr-2.5 py-1.5 lg:py-2'
+            }`}
+            style={{ backgroundColor: '#120a18' }}
+          >
+            <img
+              src={CARD_ART_MAP.card_vip_emperor}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover opacity-80 pointer-events-none select-none"
+            />
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'linear-gradient(90deg, rgba(8,9,15,0.82) 0%, rgba(12,14,24,0.48) 60%, rgba(8,9,15,0.84) 100%)',
+              }}
+            />
+            <div className="relative z-10 min-w-0 flex-1 leading-tight">
+              {isSelf && options.rankLabel && (
+                <div className="text-[7px] lg:text-[9px] font-pixel text-amber-200 leading-none truncate">
+                  {options.rankLabel}
+                </div>
+              )}
+              <div className="flex items-center gap-1 min-w-0">
+                {!isPodium && <Crown className="w-2.5 h-2.5 lg:w-3 lg:h-3 text-amber-300 shrink-0" />}
+                  <span
+                  className={`font-heading font-extrabold text-white pixel-text-shadow truncate ${
+                    isPodium ? 'text-[9px] sm:text-[9.5px] lg:text-[12.5px]' : 'text-[11px] lg:text-sm'
+                  }`}
+                >
+                  {entry.displayName}
+                </span>
+                {isMe && !isSelf && (
+                  <span className="bg-amber-300 text-[#110b02] font-pixel text-[5.5px] px-1 py-0.2 shrink-0">
+                    ВЫ
+                  </span>
+                )}
+              </div>
+              {isPodium && (
+                <div className={`font-pixel text-[6.5px] lg:text-[8.5px] tabular-nums flex items-center gap-0.5 ${options.powerTextCls ?? 'text-amber-200'}`}>
+                  <Swords className="w-2 h-2 shrink-0" />
+                  <span>{powerVal}</span>
+                </div>
+              )}
+            </div>
+            {!isPodium && (
+              <div className="relative z-10 flex items-center gap-1 font-pixel text-[8px] lg:text-[11px] text-amber-100 shrink-0 tabular-nums">
+                <Swords className="w-2.5 h-2.5 lg:w-3.5 lg:h-3.5 text-amber-300 shrink-0" />
+                <span>{powerVal}</span>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // Default Card — STILL displays equipped Frame (VIP wings/crown/chains overflow freely!)
+    return (
+      <div
+        className={`relative w-full overflow-visible flex items-center ${
+          isSelf
+            ? 'bg-gradient-to-r from-[#2c1518]/96 via-[#1a0e22]/96 to-[#251314]/96 border-2 border-[#fbbf24] shadow-[0_0_14px_rgba(251,191,36,0.35)] px-2 lg:px-3 py-1 lg:py-1.5 gap-1.5'
+            : isPodium
+            ? 'bg-[#130b21]/92 border border-amber-400/50 pl-0.5 pr-1 py-0.5 gap-1'
+            : isMe
+            ? 'bg-[#3d2912]/85 border-l-4 border-amber-300 px-2 lg:px-3 py-1 lg:py-1.5 gap-1.5'
+            : 'bg-[#170e28]/78 border border-[#3b2950]/55 px-2 lg:px-3 py-1 lg:py-1.5 gap-1.5'
+        }`}
+      >
+        <div
+          className={`relative z-20 shrink-0 overflow-visible ${
+            isPodium ? 'scale-[0.65] sm:scale-[0.72] lg:scale-[0.82] -my-2 -mx-1.5' : ''
+          }`}
+        >
+          <AvatarWithFrame
+            avatarType={aType}
+            avatarHeroKey={aHero}
+            avatarCustomDataUrl={aCustom}
+            frameId={entryFrameId}
+            name={entry.displayName}
+            size={isSelf ? 'sm' : 'xs'}
+          />
+        </div>
+        <div className={`min-w-0 flex-1 leading-tight ${isPodium ? 'text-left' : ''}`}>
+          {isSelf && options.rankLabel && (
+            <div className="text-[7.5px] lg:text-[10px] font-bold text-amber-200 leading-none truncate">
+              {options.rankLabel}
+            </div>
+          )}
+          <div className="flex items-center gap-1 min-w-0">
+            {isSelf && <Crown className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-amber-300 shrink-0" />}
+            <span
+              className={`font-heading font-extrabold text-white truncate ${
+                isPodium ? 'text-[9px] sm:text-[9.5px] lg:text-[12.5px]' : isSelf ? 'text-xs lg:text-base' : 'text-[11px] lg:text-sm'
+              }`}
+            >
+              {entry.displayName}
+            </span>
+            {isMe && !isSelf && (
+              <span className="bg-amber-300 text-[#110b02] font-pixel text-[5.5px] px-1 py-0.2 shrink-0">
+                ВЫ
+              </span>
+            )}
+          </div>
+          {isPodium && (
+            <div className={`font-pixel text-[6.5px] lg:text-[8.5px] tabular-nums flex items-center gap-0.5 ${options.powerTextCls ?? 'text-amber-200'}`}>
+              <Swords className="w-2 h-2 shrink-0" />
+              <span>{powerVal}</span>
+            </div>
+          )}
+        </div>
+        {!isPodium && (
+          <div className="flex items-center gap-1 font-pixel text-[8px] lg:text-[11px] text-amber-100 shrink-0 tabular-nums">
+            <Swords className="w-2.5 h-2.5 lg:w-3.5 lg:h-3.5 text-slate-200 shrink-0" />
+            <span>{powerVal}</span>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   const renderPixelPedestal = (
     rank: 1 | 2 | 3,
     entry: LeaderboardEntry | null
@@ -164,7 +460,8 @@ export const RanksModal: React.FC<RanksModalProps> = ({
             img: LB_PODIUM_GOLD,
             aspect: '664 / 1128',
             hole: { left: '32%', top: '20.5%', width: '36%', height: '21%' },
-            widthCls: 'w-[106px] sm:w-[132px] lg:w-[178px] xl:w-[198px]',
+            widthCls: 'w-[122px] sm:w-[132px] lg:w-[184px] xl:w-[202px]',
+            pedestalWidthCls: 'w-[82%]',
             glow: 'drop-shadow(0 0 18px rgba(251, 191, 36, 0.72))',
             textCls: 'text-amber-200',
             spriteSize: 82,
@@ -174,7 +471,8 @@ export const RanksModal: React.FC<RanksModalProps> = ({
             img: LB_PODIUM_SILVER,
             aspect: '689 / 1186',
             hole: { left: '23%', top: '14.5%', width: '54%', height: '31%' },
-            widthCls: 'w-[86px] sm:w-[108px] lg:w-[144px] xl:w-[158px]',
+            widthCls: 'w-[108px] sm:w-[116px] lg:w-[162px] xl:w-[178px]',
+            pedestalWidthCls: 'w-[80%]',
             glow: 'drop-shadow(0 0 14px rgba(147, 197, 253, 0.58))',
             textCls: 'text-sky-200',
             spriteSize: 66,
@@ -183,16 +481,17 @@ export const RanksModal: React.FC<RanksModalProps> = ({
             img: LB_PODIUM_BRONZE,
             aspect: '632 / 1174',
             hole: { left: '24%', top: '14.5%', width: '52%', height: '28%' },
-            widthCls: 'w-[80px] sm:w-[102px] lg:w-[134px] xl:w-[148px]',
+            widthCls: 'w-[106px] sm:w-[114px] lg:w-[158px] xl:w-[174px]',
+            pedestalWidthCls: 'w-[78%]',
             glow: 'drop-shadow(0 0 14px rgba(251, 146, 60, 0.52))',
             textCls: 'text-orange-200',
             spriteSize: 62,
           };
 
     const inner = (
-      <div className={`flex flex-col items-center ${cfg.widthCls} max-w-full`}>
+      <div className={`flex flex-col items-center overflow-visible ${cfg.widthCls} max-w-full`}>
         <div
-          className={`relative w-full transition-transform ${entry ? 'group-hover:scale-[1.03]' : 'opacity-65'}`}
+          className={`relative ${cfg.pedestalWidthCls} transition-transform ${entry ? 'group-hover:scale-[1.03]' : 'opacity-65'}`}
           style={{ aspectRatio: cfg.aspect, filter: cfg.glow }}
         >
           {/* Hollow Frame Avatar Slot aligned mathematically behind pixel-art pedestal */}
@@ -215,16 +514,13 @@ export const RanksModal: React.FC<RanksModalProps> = ({
           />
         </div>
 
-        {/* Crisp Name & Power Badge below pedestal */}
+        {/* Equipped Card + Equipped Frame Nameplate below pedestal (extends freely outside!) */}
         {entry ? (
-          <div className="mt-1 w-full bg-[#130b21]/92 border border-amber-400/55 px-1.5 py-0.5 text-center shadow-md">
-            <div className="font-heading font-extrabold text-[10px] lg:text-xs text-white truncate leading-tight">
-              {entry.displayName}
-            </div>
-            <div className={`font-pixel text-[7.5px] lg:text-[9px] tabular-nums flex items-center justify-center gap-0.5 ${cfg.textCls}`}>
-              <Swords className="w-2.5 h-2.5 shrink-0" />
-              <span>{formatCompactNumber(getDisplayPower(entry))}</span>
-            </div>
+          <div className="mt-1 w-full overflow-visible relative z-20">
+            {renderEntryCardBadge(entry, {
+              variant: 'podium',
+              powerTextCls: cfg.textCls,
+            })}
           </div>
         ) : (
           <div className="mt-1 w-full bg-[#130b21]/60 border border-slate-600/40 px-1 py-0.5 text-center text-[8px] lg:text-[10px] text-slate-400 font-bold">
@@ -242,7 +538,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
           soundManager.playClick();
           setInspectedEntry(entry);
         }}
-        className="group cursor-pointer focus:outline-none"
+        className="group cursor-pointer focus:outline-none overflow-visible"
         aria-label={`Открыть профиль ${entry.displayName}`}
       >
         {inner}
@@ -301,11 +597,11 @@ export const RanksModal: React.FC<RanksModalProps> = ({
         )}
 
         {/* Main 2-Column Podium (Left) + Ranked Table (Right) */}
-        <div className="flex-1 min-h-0 grid grid-cols-12 gap-1.5 lg:gap-3 p-1.5 lg:p-3 overflow-hidden">
+        <div className="flex-1 min-h-0 grid grid-cols-12 gap-1.5 lg:gap-3 p-1.5 lg:p-3 overflow-visible">
           {/* LEFT: TOP-3 Pixel-Art Podium + Your Rank Badge */}
-          <div className="col-span-5 flex flex-col justify-between min-h-0 gap-1.5 lg:gap-2">
+          <div className="col-span-7 lg:col-span-6 flex flex-col justify-between min-h-0 gap-2 lg:gap-3 overflow-visible">
             {/* Podium Stage */}
-            <div className="relative flex-1 min-h-0 flex items-end justify-center gap-1 sm:gap-2 lg:gap-3 px-0.5 pb-1 pt-2 overflow-hidden">
+            <div className="relative flex-1 min-h-0 flex items-end justify-center gap-1 sm:gap-2 lg:gap-2.5 px-1 pb-2 pt-2 overflow-visible">
               {/* Golden Sunburst Halo behind #1 */}
               <div
                 className="pointer-events-none absolute top-[4%] left-1/2 -translate-x-1/2 w-[170px] h-[170px] lg:w-[300px] lg:h-[300px] rounded-full opacity-80"
@@ -326,20 +622,20 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                 </div>
               ) : (
                 <>
-                  <div className="z-10 flex items-end justify-center min-w-0">
+                  <div className="z-10 flex items-end justify-center min-w-0 overflow-visible">
                     {renderPixelPedestal(2, secondEntry)}
                   </div>
-                  <div className="z-20 flex items-end justify-center min-w-0 -mx-1">
+                  <div className="z-30 flex items-end justify-center min-w-0 overflow-visible">
                     {renderPixelPedestal(1, firstEntry)}
                   </div>
-                  <div className="z-10 flex items-end justify-center min-w-0">
+                  <div className="z-20 flex items-end justify-center min-w-0 overflow-visible">
                     {renderPixelPedestal(3, thirdEntry)}
                   </div>
                 </>
               )}
             </div>
 
-            {/* Bottom-Left Ornate "Ваш ранг" Card */}
+            {/* Bottom-Left "Ваш ранг" with REAL Equipped Card + Equipped Frame (overflow-visible!) */}
             <button
               type="button"
               onClick={() => {
@@ -348,41 +644,23 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                   onOpenProfile();
                 }
               }}
-              className="shrink-0 w-full text-left bg-gradient-to-r from-[#2c1518]/96 via-[#1a0e22]/96 to-[#251314]/96 border-2 border-[#fbbf24] shadow-[0_0_18px_rgba(251,191,36,0.4),inset_0_0_10px_rgba(239,68,68,0.22)] px-2 lg:px-3.5 py-1.5 lg:py-2.5 flex items-center justify-between gap-2 cursor-pointer hover:brightness-115 transition-all"
+              className="shrink-0 w-full text-left overflow-visible cursor-pointer hover:brightness-110 transition-all relative z-30"
+              aria-label="Открыть ваш профиль"
             >
-              <div className="flex items-center gap-1.5 lg:gap-3 min-w-0">
-                <Crown className="w-3.5 h-3.5 lg:w-5 lg:h-5 text-amber-300 shrink-0" />
-                <AvatarWithFrame
-                  avatarType={profile.avatarType}
-                  avatarHeroKey={myDisplayAvatarKey}
-                  avatarCustomDataUrl={profile.avatarCustomDataUrl}
-                  frameId={profile.equippedFrameId}
-                  name={playerName}
-                  size="xs"
-                />
-                <div className="min-w-0">
-                  <div className="text-[8px] lg:text-[11px] font-bold text-amber-200 leading-none">
-                    Ваш ранг: <span className="font-pixel text-white">{myRank ? `#${myRank}` : `>${LEADERBOARD_MAX_RANK}`}</span>
-                  </div>
-                  <div className="font-heading font-extrabold text-xs lg:text-base text-white truncate mt-0.5 pixel-text-shadow">
-                    {playerName}
-                  </div>
-                </div>
-              </div>
-              <div className="flex items-center gap-1 text-amber-200 font-pixel text-[9px] lg:text-xs shrink-0 tabular-nums">
-                <Swords className="w-3 h-3 lg:w-4 lg:h-4 text-amber-300" />
-                <span>{formatCompactNumber(squadPower)}</span>
-              </div>
+              {renderEntryCardBadge(currentPlayerEntry, {
+                variant: 'self',
+                rankLabel: `Ваш ранг: ${myRank ? `#${myRank}` : `>${LEADERBOARD_MAX_RANK}`}`,
+              })}
             </button>
           </div>
 
           {/* RIGHT: #4..#300 Dark Obsidian-Violet Ranking Table */}
-          <div className="col-span-7 flex flex-col min-h-0 bg-[#120b20]/88 border-2 border-[#c28e2b] shadow-[inset_0_0_18px_rgba(0,0,0,0.65)] overflow-hidden">
+          <div className="col-span-5 lg:col-span-6 flex flex-col min-h-0 bg-[#120b20]/88 border-2 border-[#c28e2b] shadow-[inset_0_0_18px_rgba(0,0,0,0.65)] overflow-hidden">
             {/* Table Header */}
-            <div className="grid grid-cols-12 items-center px-2 lg:px-4 py-1.5 lg:py-2.5 bg-gradient-to-r from-[#281229] via-[#1c0e26] to-[#281229] border-b-2 border-[#d99b26] text-[9px] lg:text-sm font-heading font-extrabold text-amber-200 shrink-0">
-              <div className="col-span-2 text-center">#</div>
-              <div className="col-span-6">Игрок</div>
-              <div className="col-span-4 text-right pr-1">Сила</div>
+            <div className="flex items-center gap-1.5 lg:gap-2.5 px-2 lg:px-3 py-1.5 lg:py-2.5 bg-gradient-to-r from-[#281229] via-[#1c0e26] to-[#281229] border-b-2 border-[#d99b26] text-[9px] lg:text-sm font-heading font-extrabold text-amber-200 shrink-0">
+              <div className="w-7 lg:w-9 text-center shrink-0">#</div>
+              <div className="flex-1">Игрок</div>
+              <div className="text-right pr-2 shrink-0">Сила</div>
             </div>
 
             {loading ? (
@@ -400,13 +678,12 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                 </span>
               </div>
             ) : (
-              <div className="flex-1 overflow-y-auto divide-y divide-[#3b2950]/70 tabular-nums">
+              <div className="flex-1 overflow-y-auto overflow-x-hidden px-2 lg:px-3.5 py-2 space-y-1.5 lg:space-y-2 tabular-nums">
                 {tableEntries.map((entry, idx) => {
                   const rank = idx + 4;
                   const isMe = entry.uid === myUid;
-                  const entryFrameId = isMe ? profile.equippedFrameId : (entry.frameId ?? 'frame_none');
                   const entryCardId = isMe ? profile.equippedCardId : (entry.cardId ?? 'card_default');
-                  const hasPremiumCard = entryCardId === 'card_vip_emperor' || entryCardId === 'card_celestial_monarch';
+                  const isDragon = entryCardId === 'card_celestial_monarch';
 
                   return (
                     <button
@@ -416,58 +693,15 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                         soundManager.playClick();
                         setInspectedEntry(entry);
                       }}
-                      className={`w-full text-left grid grid-cols-12 items-center px-2 lg:px-4 py-1 lg:py-2 transition-colors cursor-pointer hover:bg-[#2d1845]/80 ${
-                        isMe
-                          ? 'bg-[#3d2912]/85 border-l-4 border-amber-300'
-                          : hasPremiumCard
-                          ? 'bg-[#2a1026]/85 border-l-4 border-fuchsia-400'
-                          : idx % 2 === 0
-                          ? 'bg-[#170e28]/78'
-                          : 'bg-[#110a1f]/78'
+                      className={`w-full text-left flex items-center gap-1.5 lg:gap-2.5 overflow-visible transition-transform hover:scale-[1.01] cursor-pointer ${
+                        isDragon ? 'py-1 relative z-10' : ''
                       }`}
                     >
-                      <div className="col-span-2 text-center font-heading font-extrabold text-sm lg:text-lg text-amber-100">
+                      <div className="w-7 lg:w-9 shrink-0 text-center font-heading font-extrabold text-xs lg:text-lg text-amber-100">
                         {rank}
                       </div>
-                      <div className="col-span-6 flex items-center gap-1.5 lg:gap-2.5 min-w-0">
-                        <div className="w-7 h-7 lg:w-9 lg:h-9 rounded-full border-2 border-amber-300/80 bg-[#0d0917] overflow-hidden flex items-center justify-center shrink-0">
-                          {(isMe ? profile.avatarType : entry.avatarType) === 'blocked' ? (
-                            <div className="w-full h-full bg-white flex items-center justify-center text-slate-950 font-black text-xs">
-                              !
-                            </div>
-                          ) : (isMe ? profile.avatarType : entry.avatarType) === 'custom' &&
-                            (isMe ? profile.avatarCustomDataUrl : entry.avatarCustomDataUrl) ? (
-                            <img
-                              src={isMe ? profile.avatarCustomDataUrl : entry.avatarCustomDataUrl}
-                              alt={entry.displayName}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <HeroSprite
-                              spriteKey={isMe ? myDisplayAvatarKey : entry.avatarHeroKey}
-                              name={entry.displayName}
-                              size={26}
-                            />
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="font-heading font-bold text-xs lg:text-base text-white flex items-center gap-1 min-w-0 truncate">
-                            {hasPremiumCard && <Crown className="w-3 h-3 text-amber-300 shrink-0" />}
-                            <span className="truncate">{entry.displayName}</span>
-                            {isMe && (
-                              <span className="bg-amber-300 text-[#110b02] font-pixel text-[6px] px-1 py-0.5 shrink-0">
-                                ВЫ
-                              </span>
-                            )}
-                          </div>
-                          {entryFrameId === 'frame_user_vip' && (
-                            <span className="text-[7px] lg:text-[8px] font-pixel text-rose-300">VIP</span>
-                          )}
-                        </div>
-                      </div>
-                      <div className="col-span-4 flex items-center justify-end gap-1 lg:gap-1.5 pr-1 font-pixel text-[9px] lg:text-xs text-amber-100">
-                        <Swords className="w-3 h-3 lg:w-4 lg:h-4 text-slate-200 shrink-0" />
-                        <span>{formatCompactNumber(getDisplayPower(entry))}</span>
+                      <div className="flex-1 min-w-0 overflow-visible">
+                        {renderEntryCardBadge(entry, { variant: 'row' })}
                       </div>
                     </button>
                   );

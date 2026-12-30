@@ -62,86 +62,187 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="bg-gradient-to-r from-[#141720] via-[#1c202d] to-[#141720] border-b-2 border-[#475569] px-2 lg:px-3 py-1 lg:py-2 flex items-center justify-between gap-1.5 lg:gap-2 z-40 relative shrink-0 shadow-[0_4px_14px_rgba(4,6,12,0.45)]">
       {/* Left: Clickable Player Avatar in Frame + Name & Accessories */}
       <div className="flex items-center gap-1.5 shrink-0">
-        <button
-          type="button"
-          onClick={() => {
-            soundManager.playClick();
-            onOpenProfile();
-          }}
-          aria-label="Открыть профиль игрока"
-          className={`relative overflow-hidden px-2 lg:px-3 py-1 flex items-center gap-2 lg:gap-2.5 cursor-pointer transition-all text-left ${
-            isDragonCard
-              ? 'border-2 border-fuchsia-400 shadow-[0_0_16px_rgba(192,132,252,0.6),0_0_12px_rgba(239,68,68,0.5)]'
-              : isVipCard
-              ? 'border-2 border-amber-400 shadow-[0_0_18px_rgba(239,68,68,0.7),0_0_12px_rgba(251,191,36,0.6)] iridescent-sweep'
-              : 'frost-panel bg-[#191d29] hover:bg-[#23293a]'
-          }`}
-          style={
-            hasBannerCard
-              ? {
-                  backgroundColor: '#0c0814',
-                }
-              : undefined
-          }
-        >
-          {/* Equipped Card Artwork & Readability Scrim */}
-          {hasBannerCard && (
-            <>
-              <img
-                src={isDragonCard ? CARD_ART_MAP.card_celestial_monarch : CARD_ART_MAP.card_vip_emperor}
-                alt=""
-                className={`absolute inset-0 w-full h-full object-cover pointer-events-none select-none ${
-                  isDragonCard ? 'pixelated opacity-90' : 'opacity-85'
-                }`}
-              />
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background: isDragonCard
-                    ? 'linear-gradient(90deg, rgba(12,6,22,0.82) 0%, rgba(16,8,28,0.56) 55%, rgba(12,6,22,0.78) 100%)'
-                    : 'linear-gradient(90deg, rgba(8,9,15,0.78) 0%, rgba(12,14,24,0.45) 60%, rgba(8,9,15,0.8) 100%)',
-                }}
-              />
-            </>
-          )}
-
-          <div className="relative z-10 flex items-center gap-2 lg:gap-2.5">
-            <AvatarWithFrame
-              avatarType={profile.avatarType}
-              avatarHeroKey={profile.avatarHeroKey}
-              avatarCustomDataUrl={profile.avatarCustomDataUrl}
-              frameId={profile.equippedFrameId}
-              name={playerName}
-              size="xs"
+        {isDragonCard ? (
+          <button
+            type="button"
+            onClick={() => {
+              soundManager.playClick();
+              onOpenProfile();
+            }}
+            aria-label="Открыть профиль игрока"
+            className="relative overflow-visible cursor-pointer transition-transform hover:scale-[1.03] text-left shrink-0 flex items-center z-50"
+          >
+            {/* Outer Pulsing Crimson-Violet-Gold Aura extending outside the Dragon Card */}
+            <div
+              className="pointer-events-none absolute -inset-x-[4%] -inset-y-[16%] rounded-full animate-dragon-eclipse-aura z-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse at center, rgba(217, 70, 239, 0.52) 0%, rgba(220, 38, 38, 0.36) 46%, rgba(245, 158, 11, 0.14) 72%, transparent 88%)',
+                filter: 'blur(9px)',
+              }}
+              aria-hidden="true"
             />
-            <div className="flex flex-col gap-0.5 min-w-0">
-              <div className="flex items-center gap-1.5">
-                {hasBannerCard && (
-                  <Crown className={`w-3.5 h-3.5 shrink-0 ${isDragonCard ? 'text-fuchsia-300 drop-shadow-[0_0_6px_#e879f9]' : 'text-amber-300 drop-shadow-[0_0_6px_#f59e0b]'}`} />
-                )}
-                <span className="font-heading font-extrabold text-[11px] lg:text-xs text-white truncate max-w-[78px] lg:max-w-[120px] pixel-text-shadow">
-                  {playerName}
-                </span>
-                {isVipCard && (
-                  <span className="text-[7px] font-pixel px-1 py-0.2 bg-gradient-to-r from-red-600 to-amber-500 text-white rounded-xs shadow-[0_0_8px_rgba(239,68,68,0.8)] shrink-0">
-                    VIP
-                  </span>
-                )}
+
+            {/* Player's REAL Equipped Frame (VIP or none) overlapping the left edge cleanly */}
+            <div className="relative z-30 shrink-0 -mr-3 sm:-mr-3.5 overflow-visible">
+              <AvatarWithFrame
+                avatarType={profile.avatarType}
+                avatarHeroKey={profile.avatarHeroKey}
+                avatarCustomDataUrl={profile.avatarCustomDataUrl}
+                frameId={profile.equippedFrameId}
+                name={playerName}
+                size="xs"
+              />
+            </div>
+
+            {/* Frameless Dragon Chamber Banner (true alpha PNG — zero built-in left frame!) */}
+            <div
+              className="relative overflow-visible h-[52px] sm:h-[60px] lg:h-[68px] w-[142px] sm:w-[168px] lg:w-[196px] shrink-0"
+            >
+              {/* Solid Obsidian-Violet Chamber Backing + Animated Shimmer Sweep */}
+              <div
+                className="absolute z-[2] overflow-hidden pointer-events-none dragon-eclipse-sweep"
+                style={{
+                  left: '1%',
+                  right: '9%',
+                  top: '34%',
+                  bottom: '28%',
+                  background:
+                    'linear-gradient(135deg, rgba(22,7,32,0.95) 0%, rgba(40,10,36,0.9) 50%, rgba(20,5,24,0.95) 100%)',
+                }}
+                aria-hidden="true"
+              />
+
+              <img
+                src={CARD_ART_MAP.card_celestial_monarch}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-fill pixelated pointer-events-none select-none z-10 animate-dragon-eclipse-glow"
+              />
+
+              {/* Floating Embers extending outside the header banner */}
+              <div className="absolute -inset-x-[4%] -inset-y-[18%] z-[18] pointer-events-none overflow-visible" aria-hidden="true">
+                <span
+                  className="dragon-spark absolute bottom-[22%] left-[12%] w-1 h-1 rounded-full bg-fuchsia-300 shadow-[0_0_6px_#e879f9]"
+                  style={{ ['--ember-x' as string]: '-6px', animationDelay: '0s' }}
+                />
+                <span
+                  className="dragon-spark absolute bottom-[24%] left-[52%] w-1 h-1 rounded-full bg-amber-200 shadow-[0_0_6px_#fbbf24]"
+                  style={{ ['--ember-x' as string]: '6px', animationDelay: '0.7s' }}
+                />
+                <span
+                  className="dragon-spark absolute bottom-[20%] right-[14%] w-1 h-1 rounded-full bg-rose-400 shadow-[0_0_6px_#ef4444]"
+                  style={{ ['--ember-x' as string]: '5px', animationDelay: '1.3s' }}
+                />
               </div>
-              <div className="flex items-center gap-1.5">
-                <div className="w-14 lg:w-24 h-1.5 lg:h-2 bg-[#0b0d14] rounded-xs overflow-hidden border border-amber-500/40">
-                  <div
-                    className="h-full bg-gradient-to-r from-amber-300 to-yellow-200 transition-all duration-300"
-                    style={{ width: `${Math.min(100, playerXp)}%` }}
-                  />
+
+              {/* Player Name + XP Bar + Level aligned cleanly inside the obsidian chamber */}
+              <div
+                className="absolute z-20 flex flex-col justify-center gap-0.5 pl-4 pr-1 min-w-0"
+                style={{
+                  left: '2%',
+                  right: '14%',
+                  top: '36%',
+                  bottom: '29%',
+                }}
+              >
+                <div className="flex items-center gap-1 min-w-0">
+                  <Crown className="w-2.5 h-2.5 lg:w-3 lg:h-3 text-amber-300 drop-shadow-[0_0_5px_#f59e0b] shrink-0" />
+                  <span className="font-heading font-extrabold text-[9.5px] sm:text-[11px] lg:text-xs text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-white to-fuchsia-200 truncate leading-none">
+                    {playerName}
+                  </span>
                 </div>
-                <span className="text-[8px] lg:text-[9px] font-pixel text-amber-200 tabular-nums">
-                  Ур.{playerLevel}
-                </span>
+                <div className="flex items-center gap-1">
+                  <div className="flex-1 max-w-[60px] h-1 lg:h-1.5 bg-[#0b0d14] rounded-xs overflow-hidden border border-amber-400/50">
+                    <div
+                      className="h-full bg-gradient-to-r from-amber-300 to-yellow-200 transition-all duration-300"
+                      style={{ width: `${Math.min(100, playerXp)}%` }}
+                    />
+                  </div>
+                  <span className="text-[7px] lg:text-[8px] font-pixel text-amber-200 tabular-nums shrink-0 leading-none">
+                    Ур.{playerLevel}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-        </button>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              soundManager.playClick();
+              onOpenProfile();
+            }}
+            aria-label="Открыть профиль игрока"
+            className={`relative overflow-hidden px-2 lg:px-3 py-1 flex items-center gap-2 lg:gap-2.5 cursor-pointer transition-all text-left ${
+              isVipCard
+                ? 'border-2 border-amber-400 shadow-[0_0_18px_rgba(239,68,68,0.7),0_0_12px_rgba(251,191,36,0.6)] iridescent-sweep'
+                : 'frost-panel bg-[#191d29] hover:bg-[#23293a]'
+            }`}
+            style={
+              isVipCard
+                ? {
+                    backgroundColor: '#0c0814',
+                  }
+                : undefined
+            }
+          >
+            {/* Equipped VIP Card Artwork & Readability Scrim */}
+            {isVipCard && (
+              <>
+                <img
+                  src={CARD_ART_MAP.card_vip_emperor}
+                  alt=""
+                  className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none opacity-85"
+                />
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background:
+                      'linear-gradient(90deg, rgba(8,9,15,0.78) 0%, rgba(12,14,24,0.45) 60%, rgba(8,9,15,0.8) 100%)',
+                  }}
+                />
+              </>
+            )}
+
+            <div className="relative z-10 flex items-center gap-2 lg:gap-2.5">
+              <AvatarWithFrame
+                avatarType={profile.avatarType}
+                avatarHeroKey={profile.avatarHeroKey}
+                avatarCustomDataUrl={profile.avatarCustomDataUrl}
+                frameId={profile.equippedFrameId}
+                name={playerName}
+                size="xs"
+              />
+              <div className="flex flex-col gap-0.5 min-w-0">
+                <div className="flex items-center gap-1.5">
+                  {hasBannerCard && (
+                    <Crown className="w-3.5 h-3.5 shrink-0 text-amber-300 drop-shadow-[0_0_6px_#f59e0b]" />
+                  )}
+                  <span className="font-heading font-extrabold text-[11px] lg:text-xs text-white truncate max-w-[78px] lg:max-w-[120px] pixel-text-shadow">
+                    {playerName}
+                  </span>
+                  {isVipCard && (
+                    <span className="text-[7px] font-pixel px-1 py-0.2 bg-gradient-to-r from-red-600 to-amber-500 text-white rounded-xs shadow-[0_0_8px_rgba(239,68,68,0.8)] shrink-0">
+                      VIP
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <div className="w-14 lg:w-24 h-1.5 lg:h-2 bg-[#0b0d14] rounded-xs overflow-hidden border border-amber-500/40">
+                    <div
+                      className="h-full bg-gradient-to-r from-amber-300 to-yellow-200 transition-all duration-300"
+                      style={{ width: `${Math.min(100, playerXp)}%` }}
+                    />
+                  </div>
+                  <span className="text-[8px] lg:text-[9px] font-pixel text-amber-200 tabular-nums">
+                    Ур.{playerLevel}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </button>
+        )}
       </div>
 
       {/* Center: Wave Indicator */}
