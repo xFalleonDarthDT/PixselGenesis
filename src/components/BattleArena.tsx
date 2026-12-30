@@ -19,6 +19,7 @@ import {
 } from '../game/combat';
 import { RARITY_META } from '../game/rarity';
 import { soundManager } from '../utils/audio';
+import { formatCompactNumber } from '../utils/formatNumber';
 import { SnowOverlay } from './SnowOverlay';
 import {
   HeroSprite,
@@ -478,13 +479,13 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
       addFloat(`${hero.skillName}!`, 50, 22, RARITY_META[hero.rarity].color, true);
       livingEnemies.forEach((e, idx) => {
         const p = posList[idx] || posList[0];
-        addFloat(`${totalDamage}!`, 100 - p.right - 4, 100 - p.bottom - 22, '#fef08a', true);
+        addFloat(`${formatCompactNumber(totalDamage)}!`, 100 - p.right - 4, 100 - p.bottom - 22, '#fef08a', true);
       });
     } else if (dragonProc.isThirdStrike) {
-      addFloat(`НЕБЕСНАЯ КАРА! ${totalDamage}`, toX, toY - 8, '#7dd3fc', true);
+      addFloat(`НЕБЕСНАЯ КАРА! ${formatCompactNumber(totalDamage)}`, toX, toY - 8, '#7dd3fc', true);
     } else {
       addFloat(
-        isCrit ? `${totalDamage}!` : `${totalDamage}`,
+        isCrit ? `${formatCompactNumber(totalDamage)}!` : `${formatCompactNumber(totalDamage)}`,
         toX,
         toY - 6,
         isCrit ? '#fde047' : sparkColor,
@@ -565,7 +566,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 toY: 100 - pos.bottom - 16,
                 kind: 'slash',
               });
-              addFloat(`-${damage}`, pos.left + 6, 100 - pos.bottom - 20, '#fda4af', false);
+              addFloat(`-${formatCompactNumber(damage)}`, pos.left + 6, 100 - pos.bottom - 20, '#fda4af', false);
 
               if (petRef.current.hasDivineDragon) {
                 const reflected = Math.max(1, Math.round(damage * 0.2));
@@ -574,7 +575,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                     e.id === attacker.id ? { ...e, hp: Math.max(0, e.hp - reflected) } : e
                   )
                 );
-                addFloat(`ОТРАЖЕНИЕ ${reflected}`, 68, 42, '#c4b5fd', false);
+                addFloat(`ОТРАЖЕНИЕ ${formatCompactNumber(reflected)}`, 68, 42, '#c4b5fd', false);
               }
             }
           }
@@ -787,7 +788,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 </div>
               </div>
               <span className="text-[7px] lg:text-[10px] font-pixel text-white pixel-text-shadow tabular-nums mb-0.5 leading-none">
-                {hero.hp}
+                {formatCompactNumber(hero.hp)}
               </span>
 
               {/* Grounded kinetic sprite (no left-right tilt!) */}

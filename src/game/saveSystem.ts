@@ -4,11 +4,13 @@ import {
   GameSaveSnapshot,
   Hero,
   HeroSpriteKey,
+  IceTowerState,
   Item,
   Pet,
   PlayerProfile,
   ProfileCardId,
   Quest,
+  StoreBuffs,
 } from '../types';
 import {
   ACCESSORY_POOL,
@@ -24,7 +26,21 @@ import {
   isValidCustomAvatarDataUrl,
   sanitizeBio,
 } from '../data/cosmeticsData';
-import { ascendHero, upgradeHeroStats } from './combat';
+import { ascendHero, getCurrentQuestDayKey, upgradeHeroStats } from './combat';
+
+export const DEFAULT_ICE_TOWER: IceTowerState = {
+  currentFloor: 1,
+  bestFloor: 1,
+  bonfireLevel: 0,
+  thermalBarrierLevel: 0,
+  claimedChests: [],
+};
+
+export const DEFAULT_STORE_BUFFS: StoreBuffs = {
+  goldBoostOwned: false,
+  iceBoostOwned: false,
+  atkBoostOwned: false,
+};
 
 export const SAVE_STORAGE_KEY = 'pac_winter_full_save_v1';
 export const SAVE_BACKUP_KEY = 'pac_winter_full_save_backup_v1';
@@ -245,6 +261,44 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
     };
   }
 
+  let iceTower: IceTowerState = { ...DEFAULT_ICE_TOWER, claimedChests: [] };
+  if (obj.iceTower && typeof obj.iceTower === 'object') {
+    const it = obj.iceTower as Record<string, unknown>;
+    const claimedChests = Array.isArray(it.claimedChests)
+      ? Array.from(
+          new Set(
+            it.claimedChests
+              .map((v) => clampInt(v, 0, 1, 50))
+              .filter((v) => v >= 5 && v % 5 === 0)
+          )
+        )
+      : [];
+    const currentFloor = clampInt(it.currentFloor, 1, 1, 50);
+    const bestFloor = Math.max(currentFloor, clampInt(it.bestFloor, 1, 1, 50));
+    iceTower = {
+      currentFloor,
+      bestFloor,
+      bonfireLevel: clampInt(it.bonfireLevel, 0, 0, 100),
+      thermalBarrierLevel: clampInt(it.thermalBarrierLevel, 0, 0, 100),
+      claimedChests,
+    };
+  }
+
+  let storeBuffs: StoreBuffs = { ...DEFAULT_STORE_BUFFS };
+  if (obj.storeBuffs && typeof obj.storeBuffs === 'object') {
+    const sb = obj.storeBuffs as Record<string, unknown>;
+    storeBuffs = {
+      goldBoostOwned: sb.goldBoostOwned === true,
+      iceBoostOwned: sb.iceBoostOwned === true,
+      atkBoostOwned: sb.atkBoostOwned === true,
+    };
+  }
+
+  const questsResetDate =
+    typeof obj.questsResetDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(obj.questsResetDate)
+      ? obj.questsResetDate
+      : getCurrentQuestDayKey();
+
   return {
     version: CURRENT_SAVE_VERSION,
     updatedAt: clampInt(obj.updatedAt, Date.now(), 0, 9999999999999),
@@ -252,7 +306,7 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
     playerXp: clampInt(obj.playerXp, 0, 0, 100000000),
     rubies: clampInt(obj.rubies, 0, 0, 100000000),
     diamonds: clampInt(obj.diamonds, 0, 0, 1000000000),
-    gold: clampInt(obj.gold, 0, 0, 1000000000000),
+    gold: clampInt(obj.gold, 0, 0, 1000000000000000),
     snowflakes: clampInt(obj.snowflakes, 0, 0, 100000000),
     ice: clampInt(obj.ice, 0, 0, 100000000),
     wave: clampInt(obj.wave, 1, 1, 100000),
@@ -272,6 +326,9 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
     questsClaimed,
     questProgress,
     profile,
+    iceTower,
+    storeBuffs,
+    questsResetDate,
   };
 }
 
@@ -300,6 +357,9 @@ export function buildSaveSnapshot(params: {
   quests: Quest[];
   questProgress: Record<Quest['progressKey'], number>;
   profile?: PlayerProfile;
+  iceTower?: IceTowerState;
+  storeBuffs?: StoreBuffs;
+  questsResetDate?: string;
 }): GameSaveSnapshot {
   const heroes: GameSaveSnapshot['heroes'] = {};
   for (const h of params.heroes) {
@@ -361,6 +421,9 @@ export function buildSaveSnapshot(params: {
     questsClaimed,
     questProgress: { ...params.questProgress },
     profile: params.profile ?? createDefaultProfile(),
+    iceTower: params.iceTower ?? { ...DEFAULT_ICE_TOWER, claimedChests: [] },
+    storeBuffs: params.storeBuffs ?? { ...DEFAULT_STORE_BUFFS },
+    questsResetDate: params.questsResetDate ?? getCurrentQuestDayKey(),
   };
 }
 
@@ -425,3 +488,195 @@ export function decodeSaveCode(code: string): GameSaveSnapshot | null {
     return null;
   }
 }
+
+export function isStarterOnlySnapshot(s: GameSaveSnapshot): boolean {
+  const unlockedHeroes = Object.values(s.heroes).filter((h) => h.unlocked).length;
+  const unlockedPets = Object.values(s.pets).filter((p) => p.unlocked).length;
+  const itemCount = Object.keys(s.items).length;
+  return (
+    s.bestWave <= 1 &&
+    s.wave <= 1 &&
+    s.diamonds === 0 &&
+    s.gold === 0 &&
+    s.rubies === 0 &&
+    s.ice === 0 &&
+    s.snowflakes === 0 &&
+    unlockedHeroes <= 3 &&
+    unlockedPets === 0 &&
+    itemCount === 0
+  );
+}
+
+/**
+ * Monotonic merge used when cloud save loads after local startup so nothing unlocked
+ * or earned during initial load/gameplay can disappear.
+ */
+export function mergeSaveSnapshots(
+  local: GameSaveSnapshot,
+  cloud: GameSaveSnapshot,
+  localEditedInSession = false
+): GameSaveSnapshot {
+  if (isStarterOnlySnapshot(local) && !localEditedInSession) {
+    return cloud;
+  }
+
+  const preferCloudEconomy = !localEditedInSession && cloud.updatedAt > local.updatedAt;
+  const newer = preferCloudEconomy ? cloud : local;
+  const older = preferCloudEconomy ? local : cloud;
+
+  const heroIds = new Set([...Object.keys(local.heroes), ...Object.keys(cloud.heroes)]);
+  const mergedHeroes: GameSaveSnapshot['heroes'] = {};
+  for (const id of heroIds) {
+    const lh = local.heroes[id];
+    const ch = cloud.heroes[id];
+    if (lh && ch) {
+      const nh = preferCloudEconomy ? ch : lh;
+      mergedHeroes[id] = {
+        unlocked: lh.unlocked || ch.unlocked,
+        inSquad: nh.inSquad,
+        level: Math.max(lh.level, ch.level),
+        stars: Math.max(lh.stars, ch.stars),
+        shards: Math.max(lh.shards, ch.shards),
+      };
+    } else {
+      mergedHeroes[id] = lh ?? ch!;
+    }
+  }
+  // Enforce max 4 in squad & min 1 unlocked in squad
+  let squadCount = 0;
+  for (const id of Object.keys(mergedHeroes)) {
+    if (mergedHeroes[id].unlocked && mergedHeroes[id].inSquad) {
+      if (squadCount < 4) squadCount += 1;
+      else mergedHeroes[id].inSquad = false;
+    } else if (!mergedHeroes[id].unlocked) {
+      mergedHeroes[id].inSquad = false;
+    }
+  }
+
+  const petIds = new Set([...Object.keys(local.pets), ...Object.keys(cloud.pets)]);
+  const mergedPets: GameSaveSnapshot['pets'] = {};
+  for (const id of petIds) {
+    const lp = local.pets[id];
+    const cp = cloud.pets[id];
+    if (lp && cp) {
+      mergedPets[id] = {
+        unlocked: lp.unlocked || cp.unlocked,
+        level: Math.max(lp.level, cp.level),
+        shards: Math.max(lp.shards, cp.shards),
+      };
+    } else {
+      mergedPets[id] = lp ?? cp!;
+    }
+  }
+
+  const itemIds = new Set([...Object.keys(local.items), ...Object.keys(cloud.items)]);
+  const mergedItems: GameSaveSnapshot['items'] = {};
+  for (const id of itemIds) {
+    const li = local.items[id];
+    const ci = cloud.items[id];
+    if (li && ci) {
+      mergedItems[id] = {
+        count: Math.max(li.count, ci.count),
+        equipped: li.equipped || ci.equipped,
+      };
+    } else {
+      mergedItems[id] = li ?? ci!;
+    }
+  }
+
+  const questIds = new Set([...Object.keys(local.questsClaimed), ...Object.keys(cloud.questsClaimed)]);
+  const mergedQuests: Record<string, boolean> = {};
+  for (const id of questIds) {
+    mergedQuests[id] = Boolean(local.questsClaimed[id] || cloud.questsClaimed[id]);
+  }
+
+  const mergedProgress = { ...DEFAULT_QUEST_PROGRESS };
+  (Object.keys(DEFAULT_QUEST_PROGRESS) as Array<Quest['progressKey']>).forEach((k) => {
+    mergedProgress[k] = Math.max(local.questProgress[k] ?? 0, cloud.questProgress[k] ?? 0);
+  });
+
+  const lp = local.profile ?? createDefaultProfile();
+  const cp = cloud.profile ?? createDefaultProfile();
+  const mergedFrames = Array.from(new Set<FrameId>([...lp.unlockedFrames, ...cp.unlockedFrames]));
+  const mergedCards = Array.from(new Set<ProfileCardId>([...lp.unlockedCards, ...cp.unlockedCards]));
+  const newerProfile = newer.profile ?? lp;
+  const olderProfile = older.profile ?? cp;
+
+  const mergedProfile: PlayerProfile = {
+    bio: newerProfile.bio || olderProfile.bio,
+    avatarType: newerProfile.avatarType !== 'hero' || newerProfile.avatarHeroKey !== 'storm_archer'
+      ? newerProfile.avatarType
+      : olderProfile.avatarType,
+    avatarHeroKey: newerProfile.avatarHeroKey !== 'storm_archer'
+      ? newerProfile.avatarHeroKey
+      : olderProfile.avatarHeroKey,
+    avatarCustomDataUrl: newerProfile.avatarCustomDataUrl || olderProfile.avatarCustomDataUrl,
+    equippedFrameId: mergedFrames.includes(newerProfile.equippedFrameId)
+      ? newerProfile.equippedFrameId
+      : 'frame_none',
+    equippedCardId: mergedCards.includes(newerProfile.equippedCardId)
+      ? newerProfile.equippedCardId
+      : 'card_default',
+    unlockedFrames: mergedFrames,
+    unlockedCards: mergedCards,
+  };
+
+  const levelWinsCloud =
+    cloud.playerLevel > local.playerLevel ||
+    (cloud.playerLevel === local.playerLevel && cloud.playerXp >= local.playerXp);
+
+  const lit = local.iceTower ?? DEFAULT_ICE_TOWER;
+  const cit = cloud.iceTower ?? DEFAULT_ICE_TOWER;
+  const mergedIceTower: IceTowerState = {
+    currentFloor: Math.max(lit.currentFloor, cit.currentFloor),
+    bestFloor: Math.max(lit.bestFloor, cit.bestFloor),
+    bonfireLevel: Math.max(lit.bonfireLevel, cit.bonfireLevel),
+    thermalBarrierLevel: Math.max(lit.thermalBarrierLevel, cit.thermalBarrierLevel),
+    claimedChests: Array.from(new Set([...lit.claimedChests, ...cit.claimedChests])).sort((a, b) => a - b),
+  };
+
+  const lsb = local.storeBuffs ?? DEFAULT_STORE_BUFFS;
+  const csb = cloud.storeBuffs ?? DEFAULT_STORE_BUFFS;
+  const mergedStoreBuffs: StoreBuffs = {
+    goldBoostOwned: lsb.goldBoostOwned || csb.goldBoostOwned,
+    iceBoostOwned: lsb.iceBoostOwned || csb.iceBoostOwned,
+    atkBoostOwned: lsb.atkBoostOwned || csb.atkBoostOwned,
+  };
+
+  const lDate = local.questsResetDate ?? getCurrentQuestDayKey();
+  const cDate = cloud.questsResetDate ?? getCurrentQuestDayKey();
+  const newestDate = lDate >= cDate ? lDate : cDate;
+
+  return {
+    version: CURRENT_SAVE_VERSION,
+    updatedAt: Math.max(local.updatedAt, cloud.updatedAt),
+    playerLevel: Math.max(local.playerLevel, cloud.playerLevel),
+    playerXp: levelWinsCloud ? cloud.playerXp : local.playerXp,
+    rubies: preferCloudEconomy ? cloud.rubies : Math.max(local.rubies, cloud.rubies),
+    diamonds: preferCloudEconomy ? cloud.diamonds : Math.max(local.diamonds, cloud.diamonds),
+    gold: preferCloudEconomy ? cloud.gold : Math.max(local.gold, cloud.gold),
+    snowflakes: preferCloudEconomy ? cloud.snowflakes : Math.max(local.snowflakes, cloud.snowflakes),
+    ice: preferCloudEconomy ? cloud.ice : Math.max(local.ice, cloud.ice),
+    wave: Math.max(local.wave, cloud.wave),
+    bestWave: Math.max(local.bestWave, cloud.bestWave),
+    pityEpic: newer.pityEpic,
+    pityLegendary: newer.pityLegendary,
+    guildLevel: Math.max(local.guildLevel, cloud.guildLevel),
+    guildXp: cloud.guildLevel > local.guildLevel ? cloud.guildXp : local.guildLevel > cloud.guildLevel ? local.guildXp : Math.max(local.guildXp, cloud.guildXp),
+    claimedDay: Math.max(local.claimedDay, cloud.claimedDay),
+    nextClaimAt: Math.max(local.nextClaimAt, cloud.nextClaimAt),
+    speed2xUnlocked: local.speed2xUnlocked || cloud.speed2xUnlocked,
+    speed4xUnlocked: local.speed4xUnlocked || cloud.speed4xUnlocked,
+    freeGemNextAt: Math.max(local.freeGemNextAt, cloud.freeGemNextAt),
+    heroes: mergedHeroes,
+    pets: mergedPets,
+    items: mergedItems,
+    questsClaimed: lDate === cDate ? mergedQuests : (lDate > cDate ? local.questsClaimed : cloud.questsClaimed),
+    questProgress: lDate === cDate ? mergedProgress : (lDate > cDate ? local.questProgress : cloud.questProgress),
+    profile: mergedProfile,
+    iceTower: mergedIceTower,
+    storeBuffs: mergedStoreBuffs,
+    questsResetDate: newestDate,
+  };
+}
+

@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { User } from 'firebase/auth';
 import { GameSettings, SnowDensity, ArenaTheme, ShaderPreset } from '../types';
 import { soundManager } from '../utils/audio';
-import { Maximize2, Minimize2, X, Volume2, VolumeX, Cloud, Download, Upload, Copy, Check } from 'lucide-react';
-import { PixelGear, PixelSnowflake, PixelOrnament } from './PixelArt';
+import { Maximize2, Minimize2, X, Volume2, VolumeX, Cloud, Download, Upload, Copy, Check, Mail, ShieldCheck } from 'lucide-react';
+import { PixelGear, PixelSnowflake, PixelOrnament, PixelDiamond, PixelRuby } from './PixelArt';
+import { formatCompactNumber } from '../utils/formatNumber';
 
 interface SettingsModalProps {
   settings: GameSettings;
@@ -21,11 +22,22 @@ interface SettingsModalProps {
   onExportSaveCode: () => string;
   onImportSaveCode: (code: string) => boolean;
   onSignIn: () => Promise<string | null>;
+  onEmailSignIn: (email: string, password: string) => Promise<string | null>;
+  onEmailSignUp: (email: string, password: string, displayName: string) => Promise<string | null>;
   onResendVerification: () => Promise<string | null>;
   onRefreshAuthUser: () => Promise<boolean>;
   onSyncCloudNow: () => Promise<void>;
   onLoadCloudNow: () => Promise<void>;
   onSignOut: () => void;
+  isAdmin?: boolean;
+  diamonds?: number;
+  rubies?: number;
+  onAdminGrantResources?: (patch: {
+    diamondsDelta?: number;
+    rubiesDelta?: number;
+    setDiamonds?: number;
+    setRubies?: number;
+  }) => void;
   onClose: () => void;
 }
 
@@ -68,11 +80,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onExportSaveCode,
   onImportSaveCode,
   onSignIn,
+  onEmailSignIn,
+  onEmailSignUp,
   onResendVerification,
   onRefreshAuthUser,
   onSyncCloudNow,
   onLoadCloudNow,
   onSignOut,
+  isAdmin = false,
+  diamonds = 0,
+  rubies = 0,
+  onAdminGrantResources,
   onClose,
 }) => {
   const [isFullscreen, setIsFullscreen] = useState(Boolean(document.fullscreenElement));
@@ -81,6 +99,44 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [importDraft, setImportDraft] = useState('');
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
   const [cloudBusy, setCloudBusy] = useState(false);
+  const [showEmailForm, setShowEmailForm] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [emailDraft, setEmailDraft] = useState('');
+  const [passwordDraft, setPasswordDraft] = useState('');
+  const [nickDraft, setNickDraft] = useState(settings.playerName);
+  const [adminDiamondInput, setAdminDiamondInput] = useState('100000');
+  const [adminRubyInput, setAdminRubyInput] = useState('500');
+  const [adminFeedback, setAdminFeedback] = useState<string | null>(null);
+
+  const handleEmailSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!emailDraft.trim() || passwordDraft.length < 6) {
+      setSaveFeedback('Введите почту и пароль не короче 6 символов.');
+      return;
+    }
+    setCloudBusy(true);
+    setSaveFeedback(null);
+    try {
+      const err =
+        authMode === 'login'
+          ? await onEmailSignIn(emailDraft, passwordDraft)
+          : await onEmailSignUp(emailDraft, passwordDraft, nickDraft || settings.playerName);
+      if (err) {
+        setSaveFeedback(err);
+      } else {
+        setPasswordDraft('');
+        setShowEmailForm(false);
+        soundManager.playBell();
+        setSaveFeedback(
+          authMode === 'login'
+            ? 'Вход выполнен! Облако и таблица лидеров подключены.'
+            : 'Аккаунт создан! Подтвердите почту из письма.'
+        );
+      }
+    } finally {
+      setCloudBusy(false);
+    }
+  };
 
   useEffect(() => {
     const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
@@ -193,6 +249,153 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </button>
         </div>
 
+        {/* Owner-Only Admin Panel (strictly visible for xdarthwaider@gmail.com) */}
+        {isAdmin && onAdminGrantResources && (
+          <div className="bg-gradient-to-br from-[#2b0f1b] via-[#1c0c24] to-[#26160a] border-2 border-amber-400 p-4 flex flex-col gap-3 shadow-[0_0_20px_rgba(245,158,11,0.3)]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-sm font-heading font-extrabold text-amber-200">
+                <ShieldCheck className="w-5 h-5 text-amber-300 shrink-0" />
+                <span>Админ-панель владельца</span>
+              </div>
+              <div className="flex items-center gap-2.5 text-[10px] font-pixel tabular-nums bg-[#0d0814] border border-amber-400/50 px-2.5 py-1">
+                <span className="flex items-center gap-1 text-cyan-200">
+                  <PixelDiamond size={12} /> {formatCompactNumber(diamonds)}
+                </span>
+                <span className="text-slate-500">·</span>
+                <span className="flex items-center gap-1 text-rose-200">
+                  <PixelRuby size={12} /> {formatCompactNumber(rubies)}
+                </span>
+              </div>
+            </div>
+
+            {/* Diamonds Controls */}
+            <div className="flex flex-col gap-1.5 bg-[#0e0914]/80 border border-cyan-500/40 p-2.5">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-cyan-200">
+                <PixelDiamond size={14} />
+                <span>Самоцветы (кристаллы)</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {[10000, 100000, 1000000, 10000000].map((amt) => (
+                  <button
+                    key={amt}
+                    type="button"
+                    onClick={() => {
+                      soundManager.playBell();
+                      onAdminGrantResources({ diamondsDelta: amt });
+                      setAdminFeedback(`Выдано +${formatCompactNumber(amt)} самоцветов.`);
+                    }}
+                    className="frost-btn bg-[#0369a1] px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
+                  >
+                    +{formatCompactNumber(amt)}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-1.5 mt-0.5">
+                <input
+                  type="number"
+                  min={0}
+                  max={1000000000}
+                  value={adminDiamondInput}
+                  onChange={(e) => setAdminDiamondInput(e.target.value)}
+                  className="flex-1 min-w-[110px] bg-[#07050c] border border-cyan-500/50 px-2 py-1 text-xs text-white focus:outline-none focus:border-amber-300 tabular-nums"
+                  aria-label="Количество самоцветов"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const n = Math.max(0, Math.min(1_000_000_000, Math.floor(Number(adminDiamondInput) || 0)));
+                    if (n <= 0) return;
+                    soundManager.playBell();
+                    onAdminGrantResources({ diamondsDelta: n });
+                    setAdminFeedback(`Добавлено +${formatCompactNumber(n)} самоцветов.`);
+                  }}
+                  className="frost-btn bg-[#0284c7] px-3 py-1 text-xs font-bold text-white cursor-pointer"
+                >
+                  Выдать
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const n = Math.max(0, Math.min(1_000_000_000, Math.floor(Number(adminDiamondInput) || 0)));
+                    soundManager.playClick();
+                    onAdminGrantResources({ setDiamonds: n });
+                    setAdminFeedback(`Самоцветы установлены: ${formatCompactNumber(n)}.`);
+                  }}
+                  className="frost-btn bg-[#334155] px-3 py-1 text-xs font-bold text-slate-100 cursor-pointer"
+                >
+                  Установить
+                </button>
+              </div>
+            </div>
+
+            {/* Rubies Controls */}
+            <div className="flex flex-col gap-1.5 bg-[#0e0914]/80 border border-rose-500/40 p-2.5">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-rose-200">
+                <PixelRuby size={14} />
+                <span>Рубины</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {[100, 1000, 5000, 25000].map((amt) => (
+                  <button
+                    key={amt}
+                    type="button"
+                    onClick={() => {
+                      soundManager.playBell();
+                      onAdminGrantResources({ rubiesDelta: amt });
+                      setAdminFeedback(`Выдано +${formatCompactNumber(amt)} рубинов.`);
+                    }}
+                    className="frost-btn bg-[#be123c] px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
+                  >
+                    +{formatCompactNumber(amt)}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-1.5 mt-0.5">
+                <input
+                  type="number"
+                  min={0}
+                  max={100000000}
+                  value={adminRubyInput}
+                  onChange={(e) => setAdminRubyInput(e.target.value)}
+                  className="flex-1 min-w-[110px] bg-[#07050c] border border-rose-500/50 px-2 py-1 text-xs text-white focus:outline-none focus:border-amber-300 tabular-nums"
+                  aria-label="Количество рубинов"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const n = Math.max(0, Math.min(100_000_000, Math.floor(Number(adminRubyInput) || 0)));
+                    if (n <= 0) return;
+                    soundManager.playBell();
+                    onAdminGrantResources({ rubiesDelta: n });
+                    setAdminFeedback(`Добавлено +${formatCompactNumber(n)} рубинов.`);
+                  }}
+                  className="frost-btn bg-[#e11d48] px-3 py-1 text-xs font-bold text-white cursor-pointer"
+                >
+                  Выдать
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const n = Math.max(0, Math.min(100_000_000, Math.floor(Number(adminRubyInput) || 0)));
+                    soundManager.playClick();
+                    onAdminGrantResources({ setRubies: n });
+                    setAdminFeedback(`Рубины установлены: ${formatCompactNumber(n)}.`);
+                  }}
+                  className="frost-btn bg-[#334155] px-3 py-1 text-xs font-bold text-slate-100 cursor-pointer"
+                >
+                  Установить
+                </button>
+              </div>
+            </div>
+
+            {adminFeedback && (
+              <div className="text-[11px] font-bold text-emerald-300">
+                {adminFeedback}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Real Minecraft-style Shaders Card */}
         <div className="bg-[#10131c] border-2 border-[#475569] p-4 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
@@ -287,7 +490,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   ? `Аккаунт: ${user.displayName ?? user.email ?? 'Подключён'}${
                       !emailVerified ? ' (почта не подтверждена)' : ''
                     }`
-                  : 'Войдите через Google (или почту во вкладке «Таблица лидеров») для облака'}
+                  : 'Войдите через Google или почту для облака и таблицы лидеров'}
               </span>
             </div>
             {user ? (
@@ -339,17 +542,108 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
               )
             ) : (
-              <button
-                onClick={async () => {
-                  const err = await onSignIn();
-                  if (err) setSaveFeedback(err);
-                }}
-                className="frost-btn bg-[#0284c7] px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer"
-              >
-                Войти через Google
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={async () => {
+                    const err = await onSignIn();
+                    if (err) setSaveFeedback(err);
+                  }}
+                  className="frost-btn bg-[#0284c7] px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer"
+                >
+                  Войти через Google
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundManager.playClick();
+                    setShowEmailForm((v) => !v);
+                    setSaveFeedback(null);
+                  }}
+                  className="frost-btn bg-[#2c3347] px-3.5 py-1.5 text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>Почта</span>
+                </button>
+              </div>
             )}
           </div>
+
+          {!user && showEmailForm && (
+            <form
+              onSubmit={handleEmailSubmit}
+              className="bg-[#141822] border border-[#475569] p-3 flex flex-col gap-2.5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAuthMode('login')}
+                    className={`frost-btn px-2.5 py-1 text-xs font-bold cursor-pointer ${
+                      authMode === 'login' ? 'bg-[#0284c7] text-white' : 'bg-[#232836] text-slate-200'
+                    }`}
+                  >
+                    Вход по почте
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAuthMode('register')}
+                    className={`frost-btn px-2.5 py-1 text-xs font-bold cursor-pointer ${
+                      authMode === 'register' ? 'bg-[#16a34a] text-white' : 'bg-[#232836] text-slate-200'
+                    }`}
+                  >
+                    Регистрация
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowEmailForm(false)}
+                  className="text-xs font-bold text-slate-300 hover:text-white cursor-pointer"
+                >
+                  Скрыть
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {authMode === 'register' && (
+                  <input
+                    type="text"
+                    maxLength={24}
+                    value={nickDraft}
+                    onChange={(e) => setNickDraft(e.target.value)}
+                    placeholder="Никнейм в рейтинге"
+                    className="bg-[#0e1118] border-2 border-[#475569] px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-300"
+                  />
+                )}
+                <input
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={emailDraft}
+                  onChange={(e) => setEmailDraft(e.target.value)}
+                  placeholder="Почта (example@mail.ru)"
+                  className="bg-[#0e1118] border-2 border-[#475569] px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-300"
+                />
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
+                  value={passwordDraft}
+                  onChange={(e) => setPasswordDraft(e.target.value)}
+                  placeholder="Пароль (от 6 символов)"
+                  className="bg-[#0e1118] border-2 border-[#475569] px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-300"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={cloudBusy}
+                className="frost-btn self-start bg-[#16a34a] px-4 py-1.5 text-xs font-bold text-white cursor-pointer disabled:opacity-60"
+              >
+                {cloudBusy ? 'Загрузка...' : authMode === 'login' ? 'Войти' : 'Создать аккаунт'}
+              </button>
+            </form>
+          )}
 
           {/* Portable Backup Code Export / Import */}
           <div className="flex flex-col gap-2">

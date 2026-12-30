@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Quest } from '../types';
+import { getNextQuestResetMs } from '../game/combat';
 import { soundManager } from '../utils/audio';
-import { CheckCircle2 } from 'lucide-react';
+import { formatCompactNumber } from '../utils/formatNumber';
+import { CheckCircle2, Clock } from 'lucide-react';
 import { PixelScroll, PixelDiamond, PixelCoin } from './PixelArt';
 import { ScreenBackdrop } from './ScreenBackdrop';
 
@@ -12,6 +14,22 @@ interface QuestsModalProps {
 }
 
 export const QuestsModal: React.FC<QuestsModalProps> = ({ quests, progress, onClaimQuest }) => {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const resetMs = getNextQuestResetMs(now);
+  const totalSec = Math.max(0, Math.ceil(resetMs / 1000));
+  const resetText = [
+    Math.floor(totalSec / 3600),
+    Math.floor((totalSec % 3600) / 60),
+    totalSec % 60,
+  ]
+    .map((v) => String(v).padStart(2, '0'))
+    .join(':');
+
   const claimedCount = quests.filter((q) => q.claimed).length;
   const readyCount = quests.filter((q) => !q.claimed && (progress[q.progressKey] ?? 0) >= q.target).length;
 
@@ -22,14 +40,18 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({ quests, progress, onCl
           <PixelScroll size={22} />
           <div>
             <h2 className="font-heading font-bold text-sm lg:text-xl text-white pixel-text-shadow leading-tight">
-              Задания и достижения ({quests.length})
+              Ежедневные задания ({quests.length})
             </h2>
             <p className="hidden lg:block text-[11px] text-slate-200">
-              Выполняйте боевые, призывные и праздничные цели, забирая алмазы и золото для отряда.
+              Выполняйте цели и забирайте награды — все квесты сбрасываются каждый день в полночь.
             </p>
           </div>
         </div>
         <div className="flex items-center gap-1.5 text-[10px] lg:text-xs font-pixel tabular-nums">
+          <span className="bg-[#0e1118] text-amber-200 border border-amber-400/70 px-2 py-0.5 flex items-center gap-1">
+            <Clock className="w-3 h-3 text-amber-300" />
+            <span>{resetText}</span>
+          </span>
           {readyCount > 0 && (
             <span className="bg-amber-300 text-[#130b02] px-2 py-0.5 border border-amber-100">
               ГОТОВО: {readyCount}
@@ -76,10 +98,10 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({ quests, progress, onCl
               <div className="flex flex-wrap items-center justify-between gap-1 pt-1 lg:pt-1.5 border-t border-[#323a4a]">
                 <div className="flex items-center gap-1.5 lg:gap-2.5 text-[8.5px] lg:text-[10px] font-pixel tabular-nums">
                   <span className="flex items-center gap-0.5 text-cyan-200">
-                    <PixelDiamond size={10} /> +{q.rewardDiamonds}
+                    <PixelDiamond size={10} /> +{formatCompactNumber(q.rewardDiamonds)}
                   </span>
                   <span className="flex items-center gap-0.5 text-amber-200">
-                    <PixelCoin size={10} /> +{q.rewardGold.toLocaleString()}
+                    <PixelCoin size={10} /> +{formatCompactNumber(q.rewardGold)}
                   </span>
                 </div>
 

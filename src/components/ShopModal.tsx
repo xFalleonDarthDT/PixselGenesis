@@ -14,6 +14,7 @@ import {
 import { getRubySummonCost, getSummonCost } from '../game/combat';
 import { BG_CRIMSON_APOCALYPSE } from '../assets/sprites';
 import { soundManager } from '../utils/audio';
+import { formatCompactNumber } from '../utils/formatNumber';
 import {
   HeroSprite,
   ItemSprite,
@@ -251,11 +252,11 @@ export const ShopModal: React.FC<ShopModalProps> = ({
         <div className="flex items-center gap-1.5 tabular-nums">
           <div className="frost-panel bg-[#1a1e2b] px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1 text-[10px] lg:text-[11px] font-pixel text-rose-100">
             <PixelRuby size={12} />
-            <span>{rubies}</span>
+            <span>{formatCompactNumber(rubies)}</span>
           </div>
           <div className="frost-panel bg-[#1a1e2b] px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1 text-[10px] lg:text-[11px] font-pixel text-cyan-100">
             <PixelDiamond size={12} />
-            <span>{diamonds.toLocaleString()}</span>
+            <span>{formatCompactNumber(diamonds)}</span>
           </div>
         </div>
       </div>
@@ -478,7 +479,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   triggerChest(
                     'hero',
                     () => onOpenHeroChest(10, 'normal'),
-                    `Недостаточно алмазов (нужно ${costX10.toLocaleString()}).`,
+                    `Недостаточно алмазов (нужно ${formatCompactNumber(costX10)}).`,
                     'd10'
                   )
                 }
@@ -491,7 +492,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 <span className="font-heading font-extrabold text-sm lg:text-lg leading-none text-white">x10</span>
                 <span className="flex items-center gap-1 text-[9px] lg:text-xs font-pixel mt-0.5 text-rose-100">
                   <PixelDiamond size={11} />
-                  <span>{costX10.toLocaleString()}</span>
+                  <span>{formatCompactNumber(costX10)}</span>
                 </span>
               </button>
 
@@ -500,7 +501,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   triggerChest(
                     'hero',
                     () => onOpenHeroChest(100, 'normal'),
-                    `Недостаточно алмазов (нужно ${costX100.toLocaleString()}).`,
+                    `Недостаточно алмазов (нужно ${formatCompactNumber(costX100)}).`,
                     'd100'
                   )
                 }
@@ -513,7 +514,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 <span className="font-heading font-extrabold text-sm lg:text-lg leading-none text-amber-200">x100</span>
                 <span className="flex items-center gap-1 text-[9px] lg:text-xs font-pixel mt-0.5 text-amber-100">
                   <PixelDiamond size={11} />
-                  <span>{costX100.toLocaleString()}</span>
+                  <span>{formatCompactNumber(costX100)}</span>
                 </span>
               </button>
 
@@ -694,7 +695,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 className="store-btn-3d store-btn-gold py-2 lg:py-3 px-3 flex items-center justify-center gap-2 font-heading font-extrabold text-sm lg:text-lg cursor-pointer tabular-nums"
               >
                 <PixelDiamond size={16} />
-                <span>ПРИЗВАТЬ x5 · 1 800</span>
+                <span>ПРИЗВАТЬ x5 · 1.8K</span>
               </button>
             </div>
           </div>
@@ -816,7 +817,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 className="store-btn-3d store-btn-gold py-2 lg:py-3 px-3 flex items-center justify-center gap-2 font-heading font-extrabold text-sm lg:text-lg cursor-pointer tabular-nums"
               >
                 <PixelDiamond size={16} />
-                <span>КОВАТЬ x5 · 1 250</span>
+                <span>КОВАТЬ x5 · 1.25K</span>
               </button>
             </div>
           </div>

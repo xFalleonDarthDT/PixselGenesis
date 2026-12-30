@@ -35,9 +35,50 @@ export const BG_BRIGHT_STORE = new URL(
   import.meta.url
 ).href;
 export const BG_LEADERBOARD_HALL = new URL(
-  './images/leaderboard_bright_bg_1798576855380.jpg',
+  './images/lb_royal_citadel_1798648917823.jpg',
   import.meta.url
 ).href;
+export const BG_ICE_TOWER = new URL(
+  './images/bg_ice_tower_1798646250191.jpg',
+  import.meta.url
+).href;
+export const VIP_WINGS_PIXEL = new URL(
+  './images/vip_wing_alpha.png',
+  import.meta.url
+).href;
+export const VIP_FIRE_PIXEL = new URL(
+  './images/vip_flame_alpha.png',
+  import.meta.url
+).href;
+export const STORE_ROYAL_CHEST = new URL(
+  './images/store_royal_chest_1798646249251.jpg',
+  import.meta.url
+).href;
+
+export const LB_HEADER_BANNER = new URL(
+  './images/lb_header_alpha.png',
+  import.meta.url
+).href;
+export const LB_PODIUM_GOLD = new URL(
+  './images/lb_podium_gold_alpha.png',
+  import.meta.url
+).href;
+export const LB_PODIUM_SILVER = new URL(
+  './images/lb_podium_silver_alpha.png',
+  import.meta.url
+).href;
+export const LB_PODIUM_BRONZE = new URL(
+  './images/lb_podium_bronze_alpha.png',
+  import.meta.url
+).href;
+
+export const RELIC_ICON_MAP = {
+  buff_gold: new URL('./images/relic_gold_blessing_1798650271929.jpg', import.meta.url).href,
+  buff_ice: new URL('./images/relic_eternal_frost_1798650272591.jpg', import.meta.url).href,
+  buff_atk: new URL('./images/relic_fury_blade_1798650274277.jpg', import.meta.url).href,
+  bundle_explorer: new URL('./images/bundle_explorer_chest_1798650273061.jpg', import.meta.url).href,
+  bundle_emperor: new URL('./images/bundle_emperor_coffer_1798650273480.jpg', import.meta.url).href,
+} as const;
 
 export const STORE_ICON_MAP = {
   gem_handful: new URL('./sprites/store_gem_handful.png', import.meta.url).href,
@@ -121,4 +162,5 @@ export const TITLE_ART_MAP = {
 export const CARD_ART_MAP = {
   card_default: new URL('./cosmetics/card_default.jpg', import.meta.url).href,
   card_vip_emperor: new URL('./cosmetics/card_royal_eclipse.jpg', import.meta.url).href,
+  card_celestial_monarch: new URL('./images/dragon_card_alpha.png', import.meta.url).href,
 };

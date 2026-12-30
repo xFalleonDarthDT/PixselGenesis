@@ -83,6 +83,7 @@ service cloud.firestore {
     function isValidCardId(id) {
       return id in [
         'card_vip_emperor',
+        'card_celestial_monarch',
         'card_default',
         'card_glacial_star',
         'card_infernal_blaze',
@@ -144,7 +145,7 @@ service cloud.firestore {
         && data.playerLevel <= 1000
         && data.power is int
         && data.power >= 0
-        && data.power <= 100000000
+        && data.power <= 1000000000000
         && data.avatarHeroKey is string
         && data.avatarHeroKey.size() <= 32
         && isValidHeroKey(data.avatarHeroKey)
@@ -184,7 +185,7 @@ service cloud.firestore {
         && data.diamonds <= 1000000000
         && data.gold is int
         && data.gold >= 0
-        && data.gold <= 1000000000000
+        && data.gold <= 1000000000000000
         && data.snowflakes is int
         && data.snowflakes >= 0
         && data.snowflakes <= 100000000

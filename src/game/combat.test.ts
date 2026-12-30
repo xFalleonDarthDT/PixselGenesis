@@ -10,21 +10,33 @@ import {
   computeWaveReward,
   evaluateDivineDragonStrike,
   getAscendShardCost,
+  getBonfireCost,
   getBossDistance,
+  getCurrentQuestDayKey,
+  getFrostbiteSlowPct,
+  getGuildBonusPct,
+  getGuildDonateCost,
   getHeroUpgradeCost,
   getIceSummonCost,
+  getIceTowerFloorEnemy,
+  getIceTowerFloorReward,
   getRubySummonCost,
   getSummonCost,
+  getThermalBarrierBonusPct,
+  getThermalBarrierCost,
   rollRarity,
+  shouldResetDailyQuests,
   upgradeHeroStats,
 } from './combat';
 import {
   buildSaveSnapshot,
   decodeSaveCode,
   encodeSaveCode,
+  mergeSaveSnapshots,
   restoreHeroesFromSave,
   sanitizeSnapshot,
 } from './saveSystem';
+import { formatCompactNumber } from '../utils/formatNumber';
 import {
   ACCESSORY_CHEST_RATES,
   BASE_RARITY_ORDER,
@@ -85,27 +97,29 @@ test('all gacha drop tables sum to exactly 100%', () => {
 });
 
 test('rollRarity follows realistic weights and enforces pity guarantees', () => {
-  // mythic is 0.2% -> roll < 0.002
-  assert.equal(rollRarity(HERO_CHEST_RATES, 0.001), 'mythic');
-  // legendary is next 2% -> 0.002..0.022
-  assert.equal(rollRarity(HERO_CHEST_RATES, 0.015), 'legendary');
-  // epic is next 9% -> 0.022..0.112
-  assert.equal(rollRarity(HERO_CHEST_RATES, 0.07), 'epic');
-  // rare is next 27% -> 0.112..0.382
+  // HERO_CHEST_RATES: mythic=0.05%, legendary=0.85%, epic=8.4%, rare=27%, common=63.7%, divine=0%
+  assert.equal(rollRarity(HERO_CHEST_RATES, 0.0002), 'mythic');
+  assert.equal(rollRarity(HERO_CHEST_RATES, 0.005), 'legendary');
+  assert.equal(rollRarity(HERO_CHEST_RATES, 0.05), 'epic');
   assert.equal(rollRarity(HERO_CHEST_RATES, 0.25), 'rare');
-  // common is remaining 61.8% -> 0.382..1.0
   assert.equal(rollRarity(HERO_CHEST_RATES, 0.75), 'common');
+
+  // Zero-weight rarities must never drop on roll === 0
+  assert.equal(
+    rollRarity({ common: 100, rare: 0, epic: 0, legendary: 0, mythic: 0, divine: 0 }, 0),
+    'common'
+  );
 
   // Divine pet roll (0.1%)
   assert.equal(rollRarity(PET_CHEST_RATES, 0.0005), 'divine');
-  assert.equal(rollRarity(PET_CHEST_RATES, 0.003), 'mythic');
+  assert.equal(rollRarity(PET_CHEST_RATES, 0.002), 'mythic');
 
-  // Pity guarantees preserve exact top rarity percentages (no artificial 9x mythic spike)
+  // Pity guarantees preserve exact top rarity percentages (no artificial spike)
   const epicGuarantee = rollRarity(HERO_CHEST_RATES, 0.99, 9, 0);
   assert.ok(['epic', 'legendary', 'mythic', 'divine'].includes(epicGuarantee));
   assert.equal(rollRarity(HERO_CHEST_RATES, 0.9, 0, 79), 'legendary');
-  assert.equal(rollRarity(HERO_CHEST_RATES, 0.02, 0, 79), 'legendary');
-  assert.equal(rollRarity(HERO_CHEST_RATES, 0.001, 0, 79), 'mythic');
+  assert.equal(rollRarity(HERO_CHEST_RATES, 0.008, 0, 79), 'legendary');
+  assert.equal(rollRarity(HERO_CHEST_RATES, 0.0002, 0, 79), 'mythic');
 
   // Empirical Monte Carlo check over 10,000 deterministic uniform rolls with active pity
   let mythicHits = 0;
@@ -131,7 +145,7 @@ test('rollRarity follows realistic weights and enforces pity guarantees', () => 
       pityL++;
     }
   }
-  assert.ok(mythicHits >= 10 && mythicHits <= 35, `Expected ~20 mythics in 10k pulls (0.2%), got ${mythicHits}`);
+  assert.ok(mythicHits >= 1 && mythicHits <= 15, `Expected ~5 mythics in 10k pulls (0.05%), got ${mythicHits}`);
   assert.ok(epicHits > 700, `Expected epic drops + 10-pull guarantee, got ${epicHits}`);
 });
 
@@ -207,11 +221,14 @@ test('calculateAttackDamage, getBossDistance, buildWaveEnemies, and rewards', ()
 
   assert.equal(getSummonCost(1), 350);
   assert.equal(getSummonCost(10), 3150);
-  assert.equal(computeWaveReward(1).diamonds, 3);
+  assert.equal(computeWaveReward(1).diamonds, 4);
   assert.equal(computeWaveReward(1).snowflakes, 3);
+  assert.ok(computeWaveReward(1).ice > 0);
+  assert.ok(computeWaveReward(1, 0, 0, 0.5, 50).ice > computeWaveReward(1, 0, 0, 0.5, 0).ice);
   assert.ok(computeWaveReward(1, 0, 25).snowflakes > computeWaveReward(1, 0, 0).snowflakes);
-  assert.ok(computeWaveReward(5).rubies > 0);
-  assert.equal(computeWaveReward(5).diamonds, 15);
+  assert.equal(computeWaveReward(5, 0, 0, 0.05).rubies, 1);
+  assert.equal(computeWaveReward(5, 0, 0, 0.5).rubies, 0);
+  assert.equal(computeWaveReward(5).diamonds, 18);
   assert.equal(computeWaveReward(5).snowflakes, 12);
 });
 
@@ -244,13 +261,13 @@ test('V1.0 start state, rarity stat jumps, gold packs, and winter calendar', () 
   assert.equal(GOLD_PACKS[GOLD_PACKS.length - 1].goldAmount, 2100000);
   assert.equal(GEM_PACKS.length, 4);
   assert.equal(GEM_PACKS[0].rubyCost, 0);
-  assert.equal(GEM_PACKS[1].rubyCost, 3);
+  assert.equal(GEM_PACKS[1].rubyCost, 8);
   assert.equal(GEM_PACKS[1].gemsAmount, 120);
   assert.ok(SPEED_UNLOCK_COSTS.speed2x > 0 && SPEED_UNLOCK_COSTS.speed4x > SPEED_UNLOCK_COSTS.speed2x);
   assert.equal(WINTER_CALENDAR.length, 7);
   assert.ok(WINTER_CALENDAR.every((d) => d.ice > 0 && d.diamonds >= 350 && d.gold >= 15000));
   assert.equal(WINTER_CALENDAR[6].ice, 135);
-  assert.equal(WINTER_CALENDAR[6].rubies, 10);
+  assert.equal(WINTER_CALENDAR[6].rubies, 2);
 });
 
 test('V1.2 unique models, Divine Dragon pet bonuses, and elite Mythic heroes', () => {
@@ -339,8 +356,8 @@ test('V1.5 x100 summon costs, cheaper ruby summon, and full saveSystem round-tri
   assert.equal(getSummonCost(100), 29000);
   assert.equal(getRubySummonCost(1), 4);
   assert.equal(getRubySummonCost(10), 36);
-  assert.equal(getIceSummonCost(1), 15);
-  assert.equal(getIceSummonCost(10), 135);
+  assert.equal(getIceSummonCost(1), 100);
+  assert.equal(getIceSummonCost(10), 950);
 
   const moddedHeroes = INITIAL_HEROES.map((h) =>
     h.id === 'hero_archon'
@@ -486,9 +503,15 @@ test('V7.0 profile cosmetics catalog, bio sanitization, and offline avatar guard
 
   const vipCard = PROFILE_CARDS.find((c) => c.id === 'card_vip_emperor')!;
   assert.equal(vipCard.starter, false);
-  assert.equal(vipCard.unlockWave, 500);
+  assert.equal(vipCard.unlockWave, 1);
   assert.equal(vipCard.diamondsCost, 500000);
   assert.equal(vipCard.rubiesCost, 300);
+
+  const celestialCard = PROFILE_CARDS.find((c) => c.id === 'card_celestial_monarch')!;
+  assert.equal(celestialCard.starter, false);
+  assert.equal(celestialCard.unlockWave, 1);
+  assert.equal(celestialCard.diamondsCost, 1000000);
+  assert.equal(celestialCard.rubiesCost, 100);
 
   // V1 polluted auto-granted cosmetics should migrate back to starter defaults
   const v1Migrated = sanitizeSnapshot({
@@ -549,4 +572,154 @@ test('V7.0 profile cosmetics catalog, bio sanitization, and offline avatar guard
   assert.equal(evaluatePixelsFallback(bareBuf, 64, 64), true);
 });
 
+test('formatCompactNumber keeps <= 3 significant digits and clean suffixes', () => {
+  assert.equal(formatCompactNumber(0), '0');
+  assert.equal(formatCompactNumber(999), '999');
+  assert.equal(formatCompactNumber(1500), '1.5K');
+  assert.equal(formatCompactNumber(12345), '12.3K');
+  assert.equal(formatCompactNumber(123456), '123K');
+  assert.equal(formatCompactNumber(999999), '1M');
+  assert.equal(formatCompactNumber(1234567), '1.23M');
+  assert.equal(formatCompactNumber(5200000000), '5.2B');
+  assert.equal(formatCompactNumber(5.5e57), '5.5e57');
+  assert.ok(!formatCompactNumber(5.5e57).includes('Dc'));
+});
+
+test('mergeSaveSnapshots monotonically preserves unlocked heroes, cosmetics, and progress against stale cloud saves', () => {
+  const localSnap = buildSaveSnapshot({
+    playerLevel: 8,
+    playerXp: 40,
+    rubies: 12,
+    diamonds: 18000,
+    gold: 64000,
+    snowflakes: 55,
+    ice: 110,
+    wave: 22,
+    bestWave: 24,
+    pityEpic: 2,
+    pityLegendary: 15,
+    guildLevel: 2,
+    guildXp: 400,
+    claimedDay: 1,
+    nextClaimAt: 0,
+    heroes: INITIAL_HEROES.map((h) =>
+      h.id === 'hero_archon' ? { ...h, unlocked: true, inSquad: true, level: 9, stars: 3, shards: 12 } : h
+    ),
+    pets: INITIAL_PETS,
+    items: [],
+    quests: INITIAL_QUESTS,
+    questProgress: {
+      wavesCleared: 21,
+      heroesUpgraded: 10,
+      summonsDone: 18,
+      eventClaimed: 1,
+      shaderUsed: 0,
+      treesClicked: 3,
+      bossesCleared: 4,
+      petsUnlocked: 0,
+      guildDonated: 1,
+    },
+    profile: {
+      bio: 'Локальный прогресс',
+      avatarType: 'hero',
+      avatarHeroKey: 'ember_empress',
+      avatarCustomDataUrl: '',
+      equippedFrameId: 'frame_user_vip',
+      equippedCardId: 'card_default',
+      unlockedFrames: ['frame_none', 'frame_user_vip'],
+      unlockedCards: ['card_default'],
+    },
+  });
+
+  const staleCloudSnap = buildSaveSnapshot({
+    playerLevel: 4,
+    playerXp: 10,
+    rubies: 3,
+    diamonds: 2500,
+    gold: 9000,
+    snowflakes: 10,
+    ice: 0,
+    wave: 9,
+    bestWave: 11,
+    pityEpic: 0,
+    pityLegendary: 5,
+    guildLevel: 1,
+    guildXp: 100,
+    claimedDay: 1,
+    nextClaimAt: 0,
+    heroes: INITIAL_HEROES,
+    pets: INITIAL_PETS,
+    items: [],
+    quests: INITIAL_QUESTS,
+    questProgress: {
+      wavesCleared: 8,
+      heroesUpgraded: 2,
+      summonsDone: 5,
+      eventClaimed: 0,
+      shaderUsed: 0,
+      treesClicked: 1,
+      bossesCleared: 1,
+      petsUnlocked: 0,
+      guildDonated: 0,
+    },
+    profile: createDefaultProfile(),
+  });
+  staleCloudSnap.updatedAt = localSnap.updatedAt + 5000;
+
+  const merged = mergeSaveSnapshots(localSnap, staleCloudSnap, true);
+  assert.equal(merged.heroes['hero_archon'].unlocked, true);
+  assert.equal(merged.heroes['hero_archon'].level, 9);
+  assert.equal(merged.bestWave, 24);
+  assert.equal(merged.diamonds, 18000);
+  assert.ok(merged.profile?.unlockedFrames.includes('frame_user_vip'));
+  assert.equal(merged.profile?.equippedFrameId, 'frame_user_vip');
+});
+
+test('guild scaling, Ice Tower helpers, daily quest reset, and new save fields round-trip', () => {
+  assert.equal(getGuildBonusPct(1, 0), 5);
+  assert.equal(getGuildBonusPct(1, 2000), 7);
+  assert.ok(getGuildDonateCost(1, 2000) > getGuildDonateCost(1, 0));
+  const highCost = getGuildDonateCost(152, 3500);
+  assert.ok(Number.isFinite(highCost) && highCost > 0 && highCost < 1e9, `Expected playable level 152 cost, got ${highCost}`);
+  assert.ok(getGuildDonateCost(152, 4500) > highCost);
+
+  assert.ok(getFrostbiteSlowPct(10, 0) > getFrostbiteSlowPct(1, 0));
+  assert.ok(getFrostbiteSlowPct(10, 2) < getFrostbiteSlowPct(10, 0));
+  assert.ok(getBonfireCost(2) > getBonfireCost(0));
+  assert.ok(getThermalBarrierCost(2) > getThermalBarrierCost(0));
+  assert.equal(getThermalBarrierBonusPct(3), 54);
+  assert.equal(getIceTowerFloorEnemy(10).isBoss, true);
+  assert.equal(getIceTowerFloorReward(10, 0, false).isGrandChest, true);
+  assert.equal(getIceTowerFloorReward(10, 0, true).chestIce, 0);
+
+  const now = Date.UTC(2026, 11, 30, 12, 0, 0);
+  const todayKey = getCurrentQuestDayKey(now);
+  assert.equal(shouldResetDailyQuests(undefined, now), false);
+  assert.equal(shouldResetDailyQuests(todayKey, now), false);
+  assert.equal(shouldResetDailyQuests('2020-01-01', now), true);
+
+  const snap = sanitizeSnapshot({
+    version: 2,
+    iceTower: {
+      currentFloor: 6,
+      bestFloor: 8,
+      bonfireLevel: 2,
+      thermalBarrierLevel: 1,
+      claimedChests: [5],
+    },
+    storeBuffs: {
+      goldBoostOwned: true,
+      iceBoostOwned: false,
+      atkBoostOwned: true,
+    },
+    questsResetDate: todayKey,
+  });
+  assert.ok(snap);
+  assert.equal(snap!.iceTower?.currentFloor, 6);
+  assert.equal(snap!.iceTower?.bonfireLevel, 2);
+  assert.deepEqual(snap!.iceTower?.claimedChests, [5]);
+  assert.equal(snap!.storeBuffs?.goldBoostOwned, true);
+  assert.equal(snap!.storeBuffs?.atkBoostOwned, true);
+  assert.equal(snap!.questsResetDate, todayKey);
+});
 

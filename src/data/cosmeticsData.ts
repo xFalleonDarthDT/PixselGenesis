@@ -69,12 +69,22 @@ export const PROFILE_CARDS: ProfileCardMeta[] = [
   {
     id: 'card_vip_emperor',
     name: 'Императорский Штандарт Света',
-    subtitle: 'Мощнейшая карта с аксессуарами, короной и переливами (Волны 500–1000).',
+    subtitle: 'Элитная карта профиля в золотом обрамлении с короной и огненными переливами.',
     theme: 'royal',
     starter: false,
-    unlockWave: 500,
+    unlockWave: 1,
     diamondsCost: 500000,
     rubiesCost: 300,
+  },
+  {
+    id: 'card_celestial_monarch',
+    name: 'Дракон Затмения',
+    subtitle: 'Багрово-золотая пиксель-карта 128×128 с крылатой оправой, пламенем и драконом.',
+    theme: 'royal',
+    starter: false,
+    unlockWave: 1,
+    diamondsCost: 1000000,
+    rubiesCost: 100,
   },
 ];
 

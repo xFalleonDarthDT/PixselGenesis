@@ -3,6 +3,7 @@ import { Hero, Rarity } from '../types';
 import { calculateSquadPower, getAscendShardCost, getHeroUpgradeCost } from '../game/combat';
 import { BASE_RARITY_ORDER, RARITY_META } from '../game/rarity';
 import { soundManager } from '../utils/audio';
+import { formatCompactNumber } from '../utils/formatNumber';
 import {
   HeroSprite,
   PixelStar,
@@ -106,7 +107,7 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
         </div>
         <div className="frost-panel bg-[#1a1e2b] px-2.5 lg:px-3 py-1 lg:py-1.5 flex items-center gap-1.5 text-[11px] lg:text-xs font-pixel text-amber-200 tabular-nums">
           <PixelCoin size={14} />
-          <span>{gold.toLocaleString()}</span>
+          <span>{formatCompactNumber(gold)}</span>
         </div>
       </div>
 
@@ -260,25 +261,25 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
                   <span className="flex items-center gap-1 text-slate-200">
                     <PixelHeart size={12} /> ХП
                   </span>
-                  <span className="font-pixel text-[9px] lg:text-[11px] text-emerald-300">{selectedHero.maxHp.toLocaleString()}</span>
+                  <span className="font-pixel text-[9px] lg:text-[11px] text-emerald-300">{formatCompactNumber(selectedHero.maxHp)}</span>
                 </div>
                 <div className="bg-[#0e1118] border border-[#3d4658] px-2 lg:px-2.5 py-1 lg:py-1.5 flex items-center justify-between">
                   <span className="flex items-center gap-1 text-slate-200">
                     <PixelSword size={12} /> АТК
                   </span>
-                  <span className="font-pixel text-[9px] lg:text-[11px] text-amber-300">{selectedHero.atk.toLocaleString()}</span>
+                  <span className="font-pixel text-[9px] lg:text-[11px] text-amber-300">{formatCompactNumber(selectedHero.atk)}</span>
                 </div>
                 <div className="bg-[#0e1118] border border-[#3d4658] px-2 lg:px-2.5 py-1 lg:py-1.5 flex items-center justify-between">
                   <span className="flex items-center gap-1 text-slate-200">
                     <PixelShield size={12} /> ЗАЩ
                   </span>
-                  <span className="font-pixel text-[9px] lg:text-[11px] text-sky-300">{selectedHero.def.toLocaleString()}</span>
+                  <span className="font-pixel text-[9px] lg:text-[11px] text-sky-300">{formatCompactNumber(selectedHero.def)}</span>
                 </div>
                 <div className="bg-[#0e1118] border border-[#3d4658] px-2 lg:px-2.5 py-1 lg:py-1.5 flex items-center justify-between">
                   <span className="flex items-center gap-1 text-slate-200">
                     <PixelBolt size={12} /> МОЩЬ
                   </span>
-                  <span className="font-pixel text-[9px] lg:text-[11px] text-yellow-300">{selPower.toLocaleString()}</span>
+                  <span className="font-pixel text-[9px] lg:text-[11px] text-yellow-300">{formatCompactNumber(selPower)}</span>
                 </div>
               </div>
             </div>
@@ -359,7 +360,7 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
                     }`}
                   >
                     <ArrowUpCircle className="w-3 h-3 lg:w-3.5 lg:h-3.5" />
-                    <span>+{selUpgradeCost.toLocaleString()}</span>
+                    <span>+{formatCompactNumber(selUpgradeCost)}</span>
                   </button>
                 </div>
 

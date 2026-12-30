@@ -3,10 +3,15 @@ import {
   FREE_GEM_COOLDOWN_MS,
   GEM_PACKS,
   GOLD_PACKS,
+  SPECIAL_STORE_OFFERS,
   SPEED_ORIGINAL_COSTS,
   SPEED_UNLOCK_COSTS,
+  SpecialStoreOffer,
 } from '../game/rarity';
+import { RELIC_ICON_MAP } from '../assets/sprites';
+import { StoreBuffs } from '../types';
 import { soundManager } from '../utils/audio';
+import { formatCompactNumber } from '../utils/formatNumber';
 import { PixelDiamond, PixelCoin, PixelRuby } from './PixelArt';
 import { GemPackArt, GoldPackArt, SpeedBoostArt } from './StoreArtwork';
 import { ScreenBackdrop } from './ScreenBackdrop';
@@ -19,9 +24,11 @@ interface GemStoreModalProps {
   speed2xUnlocked: boolean;
   speed4xUnlocked: boolean;
   freeGemNextAt: number;
+  storeBuffs: StoreBuffs;
   onClaimGemPack: (packId: string) => boolean;
   onBuyGoldPack: (packId: string) => boolean;
   onBuySpeedUnlock: (tier: '2x' | '4x') => boolean;
+  onBuySpecialOffer: (offerId: SpecialStoreOffer['id']) => boolean;
 }
 
 interface BurstParticle {
@@ -48,9 +55,11 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
   speed2xUnlocked,
   speed4xUnlocked,
   freeGemNextAt,
+  storeBuffs,
   onClaimGemPack,
   onBuyGoldPack,
   onBuySpeedUnlock,
+  onBuySpecialOffer,
 }) => {
   const [now, setNow] = useState(Date.now());
   const [notice, setNotice] = useState<string | null>(null);
@@ -105,15 +114,15 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
         <div className="flex items-center gap-1.5 lg:gap-2 tabular-nums">
           <div className="bg-[#12151f]/90 border-2 border-rose-300/80 px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1 lg:gap-1.5 text-[9px] lg:text-xs font-pixel text-rose-100">
             <PixelRuby size={11} />
-            <span>{rubies.toLocaleString()}</span>
+            <span>{formatCompactNumber(rubies)}</span>
           </div>
           <div className="bg-[#12151f]/90 border-2 border-cyan-300/80 px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1 lg:gap-1.5 text-[9px] lg:text-xs font-pixel text-cyan-100">
             <PixelDiamond size={11} />
-            <span>{diamonds.toLocaleString()}</span>
+            <span>{formatCompactNumber(diamonds)}</span>
           </div>
           <div className="bg-[#12151f]/90 border-2 border-amber-300/85 px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1 lg:gap-1.5 text-[9px] lg:text-xs font-pixel text-amber-200">
             <PixelCoin size={12} />
-            <span>{gold.toLocaleString()}</span>
+            <span>{formatCompactNumber(gold)}</span>
           </div>
         </div>
       </div>
@@ -168,7 +177,7 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
             ) : (
               <div className="shrink-0 flex flex-col items-end gap-0.5 tabular-nums">
                 <span className="store-old-price text-[9px] lg:text-[10px] font-pixel">
-                  {SPEED_ORIGINAL_COSTS.speed2x.toLocaleString()}
+                  {formatCompactNumber(SPEED_ORIGINAL_COSTS.speed2x)}
                 </span>
                 <button
                   type="button"
@@ -179,13 +188,13 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
                       spawnBurst(e, ['#38bdf8', '#7dd3fc', '#fde047']);
                       setNotice('Скорость боя x2 разблокирована навсегда!');
                     } else {
-                      setNotice(`Нужно ${SPEED_UNLOCK_COSTS.speed2x.toLocaleString()} кристаллов.`);
+                      setNotice(`Нужно ${formatCompactNumber(SPEED_UNLOCK_COSTS.speed2x)} кристаллов.`);
                     }
                   }}
                   className="store-btn-3d store-btn-blue px-2.5 lg:px-5 py-1 lg:py-2 text-[11px] lg:text-sm font-bold flex items-center gap-1 lg:gap-1.5 cursor-pointer"
                 >
                   <PixelDiamond size={12} />
-                  <span>{SPEED_UNLOCK_COSTS.speed2x.toLocaleString()}</span>
+                  <span>{formatCompactNumber(SPEED_UNLOCK_COSTS.speed2x)}</span>
                 </button>
               </div>
             )}
@@ -225,7 +234,7 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
             ) : (
               <div className="relative z-10 shrink-0 flex flex-col items-end gap-0.5 mt-3 lg:mt-4 tabular-nums">
                 <span className="store-old-price text-[9px] lg:text-[10px] font-pixel bg-[#320a14]/75 px-1">
-                  {SPEED_ORIGINAL_COSTS.speed4x.toLocaleString()}
+                  {formatCompactNumber(SPEED_ORIGINAL_COSTS.speed4x)}
                 </span>
                 <button
                   type="button"
@@ -236,17 +245,106 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
                       spawnBurst(e, ['#fbbf24', '#f43f5e', '#fde047', '#ffffff']);
                       setNotice('Гипер-скорость боя x4 разблокирована навсегда!');
                     } else {
-                      setNotice(`Нужно ${SPEED_UNLOCK_COSTS.speed4x.toLocaleString()} кристаллов.`);
+                      setNotice(`Нужно ${formatCompactNumber(SPEED_UNLOCK_COSTS.speed4x)} кристаллов.`);
                     }
                   }}
                   className="store-btn-3d store-btn-gold px-2.5 lg:px-5 py-1 lg:py-2 text-[11px] lg:text-sm font-bold flex items-center gap-1 lg:gap-1.5 cursor-pointer"
                 >
                   <PixelDiamond size={12} />
-                  <span>{SPEED_UNLOCK_COSTS.speed4x.toLocaleString()}</span>
+                  <span>{formatCompactNumber(SPEED_UNLOCK_COSTS.speed4x)}</span>
                 </button>
               </div>
             )}
           </div>
+        </div>
+      </section>
+
+      {/* ---------------- SECTION 1B: PERMANENT RELIC BUFFS & ROYAL BUNDLES ---------------- */}
+      <section className="flex flex-col gap-1.5 lg:gap-2">
+        <div className="inline-flex self-start items-center gap-1.5 lg:gap-2 bg-[#23132c]/92 border-2 border-fuchsia-300/80 px-2.5 lg:px-3 py-0.5 lg:py-1 shadow-[0_4px_10px_rgba(8,10,16,0.35)]">
+          <Sparkles className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-fuchsia-300" />
+          <h3 className="font-heading font-bold text-xs lg:text-lg text-fuchsia-200 tracking-wide">
+            Реликвии и наборы Императора
+          </h3>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5 lg:gap-3">
+          {SPECIAL_STORE_OFFERS.map((offer) => {
+            const owned = offer.permanentBuffKey ? storeBuffs[offer.permanentBuffKey] : false;
+            const affordable = diamonds >= offer.diamondsCost;
+            const iconSrc = RELIC_ICON_MAP[offer.id];
+            const icon = (
+              <div className="relative w-14 h-14 lg:w-20 lg:h-20 flex items-center justify-center rounded-sm bg-[#09080f]/85 border border-white/15 shadow-inner overflow-hidden">
+                <img
+                  src={iconSrc}
+                  alt={offer.label}
+                  className="w-full h-full object-contain pixelated mix-blend-lighten scale-105"
+                />
+              </div>
+            );
+
+            return (
+              <div
+                key={offer.id}
+                className={`store-card relative overflow-hidden p-2 lg:p-3 flex flex-col items-center justify-between gap-1.5 text-center ${
+                  owned
+                    ? 'border-emerald-300 bg-[#0f2620]/90'
+                    : offer.id === 'bundle_emperor'
+                    ? 'store-card-featured'
+                    : 'bg-gradient-to-b from-[#231636]/92 to-[#130d21]/92 border-fuchsia-400/75'
+                }`}
+              >
+                {offer.badge && !owned && (
+                  <span className="absolute top-1 right-1 z-10 text-[6.5px] lg:text-[7.5px] font-pixel px-1 py-0.5 bg-fuchsia-600 text-white border border-fuchsia-200">
+                    {offer.badge}
+                  </span>
+                )}
+                <div className="h-14 lg:h-20 flex items-center justify-center">{icon}</div>
+                <div>
+                  <div className="font-heading font-bold text-[11px] lg:text-sm text-white leading-tight pixel-text-shadow">
+                    {offer.label}
+                  </div>
+                  <p className="text-[8.5px] lg:text-[10px] text-slate-200/90 mt-0.5 leading-snug">
+                    {offer.description}
+                  </p>
+                </div>
+
+                {owned ? (
+                  <div className="w-full py-1 text-[10px] lg:text-xs font-bold text-emerald-200 bg-emerald-950/90 border border-emerald-400 flex items-center justify-center gap-1">
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Активно</span>
+                  </div>
+                ) : (
+                  <div className="w-full flex flex-col items-center gap-0.5">
+                    {offer.originalDiamondsCost && (
+                      <span className="store-old-price text-[8px] font-pixel tabular-nums">
+                        {formatCompactNumber(offer.originalDiamondsCost)}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      disabled={!affordable}
+                      onClick={(e) => {
+                        if (onBuySpecialOffer(offer.id)) {
+                          soundManager.playCoinBurst();
+                          spawnBurst(e, ['#e879f9', '#fbbf24', '#38bdf8']);
+                          setNotice(`Приобретено: «${offer.label}»!`);
+                        } else {
+                          setNotice(`Нужно ${formatCompactNumber(offer.diamondsCost)} кристаллов.`);
+                        }
+                      }}
+                      className={`store-btn-3d w-full py-1 lg:py-1.5 text-[10px] lg:text-xs font-bold flex items-center justify-center gap-1 tabular-nums cursor-pointer ${
+                        offer.id === 'bundle_emperor' ? 'store-btn-gold' : 'store-btn-blue'
+                      }`}
+                    >
+                      <PixelDiamond size={10} />
+                      <span>{formatCompactNumber(offer.diamondsCost)}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -301,7 +399,7 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
                   </div>
                   <div className="font-pixel text-[9px] lg:text-sm text-cyan-200 mt-0.5 tabular-nums flex items-center justify-center gap-1">
                     <PixelDiamond size={10} />
-                    <span>+{pack.gemsAmount.toLocaleString()}</span>
+                    <span>+{formatCompactNumber(pack.gemsAmount)}</span>
                   </div>
                 </div>
 
@@ -319,7 +417,7 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
                       if (onClaimGemPack(pack.id)) {
                         soundManager.playCoinBurst();
                         spawnBurst(e, ['#38bdf8', '#7dd3fc', '#e0f2fe', '#a855f7']);
-                        setNotice(`Получено: +${pack.gemsAmount.toLocaleString()} кристаллов!`);
+                        setNotice(`Получено: +${formatCompactNumber(pack.gemsAmount)} кристаллов!`);
                       } else if (onCooldown) {
                         setNotice(`Бесплатный набор откроется через ${formatCooldown(freeCooldownMs)}.`);
                       } else {
@@ -397,14 +495,14 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
                     {pack.label}
                   </div>
                   <div className="font-pixel text-[8px] lg:text-xs text-amber-200 mt-0.5 tabular-nums">
-                    +{pack.goldAmount.toLocaleString()}
+                    +{formatCompactNumber(pack.goldAmount)}
                   </div>
                 </div>
 
                 <div className="relative z-10 w-full flex flex-col items-center gap-0.5">
                   {pack.originalDiamondsCost && (
                     <span className="store-old-price text-[8px] lg:text-[9px] font-pixel bg-[#320a14]/75 px-1 lg:px-1.5 py-[1px] tabular-nums">
-                      {pack.originalDiamondsCost.toLocaleString()}
+                      {formatCompactNumber(pack.originalDiamondsCost)}
                     </span>
                   )}
                   <button
@@ -414,7 +512,7 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
                       if (onBuyGoldPack(pack.id)) {
                         soundManager.playCoinBurst();
                         spawnBurst(e, ['#fde047', '#f59e0b', '#fef9c3', '#38bdf8']);
-                        setNotice(`Куплено «${pack.label}»: +${pack.goldAmount.toLocaleString()} золота!`);
+                        setNotice(`Куплено «${pack.label}»: +${formatCompactNumber(pack.goldAmount)} золота!`);
                       } else {
                         setNotice('Недостаточно кристаллов для покупки этого набора.');
                       }
@@ -424,7 +522,7 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
                     }`}
                   >
                     <PixelDiamond size={10} />
-                    <span>{pack.diamondsCost.toLocaleString()}</span>
+                    <span>{formatCompactNumber(pack.diamondsCost)}</span>
                   </button>
                 </div>
               </div>

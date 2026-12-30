@@ -77,7 +77,7 @@ export type PetSpriteKey =
   | 'divine_dragon';
 
 export type FrameId = 'frame_none' | 'frame_user_vip';
-export type ProfileCardId = 'card_default' | 'card_vip_emperor';
+export type ProfileCardId = 'card_default' | 'card_vip_emperor' | 'card_celestial_monarch';
 
 export type AvatarType = 'hero' | 'custom' | 'blocked';
 
@@ -300,6 +300,20 @@ export interface ItemSaveState {
   equipped: boolean;
 }
 
+export interface IceTowerState {
+  currentFloor: number;
+  bestFloor: number;
+  bonfireLevel: number;
+  thermalBarrierLevel: number;
+  claimedChests: number[];
+}
+
+export interface StoreBuffs {
+  goldBoostOwned: boolean;
+  iceBoostOwned: boolean;
+  atkBoostOwned: boolean;
+}
+
 export interface GameSaveSnapshot {
   version: number;
   updatedAt: number;
@@ -327,4 +341,7 @@ export interface GameSaveSnapshot {
   questsClaimed: Record<string, boolean>;
   questProgress: Record<QuestProgressKey, number>;
   profile?: PlayerProfile;
+  iceTower?: IceTowerState;
+  storeBuffs?: StoreBuffs;
+  questsResetDate?: string;
 }

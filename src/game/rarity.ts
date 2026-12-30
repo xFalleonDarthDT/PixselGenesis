@@ -32,7 +32,7 @@ export const RARITY_META: Record<Rarity, RarityMeta> = {
     badgeClass: 'bg-emerald-500 text-white border-emerald-200',
     textClass: 'text-emerald-200',
     glowShadow: '0 0 14px rgba(34, 197, 94, 0.36)',
-    upgradeBaseCost: 35,
+    upgradeBaseCost: 45,
     hpGain: 280,
     atkGain: 52,
     defGain: 20,
@@ -49,7 +49,7 @@ export const RARITY_META: Record<Rarity, RarityMeta> = {
     badgeClass: 'bg-blue-500 text-white border-sky-200',
     textClass: 'text-sky-200',
     glowShadow: '0 0 16px rgba(56, 189, 248, 0.4)',
-    upgradeBaseCost: 70,
+    upgradeBaseCost: 85,
     hpGain: 620,
     atkGain: 115,
     defGain: 42,
@@ -66,7 +66,7 @@ export const RARITY_META: Record<Rarity, RarityMeta> = {
     badgeClass: 'bg-purple-500 text-white border-purple-200',
     textClass: 'text-purple-200',
     glowShadow: '0 0 18px rgba(168, 85, 247, 0.45)',
-    upgradeBaseCost: 135,
+    upgradeBaseCost: 165,
     hpGain: 1250,
     atkGain: 245,
     defGain: 88,
@@ -83,7 +83,7 @@ export const RARITY_META: Record<Rarity, RarityMeta> = {
     badgeClass: 'bg-yellow-400 text-[#0b1320] border-yellow-100',
     textClass: 'text-yellow-200',
     glowShadow: '0 0 20px rgba(250, 204, 21, 0.5)',
-    upgradeBaseCost: 260,
+    upgradeBaseCost: 310,
     hpGain: 2550,
     atkGain: 510,
     defGain: 175,
@@ -100,7 +100,7 @@ export const RARITY_META: Record<Rarity, RarityMeta> = {
     badgeClass: 'bg-rose-500 text-white border-rose-200',
     textClass: 'text-rose-200',
     glowShadow: '0 0 24px rgba(244, 63, 94, 0.6)',
-    upgradeBaseCost: 480,
+    upgradeBaseCost: 580,
     hpGain: 5200,
     atkGain: 1080,
     defGain: 340,
@@ -136,47 +136,47 @@ export interface DropTable {
 }
 
 export const HERO_CHEST_RATES: DropTable = {
-  common: 61.8,
+  common: 63.7,
   rare: 27,
-  epic: 9,
-  legendary: 2,
-  mythic: 0.2,
+  epic: 8.4,
+  legendary: 0.85,
+  mythic: 0.05,
   divine: 0,
 };
 
 export const MYTHIC_CHEST_RATES: DropTable = {
-  common: 44,
-  rare: 32,
-  epic: 18,
-  legendary: 5.2,
-  mythic: 0.8,
+  common: 47,
+  rare: 34,
+  epic: 16.5,
+  legendary: 2.25,
+  mythic: 0.25,
   divine: 0,
 };
 
 export const XMAS_CHEST_RATES: DropTable = {
-  common: 56.6,
-  rare: 29,
-  epic: 11.5,
-  legendary: 2.5,
-  mythic: 0.4,
+  common: 61,
+  rare: 28.5,
+  epic: 9.4,
+  legendary: 1.0,
+  mythic: 0.1,
   divine: 0,
 };
 
 export const PET_CHEST_RATES: DropTable = {
-  common: 60.5,
+  common: 62,
   rare: 27.5,
-  epic: 9.5,
-  legendary: 2,
-  mythic: 0.4,
+  epic: 9.2,
+  legendary: 1.05,
+  mythic: 0.15,
   divine: 0.1,
 };
 
 export const ACCESSORY_CHEST_RATES: DropTable = {
-  common: 58.7,
-  rare: 28.5,
-  epic: 10,
-  legendary: 2.5,
-  mythic: 0.3,
+  common: 61.5,
+  rare: 28,
+  epic: 9.3,
+  legendary: 1.05,
+  mythic: 0.15,
   divine: 0,
 };
 
@@ -214,7 +214,7 @@ export const SPEED_ORIGINAL_COSTS = {
 
 export const FREE_GEM_COOLDOWN_MS = 30 * 60 * 1000;
 
-/** Rebalanced crystal packs (rubies come easily via snowflakes from the tree!) */
+/** Rebalanced crystal packs with higher ruby scarcity */
 export const GEM_PACKS: GemPack[] = [
   {
     id: 'gem_handful',
@@ -228,26 +228,26 @@ export const GEM_PACKS: GemPack[] = [
     id: 'gem_pouch',
     label: 'Мешок кристаллов',
     gemsAmount: 120,
-    rubyCost: 3,
+    rubyCost: 8,
     visual: 'pouch',
   },
   {
     id: 'gem_chest',
     label: 'Сундук кристаллов',
     gemsAmount: 420,
-    rubyCost: 8,
-    originalRubyCost: 12,
+    rubyCost: 22,
+    originalRubyCost: 32,
     visual: 'chest',
-    badge: 'ХИТ -33%',
+    badge: 'ХИТ -31%',
   },
   {
     id: 'gem_mountain',
     label: 'Гора кристаллов',
     gemsAmount: 1200,
-    rubyCost: 18,
-    originalRubyCost: 30,
+    rubyCost: 50,
+    originalRubyCost: 85,
     visual: 'mountain',
-    badge: 'АКЦИЯ -40%',
+    badge: 'АКЦИЯ -41%',
     featured: true,
   },
 ];
@@ -291,6 +291,70 @@ export const GOLD_PACKS: GoldPack[] = [
     visual: 'hoard',
     bonusTag: 'АКЦИЯ -50%',
     featured: true,
+  },
+];
+
+export interface SpecialStoreOffer {
+  id: 'buff_gold' | 'buff_ice' | 'buff_atk' | 'bundle_explorer' | 'bundle_emperor';
+  label: string;
+  description: string;
+  diamondsCost: number;
+  originalDiamondsCost?: number;
+  permanentBuffKey?: 'goldBoostOwned' | 'iceBoostOwned' | 'atkBoostOwned';
+  badge?: string;
+  rewards?: {
+    ice?: number;
+    snowflakes?: number;
+    gold?: number;
+    rubies?: number;
+  };
+}
+
+export const SPECIAL_STORE_OFFERS: SpecialStoreOffer[] = [
+  {
+    id: 'buff_gold',
+    label: 'Благословение Золота',
+    description: '+25% золота со всех волн и боссов навсегда.',
+    diamondsCost: 1800,
+    originalDiamondsCost: 3000,
+    permanentBuffKey: 'goldBoostOwned',
+    badge: 'НАВСЕГДА',
+  },
+  {
+    id: 'buff_ice',
+    label: 'Печать Вечной Зимы',
+    description: '+30% осколков Льда на арене и в Ледяной башне навсегда.',
+    diamondsCost: 2200,
+    originalDiamondsCost: 3600,
+    permanentBuffKey: 'iceBoostOwned',
+    badge: 'ЗИМА',
+  },
+  {
+    id: 'buff_atk',
+    label: 'Клинок Ярости',
+    description: '+15% к атаке всего отряда навсегда.',
+    diamondsCost: 2800,
+    originalDiamondsCost: 4500,
+    permanentBuffKey: 'atkBoostOwned',
+    badge: 'СИЛА',
+  },
+  {
+    id: 'bundle_explorer',
+    label: 'Сундук Исследователя',
+    description: '+75 Льда, +120 снежинок и +80K золота.',
+    diamondsCost: 850,
+    originalDiamondsCost: 1300,
+    badge: 'ХИТ',
+    rewards: { ice: 75, snowflakes: 120, gold: 80000 },
+  },
+  {
+    id: 'bundle_emperor',
+    label: 'Ларец Императора',
+    description: '+180 Льда, +350 снежинок и +1 редкий рубин.',
+    diamondsCost: 2400,
+    originalDiamondsCost: 3800,
+    badge: 'ЭЛИТ',
+    rewards: { ice: 180, snowflakes: 350, rubies: 1 },
   },
 ];
 

@@ -64,6 +64,7 @@ export function evaluateDivineDragonStrike(params: {
   };
 }
 
+/** Controlled mid-core exponential upgrade curve (~1.135x/level) */
 export function getHeroUpgradeCost(
   level: number,
   rarity: Rarity = 'common',
@@ -71,8 +72,8 @@ export function getHeroUpgradeCost(
 ): number {
   const lvl = Math.max(1, Math.floor(level));
   const base = RARITY_META[rarity].upgradeBaseCost;
-  const scaling = 1 + (lvl - 1) * 0.055;
-  return Math.max(30, Math.round(base * lvl * scaling * multiplier));
+  const scaling = Math.pow(1.135, lvl - 1);
+  return Math.max(40, Math.round(base * scaling * multiplier));
 }
 
 export function getAscendShardCost(currentStars: number): number {
@@ -182,10 +183,12 @@ export function calculateSquadPower(
     snowPct: 0,
     hasDivineDragon: false,
   },
-  guildLevel = 0
+  guildLevel = 0,
+  guildBonusPctOverride?: number,
+  permAtkPct = 0
 ): number {
-  const guildAtkPct = guildLevel * 5;
-  const atkMult = 1 + (eqBonus.atkPct + petBonus.atkPct + guildAtkPct) / 100;
+  const guildAtkPct = guildBonusPctOverride ?? guildLevel * 5;
+  const atkMult = 1 + (eqBonus.atkPct + petBonus.atkPct + guildAtkPct + permAtkPct) / 100;
   const hpMult = 1 + petBonus.hpPct / 100;
   const critMult = 1 + ((eqBonus.critPct + petBonus.critPct) / 100) * (1 + petBonus.critDmgPct / 100);
   const squad = heroes.filter((h) => h.unlocked && h.inSquad);
@@ -215,20 +218,21 @@ export function rollRarity(
 
   // Hard pity never inflates Mythic/Divine probabilities above their exact banner rates
   if (pityLegendary >= 79) {
-    if (rollVal < table.divine) return 'divine';
-    if (rollVal < table.divine + table.mythic) return 'mythic';
+    if (table.divine > 0 && rollVal < table.divine) return 'divine';
+    if (table.mythic > 0 && rollVal < table.divine + table.mythic) return 'mythic';
     return 'legendary';
   }
   if (pityEpic >= 9) {
-    if (rollVal < table.divine) return 'divine';
-    if (rollVal < table.divine + table.mythic) return 'mythic';
-    if (rollVal < table.divine + table.mythic + table.legendary) return 'legendary';
+    if (table.divine > 0 && rollVal < table.divine) return 'divine';
+    if (table.mythic > 0 && rollVal < table.divine + table.mythic) return 'mythic';
+    if (table.legendary > 0 && rollVal < table.divine + table.mythic + table.legendary) return 'legendary';
     return 'epic';
   }
 
   let cursor = rollVal;
   const orderDesc: Rarity[] = ['divine', 'mythic', 'legendary', 'epic', 'rare', 'common'];
   for (const r of orderDesc) {
+    if (table[r] <= 0) continue;
     cursor -= table[r];
     if (cursor <= 0) return r;
   }
@@ -253,12 +257,14 @@ export function getBossDistance(wave: number): number {
 }
 
 /**
- * Balanced wave scaling with smoother HP curve and 8 total enemies
- * (keeping all 4 original enemies + rotating in the 4 new 64x64 monsters).
+ * Mid-core (medium difficulty) balanced wave scaling:
+ * Controlled exponential growth (1.088x/wave) vs upgrade cost (1.135x/level)
+ * keeps early waves brisk while creating fair S-curve boss gates every 5/10 waves.
  */
 export function buildWaveEnemies(wave: number): Enemy[] {
-  const scale = Math.pow(1.06, Math.max(0, wave - 1));
-  const isBossWave = wave % 5 === 0;
+  const w = Math.max(1, Math.floor(wave));
+  const scale = Math.pow(1.088, w - 1);
+  const isBossWave = w % 5 === 0;
 
   if (isBossWave) {
     const useRiftBoss = wave % 10 === 0;
@@ -462,14 +468,16 @@ export function getRubySummonCost(count: number): number {
 }
 
 export function getIceSummonCost(count: number): number {
-  return count >= 10 ? 135 : 15;
+  return count >= 10 ? 950 : 100;
 }
 
-/** Tougher, fairer diamond economy: +3 per wave, +15 & 1 ruby per boss wave */
+/** Mid-core wave economy: controlled gold curve, rare rubies, steady ice income */
 export function computeWaveReward(
   wave: number,
   goldPctBonus = 0,
-  snowPctBonus = 0
+  snowPctBonus = 0,
+  rubyRoll = Math.random(),
+  icePctBonus = 0
 ): {
   gold: number;
   xp: number;
@@ -478,16 +486,148 @@ export function computeWaveReward(
   snowflakes: number;
   ice: number;
 } {
-  const isBossWave = wave % 5 === 0;
-  const baseGold = 150 * wave * (isBossWave ? 2.6 : 1);
+  const w = Math.max(1, Math.floor(wave));
+  const isBossWave = w % 5 === 0;
+  const waveScale = Math.pow(1.082, w - 1);
+  const baseGold = 140 * waveScale * (isBossWave ? 2.5 : 1);
   const baseSnow = isBossWave ? 12 : 3;
-  const baseIce = isBossWave ? 8 : 2;
+  const baseIce = isBossWave ? 9 : 2;
   return {
     gold: Math.round(baseGold * (1 + Math.max(0, goldPctBonus) / 100)),
     xp: isBossWave ? 45 : 18,
-    diamonds: isBossWave ? 15 : 3,
-    rubies: isBossWave ? 1 : 0,
+    diamonds: isBossWave ? 18 : 4,
+    rubies: isBossWave && rubyRoll < 0.14 ? 1 : 0,
     snowflakes: Math.round(baseSnow * (1 + Math.max(0, snowPctBonus) / 100)),
-    ice: baseIce,
+    ice: Math.round(baseIce * (1 + Math.max(0, icePctBonus) / 100)),
   };
 }
+
+/* =====================================================================
+   GUILD ESCALATING PERCENT PROGRESSION (every +1% raises coin cost!)
+   ===================================================================== */
+export const GUILD_XP_PER_PERCENT = 1000;
+export const GUILD_XP_PER_LEVEL = 5000;
+
+export function getGuildBonusPct(guildLevel: number, guildXp: number): number {
+  const lvl = Math.max(1, Math.floor(guildLevel));
+  const xpSteps = Math.max(0, Math.floor(guildXp / GUILD_XP_PER_PERCENT));
+  return lvl * 5 + xpSteps;
+}
+
+export function getGuildDonateCost(guildLevel: number, guildXp: number): number {
+  const totalPct = getGuildBonusPct(guildLevel, guildXp);
+  const stepsBought = Math.max(0, totalPct - 5);
+  return Math.round(1800 + stepsBought * 1400 + stepsBought * stepsBought * 35);
+}
+
+/* =====================================================================
+   ICE TOWER («ЛЕДЯНАЯ БАШНЯ») EVENT HELPERS (50 FLOORS)
+   ===================================================================== */
+export const ICE_TOWER_MAX_FLOORS = 50;
+
+export function getFrostbiteSlowPct(floor: number, bonfireLevel: number): number {
+  const f = Math.max(1, Math.min(ICE_TOWER_MAX_FLOORS, Math.floor(floor)));
+  const rawCold = 12 + (f - 1) * 1.15;
+  const warmth = Math.max(0, Math.floor(bonfireLevel)) * 6;
+  return Math.round(Math.max(0, Math.min(68, rawCold - warmth)));
+}
+
+export function getBonfireCost(bonfireLevel: number): number {
+  const lvl = Math.max(0, Math.floor(bonfireLevel));
+  return Math.round(25 * Math.pow(1.42, lvl));
+}
+
+export function getThermalBarrierCost(barrierLevel: number): number {
+  const lvl = Math.max(0, Math.floor(barrierLevel));
+  return Math.round(35 * Math.pow(1.45, lvl));
+}
+
+export function getThermalBarrierBonusPct(barrierLevel: number): number {
+  return Math.max(0, Math.floor(barrierLevel)) * 18;
+}
+
+export function getIceTowerFloorEnemy(floor: number): Enemy {
+  const f = Math.max(1, Math.min(ICE_TOWER_MAX_FLOORS, Math.floor(floor)));
+  const isGrandBoss = f % 10 === 0;
+  const isMiniBoss = f % 5 === 0 && !isGrandBoss;
+  const scale = Math.pow(1.11, f - 1);
+  const baseHp = isGrandBoss ? 680 : isMiniBoss ? 440 : 195;
+  const baseAtk = isGrandBoss ? 34 : isMiniBoss ? 24 : 14;
+
+  const spritePool: Array<{ name: string; key: Enemy['spriteKey'] }> = [
+    { name: 'Ледяной Голем', key: 'golem' },
+    { name: 'Кристальный Бес', key: 'crystal_fiend' },
+    { name: 'Вендиго Бездны', key: 'void_wendigo' },
+    { name: 'Теневой Призрак', key: 'shadow_wraith' },
+  ];
+  const pick = spritePool[(f - 1) % spritePool.length];
+
+  return {
+    id: `tower_floor_${f}`,
+    name: isGrandBoss
+      ? `Страж Вечной Мерзлоты (${f} эт.)`
+      : isMiniBoss
+      ? `Повелитель Метели (${f} эт.)`
+      : `${pick.name} (${f} эт.)`,
+    level: f,
+    hp: Math.round(baseHp * scale),
+    maxHp: Math.round(baseHp * scale),
+    atk: Math.round(baseAtk * scale),
+    spriteKey: isGrandBoss ? 'rift_behemoth' : isMiniBoss ? 'blizzard_lord' : pick.key,
+    isBoss: isMiniBoss || isGrandBoss,
+  };
+}
+
+export function getIceTowerFloorReward(
+  floor: number,
+  icePctBonus = 0,
+  chestAlreadyClaimed = false
+): {
+  ice: number;
+  chestIce: number;
+  snowflakes: number;
+  diamonds: number;
+  isChestFloor: boolean;
+  isGrandChest: boolean;
+} {
+  const f = Math.max(1, Math.min(ICE_TOWER_MAX_FLOORS, Math.floor(floor)));
+  const isGrandChest = f % 10 === 0;
+  const isChestFloor = f % 5 === 0;
+  const mult = 1 + Math.max(0, icePctBonus) / 100;
+  const killIce = Math.round((4 + f * 0.65) * mult);
+  const chestIce =
+    isChestFloor && !chestAlreadyClaimed
+      ? Math.round((isGrandChest ? 95 + f * 6.5 : 35 + f * 2.8) * mult)
+      : 0;
+  return {
+    ice: killIce,
+    chestIce,
+    snowflakes: isChestFloor && !chestAlreadyClaimed ? (isGrandChest ? 40 : 15) : 2,
+    diamonds: isGrandChest && !chestAlreadyClaimed ? 35 : isChestFloor && !chestAlreadyClaimed ? 12 : 0,
+    isChestFloor,
+    isGrandChest,
+  };
+}
+
+/* =====================================================================
+   DAILY QUEST RESET HELPERS
+   ===================================================================== */
+export function getCurrentQuestDayKey(nowMs = Date.now()): string {
+  const d = new Date(nowMs);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function getNextQuestResetMs(nowMs = Date.now()): number {
+  const d = new Date(nowMs);
+  const nextMidnight = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 0, 0, 0, 0);
+  return Math.max(0, nextMidnight.getTime() - nowMs);
+}
+
+export function shouldResetDailyQuests(savedDayKey: string | undefined, nowMs = Date.now()): boolean {
+  if (!savedDayKey) return false;
+  return savedDayKey !== getCurrentQuestDayKey(nowMs);
+}
+

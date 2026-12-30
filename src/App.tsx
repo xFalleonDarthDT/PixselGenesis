@@ -18,12 +18,14 @@ import {
   GameSettings,
   Hero,
   HeroSpriteKey,
+  IceTowerState,
   Item,
   Pet,
   PlayerProfile,
   ProfileCardId,
   Quest,
   Rarity,
+  StoreBuffs,
   TabType,
 } from './types';
 import {
@@ -36,19 +38,27 @@ import {
   WINTER_CALENDAR,
 } from './data/heroesData';
 import {
+  GUILD_XP_PER_LEVEL,
+  GUILD_XP_PER_PERCENT,
   ascendHero,
   buildWaveEnemies,
   calculateSquadPower,
   computeEquipmentBonuses,
   computePetBonuses,
   computeWaveReward,
+  getBonfireCost,
   getBossDistance,
+  getCurrentQuestDayKey,
+  getGuildBonusPct,
   getHeroUpgradeCost,
   getIceSummonCost,
+  getIceTowerFloorReward,
   getRubySummonCost,
   getSummonCost,
+  getThermalBarrierCost,
   pickFromPoolByRarity,
   rollRarity,
+  shouldResetDailyQuests,
   upgradeHeroStats,
 } from './game/combat';
 import {
@@ -61,15 +71,20 @@ import {
   MYTHIC_CHEST_RATES,
   PET_CHEST_RATES,
   RARITY_META,
+  SPECIAL_STORE_OFFERS,
   SPEED_UNLOCK_COSTS,
+  SpecialStoreOffer,
   XMAS_CHEST_RATES,
 } from './game/rarity';
 import {
   buildSaveSnapshot,
   decodeSaveCode,
+  DEFAULT_ICE_TOWER,
   DEFAULT_QUEST_PROGRESS,
+  DEFAULT_STORE_BUFFS,
   encodeSaveCode,
   loadLocalSave,
+  mergeSaveSnapshots,
   restoreHeroesFromSave,
   restoreItemsFromSave,
   restorePetsFromSave,
@@ -85,6 +100,7 @@ import {
 import { loadCloudSave, saveCloudSave } from './services/cloudSave';
 import { getLeaderboardCycleId, publishPlayerScore } from './services/leaderboard';
 import { soundManager } from './utils/audio';
+import { formatCompactNumber } from './utils/formatNumber';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { BattleArena } from './components/BattleArena';
@@ -293,6 +309,17 @@ export default function App() {
       ? { ...DEFAULT_QUEST_PROGRESS, ...initialSave.questProgress }
       : { ...DEFAULT_QUEST_PROGRESS }
   );
+  const [iceTower, setIceTower] = useState<IceTowerState>(() =>
+    initialSave?.iceTower
+      ? { ...DEFAULT_ICE_TOWER, ...initialSave.iceTower, claimedChests: [...initialSave.iceTower.claimedChests] }
+      : { ...DEFAULT_ICE_TOWER, claimedChests: [] }
+  );
+  const [storeBuffs, setStoreBuffs] = useState<StoreBuffs>(() =>
+    initialSave?.storeBuffs ? { ...DEFAULT_STORE_BUFFS, ...initialSave.storeBuffs } : { ...DEFAULT_STORE_BUFFS }
+  );
+  const [questsResetDate, setQuestsResetDate] = useState<string>(
+    () => initialSave?.questsResetDate ?? getCurrentQuestDayKey()
+  );
 
   const applySaveSnapshot = useCallback((snap: GameSaveSnapshot) => {
     setPlayerLevel(snap.playerLevel);
@@ -317,6 +344,15 @@ export default function App() {
     setPets(restorePetsFromSave(snap.pets, INITIAL_PETS));
     setQuests(restoreQuestsFromSave(snap.questsClaimed, INITIAL_QUESTS));
     setQuestProgress({ ...DEFAULT_QUEST_PROGRESS, ...snap.questProgress });
+    setIceTower(
+      snap.iceTower
+        ? { ...DEFAULT_ICE_TOWER, ...snap.iceTower, claimedChests: [...snap.iceTower.claimedChests] }
+        : { ...DEFAULT_ICE_TOWER, claimedChests: [] }
+    );
+    setStoreBuffs(
+      snap.storeBuffs ? { ...DEFAULT_STORE_BUFFS, ...snap.storeBuffs } : { ...DEFAULT_STORE_BUFFS }
+    );
+    setQuestsResetDate(snap.questsResetDate ?? getCurrentQuestDayKey());
     setProfile(snap.profile ?? createDefaultProfile());
     saveLocalSave(snap);
     setLastSavedAt(Date.now());
@@ -349,6 +385,9 @@ export default function App() {
         quests,
         questProgress,
         profile,
+        iceTower,
+        storeBuffs,
+        questsResetDate,
       }),
     [
       playerLevel,
@@ -375,12 +414,17 @@ export default function App() {
       quests,
       questProgress,
       profile,
+      iceTower,
+      storeBuffs,
+      questsResetDate,
     ]
   );
 
   const latestSnapshotRef = useRef<GameSaveSnapshot>(currentSnapshot);
   latestSnapshotRef.current = currentSnapshot;
   const didHydrateRef = useRef(false);
+  const localEditedInSessionRef = useRef(false);
+  const applyingExternalSaveRef = useRef(false);
 
   // Persist settings locally
   useEffect(() => {
@@ -403,17 +447,19 @@ export default function App() {
     }
   }, [calendar, guild]);
 
-  // Debounced full local save + immediate flush on unload/tab hide
+  // Synchronous local save on every state change so rapid refresh/tab close never drops items or heroes
   useEffect(() => {
     if (!didHydrateRef.current) {
       didHydrateRef.current = true;
       return;
     }
-    const timer = window.setTimeout(() => {
-      saveLocalSave(currentSnapshot);
-      setLastSavedAt(Date.now());
-    }, 150);
-    return () => window.clearTimeout(timer);
+    if (applyingExternalSaveRef.current) {
+      applyingExternalSaveRef.current = false;
+    } else {
+      localEditedInSessionRef.current = true;
+    }
+    saveLocalSave(currentSnapshot);
+    setLastSavedAt(Date.now());
   }, [currentSnapshot]);
 
   useEffect(() => {
@@ -431,7 +477,21 @@ export default function App() {
     };
   }, []);
 
-  // Auth listener & initial cloud merge
+  // Reset daily quests automatically every day at local midnight
+  useEffect(() => {
+    const checkReset = () => {
+      if (shouldResetDailyQuests(questsResetDate)) {
+        setQuests(INITIAL_QUESTS.map((q) => ({ ...q, claimed: false })));
+        setQuestProgress({ ...DEFAULT_QUEST_PROGRESS });
+        setQuestsResetDate(getCurrentQuestDayKey());
+      }
+    };
+    checkReset();
+    const id = window.setInterval(checkReset, 60_000);
+    return () => window.clearInterval(id);
+  }, [questsResetDate]);
+
+  // Auth listener & monotonic cloud merge (never overwrites newer/unlocked local progress)
   useEffect(() => {
     testFirestoreConnection().catch(() => {});
     const unsub = onAuthStateChanged(auth, async (currentUser) => {
@@ -448,14 +508,10 @@ export default function App() {
           const cloud = await loadCloudSave(currentUser.uid);
           if (cloud) {
             const local = latestSnapshotRef.current;
-            const cloudHasMoreProgress =
-              cloud.bestWave > local.bestWave ||
-              cloud.wave > local.wave ||
-              (cloud.updatedAt > local.updatedAt && local.bestWave === 0 && local.wave === 1);
-            if (cloudHasMoreProgress) {
-              applySaveSnapshot(cloud);
-              setCloudStatus('Облачное сохранение загружено.');
-            }
+            const merged = mergeSaveSnapshots(local, cloud, localEditedInSessionRef.current);
+            applyingExternalSaveRef.current = true;
+            applySaveSnapshot(merged);
+            setCloudStatus('Облачное сохранение синхронизировано.');
           }
         } catch {
           // Offline or temporary network failure — keep local save intact
@@ -466,11 +522,23 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Periodic background cloud sync for verified users (every 8s after meaningful changes)
+  // Periodic background cloud sync for verified users (tracks full inventory/heroes/pets/profile)
   const lastCloudDigestRef = useRef<string>('');
   useEffect(() => {
     if (!user || !user.emailVerified) return;
-    const digest = `${wave}|${bestWave}|${diamonds}|${gold}|${rubies}|${ice}|${speed2xUnlocked ? 1 : 0}${speed4xUnlocked ? 1 : 0}|${Object.values(heroes).filter((h) => h.unlocked).length}|${playerLevel}|${profile.equippedFrameId}|${profile.equippedCardId}|${profile.avatarType}|${profile.avatarHeroKey}|${profile.bio}`;
+    const heroPowerDigest = heroes
+      .filter((h) => h.unlocked)
+      .map((h) => `${h.id}:${h.level}:${h.stars}:${h.shards}:${h.inSquad ? 1 : 0}`)
+      .join(',');
+    const petDigest = pets
+      .filter((p) => p.unlocked)
+      .map((p) => `${p.id}:${p.level}:${p.shards}`)
+      .join(',');
+    const itemDigest = items
+      .map((it) => `${it.id}:${it.count}:${it.equipped ? 1 : 0}`)
+      .join(',');
+    const questsDigest = quests.filter((q) => q.claimed).map((q) => q.id).join(',');
+    const digest = `${wave}|${bestWave}|${diamonds}|${gold}|${rubies}|${snowflakes}|${ice}|${speed2xUnlocked ? 1 : 0}${speed4xUnlocked ? 1 : 0}|${playerLevel}|${playerXp}|${guild.level}:${guild.xp}|${calendar.claimedDay}|${heroPowerDigest}|${petDigest}|${itemDigest}|${questsDigest}|${questsResetDate}|${iceTower.bestFloor}:${iceTower.bonfireLevel}:${iceTower.thermalBarrierLevel}:${iceTower.claimedChests.join(',')}|${storeBuffs.goldBoostOwned ? 1 : 0}${storeBuffs.iceBoostOwned ? 1 : 0}${storeBuffs.atkBoostOwned ? 1 : 0}|${profile.equippedFrameId}|${profile.equippedCardId}|${profile.unlockedFrames.join(',')}|${profile.unlockedCards.join(',')}|${profile.avatarType}|${profile.avatarHeroKey}|${profile.bio}`;
     if (digest === lastCloudDigestRef.current) return;
 
     const timer = window.setTimeout(() => {
@@ -480,7 +548,31 @@ export default function App() {
         .catch(() => {});
     }, 8000);
     return () => window.clearTimeout(timer);
-  }, [user, wave, bestWave, diamonds, gold, rubies, ice, speed2xUnlocked, speed4xUnlocked, heroes, playerLevel, profile]);
+  }, [
+    user,
+    wave,
+    bestWave,
+    diamonds,
+    gold,
+    rubies,
+    snowflakes,
+    ice,
+    speed2xUnlocked,
+    speed4xUnlocked,
+    heroes,
+    pets,
+    items,
+    quests,
+    questsResetDate,
+    iceTower,
+    storeBuffs,
+    guild.level,
+    guild.xp,
+    calendar.claimedDay,
+    playerLevel,
+    playerXp,
+    profile,
+  ]);
 
   const handleSyncCloudNow = async () => {
     if (!user || !user.emailVerified) return;
@@ -633,11 +725,13 @@ export default function App() {
   const activeSquad = useMemo(() => heroes.filter((h) => h.unlocked && h.inSquad), [heroes]);
   const eqBonus = useMemo(() => computeEquipmentBonuses(items), [items]);
   const petBonus = useMemo(() => computePetBonuses(pets), [pets]);
-  const guildAtkPct = guild.level * 5;
-  const totalGoldPct = petBonus.goldPct + guild.level * 5;
+  const guildAtkPct = getGuildBonusPct(guild.level, guild.xp);
+  const totalGoldPct = petBonus.goldPct + guildAtkPct + (storeBuffs.goldBoostOwned ? 25 : 0);
+  const totalIcePct = storeBuffs.iceBoostOwned ? 30 : 0;
+  const permAtkPct = storeBuffs.atkBoostOwned ? 15 : 0;
   const squadPower = useMemo(
-    () => calculateSquadPower(heroes, eqBonus, petBonus, guild.level),
-    [heroes, eqBonus, petBonus, guild.level]
+    () => calculateSquadPower(heroes, eqBonus, petBonus, guild.level, guildAtkPct, permAtkPct),
+    [heroes, eqBonus, petBonus, guild.level, guildAtkPct, permAtkPct]
   );
   const featuredHeroKey = activeSquad[0]?.spriteKey ?? 'aurora_ronin';
   const unlockedHeroesCount = useMemo(() => heroes.filter((h) => h.unlocked).length, [heroes]);
@@ -680,7 +774,7 @@ export default function App() {
   );
 
   const handleVictory = () => {
-    const reward = computeWaveReward(wave, totalGoldPct, petBonus.snowPct);
+    const reward = computeWaveReward(wave, totalGoldPct, petBonus.snowPct, Math.random(), totalIcePct);
     setGold((prev) => prev + reward.gold);
     setDiamonds((prev) => prev + reward.diamonds);
     if (reward.rubies > 0) setRubies((prev) => prev + reward.rubies);
@@ -889,13 +983,49 @@ export default function App() {
     };
   };
 
-  const handleAddIceReward = useCallback(
-    (iceGain: number, snowGain: number, diamondGain: number) => {
-      if (iceGain > 0) setIce((prev) => prev + iceGain);
-      if (snowGain > 0) setSnowflakes((prev) => prev + snowGain);
-      if (diamondGain > 0) setDiamonds((prev) => prev + diamondGain);
+  const handleUpgradeBonfire = useCallback((): boolean => {
+    const cost = getBonfireCost(iceTower.bonfireLevel);
+    if (ice < cost) return false;
+    setIce((prev) => prev - cost);
+    setIceTower((prev) => ({ ...prev, bonfireLevel: prev.bonfireLevel + 1 }));
+    return true;
+  }, [ice, iceTower.bonfireLevel]);
+
+  const handleUpgradeThermalBarrier = useCallback((): boolean => {
+    const cost = getThermalBarrierCost(iceTower.thermalBarrierLevel);
+    if (ice < cost) return false;
+    setIce((prev) => prev - cost);
+    setIceTower((prev) => ({ ...prev, thermalBarrierLevel: prev.thermalBarrierLevel + 1 }));
+    return true;
+  }, [ice, iceTower.thermalBarrierLevel]);
+
+  const handleSelectTowerFloor = useCallback((floor: number) => {
+    setIceTower((prev) => ({
+      ...prev,
+      currentFloor: Math.max(1, Math.min(50, Math.min(prev.bestFloor, Math.floor(floor)))),
+    }));
+  }, []);
+
+  const handleTowerFloorCleared = useCallback(
+    (floor: number) => {
+      const clampedFloor = Math.max(1, Math.min(50, Math.floor(floor)));
+      const alreadyClaimed = iceTower.claimedChests.includes(clampedFloor);
+      const reward = getIceTowerFloorReward(clampedFloor, totalIcePct, alreadyClaimed);
+      const totalIceGain = reward.ice + reward.chestIce;
+      if (totalIceGain > 0) setIce((prev) => prev + totalIceGain);
+      if (reward.snowflakes > 0) setSnowflakes((prev) => prev + reward.snowflakes);
+      if (reward.diamonds > 0) setDiamonds((prev) => prev + reward.diamonds);
+      setIceTower((prev) => ({
+        ...prev,
+        bestFloor: Math.max(prev.bestFloor, Math.min(50, clampedFloor + 1)),
+        claimedChests:
+          reward.isChestFloor && !prev.claimedChests.includes(clampedFloor)
+            ? [...prev.claimedChests, clampedFloor]
+            : prev.claimedChests,
+      }));
+      return reward;
     },
-    []
+    [iceTower.claimedChests, totalIcePct]
   );
 
   const handleOpenPetChest = (count: 1 | 5): ChestPullResult | null => {
@@ -1044,13 +1174,31 @@ export default function App() {
     return true;
   };
 
+  const handleBuySpecialOffer = (offerId: SpecialStoreOffer['id']): boolean => {
+    const offer = SPECIAL_STORE_OFFERS.find((o) => o.id === offerId);
+    if (!offer) return false;
+    if (offer.permanentBuffKey && storeBuffs[offer.permanentBuffKey]) return false;
+    if (diamonds < offer.diamondsCost) return false;
+    setDiamonds((prev) => prev - offer.diamondsCost);
+    if (offer.permanentBuffKey) {
+      setStoreBuffs((prev) => ({ ...prev, [offer.permanentBuffKey!]: true }));
+    }
+    if (offer.rewards) {
+      if (offer.rewards.ice) setIce((prev) => prev + offer.rewards!.ice!);
+      if (offer.rewards.snowflakes) setSnowflakes((prev) => prev + offer.rewards!.snowflakes!);
+      if (offer.rewards.gold) setGold((prev) => prev + offer.rewards!.gold!);
+      if (offer.rewards.rubies) setRubies((prev) => prev + offer.rewards!.rubies!);
+    }
+    return true;
+  };
+
   const handleDonate = (amount: number): boolean => {
     if (gold < amount) return false;
     setGold((prev) => prev - amount);
     setGuild((prev) => {
-      const nextXp = prev.xp + 500;
-      if (nextXp >= 5000) {
-        return { level: prev.level + 1, xp: nextXp - 5000 };
+      const nextXp = prev.xp + GUILD_XP_PER_PERCENT;
+      if (nextXp >= GUILD_XP_PER_LEVEL) {
+        return { level: prev.level + 1, xp: nextXp - GUILD_XP_PER_LEVEL };
       }
       return { ...prev, xp: nextXp };
     });
@@ -1095,8 +1243,8 @@ export default function App() {
       return true;
     }
     if (offerId === 'ruby') {
-      if (snowflakes < 90) return false;
-      setSnowflakes((prev) => prev - 90);
+      if (snowflakes < 1000) return false;
+      setSnowflakes((prev) => prev - 1000);
       setRubies((prev) => prev + 1);
       return true;
     }
@@ -1150,7 +1298,7 @@ export default function App() {
     const needDiamonds = meta.diamondsCost || 0;
     const needRubies = meta.rubiesCost || 0;
     if (diamonds < needDiamonds || rubies < needRubies) {
-      return `Недостаточно ресурсов! Требуется: ${needDiamonds.toLocaleString()} кристаллов и ${needRubies} рубинов.`;
+      return `Недостаточно ресурсов! Требуется: ${formatCompactNumber(needDiamonds)} кристаллов и ${formatCompactNumber(needRubies)} рубинов.`;
     }
     setDiamonds((prev) => prev - needDiamonds);
     setRubies((prev) => prev - needRubies);
@@ -1169,12 +1317,12 @@ export default function App() {
     }
     const meta = getCardMeta(cardId);
     if (meta.unlockWave && bestWave < meta.unlockWave) {
-      return `Карточка открывается только с ${meta.unlockWave}-й волны (Волны 500–1000)! Ваша лучшая волна: ${bestWave}.`;
+      return `Карточка открывается только с ${meta.unlockWave}-й волны! Ваша лучшая волна: ${bestWave}.`;
     }
     const needDiamonds = meta.diamondsCost || 0;
     const needRubies = meta.rubiesCost || 0;
     if (diamonds < needDiamonds || rubies < needRubies) {
-      return `Недостаточно ресурсов! Требуется: ${needDiamonds.toLocaleString()} кристаллов и ${needRubies} рубинов.`;
+      return `Недостаточно ресурсов! Требуется: ${formatCompactNumber(needDiamonds)} кристаллов и ${formatCompactNumber(needRubies)} рубинов.`;
     }
     if (needDiamonds > 0) setDiamonds((prev) => prev - needDiamonds);
     if (needRubies > 0) setRubies((prev) => prev - needRubies);
@@ -1184,6 +1332,28 @@ export default function App() {
       equippedCardId: cardId,
     }));
     return null;
+  };
+
+  const OWNER_ADMIN_EMAIL = 'xdarthwaider@gmail.com';
+  const isAdmin = Boolean(user?.email && user.email.toLowerCase() === OWNER_ADMIN_EMAIL);
+
+  const handleAdminGrantResources = (patch: {
+    diamondsDelta?: number;
+    rubiesDelta?: number;
+    setDiamonds?: number;
+    setRubies?: number;
+  }) => {
+    if (!isAdmin) return;
+    if (patch.setDiamonds !== undefined) {
+      setDiamonds(Math.max(0, Math.min(1_000_000_000, Math.floor(patch.setDiamonds))));
+    } else if (patch.diamondsDelta) {
+      setDiamonds((prev) => Math.max(0, Math.min(1_000_000_000, prev + Math.floor(patch.diamondsDelta!))));
+    }
+    if (patch.setRubies !== undefined) {
+      setRubies(Math.max(0, Math.min(100_000_000, Math.floor(patch.setRubies))));
+    } else if (patch.rubiesDelta) {
+      setRubies((prev) => Math.max(0, Math.min(100_000_000, prev + Math.floor(patch.rubiesDelta!))));
+    }
   };
 
   return (
@@ -1203,6 +1373,7 @@ export default function App() {
         bestWave={bestWave}
         bossIn={bossIn}
         soundEnabled={settings.soundEnabled}
+        isAdmin={isAdmin}
         onToggleSound={() => handleUpdateSettings({ soundEnabled: !settings.soundEnabled })}
         setActiveTab={setActiveTab}
         onOpenProfile={() => setShowProfile(true)}
@@ -1228,7 +1399,7 @@ export default function App() {
             screenShake={settings.screenShake}
             eqBonus={eqBonus}
             petBonus={petBonus}
-            guildAtkPct={guildAtkPct}
+            guildAtkPct={guildAtkPct + permAtkPct}
             speed2xUnlocked={speed2xUnlocked}
             speed4xUnlocked={speed4xUnlocked}
             profile={profile}
@@ -1305,16 +1476,17 @@ export default function App() {
               speed2xUnlocked={speed2xUnlocked}
               speed4xUnlocked={speed4xUnlocked}
               freeGemNextAt={freeGemNextAt}
+              storeBuffs={storeBuffs}
               onClaimGemPack={handleClaimGemPack}
               onBuyGoldPack={handleBuyGoldPack}
               onBuySpeedUnlock={handleBuySpeedUnlock}
+              onBuySpecialOffer={handleBuySpecialOffer}
             />
           )}
 
           {activeTab === 'ranks' && (
             <RanksModal
               user={user}
-              emailVerified={emailVerified}
               playerName={settings.playerName}
               playerLevel={playerLevel}
               bestWave={bestWave}
@@ -1322,11 +1494,6 @@ export default function App() {
               featuredHeroKey={featuredHeroKey}
               profile={profile}
               onOpenProfile={() => setShowProfile(true)}
-              onSignIn={handleSignIn}
-              onEmailSignIn={handleEmailSignIn}
-              onEmailSignUp={handleEmailSignUp}
-              onResendVerification={handleResendVerification}
-              onRefreshAuthUser={handleRefreshAuthUser}
             />
           )}
 
@@ -1336,10 +1503,17 @@ export default function App() {
               nextClaimAt={calendar.nextClaimAt}
               snowflakes={snowflakes}
               ice={ice}
+              squadPower={squadPower}
+              icePctBonus={totalIcePct}
+              featuredHeroKey={featuredHeroKey}
+              towerState={iceTower}
               onClaimDailyGift={handleClaimDailyGift}
               onBuySnowflakeOffer={handleBuySnowflakeOffer}
               onOpenXmasChest={handleOpenXmasChest}
-              onAddIceReward={handleAddIceReward}
+              onUpgradeBonfire={handleUpgradeBonfire}
+              onUpgradeThermalBarrier={handleUpgradeThermalBarrier}
+              onSelectTowerFloor={handleSelectTowerFloor}
+              onTowerFloorCleared={handleTowerFloorCleared}
             />
           )}
         </ErrorBoundary>
@@ -1392,11 +1566,17 @@ export default function App() {
             onExportSaveCode={handleExportSaveCode}
             onImportSaveCode={handleImportSaveCode}
             onSignIn={handleSignIn}
+            onEmailSignIn={handleEmailSignIn}
+            onEmailSignUp={handleEmailSignUp}
             onResendVerification={handleResendVerification}
             onRefreshAuthUser={handleRefreshAuthUser}
             onSyncCloudNow={handleSyncCloudNow}
             onLoadCloudNow={handleLoadCloudNow}
             onSignOut={handleSignOut}
+            isAdmin={isAdmin}
+            diamonds={diamonds}
+            rubies={rubies}
+            onAdminGrantResources={handleAdminGrantResources}
             onClose={() => setShowSettings(false)}
           />
         </ErrorBoundary>

@@ -3,8 +3,9 @@ import { WINTER_CALENDAR } from '../data/heroesData';
 import { BG_XMAS_EVENT_BANNER } from '../assets/sprites';
 import { getIceSummonCost } from '../game/combat';
 import { BASE_RARITY_ORDER, RARITY_META, XMAS_CHEST_RATES } from '../game/rarity';
-import { ChestPullResult } from '../types';
+import { ChestPullResult, HeroSpriteKey, IceTowerState } from '../types';
 import { soundManager } from '../utils/audio';
+import { formatCompactNumber } from '../utils/formatNumber';
 import {
   HeroSprite,
   PixelChristmasTree,
@@ -20,21 +21,35 @@ import {
 } from './PixelArt';
 import { ScreenBackdrop } from './ScreenBackdrop';
 import { HeroCardBackdrop } from './HeroCardBackdrop';
-import { IceCatchGame } from './IceCatchGame';
-import { CheckCircle2, Clock, Lock, Sparkles, Gamepad2, Calendar, Store, Info, X } from 'lucide-react';
+import { IceTowerGame } from './IceTowerGame';
+import { CheckCircle2, Clock, Lock, Sparkles, Castle, Calendar, Store, Info, X } from 'lucide-react';
 
 interface EventModalProps {
   claimedDay: number;
   nextClaimAt: number;
   snowflakes: number;
   ice: number;
+  squadPower: number;
+  icePctBonus: number;
+  featuredHeroKey: HeroSpriteKey;
+  towerState: IceTowerState;
   onClaimDailyGift: () => boolean;
   onBuySnowflakeOffer: (offerId: 'gold' | 'diamonds' | 'ruby' | 'ice') => boolean;
   onOpenXmasChest: (count: 1 | 10) => ChestPullResult | null;
-  onAddIceReward: (ice: number, snowflakes: number, diamonds: number) => void;
+  onUpgradeBonfire: () => boolean;
+  onUpgradeThermalBarrier: () => boolean;
+  onSelectTowerFloor: (floor: number) => void;
+  onTowerFloorCleared: (floor: number) => {
+    ice: number;
+    chestIce: number;
+    snowflakes: number;
+    diamonds: number;
+    isChestFloor: boolean;
+    isGrandChest: boolean;
+  };
 }
 
-type EventSubTab = 'summon' | 'minigame' | 'calendar' | 'shop';
+type EventSubTab = 'summon' | 'tower' | 'calendar' | 'shop';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -51,12 +66,19 @@ export const EventModal: React.FC<EventModalProps> = ({
   nextClaimAt,
   snowflakes,
   ice,
+  squadPower,
+  icePctBonus,
+  featuredHeroKey,
+  towerState,
   onClaimDailyGift,
   onBuySnowflakeOffer,
   onOpenXmasChest,
-  onAddIceReward,
+  onUpgradeBonfire,
+  onUpgradeThermalBarrier,
+  onSelectTowerFloor,
+  onTowerFloorCleared,
 }) => {
-  const [subTab, setSubTab] = useState<EventSubTab>('summon');
+  const [subTab, setSubTab] = useState<EventSubTab>('tower');
   const [now, setNow] = useState(Date.now());
   const [notice, setNotice] = useState<string | null>(null);
   const [showOdds, setShowOdds] = useState(false);
@@ -118,8 +140,8 @@ export const EventModal: React.FC<EventModalProps> = ({
   };
 
   const subTabs: Array<{ id: EventSubTab; label: string; icon: React.ReactNode }> = [
+    { id: 'tower', label: 'Ледяная башня', icon: <Castle className="w-3.5 h-3.5" /> },
     { id: 'summon', label: 'Призыв за Лёд', icon: <Sparkles className="w-3.5 h-3.5" /> },
-    { id: 'minigame', label: 'Мини-игра', icon: <Gamepad2 className="w-3.5 h-3.5" /> },
     { id: 'calendar', label: 'Календарь', icon: <Calendar className="w-3.5 h-3.5" /> },
     { id: 'shop', label: 'Лавка', icon: <Store className="w-3.5 h-3.5" /> },
   ];
@@ -143,12 +165,12 @@ export const EventModal: React.FC<EventModalProps> = ({
         <div className="flex items-center gap-1.5 lg:gap-2 tabular-nums">
           <div className="frost-panel bg-[#1a1e2b] px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1">
             <PixelIceCrystal size={13} />
-            <span className="font-pixel text-[9px] lg:text-xs text-sky-200">{ice}</span>
+            <span className="font-pixel text-[9px] lg:text-xs text-sky-200">{formatCompactNumber(ice)}</span>
             <span className="hidden lg:inline text-[10px] text-slate-200/90">льда</span>
           </div>
           <div className="frost-panel bg-[#1a1e2b] px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1">
             <PixelSnowflake size={13} />
-            <span className="font-pixel text-[9px] lg:text-xs text-cyan-100">{snowflakes}</span>
+            <span className="font-pixel text-[9px] lg:text-xs text-cyan-100">{formatCompactNumber(snowflakes)}</span>
             <span className="hidden lg:inline text-[10px] text-slate-200/90">снеж.</span>
           </div>
         </div>
@@ -365,9 +387,19 @@ export const EventModal: React.FC<EventModalProps> = ({
         </div>
       )}
 
-      {/* ---------------- TAB 2: WINTER MINI-GAME ---------------- */}
-      {subTab === 'minigame' && (
-        <IceCatchGame onClaimReward={onAddIceReward} />
+      {/* ---------------- TAB 2: ICE TOWER EVENT («ЛЕДЯНАЯ БАШНЯ») ---------------- */}
+      {subTab === 'tower' && (
+        <IceTowerGame
+          ice={ice}
+          squadPower={squadPower}
+          icePctBonus={icePctBonus}
+          featuredHeroKey={featuredHeroKey}
+          towerState={towerState}
+          onUpgradeBonfire={onUpgradeBonfire}
+          onUpgradeThermalBarrier={onUpgradeThermalBarrier}
+          onSelectFloor={onSelectTowerFloor}
+          onFloorCleared={onTowerFloorCleared}
+        />
       )}
 
       {/* ---------------- TAB 3: 7-DAY ADVENT CALENDAR ---------------- */}
@@ -431,19 +463,19 @@ export const EventModal: React.FC<EventModalProps> = ({
                   />
                   <div className="flex flex-col gap-0.5 text-[8px] lg:text-[10px] font-bold tabular-nums">
                     <span className="flex items-center justify-center gap-0.5 text-cyan-200">
-                      <PixelDiamond size={10} /> +{gift.diamonds.toLocaleString()}
+                      <PixelDiamond size={10} /> +{formatCompactNumber(gift.diamonds)}
                     </span>
                     <span className="flex items-center justify-center gap-0.5 text-amber-200">
-                      <PixelCoin size={10} /> +{gift.gold >= 10000 ? `${Math.round(gift.gold / 1000)}k` : gift.gold}
+                      <PixelCoin size={10} /> +{formatCompactNumber(gift.gold)}
                     </span>
                     {gift.ice > 0 && (
                       <span className="flex items-center justify-center gap-0.5 text-sky-200">
-                        <PixelIceCrystal size={10} /> +{gift.ice}
+                        <PixelIceCrystal size={10} /> +{formatCompactNumber(gift.ice)}
                       </span>
                     )}
                     {gift.rubies > 0 && (
                       <span className="flex items-center justify-center gap-0.5 text-rose-200">
-                        <PixelRuby size={10} /> +{gift.rubies}
+                        <PixelRuby size={10} /> +{formatCompactNumber(gift.rubies)}
                       </span>
                     )}
                   </div>
@@ -494,9 +526,9 @@ export const EventModal: React.FC<EventModalProps> = ({
 
             <div className="bg-[#0e1118] border-2 border-amber-400/75 p-2 lg:p-3 flex flex-col items-center gap-1.5 lg:gap-2 text-center">
               <PixelCoin size={22} />
-              <div className="font-heading font-bold text-xs lg:text-lg text-amber-200">1 500 золота</div>
+              <div className="font-heading font-bold text-xs lg:text-lg text-amber-200">1.5K золота</div>
               <button
-                onClick={() => handleSnowOffer('gold', '+1 500 золота')}
+                onClick={() => handleSnowOffer('gold', '+1.5K золота')}
                 disabled={snowflakes < 20}
                 className={`frost-btn w-full py-1 lg:py-1.5 text-[10px] lg:text-xs font-bold flex items-center justify-center gap-1 cursor-pointer ${
                   snowflakes >= 20 ? 'bg-[#0284c7] text-white' : 'bg-[#262b38] text-slate-300 cursor-not-allowed'
@@ -527,13 +559,13 @@ export const EventModal: React.FC<EventModalProps> = ({
               <div className="font-heading font-bold text-xs lg:text-lg text-rose-200">1 рубин</div>
               <button
                 onClick={() => handleSnowOffer('ruby', '+1 рубин')}
-                disabled={snowflakes < 90}
+                disabled={snowflakes < 1000}
                 className={`frost-btn w-full py-1 lg:py-1.5 text-[10px] lg:text-xs font-bold flex items-center justify-center gap-1 cursor-pointer ${
-                  snowflakes >= 90 ? 'bg-rose-600 text-white' : 'bg-[#262b38] text-slate-300 cursor-not-allowed'
+                  snowflakes >= 1000 ? 'bg-rose-600 text-white' : 'bg-[#262b38] text-slate-300 cursor-not-allowed'
                 }`}
               >
                 <PixelSnowflake size={11} />
-                <span>90 снеж.</span>
+                <span>1K снеж.</span>
               </button>
             </div>
           </div>

@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Volume2, VolumeX, Crown, Sparkles } from 'lucide-react';
+import React from 'react';
+import { Volume2, VolumeX, Crown, ShieldCheck } from 'lucide-react';
 import { soundManager } from '../utils/audio';
+import { formatCompactNumber } from '../utils/formatNumber';
 import { PlayerProfile, TabType } from '../types';
 import { AvatarWithFrame } from './ProfileCosmetics';
 import { CARD_ART_MAP } from '../assets/sprites';
@@ -27,39 +28,11 @@ interface HeaderProps {
   bestWave: number;
   bossIn: number;
   soundEnabled: boolean;
+  isAdmin?: boolean;
   onToggleSound: () => void;
   setActiveTab: (tab: TabType) => void;
   onOpenProfile: () => void;
   onOpenSettings: () => void;
-}
-
-function useRollingNumber(target: number, duration = 420): number {
-  const [display, setDisplay] = useState(target);
-  const prevRef = useRef(target);
-
-  useEffect(() => {
-    const startVal = prevRef.current;
-    if (startVal === target) return;
-    const diff = target - startVal;
-    const startedAt = performance.now();
-    let rafId = 0;
-
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - startedAt) / duration);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setDisplay(Math.round(startVal + diff * eased));
-      if (p < 1) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        prevRef.current = target;
-      }
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [target, duration]);
-
-  return display;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -75,19 +48,17 @@ export const Header: React.FC<HeaderProps> = ({
   bestWave,
   bossIn,
   soundEnabled,
+  isAdmin = false,
   onToggleSound,
   setActiveTab,
   onOpenProfile,
   onOpenSettings,
 }) => {
-  const animDiamonds = useRollingNumber(diamonds);
-  const animGold = useRollingNumber(gold);
-  const animRubies = useRollingNumber(rubies);
-  const animIce = useRollingNumber(ice);
+  const isVipCard = profile.equippedCardId === 'card_vip_emperor';
+  const isDragonCard = profile.equippedCardId === 'card_celestial_monarch';
+  const hasBannerCard = isVipCard || isDragonCard;
 
-    const isVipCard = profile.equippedCardId === 'card_vip_emperor';
-
-    return (
+  return (
     <header className="bg-gradient-to-r from-[#141720] via-[#1c202d] to-[#141720] border-b-2 border-[#475569] px-2 lg:px-3 py-1 lg:py-2 flex items-center justify-between gap-1.5 lg:gap-2 z-40 relative shrink-0 shadow-[0_4px_14px_rgba(4,6,12,0.45)]">
       {/* Left: Clickable Player Avatar in Frame + Name & Accessories */}
       <div className="flex items-center gap-1.5 shrink-0">
@@ -99,37 +70,37 @@ export const Header: React.FC<HeaderProps> = ({
           }}
           aria-label="Открыть профиль игрока"
           className={`relative overflow-hidden px-2 lg:px-3 py-1 flex items-center gap-2 lg:gap-2.5 cursor-pointer transition-all text-left ${
-            isVipCard
+            isDragonCard
+              ? 'border-2 border-fuchsia-400 shadow-[0_0_16px_rgba(192,132,252,0.6),0_0_12px_rgba(239,68,68,0.5)]'
+              : isVipCard
               ? 'border-2 border-amber-400 shadow-[0_0_18px_rgba(239,68,68,0.7),0_0_12px_rgba(251,191,36,0.6)] iridescent-sweep'
               : 'frost-panel bg-[#191d29] hover:bg-[#23293a]'
           }`}
           style={
-            isVipCard
+            hasBannerCard
               ? {
-                  backgroundColor: '#0c0e16',
+                  backgroundColor: '#0c0814',
                 }
               : undefined
           }
         >
-          {/* VIP Emperor Card Artwork & Readability Scrim */}
-          {isVipCard && (
+          {/* Equipped Card Artwork & Readability Scrim */}
+          {hasBannerCard && (
             <>
               <img
-                src={CARD_ART_MAP.card_vip_emperor}
+                src={isDragonCard ? CARD_ART_MAP.card_celestial_monarch : CARD_ART_MAP.card_vip_emperor}
                 alt=""
-                className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none opacity-85"
+                className={`absolute inset-0 w-full h-full object-cover pointer-events-none select-none ${
+                  isDragonCard ? 'pixelated opacity-90' : 'opacity-85'
+                }`}
               />
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
-                  background:
-                    'linear-gradient(90deg, rgba(8,9,15,0.78) 0%, rgba(12,14,24,0.45) 60%, rgba(8,9,15,0.8) 100%)',
+                  background: isDragonCard
+                    ? 'linear-gradient(90deg, rgba(12,6,22,0.82) 0%, rgba(16,8,28,0.56) 55%, rgba(12,6,22,0.78) 100%)'
+                    : 'linear-gradient(90deg, rgba(8,9,15,0.78) 0%, rgba(12,14,24,0.45) 60%, rgba(8,9,15,0.8) 100%)',
                 }}
-              />
-              {/* RGB Red Backlight Ambient Glow */}
-              <div
-                className="absolute -inset-1 pointer-events-none rounded-sm animate-pulse blur-[10px] opacity-75"
-                style={{ backgroundColor: 'rgba(239, 68, 68, 0.45)' }}
               />
             </>
           )}
@@ -145,8 +116,8 @@ export const Header: React.FC<HeaderProps> = ({
             />
             <div className="flex flex-col gap-0.5 min-w-0">
               <div className="flex items-center gap-1.5">
-                {isVipCard && (
-                  <Crown className="w-3.5 h-3.5 text-amber-300 drop-shadow-[0_0_6px_#f59e0b] shrink-0" />
+                {hasBannerCard && (
+                  <Crown className={`w-3.5 h-3.5 shrink-0 ${isDragonCard ? 'text-fuchsia-300 drop-shadow-[0_0_6px_#e879f9]' : 'text-amber-300 drop-shadow-[0_0_6px_#f59e0b]'}`} />
                 )}
                 <span className="font-heading font-extrabold text-[11px] lg:text-xs text-white truncate max-w-[78px] lg:max-w-[120px] pixel-text-shadow">
                   {playerName}
@@ -216,12 +187,12 @@ export const Header: React.FC<HeaderProps> = ({
             title="Лёд (Новогоднее событие)"
           >
             <PixelIceCrystal size={14} />
-            <span className="font-pixel text-[9px] lg:text-[10px] text-sky-200">{animIce}</span>
+            <span className="font-pixel text-[9px] lg:text-[10px] text-sky-200">{formatCompactNumber(ice)}</span>
           </button>
           <div className="w-[1px] h-3.5 bg-[#475569]" />
           <div className="flex items-center gap-1" title="Рубины">
             <PixelRuby size={13} />
-            <span className="font-pixel text-[9px] lg:text-[10px] text-rose-100">{animRubies}</span>
+            <span className="font-pixel text-[9px] lg:text-[10px] text-rose-100">{formatCompactNumber(rubies)}</span>
           </div>
           <div className="w-[1px] h-3.5 bg-[#475569]" />
           <button
@@ -235,7 +206,7 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <PixelDiamond size={13} />
             <span className="font-pixel text-[9px] lg:text-[10px] text-cyan-100">
-              {animDiamonds >= 10000 ? `${Math.floor(animDiamonds / 1000)}k` : animDiamonds.toLocaleString()}
+              {formatCompactNumber(diamonds)}
             </span>
           </button>
           <div className="w-[1px] h-3.5 bg-[#475569] hidden sm:block" />
@@ -250,7 +221,7 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <PixelCoin size={14} />
             <span className="font-pixel text-[9px] lg:text-[10px] text-amber-100">
-              {animGold >= 100000 ? `${Math.floor(animGold / 1000)}k` : animGold.toLocaleString()}
+              {formatCompactNumber(gold)}
             </span>
           </button>
         </div>
@@ -270,6 +241,22 @@ export const Header: React.FC<HeaderProps> = ({
             <VolumeX className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-rose-300" />
           )}
         </button>
+
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={() => {
+              soundManager.playClick();
+              onOpenSettings();
+            }}
+            className="frost-btn bg-gradient-to-r from-red-700 to-amber-600 border-amber-300 px-2 lg:px-2.5 py-1 lg:py-1.5 flex items-center gap-1 text-white text-[10px] lg:text-xs font-extrabold cursor-pointer shadow-[0_0_10px_rgba(245,158,11,0.5)]"
+            title="Админ-панель владельца"
+            aria-label="Открыть админ-панель"
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-amber-200 shrink-0" />
+            <span className="hidden md:inline">АДМИН</span>
+          </button>
+        )}
 
         <button
           onClick={() => {
