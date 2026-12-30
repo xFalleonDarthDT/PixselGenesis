@@ -102,7 +102,7 @@ import { deleteLeaderboardEntry, getLeaderboardCycleId, publishPlayerScore } fro
 import { soundManager } from './utils/audio';
 import { formatCompactNumber } from './utils/formatNumber';
 import { Header } from './components/Header';
-import { Sidebar } from './components/Sidebar';
+import { BottomDock } from './components/BottomDock';
 import { BattleArena } from './components/BattleArena';
 import { ShaderOverlay } from './components/ShaderOverlay';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -1387,14 +1387,9 @@ export default function App() {
         onOpenSettings={() => setShowSettings(true)}
       />
 
-      {/* Always horizontal RPG shell (left sidebar + wide main area) */}
-      <div className="flex flex-row flex-1 overflow-hidden min-h-0">
-        <Sidebar
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          hasUpgradeAlert={hasUpgradeAlert}
-          hasQuestAlert={hasQuestAlert}
-        />
+      {/* Full-width workspace with bottom navigation dock */}
+      <div className="flex flex-col flex-1 overflow-hidden min-h-0 relative">
+        <div className="flex-1 flex flex-col overflow-hidden min-h-0">
 
         {activeTab === 'battle' && (
           <BattleArena
@@ -1524,6 +1519,13 @@ export default function App() {
             />
           )}
         </ErrorBoundary>
+        </div>
+        <BottomDock
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          hasUpgradeAlert={hasUpgradeAlert}
+          hasQuestAlert={hasQuestAlert}
+        />
       </div>
 
       {/* Minecraft-style volumetric & atmospheric shader overlay */}

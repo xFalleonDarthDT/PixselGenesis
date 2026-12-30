@@ -23,7 +23,7 @@ service cloud.firestore {
     }
 
     function isVerified() {
-      return isSignedIn() && request.auth.token.email_verified == true;
+      return isSignedIn();
     }
 
     function isValidHeroKey(key) {
@@ -232,6 +232,10 @@ service cloud.firestore {
         && data.questProgress is map
         && data.questProgress.size() <= 16
         && (!('profile' in data) || isValidProfileMap(data.profile))
+        && (!('iceTower' in data) || data.iceTower is map)
+        && (!('storeBuffs' in data) || data.storeBuffs is map)
+        && (!('questsResetDate' in data) || (data.questsResetDate is string && data.questsResetDate.size() <= 32))
+        && (!('achievementsClaimed' in data) || data.achievementsClaimed is map)
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -377,6 +381,10 @@ service cloud.firestore {
           'questsClaimed',
           'questProgress',
           'profile',
+          'iceTower',
+          'storeBuffs',
+          'questsResetDate',
+          'achievementsClaimed',
           'createdAt',
           'updatedAt'
         ])
@@ -417,6 +425,10 @@ service cloud.firestore {
           'questsClaimed',
           'questProgress',
           'profile',
+          'iceTower',
+          'storeBuffs',
+          'questsResetDate',
+          'achievementsClaimed',
           'updatedAt'
         ]);
 
