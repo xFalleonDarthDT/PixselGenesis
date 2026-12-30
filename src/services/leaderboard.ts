@@ -17,12 +17,10 @@ import {
   FrameId,
   HeroSpriteKey,
   ProfileCardId,
-  TitleId,
 } from '../types';
 import {
   CARD_ID_LIST,
   FRAME_ID_LIST,
-  TITLE_ID_LIST,
   isValidCustomAvatarDataUrl,
   sanitizeBio,
 } from '../data/cosmeticsData';
@@ -38,7 +36,6 @@ export interface LeaderboardEntry {
   avatarType?: AvatarType;
   avatarCustomDataUrl?: string;
   frameId?: FrameId;
-  titleId?: TitleId;
   cardId?: ProfileCardId;
 }
 
@@ -134,9 +131,8 @@ export async function fetchLeaderboard(maxItems = LEADERBOARD_MAX_RANK): Promise
         bio: typeof data.bio === 'string' ? sanitizeBio(data.bio) : '',
         avatarType: avatarType === 'custom' && !customUrl ? 'hero' : avatarType,
         avatarCustomDataUrl: customUrl,
-        frameId: FRAME_ID_LIST.includes(data.frameId as FrameId) ? (data.frameId as FrameId) : 'frame_iron',
-        titleId: TITLE_ID_LIST.includes(data.titleId as TitleId) ? (data.titleId as TitleId) : 'title_wanderer',
-        cardId: CARD_ID_LIST.includes(data.cardId as ProfileCardId) ? (data.cardId as ProfileCardId) : 'card_default',
+        frameId: FRAME_ID_LIST.includes(data.frameId as FrameId) ? (data.frameId as FrameId) : 'frame_user_vip',
+        cardId: CARD_ID_LIST.includes(data.cardId as ProfileCardId) ? (data.cardId as ProfileCardId) : 'card_vip_emperor',
       };
     });
     return sortLeaderboardEntries(list);
@@ -174,7 +170,6 @@ export async function publishPlayerScore(payload: {
   avatarType?: AvatarType;
   avatarCustomDataUrl?: string;
   frameId?: FrameId;
-  titleId?: TitleId;
   cardId?: ProfileCardId;
 }): Promise<void> {
   const user = auth.currentUser;
@@ -202,13 +197,10 @@ export async function publishPlayerScore(payload: {
     rawAvatarType === 'blocked' ? 'blocked' : safeCustomUrl ? 'custom' : 'hero';
   const safeFrameId: FrameId = FRAME_ID_LIST.includes(payload.frameId as FrameId)
     ? (payload.frameId as FrameId)
-    : 'frame_iron';
-  const safeTitleId: TitleId = TITLE_ID_LIST.includes(payload.titleId as TitleId)
-    ? (payload.titleId as TitleId)
-    : 'title_wanderer';
+    : 'frame_user_vip';
   const safeCardId: ProfileCardId = CARD_ID_LIST.includes(payload.cardId as ProfileCardId)
     ? (payload.cardId as ProfileCardId)
-    : 'card_default';
+    : 'card_vip_emperor';
 
   try {
     const existingSnap = await getDoc(docRef);
@@ -224,7 +216,6 @@ export async function publishPlayerScore(payload: {
         avatarType: safeAvatarType,
         avatarCustomDataUrl: safeCustomUrl,
         frameId: safeFrameId,
-        titleId: safeTitleId,
         cardId: safeCardId,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
@@ -241,7 +232,6 @@ export async function publishPlayerScore(payload: {
         avatarType: safeAvatarType,
         avatarCustomDataUrl: safeCustomUrl,
         frameId: safeFrameId,
-        titleId: safeTitleId,
         cardId: safeCardId,
         updatedAt: serverTimestamp(),
       });

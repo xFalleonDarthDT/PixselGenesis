@@ -102,30 +102,23 @@ export const ENEMY_SPRITE_MAP = {
   ash_knight: new URL('./sprites/enemy_ash_knight.png', import.meta.url).href,
   blood_gargoyle: new URL('./sprites/enemy_blood_gargoyle.png', import.meta.url).href,
   rift_behemoth: new URL('./sprites/enemy_rift_behemoth.png', import.meta.url).href,
+  crystal_fiend: new URL('./sprites/enemy_frost_golem.png', import.meta.url).href,
+  shadow_wraith: new URL('./sprites/enemy_shadow_samurai.png', import.meta.url).href,
+  infernal_hound: new URL('./sprites/enemy_crimson_oni.png', import.meta.url).href,
+  void_stalker: new URL('./sprites/enemy_void_wendigo.png', import.meta.url).href,
 };
 
 export const FRAME_ART_MAP = {
   frame_iron: new URL('./cosmetics/frame_iron.png', import.meta.url).href,
-  frame_frost_crown: new URL('./cosmetics/frame_frost_crown.png', import.meta.url).href,
-  frame_golden_drip: new URL('./cosmetics/frame_golden_drip.png', import.meta.url).href,
-  frame_crimson_wings: new URL('./cosmetics/frame_crimson_wings.png', import.meta.url).href,
-  frame_abyssal_storm: new URL('./cosmetics/frame_abyssal_storm.png', import.meta.url).href,
-  frame_celestial_prism: new URL('./cosmetics/frame_celestial_prism.png', import.meta.url).href,
+  frame_user_vip: new URL('./cosmetics/frame_user_vip.png', import.meta.url).href,
 };
 
 export const TITLE_ART_MAP = {
   title_wanderer: new URL('./cosmetics/title_wanderer.png', import.meta.url).href,
-  title_storm_slayer: new URL('./cosmetics/title_storm_slayer.png', import.meta.url).href,
-  title_crimson_lion: new URL('./cosmetics/title_crimson_lion.png', import.meta.url).href,
-  title_winter_monarch: new URL('./cosmetics/title_winter_monarch.png', import.meta.url).href,
-  title_eclipse_lord: new URL('./cosmetics/title_eclipse_lord.png', import.meta.url).href,
+  title_divine_emperor: new URL('./cosmetics/title_eclipse_lord.png', import.meta.url).href,
 };
 
 export const CARD_ART_MAP = {
   card_default: new URL('./cosmetics/card_default.jpg', import.meta.url).href,
-  card_glacial_star: new URL('./cosmetics/card_glacial_star.jpg', import.meta.url).href,
-  card_infernal_blaze: new URL('./cosmetics/card_infernal_blaze.jpg', import.meta.url).href,
-  card_obsidian_abyss: new URL('./cosmetics/card_obsidian_abyss.jpg', import.meta.url).href,
-  card_royal_eclipse: new URL('./cosmetics/card_royal_eclipse.jpg', import.meta.url).href,
+  card_vip_emperor: new URL('./cosmetics/card_royal_eclipse.jpg', import.meta.url).href,
 };
-

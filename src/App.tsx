@@ -25,7 +25,6 @@ import {
   Quest,
   Rarity,
   TabType,
-  TitleId,
 } from './types';
 import {
   ACCESSORY_POOL,
@@ -81,7 +80,6 @@ import {
   createDefaultProfile,
   getCardMeta,
   getFrameMeta,
-  getTitleMeta,
   sanitizeBio,
 } from './data/cosmeticsData';
 import { loadCloudSave, saveCloudSave } from './services/cloudSave';
@@ -472,7 +470,7 @@ export default function App() {
   const lastCloudDigestRef = useRef<string>('');
   useEffect(() => {
     if (!user || !user.emailVerified) return;
-    const digest = `${wave}|${bestWave}|${diamonds}|${gold}|${rubies}|${ice}|${speed2xUnlocked ? 1 : 0}${speed4xUnlocked ? 1 : 0}|${Object.values(heroes).filter((h) => h.unlocked).length}|${playerLevel}|${profile.equippedFrameId}|${profile.equippedTitleId}|${profile.equippedCardId}|${profile.avatarType}|${profile.avatarHeroKey}|${profile.bio}`;
+    const digest = `${wave}|${bestWave}|${diamonds}|${gold}|${rubies}|${ice}|${speed2xUnlocked ? 1 : 0}${speed4xUnlocked ? 1 : 0}|${Object.values(heroes).filter((h) => h.unlocked).length}|${playerLevel}|${profile.equippedFrameId}|${profile.equippedCardId}|${profile.avatarType}|${profile.avatarHeroKey}|${profile.bio}`;
     if (digest === lastCloudDigestRef.current) return;
 
     const timer = window.setTimeout(() => {
@@ -651,7 +649,7 @@ export default function App() {
     const safeWave = Math.max(1, bestWave);
     const cycleId = getLeaderboardCycleId();
     const avatarHero = profile.avatarHeroKey || featuredHeroKey;
-    const syncKey = `${user.uid}|${cycleId}|${safeWave}|${Math.floor(squadPower / 100)}|${settings.playerName}|${profile.bio}|${profile.avatarType}|${avatarHero}|${profile.avatarCustomDataUrl.length}|${profile.equippedFrameId}|${profile.equippedTitleId}|${profile.equippedCardId}`;
+    const syncKey = `${user.uid}|${cycleId}|${safeWave}|${Math.floor(squadPower / 100)}|${settings.playerName}|${profile.bio}|${profile.avatarType}|${avatarHero}|${profile.avatarCustomDataUrl.length}|${profile.equippedFrameId}|${profile.equippedCardId}`;
     if (syncKey === lastLbSyncKeyRef.current) return;
 
     const timer = window.setTimeout(() => {
@@ -666,7 +664,6 @@ export default function App() {
         avatarType: profile.avatarType,
         avatarCustomDataUrl: profile.avatarCustomDataUrl,
         frameId: profile.equippedFrameId,
-        titleId: profile.equippedTitleId,
         cardId: profile.equippedCardId,
       }).catch(() => {
         // Silent retry on next cycle or progress change
@@ -1150,46 +1147,17 @@ export default function App() {
       return null;
     }
     const meta = getFrameMeta(frameId);
-    const waveOk = Boolean(meta.unlockWave && bestWave >= meta.unlockWave);
-    if (!waveOk) {
-      if (meta.diamondsCost && diamonds < meta.diamondsCost) {
-        return `Нужна Волна ${meta.unlockWave} или ${meta.diamondsCost.toLocaleString()} кристаллов.`;
-      }
-      if (meta.rubiesCost && rubies < meta.rubiesCost) {
-        return `Нужна Волна ${meta.unlockWave} или ${meta.rubiesCost} рубинов.`;
-      }
-      if (meta.diamondsCost) setDiamonds((prev) => prev - meta.diamondsCost!);
-      else if (meta.rubiesCost) setRubies((prev) => prev - meta.rubiesCost!);
+    const needDiamonds = meta.diamondsCost || 0;
+    const needRubies = meta.rubiesCost || 0;
+    if (diamonds < needDiamonds || rubies < needRubies) {
+      return `Недостаточно ресурсов! Требуется: ${needDiamonds.toLocaleString()} кристаллов и ${needRubies} рубинов.`;
     }
+    setDiamonds((prev) => prev - needDiamonds);
+    setRubies((prev) => prev - needRubies);
     setProfile((prev) => ({
       ...prev,
       unlockedFrames: Array.from(new Set([...prev.unlockedFrames, frameId])),
       equippedFrameId: frameId,
-    }));
-    return null;
-  };
-
-  const handleUnlockOrEquipTitle = (titleId: TitleId): string | null => {
-    if (profile.unlockedTitles.includes(titleId)) {
-      setProfile((prev) => ({ ...prev, equippedTitleId: titleId }));
-      return null;
-    }
-    const meta = getTitleMeta(titleId);
-    const waveOk = Boolean(meta.unlockWave && bestWave >= meta.unlockWave);
-    if (!waveOk) {
-      if (meta.diamondsCost && diamonds < meta.diamondsCost) {
-        return `Нужна Волна ${meta.unlockWave} или ${meta.diamondsCost.toLocaleString()} кристаллов.`;
-      }
-      if (meta.rubiesCost && rubies < meta.rubiesCost) {
-        return `Нужна Волна ${meta.unlockWave} или ${meta.rubiesCost} рубинов.`;
-      }
-      if (meta.diamondsCost) setDiamonds((prev) => prev - meta.diamondsCost!);
-      else if (meta.rubiesCost) setRubies((prev) => prev - meta.rubiesCost!);
-    }
-    setProfile((prev) => ({
-      ...prev,
-      unlockedTitles: Array.from(new Set([...prev.unlockedTitles, titleId])),
-      equippedTitleId: titleId,
     }));
     return null;
   };
@@ -1200,16 +1168,8 @@ export default function App() {
       return null;
     }
     const meta = getCardMeta(cardId);
-    const waveOk = Boolean(meta.unlockWave && bestWave >= meta.unlockWave);
-    if (!waveOk) {
-      if (meta.diamondsCost && diamonds < meta.diamondsCost) {
-        return `Нужна Волна ${meta.unlockWave} или ${meta.diamondsCost.toLocaleString()} кристаллов.`;
-      }
-      if (meta.rubiesCost && rubies < meta.rubiesCost) {
-        return `Нужна Волна ${meta.unlockWave} или ${meta.rubiesCost} рубинов.`;
-      }
-      if (meta.diamondsCost) setDiamonds((prev) => prev - meta.diamondsCost!);
-      else if (meta.rubiesCost) setRubies((prev) => prev - meta.rubiesCost!);
+    if (meta.unlockWave && bestWave < meta.unlockWave) {
+      return `Карточка открывается только с ${meta.unlockWave}-й волны (Волны 500–1000)! Ваша лучшая волна: ${bestWave}.`;
     }
     setProfile((prev) => ({
       ...prev,
@@ -1264,11 +1224,17 @@ export default function App() {
             guildAtkPct={guildAtkPct}
             speed2xUnlocked={speed2xUnlocked}
             speed4xUnlocked={speed4xUnlocked}
+            profile={profile}
+            playerName={settings.playerName}
+            playerLevel={playerLevel}
+            squadPower={squadPower}
+            bestWave={bestWave}
             onVictory={handleVictory}
             onOpenShop={() => setActiveTab('shop')}
             onOpenStore={() => setActiveTab('store')}
             onOpenEvent={() => setActiveTab('event')}
             onTreeClick={handleTreeClick}
+            onOpenProfile={() => setShowProfile(true)}
           />
         )}
 
@@ -1395,7 +1361,6 @@ export default function App() {
             onSelectHeroAvatar={handleSelectHeroAvatar}
             onApplyCustomAvatar={handleApplyCustomAvatar}
             onUnlockOrEquipFrame={handleUnlockOrEquipFrame}
-            onUnlockOrEquipTitle={handleUnlockOrEquipTitle}
             onUnlockOrEquipCard={handleUnlockOrEquipCard}
             onClose={() => setShowProfile(false)}
           />

@@ -1357,6 +1357,48 @@
   animation: titlePlaqueShimmer 3.6s ease-in-out infinite;
 }
 
+@keyframes vipWingsAnim {
+  0%, 60% {
+    transform: scale(1) scaleX(1);
+    filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.85)) brightness(1);
+    opacity: 1;
+  }
+  65%, 95% {
+    transform: scale(1.09) scaleX(1.06);
+    filter: drop-shadow(0 0 26px rgba(253, 224, 71, 0.98)) brightness(1.4);
+    opacity: 1;
+  }
+  98%, 100% {
+    opacity: 0.15;
+    transform: scale(0.96);
+  }
+}
+
+.animate-vip-wings {
+  animation: vipWingsAnim 5s ease-in-out infinite;
+}
+
+@keyframes innerFlameAnim {
+  0%, 60% {
+    opacity: 0.92;
+    transform: scale(1) translateY(0);
+    filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.95));
+  }
+  65%, 95% {
+    opacity: 0.15;
+    transform: scale(0.92) translateY(2px);
+  }
+  98%, 100% {
+    opacity: 0.92;
+    transform: scale(1.06) translateY(-2px);
+    filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.98));
+  }
+}
+
+.animate-inner-flame {
+  animation: innerFlameAnim 5s ease-in-out infinite;
+}
+
 
 
 

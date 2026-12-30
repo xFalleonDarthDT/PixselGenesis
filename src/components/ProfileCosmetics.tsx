@@ -4,11 +4,12 @@ import {
   FrameId,
   HeroSpriteKey,
   ProfileCardId,
-  TitleId,
 } from '../types';
-import { CARD_ART_MAP, FRAME_ART_MAP, TITLE_ART_MAP } from '../assets/sprites';
-import { getCardMeta, getFrameMeta, getTitleMeta } from '../data/cosmeticsData';
+import { CARD_ART_MAP, FRAME_ART_MAP } from '../assets/sprites';
+import { getCardMeta, getFrameMeta } from '../data/cosmeticsData';
 import { HeroSprite } from './PixelArt';
+
+import { Crown, Sparkles, Shield } from 'lucide-react';
 
 interface AvatarWithFrameProps {
   avatarType: AvatarType;
@@ -37,23 +38,58 @@ export const AvatarWithFrame: React.FC<AvatarWithFrameProps> = ({
   className = '',
 }) => {
   const cfg = SIZE_MAP[size];
+  const isVipFrame = frameId === 'frame_user_vip';
   const meta = getFrameMeta(frameId);
-  const frameArt = FRAME_ART_MAP[frameId] ?? FRAME_ART_MAP.frame_iron;
   const showDrips = Boolean(meta.hasGoldDrip);
+
+  if (!isVipFrame) {
+    return (
+      <div
+        className={`relative inline-flex items-center justify-center shrink-0 select-none ${className}`}
+        style={{ width: cfg.outer, height: cfg.outer }}
+      >
+        <div className="w-[84%] h-[84%] rounded-sm border-2 border-slate-600/90 bg-[#0f121a] flex items-center justify-center overflow-hidden shadow-inner">
+          {avatarType === 'blocked' ? (
+            <div
+              className="w-full h-full bg-white flex items-center justify-center"
+              aria-label={name}
+            >
+              <span className={`font-heading font-black text-slate-950 leading-none ${cfg.text}`}>
+                !
+              </span>
+            </div>
+          ) : avatarType === 'custom' && avatarCustomDataUrl ? (
+            <img
+              src={avatarCustomDataUrl}
+              alt={name}
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <HeroSprite
+              spriteKey={avatarHeroKey}
+              name={name}
+              size={cfg.hero + 6}
+            />
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const frameArt = FRAME_ART_MAP.frame_user_vip;
 
   return (
     <div
       className={`relative inline-flex items-center justify-center shrink-0 select-none ${className}`}
       style={{ width: cfg.outer, height: cfg.outer }}
     >
-      {/* Subtle Ambient Aura Behind Frame */}
-      {frameId !== 'frame_iron' && (
-        <div
-          className="absolute inset-[14%] pointer-events-none opacity-60 blur-[6px] rounded-md"
-          style={{ backgroundColor: meta.accentColor }}
-          aria-hidden="true"
-        />
-      )}
+      {/* RGB Red Backlight Pulse Aura */}
+      <div
+        className="absolute inset-[6%] pointer-events-none rounded-full animate-pulse blur-[8px]"
+        style={{ backgroundColor: 'rgba(239, 68, 68, 0.75)' }}
+        aria-hidden="true"
+      />
 
       {/* Inner Avatar Aperture Aligned Precisely to Sculpted Frame Window */}
       <div
@@ -65,6 +101,15 @@ export const AvatarWithFrame: React.FC<AvatarWithFrameProps> = ({
           height: '50.5%',
         }}
       >
+        {/* Inner Avatar Flame Animation (Appears for 3s, disappears for 2s) */}
+        <div
+          className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center mix-blend-screen opacity-75 animate-inner-flame"
+          aria-hidden="true"
+          style={{
+            background: 'radial-gradient(circle, rgba(251, 191, 36, 0.7) 0%, rgba(220, 38, 38, 0.5) 60%, transparent 85%)',
+          }}
+        />
+
         {avatarType === 'blocked' ? (
           <div
             className="w-full h-full bg-white flex items-center justify-center"
@@ -90,24 +135,19 @@ export const AvatarWithFrame: React.FC<AvatarWithFrameProps> = ({
         )}
       </div>
 
-      {/* Ornate Winged Crystal Frame PNG Overlay */}
+      {/* Ornate Winged Crystal Frame PNG Overlay with Left/Right Wings, Fire, and RGB Red Backlight */}
       <img
         src={frameArt}
         alt=""
         referrerPolicy="no-referrer"
         aria-hidden="true"
-        className={`relative z-10 w-full h-full object-contain pointer-events-none select-none ${
-          meta.hasIridescent ? 'frame-prism-pulse' : ''
-        }`}
+        className="relative z-10 w-full h-full object-contain pointer-events-none select-none animate-vip-wings frame-prism-pulse"
         style={{
-          filter:
-            frameId !== 'frame_iron'
-              ? `drop-shadow(0 2px 6px rgba(0,0,0,0.8)) drop-shadow(0 0 8px ${meta.accentColor}55)`
-              : 'drop-shadow(0 2px 4px rgba(0,0,0,0.75))',
+          filter: 'drop-shadow(0 2px 10px rgba(220,38,38,0.85)) drop-shadow(0 0 16px rgba(251,191,36,0.75))',
         }}
       />
 
-      {/* Animated Molten Golden Droplets Dripping from Elite Winged Frames */}
+      {/* Animated Molten Golden Droplets / Liquid Gold Drips */}
       {showDrips && size !== 'xs' && (
         <>
           <span
@@ -128,117 +168,9 @@ export const AvatarWithFrame: React.FC<AvatarWithFrameProps> = ({
   );
 };
 
-interface TitleBadgeProps {
-  titleId: TitleId;
-  compact?: boolean;
-  size?: 'sm' | 'md' | 'lg';
-  className?: string;
-}
-
-export const TitleBadge: React.FC<TitleBadgeProps> = ({
-  titleId,
-  compact = false,
-  size = 'md',
-  className = '',
-}) => {
-  const meta = getTitleMeta(titleId);
-  const titleArt = TITLE_ART_MAP[titleId] ?? TITLE_ART_MAP.title_wanderer;
-
-  if (compact) {
-    const compactStyle =
-      meta.theme === 'lion'
-        ? 'from-[#5a0b0e] via-[#88131d] to-[#3f0709] border-amber-400 text-amber-100'
-        : meta.theme === 'monarch'
-        ? 'from-[#083847] via-[#0e6b78] to-[#052936] border-cyan-300 text-cyan-50'
-        : meta.theme === 'eclipse'
-        ? 'from-[#310a5e] via-[#6b1599] to-[#200642] border-fuchsia-300 text-amber-100'
-        : meta.theme === 'storm'
-        ? 'from-[#171d54] via-[#2b308c] to-[#11153f] border-indigo-300 text-indigo-100'
-        : 'from-[#222733] via-[#343b4a] to-[#181c26] border-slate-400 text-slate-100';
-
-    return (
-      <span
-        className={`inline-flex items-center gap-1 px-1.5 py-0.5 border bg-gradient-to-r ${compactStyle} ${
-          meta.theme !== 'iron' ? 'iridescent-sweep' : ''
-        } font-heading font-bold text-[9px] lg:text-[10px] leading-none tracking-wide shadow-sm ${className}`}
-      >
-        <img
-          src={titleArt}
-          alt=""
-          referrerPolicy="no-referrer"
-          aria-hidden="true"
-          className="w-5 h-3 object-contain shrink-0 pointer-events-none"
-        />
-        <span className="truncate">{meta.name}</span>
-      </span>
-    );
-  }
-
-  const widthClass =
-    size === 'sm'
-      ? 'w-[180px] lg:w-[210px]'
-      : size === 'lg'
-      ? 'w-[250px] sm:w-[300px]'
-      : 'w-[220px] sm:w-[255px]';
-
-  const textSizeClass =
-    size === 'sm'
-      ? 'text-[9px] lg:text-[11px]'
-      : size === 'lg'
-      ? 'text-xs sm:text-sm'
-      : 'text-[10px] sm:text-xs';
-
-  const labelTone =
-    meta.theme === 'lion'
-      ? 'text-amber-100'
-      : meta.theme === 'monarch'
-      ? 'text-cyan-50'
-      : meta.theme === 'eclipse'
-      ? 'text-fuchsia-100'
-      : meta.theme === 'storm'
-      ? 'text-indigo-100'
-      : 'text-slate-100';
-
-  return (
-    <div
-      className={`relative inline-flex items-center justify-center aspect-[640/346] shrink-0 select-none ${widthClass} ${className}`}
-    >
-      <img
-        src={titleArt}
-        alt={meta.name}
-        referrerPolicy="no-referrer"
-        className={`w-full h-full object-contain pointer-events-none select-none ${
-          meta.theme !== 'iron' ? 'title-plaque-glow' : ''
-        }`}
-        style={{
-          filter: 'drop-shadow(0 5px 12px rgba(0, 0, 0, 0.72))',
-        }}
-      />
-
-      {/* Sculpted Nameplate Ribbon Text Area Centered Inside Plaque */}
-      <div
-        className="absolute flex items-center justify-center px-2 pointer-events-none"
-        style={{
-          left: '26%',
-          right: '26%',
-          top: '62%',
-          bottom: '16%',
-        }}
-      >
-        <span
-          className={`font-heading font-extrabold uppercase tracking-wider leading-none text-center truncate w-full pixel-text-shadow ${textSizeClass} ${labelTone}`}
-        >
-          {meta.name}
-        </span>
-      </div>
-    </div>
-  );
-};
-
 interface ProfileCardBannerProps {
   cardId: ProfileCardId;
   frameId: FrameId;
-  titleId: TitleId;
   avatarType: AvatarType;
   avatarHeroKey: HeroSpriteKey;
   avatarCustomDataUrl?: string;
@@ -253,7 +185,6 @@ interface ProfileCardBannerProps {
 export const ProfileCardBanner: React.FC<ProfileCardBannerProps> = ({
   cardId,
   frameId,
-  titleId,
   avatarType,
   avatarHeroKey,
   avatarCustomDataUrl,
@@ -264,34 +195,65 @@ export const ProfileCardBanner: React.FC<ProfileCardBannerProps> = ({
   onClick,
   className = '',
 }) => {
-  const card = getCardMeta(cardId);
-  const cardArt = CARD_ART_MAP[cardId] ?? CARD_ART_MAP.card_default;
+  const isVipCard = cardId === 'card_vip_emperor';
+  const cardArt = CARD_ART_MAP.card_vip_emperor;
   const ContainerTag = onClick ? 'button' : 'div';
 
-  const glowColor =
-    card.theme === 'glacial'
-      ? 'rgba(56, 189, 248, 0.35)'
-      : card.theme === 'infernal'
-      ? 'rgba(249, 115, 22, 0.38)'
-      : card.theme === 'obsidian'
-      ? 'rgba(245, 158, 11, 0.35)'
-      : card.theme === 'royal'
-      ? 'rgba(225, 29, 72, 0.38)'
-      : 'rgba(15, 23, 42, 0.5)';
+  if (!isVipCard) {
+    return (
+      <ContainerTag
+        type={onClick ? 'button' : undefined}
+        onClick={onClick}
+        className={`relative w-full text-left overflow-hidden px-3.5 py-3 lg:px-5 lg:py-4 bg-[#111420] border-2 border-slate-700/80 shadow-md ${
+          onClick ? 'cursor-pointer hover:border-slate-500' : ''
+        } ${className}`}
+      >
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <AvatarWithFrame
+              avatarType={avatarType}
+              avatarHeroKey={avatarHeroKey}
+              avatarCustomDataUrl={avatarCustomDataUrl}
+              frameId={frameId}
+              name={displayName}
+              size="md"
+            />
+            <div className="min-w-0 flex-1">
+              <span className="font-heading font-bold text-base lg:text-lg text-white truncate block">
+                {displayName}
+              </span>
+              {subtitle && (
+                <div className="text-[10px] lg:text-xs text-slate-300 font-medium tabular-nums mt-0.5">
+                  {subtitle}
+                </div>
+              )}
+              {bio && (
+                <p className="text-[10px] lg:text-xs text-slate-400 italic truncate mt-0.5">
+                  «{bio}»
+                </p>
+              )}
+            </div>
+          </div>
+          {rightSlot && <div className="relative z-10 shrink-0">{rightSlot}</div>}
+        </div>
+      </ContainerTag>
+    );
+  }
 
   return (
     <ContainerTag
       type={onClick ? 'button' : undefined}
       onClick={onClick}
-      className={`relative w-full text-left overflow-hidden px-4 py-3 lg:px-6 lg:py-4 transition-transform ${
-        card.theme !== 'default' ? 'iridescent-sweep' : ''
-      } ${onClick ? 'cursor-pointer hover:brightness-110' : ''} ${className}`}
+      className={`relative w-full text-left overflow-hidden px-4 py-4 lg:px-6 lg:py-6 transition-transform iridescent-sweep ${
+        onClick ? 'cursor-pointer hover:brightness-110' : ''
+      } ${className}`}
       style={{
-        backgroundColor: '#101218',
-        boxShadow: `0 8px 24px rgba(0, 0, 0, 0.65), 0 0 18px ${glowColor}`,
+        backgroundColor: '#0d0f17',
+        boxShadow: '0 12px 36px rgba(0, 0, 0, 0.85), 0 0 26px rgba(239, 68, 68, 0.52)',
+        border: '2px solid rgba(251, 191, 36, 0.85)',
       }}
     >
-      {/* Full-Bleed Ornate MMO Profile Card Artwork */}
+      {/* Full-Bleed Ornate MMO Profile Card Artwork wrapping everything fully */}
       <img
         src={cardArt}
         alt=""
@@ -300,18 +262,26 @@ export const ProfileCardBanner: React.FC<ProfileCardBannerProps> = ({
         className="absolute inset-0 w-full h-full object-fill pointer-events-none select-none"
       />
 
-      {/* Directional Readability Scrim (keeps glowing right-side star/flames/eclipse vivid) */}
+      {/* Directional Readability Scrim */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'linear-gradient(90deg, rgba(6, 7, 12, 0.78) 0%, rgba(8, 10, 16, 0.48) 54%, rgba(6, 7, 12, 0.22) 100%)',
+            'linear-gradient(90deg, rgba(6, 7, 12, 0.86) 0%, rgba(10, 12, 20, 0.58) 58%, rgba(6, 7, 12, 0.32) 100%)',
         }}
         aria-hidden="true"
       />
 
+      {/* Card Accessories: Golden Imperial Crown Pin & Wings Crest */}
+      <div className="absolute top-2 right-2 pointer-events-none flex items-center gap-1.5 opacity-90 z-20">
+        <Crown className="w-5 h-5 text-amber-300 drop-shadow-[0_0_8px_#f59e0b]" />
+        <span className="text-[8px] font-pixel px-1.5 py-0.5 bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 text-white font-bold rounded-xs shadow-[0_0_10px_rgba(239,68,68,0.9)]">
+          VIP ЭМПЕРАТОР
+        </span>
+      </div>
+
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0 flex-1">
+        <div className="flex items-center gap-3.5 min-w-0 flex-1">
           <AvatarWithFrame
             avatarType={avatarType}
             avatarHeroKey={avatarHeroKey}
@@ -322,19 +292,22 @@ export const ProfileCardBanner: React.FC<ProfileCardBannerProps> = ({
           />
 
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <Crown className="w-4 h-4 text-amber-300 drop-shadow-[0_0_6px_#f59e0b] shrink-0" />
               <span className="font-heading font-extrabold text-base lg:text-xl text-white pixel-text-shadow truncate">
                 {displayName}
               </span>
-              <TitleBadge titleId={titleId} compact />
+              <span className="text-[8px] font-pixel px-1.5 py-0.5 bg-red-700/80 border border-amber-400 text-amber-100 rounded-xs">
+                500+ ВОЛНА
+              </span>
             </div>
             {subtitle && (
-              <div className="text-[10px] lg:text-xs text-slate-100/95 font-semibold tabular-nums mt-0.5 pixel-text-shadow">
+              <div className="text-[10px] lg:text-xs text-amber-100 font-semibold tabular-nums mt-0.5 pixel-text-shadow">
                 {subtitle}
               </div>
             )}
             {bio && (
-              <p className="text-[10px] lg:text-xs text-amber-100/95 italic truncate mt-0.5 pixel-text-shadow">
+              <p className="text-[10px] lg:text-xs text-amber-200/95 italic truncate mt-0.5 pixel-text-shadow">
                 «{bio}»
               </p>
             )}

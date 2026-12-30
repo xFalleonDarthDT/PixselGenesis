@@ -9,8 +9,8 @@ import {
   getNextLeaderboardResetAt,
 } from '../services/leaderboard';
 import { HeroSpriteKey, PlayerProfile } from '../types';
-import { getCardMeta, getFrameMeta, getTitleMeta } from '../data/cosmeticsData';
-import { AvatarWithFrame, ProfileCardBanner, TitleBadge } from './ProfileCosmetics';
+import { getCardMeta, getFrameMeta } from '../data/cosmeticsData';
+import { AvatarWithFrame, ProfileCardBanner } from './ProfileCosmetics';
 import { PixelTrophy, PixelRankBadge, PixelSnowflake } from './PixelArt';
 import { ScreenBackdrop } from './ScreenBackdrop';
 import { soundManager } from '../utils/audio';
@@ -100,7 +100,6 @@ export const RanksModal: React.FC<RanksModalProps> = ({
     loadSnapshot(false);
   }, []);
 
-  // Tick countdown & auto-reload every time the 2-hour cycle rolls over
   useEffect(() => {
     const id = window.setInterval(() => {
       const ts = Date.now();
@@ -253,7 +252,6 @@ export const RanksModal: React.FC<RanksModalProps> = ({
         </div>
       </div>
 
-      {/* Email/Password Auth Drawer */}
       {!user && showEmailForm && (
         <form
           onSubmit={handleEmailSubmit}
@@ -347,7 +345,6 @@ export const RanksModal: React.FC<RanksModalProps> = ({
         </form>
       )}
 
-      {/* Email Verification Warning */}
       {user && !emailVerified && (
         <div className="bg-[#4a2f0f]/95 border-2 border-amber-300 p-2 lg:p-3 flex flex-wrap items-center justify-between gap-2 text-[11px] lg:text-xs text-amber-50 shrink-0">
           <div className="flex items-center gap-1.5">
@@ -381,7 +378,6 @@ export const RanksModal: React.FC<RanksModalProps> = ({
         <ProfileCardBanner
           cardId={profile.equippedCardId}
           frameId={profile.equippedFrameId}
-          titleId={profile.equippedTitleId}
           avatarType={profile.avatarType}
           avatarHeroKey={myDisplayAvatarKey}
           avatarCustomDataUrl={profile.avatarCustomDataUrl}
@@ -419,7 +415,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
 
         {!user && (
           <div className="bg-[#12151e]/88 border border-amber-300/65 px-2.5 py-1 text-[10px] lg:text-[11px] font-bold text-amber-100">
-            Войдите через Google или почту, чтобы ваша карточка, рамка и титул попали в ТОП-{LEADERBOARD_MAX_RANK}
+            Войдите через Google или почту, чтобы ваша карточка и VIP рамка попали в ТОП-{LEADERBOARD_MAX_RANK}
           </div>
         )}
         {statusMsg && (
@@ -448,7 +444,6 @@ export const RanksModal: React.FC<RanksModalProps> = ({
           {topThree.map((entry, idx) => {
             const st = podiumStyles[idx];
             const isMe = Boolean(user && entry.uid === user.uid);
-            const cardMeta = getCardMeta(entry.cardId);
             return (
               <button
                 key={entry.uid}
@@ -457,9 +452,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                   soundManager.playClick();
                   setInspectedEntry(entry);
                 }}
-                className={`border-2 p-2 lg:p-3 flex flex-col items-center text-center gap-1 lg:gap-1.5 relative overflow-hidden cursor-pointer hover:brightness-110 transition-all ${
-                  cardMeta.theme !== 'default' ? 'iridescent-sweep' : ''
-                } ${st.card}`}
+                className={`border-2 p-2 lg:p-3 flex flex-col items-center text-center gap-1 lg:gap-1.5 relative overflow-hidden cursor-pointer hover:brightness-110 transition-all iridescent-sweep ${st.card}`}
               >
                 <div className="flex items-center gap-1">
                   {idx === 0 && <Crown className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-amber-300" />}
@@ -473,13 +466,11 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                     avatarType={entry.avatarType ?? 'hero'}
                     avatarHeroKey={entry.avatarHeroKey}
                     avatarCustomDataUrl={entry.avatarCustomDataUrl}
-                    frameId={entry.frameId ?? 'frame_iron'}
+                    frameId="frame_user_vip"
                     name={entry.displayName}
                     size="md"
                   />
                 </div>
-
-                <TitleBadge titleId={entry.titleId ?? 'title_wanderer'} compact />
 
                 <div className="font-heading font-bold text-[11px] lg:text-base text-white truncate max-w-full pixel-text-shadow">
                   {entry.displayName}
@@ -504,13 +495,13 @@ export const RanksModal: React.FC<RanksModalProps> = ({
         </div>
       )}
 
-      {/* TOP 1–300 Ranking Table (translucent smoked glass so leaderboard hall shines behind) */}
+      {/* TOP 1–300 Ranking Table */}
       <div className="frost-panel bg-[#10131c]/78 backdrop-blur-sm overflow-hidden flex-1 min-h-[120px] flex flex-col">
         <div className="grid grid-cols-12 bg-[#0b0d14]/92 px-2 lg:px-3 py-1 lg:py-2 text-[9px] lg:text-xs font-heading font-bold text-amber-300 border-b-2 border-[#475569] shrink-0">
           <div className="col-span-2 text-center">Место</div>
-          <div className="col-span-5">Игрок и титул</div>
-          <div className="col-span-3 lg:col-span-2 text-center">Сила</div>
-          <div className="col-span-2 lg:col-span-3 text-right">Волна</div>
+          <div className="col-span-6">Игрок (VIP)</div>
+          <div className="col-span-2 text-center">Сила</div>
+          <div className="col-span-2 text-right">Волна</div>
         </div>
 
         {loading ? (
@@ -524,9 +515,6 @@ export const RanksModal: React.FC<RanksModalProps> = ({
             <div className="font-heading font-bold text-sm lg:text-lg text-white">
               Таблица лидеров пока пуста
             </div>
-            <p className="text-[10px] lg:text-[11px] text-slate-200 max-w-sm">
-              Войдите через Google или почту — ваш рекорд попадёт в ТОП-{LEADERBOARD_MAX_RANK} автоматически!
-            </p>
           </div>
         ) : (
           <div className="divide-y divide-[#293040] overflow-y-auto tabular-nums">
@@ -554,12 +542,12 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                       #{rank}
                     </span>
                   </div>
-                  <div className="col-span-5 flex items-center gap-2 min-w-0">
+                  <div className="col-span-6 flex items-center gap-2 min-w-0">
                     <AvatarWithFrame
                       avatarType={entry.avatarType ?? 'hero'}
                       avatarHeroKey={entry.avatarHeroKey}
                       avatarCustomDataUrl={entry.avatarCustomDataUrl}
-                      frameId={entry.frameId ?? 'frame_iron'}
+                      frameId="frame_user_vip"
                       name={entry.displayName}
                       size="xs"
                     />
@@ -571,7 +559,6 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                             ВЫ
                           </span>
                         )}
-                        <TitleBadge titleId={entry.titleId ?? 'title_wanderer'} compact />
                       </div>
                       <div className="text-[9px] lg:text-[11px] text-slate-300 truncate">
                         Ур.{entry.playerLevel}
@@ -579,10 +566,10 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                       </div>
                     </div>
                   </div>
-                  <div className="col-span-3 lg:col-span-2 text-center font-pixel text-[8.5px] lg:text-[11px] text-cyan-200 truncate">
+                  <div className="col-span-2 text-center font-pixel text-[8.5px] lg:text-[11px] text-cyan-200 truncate">
                     {entry.power.toLocaleString()}
                   </div>
-                  <div className="col-span-2 lg:col-span-3 text-right font-pixel text-[10px] lg:text-sm text-amber-300">
+                  <div className="col-span-2 text-right font-pixel text-[10px] lg:text-sm text-amber-300">
                     {entry.bestWave}
                   </div>
                 </button>
@@ -622,9 +609,8 @@ export const RanksModal: React.FC<RanksModalProps> = ({
             </div>
 
             <ProfileCardBanner
-              cardId={inspectedEntry.cardId ?? 'card_default'}
-              frameId={inspectedEntry.frameId ?? 'frame_iron'}
-              titleId={inspectedEntry.titleId ?? 'title_wanderer'}
+              cardId={inspectedEntry.cardId ?? 'card_vip_emperor'}
+              frameId="frame_user_vip"
               avatarType={inspectedEntry.avatarType ?? 'hero'}
               avatarHeroKey={inspectedEntry.avatarHeroKey}
               avatarCustomDataUrl={inspectedEntry.avatarCustomDataUrl}
@@ -632,10 +618,6 @@ export const RanksModal: React.FC<RanksModalProps> = ({
               bio={inspectedEntry.bio ?? ''}
               subtitle={`Уровень ${inspectedEntry.playerLevel} · Лучшая волна ${inspectedEntry.bestWave}`}
             />
-
-            <div className="flex justify-center py-1">
-              <TitleBadge titleId={inspectedEntry.titleId ?? 'title_wanderer'} size="md" />
-            </div>
 
             <div className="grid grid-cols-3 gap-2 text-center bg-[#0e1118] border-2 border-[#3d4658] p-2.5 tabular-nums">
               <div>
@@ -656,18 +638,14 @@ export const RanksModal: React.FC<RanksModalProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 text-[10px] text-slate-200 bg-[#0e1118]/85 border border-[#323a4a] p-2">
+            <div className="grid grid-cols-2 gap-2 text-[10px] text-slate-200 bg-[#0e1118]/85 border border-[#323a4a] p-2">
               <div>
                 <span className="text-slate-400 block">Рамка:</span>
-                <span className="font-bold text-white">{getFrameMeta(inspectedEntry.frameId).name}</span>
-              </div>
-              <div>
-                <span className="text-slate-400 block">Титул:</span>
-                <span className="font-bold text-white">{getTitleMeta(inspectedEntry.titleId).name}</span>
+                <span className="font-bold text-white">Золотая Небесная Рамка (VIP)</span>
               </div>
               <div>
                 <span className="text-slate-400 block">Карточка:</span>
-                <span className="font-bold text-white">{getCardMeta(inspectedEntry.cardId).name}</span>
+                <span className="font-bold text-white">Императорский Штандарт Света</span>
               </div>
             </div>
           </div>

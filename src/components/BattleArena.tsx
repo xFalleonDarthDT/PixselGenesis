@@ -6,6 +6,7 @@ import {
   FloatingText,
   Hero,
   ImpactSpark,
+  PlayerProfile,
   Projectile,
   SnowDensity,
 } from '../types';
@@ -51,11 +52,17 @@ interface BattleArenaProps {
   eqBonus: EquipmentBonuses;
   petBonus: PetBonuses;
   guildAtkPct: number;
+  profile?: PlayerProfile;
+  playerName?: string;
+  playerLevel?: number;
+  squadPower?: number;
+  bestWave?: number;
   onVictory: () => void;
   onOpenShop: () => void;
   onOpenStore: () => void;
   onOpenEvent: () => void;
   onTreeClick: () => void;
+  onOpenProfile?: () => void;
 }
 
 /* Tight zoomed-in cinematic framing on PC, roomy balanced framing on landscape phones */
@@ -147,11 +154,17 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
   eqBonus,
   petBonus,
   guildAtkPct,
+  profile,
+  playerName,
+  playerLevel,
+  squadPower,
+  bestWave,
   onVictory,
   onOpenShop,
   onOpenStore,
   onOpenEvent,
   onTreeClick,
+  onOpenProfile,
 }) => {
   const [speed, setSpeed] = useState<1 | 2 | 4>(1);
   const [autoMode, setAutoMode] = useState(true);
@@ -1092,8 +1105,8 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
         ))}
       </div>
 
-      {/* Bottom Rarity-Colored Squad Bar + Chest Button */}
-      <div className="bg-[#0e1118]/94 border-t-2 border-[#475569] px-2 lg:px-3 py-1 lg:py-2 flex items-center gap-1.5 lg:gap-2.5 z-40 shrink-0">
+      {/* Bottom Imperial Gold-Trimmed Squad Bar + Chest Button */}
+      <div className="bg-[#090b12]/96 border-t-2 border-amber-500/70 shadow-[0_-6px_28px_rgba(220,38,38,0.25)] px-2 lg:px-3 py-1 lg:py-2 flex items-center gap-1.5 lg:gap-2.5 z-40 shrink-0">
         <div className="flex-1 grid grid-cols-4 gap-1.5 lg:gap-2 min-w-0">
           {heroStates.slice(0, 4).map((hero, idx) => {
             const effMax = getEffMaxHp(hero);

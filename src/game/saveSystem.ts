@@ -9,7 +9,6 @@ import {
   PlayerProfile,
   ProfileCardId,
   Quest,
-  TitleId,
 } from '../types';
 import {
   ACCESSORY_POOL,
@@ -21,7 +20,6 @@ import {
 import {
   CARD_ID_LIST,
   FRAME_ID_LIST,
-  TITLE_ID_LIST,
   createDefaultProfile,
   isValidCustomAvatarDataUrl,
   sanitizeBio,
@@ -83,7 +81,6 @@ export function restoreHeroesFromSave(
   baseHeroes: Hero[] = INITIAL_HEROES
 ): Hero[] {
   const restored = baseHeroes.map((h) => restoreHeroFromBase(h, savedMap[h.id]));
-  // Safety guarantee: at least 1 unlocked hero is in the active squad
   if (!restored.some((h) => h.unlocked && h.inSquad)) {
     const firstUnlocked = restored.find((h) => h.unlocked);
     if (firstUnlocked) {
@@ -219,12 +216,7 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
     const unlockedFramesRaw = Array.isArray(p.unlockedFrames)
       ? p.unlockedFrames.filter((id): id is FrameId => FRAME_ID_LIST.includes(id as FrameId))
       : [];
-    const unlockedFrames = Array.from(new Set<FrameId>(['frame_iron', ...unlockedFramesRaw]));
-
-    const unlockedTitlesRaw = Array.isArray(p.unlockedTitles)
-      ? p.unlockedTitles.filter((id): id is TitleId => TITLE_ID_LIST.includes(id as TitleId))
-      : [];
-    const unlockedTitles = Array.from(new Set<TitleId>(['title_wanderer', ...unlockedTitlesRaw]));
+    const unlockedFrames = Array.from(new Set<FrameId>(['frame_none', ...unlockedFramesRaw]));
 
     const unlockedCardsRaw = Array.isArray(p.unlockedCards)
       ? p.unlockedCards.filter((id): id is ProfileCardId => CARD_ID_LIST.includes(id as ProfileCardId))
@@ -233,10 +225,7 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
 
     const equippedFrameId: FrameId = unlockedFrames.includes(p.equippedFrameId as FrameId)
       ? (p.equippedFrameId as FrameId)
-      : 'frame_iron';
-    const equippedTitleId: TitleId = unlockedTitles.includes(p.equippedTitleId as TitleId)
-      ? (p.equippedTitleId as TitleId)
-      : 'title_wanderer';
+      : 'frame_none';
     const equippedCardId: ProfileCardId = unlockedCards.includes(p.equippedCardId as ProfileCardId)
       ? (p.equippedCardId as ProfileCardId)
       : 'card_default';
@@ -247,10 +236,8 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
       avatarHeroKey,
       avatarCustomDataUrl,
       equippedFrameId,
-      equippedTitleId,
       equippedCardId,
       unlockedFrames,
-      unlockedTitles,
       unlockedCards,
     };
   }

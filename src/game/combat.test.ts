@@ -54,7 +54,6 @@ import {
 import {
   PROFILE_CARDS,
   PROFILE_FRAMES,
-  PROFILE_TITLES,
   createDefaultProfile,
   sanitizeBio,
 } from '../data/cosmeticsData';
@@ -386,12 +385,10 @@ test('V1.5 x100 summon costs, cheaper ruby summon, and full saveSystem round-tri
       avatarType: 'hero',
       avatarHeroKey: 'ember_empress',
       avatarCustomDataUrl: '',
-      equippedFrameId: 'frame_golden_drip',
-      equippedTitleId: 'title_crimson_lion',
-      equippedCardId: 'card_infernal_blaze',
-      unlockedFrames: ['frame_iron', 'frame_golden_drip'],
-      unlockedTitles: ['title_wanderer', 'title_crimson_lion'],
-      unlockedCards: ['card_default', 'card_infernal_blaze'],
+      equippedFrameId: 'frame_user_vip',
+      equippedCardId: 'card_vip_emperor',
+      unlockedFrames: ['frame_user_vip'],
+      unlockedCards: ['card_vip_emperor'],
     },
   });
 
@@ -412,9 +409,8 @@ test('V1.5 x100 summon costs, cheaper ruby summon, and full saveSystem round-tri
   assert.equal(decoded!.questProgress.bossesCleared, 5);
   assert.equal(decoded!.questProgress.petsUnlocked, 2);
   assert.equal(decoded!.questProgress.guildDonated, 3);
-  assert.equal(decoded!.profile?.equippedFrameId, 'frame_golden_drip');
-  assert.equal(decoded!.profile?.equippedTitleId, 'title_crimson_lion');
-  assert.equal(decoded!.profile?.equippedCardId, 'card_infernal_blaze');
+  assert.equal(decoded!.profile?.equippedFrameId, 'frame_user_vip');
+  assert.equal(decoded!.profile?.equippedCardId, 'card_vip_emperor');
   assert.equal(decoded!.profile?.bio, 'Покоритель алого разлома и охотник бурь!');
 
   const restoredHeroes = restoreHeroesFromSave(decoded!.heroes, INITIAL_HEROES);
@@ -459,7 +455,7 @@ test('V7.0 expanded quests, 4 new monsters alongside classic 4, and smoother HP 
     'oni',
     'blizzard_lord',
     'void_wendigo',
-    'ash_knight',
+    'crystal_fiend',
     'blood_gargoyle',
     'rift_behemoth',
   ]) {
@@ -474,12 +470,10 @@ test('V7.0 expanded quests, 4 new monsters alongside classic 4, and smoother HP 
 });
 
 test('V7.0 profile cosmetics catalog, bio sanitization, and offline avatar guard heuristic', () => {
-  assert.ok(PROFILE_FRAMES.length >= 6);
-  assert.ok(PROFILE_TITLES.length >= 5);
-  assert.ok(PROFILE_CARDS.length >= 5);
+  assert.ok(PROFILE_FRAMES.length >= 2);
+  assert.ok(PROFILE_CARDS.length >= 2);
   const def = createDefaultProfile();
-  assert.equal(def.equippedFrameId, 'frame_iron');
-  assert.equal(def.equippedTitleId, 'title_wanderer');
+  assert.equal(def.equippedFrameId, 'frame_none');
   assert.equal(def.equippedCardId, 'card_default');
 
   assert.equal(sanitizeBio('  Привет\n  мир!  '), 'Привет мир!');

@@ -59,6 +59,8 @@ service cloud.firestore {
 
     function isValidFrameId(id) {
       return id in [
+        'frame_none',
+        'frame_user_vip',
         'frame_iron',
         'frame_frost_crown',
         'frame_golden_drip',
@@ -80,6 +82,7 @@ service cloud.firestore {
 
     function isValidCardId(id) {
       return id in [
+        'card_vip_emperor',
         'card_default',
         'card_glacial_star',
         'card_infernal_blaze',
@@ -96,10 +99,8 @@ service cloud.firestore {
           'avatarHeroKey',
           'avatarCustomDataUrl',
           'equippedFrameId',
-          'equippedTitleId',
           'equippedCardId',
           'unlockedFrames',
-          'unlockedTitles',
           'unlockedCards'
         ])
         && p.keys().hasOnly([
@@ -119,10 +120,10 @@ service cloud.firestore {
         && p.avatarHeroKey is string && p.avatarHeroKey.size() <= 32 && isValidHeroKey(p.avatarHeroKey)
         && p.avatarCustomDataUrl is string && p.avatarCustomDataUrl.size() <= 16384
         && p.equippedFrameId is string && isValidFrameId(p.equippedFrameId)
-        && p.equippedTitleId is string && isValidTitleId(p.equippedTitleId)
+        && (!('equippedTitleId' in p) || (p.equippedTitleId is string && isValidTitleId(p.equippedTitleId)))
         && p.equippedCardId is string && isValidCardId(p.equippedCardId)
         && p.unlockedFrames is list && p.unlockedFrames.size() <= 16
-        && p.unlockedTitles is list && p.unlockedTitles.size() <= 16
+        && (!('unlockedTitles' in p) || (p.unlockedTitles is list && p.unlockedTitles.size() <= 16))
         && p.unlockedCards is list && p.unlockedCards.size() <= 16;
     }
 

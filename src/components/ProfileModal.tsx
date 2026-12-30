@@ -6,17 +6,15 @@ import {
   HeroSpriteKey,
   PlayerProfile,
   ProfileCardId,
-  TitleId,
 } from '../types';
 import {
   PROFILE_CARDS,
   PROFILE_FRAMES,
-  PROFILE_TITLES,
   sanitizeBio,
 } from '../data/cosmeticsData';
 import { processAndGuardAvatarFile } from '../utils/avatarGuard';
 import { soundManager } from '../utils/audio';
-import { AvatarWithFrame, ProfileCardBanner, TitleBadge } from './ProfileCosmetics';
+import { AvatarWithFrame, ProfileCardBanner } from './ProfileCosmetics';
 import { HeroSprite, PixelDiamond, PixelRuby } from './PixelArt';
 
 interface ProfileModalProps {
@@ -33,12 +31,11 @@ interface ProfileModalProps {
   onSelectHeroAvatar: (heroKey: HeroSpriteKey) => void;
   onApplyCustomAvatar: (blocked: boolean, dataUrl: string) => void;
   onUnlockOrEquipFrame: (frameId: FrameId) => string | null;
-  onUnlockOrEquipTitle: (titleId: TitleId) => string | null;
   onUnlockOrEquipCard: (cardId: ProfileCardId) => string | null;
   onClose: () => void;
 }
 
-type ProfileSectionTab = 'general' | 'frames' | 'titles' | 'cards';
+type ProfileSectionTab = 'general' | 'frames' | 'cards';
 
 export const ProfileModal: React.FC<ProfileModalProps> = ({
   playerName,
@@ -54,7 +51,6 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   onSelectHeroAvatar,
   onApplyCustomAvatar,
   onUnlockOrEquipFrame,
-  onUnlockOrEquipTitle,
   onUnlockOrEquipCard,
   onClose,
 }) => {
@@ -151,18 +147,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           <ProfileCardBanner
             cardId={profile.equippedCardId}
             frameId={profile.equippedFrameId}
-            titleId={profile.equippedTitleId}
             avatarType={profile.avatarType}
             avatarHeroKey={profile.avatarHeroKey}
             avatarCustomDataUrl={profile.avatarCustomDataUrl}
             displayName={nameDraft.trim() || playerName}
             bio={bioDraft}
             subtitle={`Ур.${playerLevel} · Волна ${Math.max(1, bestWave)} · Сила ${squadPower.toLocaleString()}`}
-            rightSlot={
-              <div className="hidden md:flex flex-col items-end">
-                <TitleBadge titleId={profile.equippedTitleId} size="sm" />
-              </div>
-            }
           />
           {feedback && (
             <div className="bg-[#1b222e] border border-amber-300/70 px-2.5 py-1 text-[11px] font-bold text-amber-100">
@@ -176,9 +166,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           {(
             [
               { id: 'general', label: 'Аватар и данные' },
-              { id: 'frames', label: `Рамки (${profile.unlockedFrames.length}/${PROFILE_FRAMES.length})` },
-              { id: 'titles', label: `Титулы (${profile.unlockedTitles.length}/${PROFILE_TITLES.length})` },
-              { id: 'cards', label: `Карточки (${profile.unlockedCards.length}/${PROFILE_CARDS.length})` },
+              { id: 'frames', label: `Рамка VIP` },
+              { id: 'cards', label: `Карточка Арены` },
             ] as Array<{ id: ProfileSectionTab; label: string }>
           ).map((tab) => (
             <button
@@ -316,18 +305,21 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           )}
 
           {section === 'frames' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {PROFILE_FRAMES.map((frame) => {
-                const owned = profile.unlockedFrames.includes(frame.id);
+                const unlocked = profile.unlockedFrames.includes(frame.id);
                 const equipped = profile.equippedFrameId === frame.id;
-                const canMilestone = Boolean(frame.unlockWave && bestWave >= frame.unlockWave);
+                const needDiamonds = frame.diamondsCost || 0;
+                const needRubies = frame.rubiesCost || 0;
+                const canAfford = diamonds >= needDiamonds && rubies >= needRubies;
+
                 return (
                   <div
                     key={frame.id}
                     className={`p-3 border-2 flex flex-col justify-between gap-3 ${
-                      equipped
-                        ? 'frost-panel-amber bg-[#221c15]'
-                        : 'frost-panel bg-[#171b26]'
+                      frame.id === 'frame_user_vip'
+                        ? 'frost-panel-amber bg-[#221c15] border-amber-400/80 shadow-[0_0_16px_rgba(239,68,68,0.35)]'
+                        : 'frost-panel bg-[#151924] border-slate-700'
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -339,8 +331,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                         name={frame.name}
                         size="md"
                       />
-                      <div className="min-w-0">
-                        <span className="text-[9px] font-pixel text-amber-300">
+                      <div className="min-w-0 flex-1">
+                        <span className={`text-[9px] font-pixel ${frame.id === 'frame_user_vip' ? 'text-amber-300' : 'text-slate-400'}`}>
                           {frame.rarityLabel}
                         </span>
                         <h3 className="font-heading font-bold text-sm lg:text-base text-white leading-tight">
@@ -349,139 +341,65 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                         <p className="text-[10px] text-slate-300 mt-0.5 leading-snug">
                           {frame.subtitle}
                         </p>
+                        {!unlocked && (
+                          <div className="flex items-center gap-2 mt-1 text-[11px] font-bold text-amber-200">
+                            <span className="flex items-center gap-0.5">
+                              <PixelDiamond size={13} /> {needDiamonds.toLocaleString()}
+                            </span>
+                            <span className="flex items-center gap-0.5">
+                              <PixelRuby size={13} /> {needRubies}
+                            </span>
+                          </div>
+                        )}
                       </div>
                     </div>
 
-                    {!owned && (
-                      <div className="text-[10px] text-slate-200 flex flex-wrap items-center justify-between gap-1 bg-[#0e1118] border border-[#3d4658] px-2 py-1">
-                        <span>Волна {frame.unlockWave ?? '—'}</span>
-                        {frame.diamondsCost && (
-                          <span className="flex items-center gap-1 text-cyan-200 font-pixel text-[9px]">
-                            <PixelDiamond size={10} /> {frame.diamondsCost.toLocaleString()}
-                          </span>
-                        )}
-                        {frame.rubiesCost && (
-                          <span className="flex items-center gap-1 text-rose-200 font-pixel text-[9px]">
-                            <PixelRuby size={10} /> {frame.rubiesCost}
-                          </span>
-                        )}
-                      </div>
-                    )}
-
-                    <button
-                      type="button"
-                      disabled={equipped}
-                      onClick={() => {
-                        soundManager.playClick();
-                        const err = onUnlockOrEquipFrame(frame.id);
-                        if (err) setFeedback(err);
-                        else {
-                          soundManager.playBell();
-                          setFeedback(`Рамка «${frame.name}» надета!`);
-                        }
-                      }}
-                      className={`frost-btn py-1.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer ${
-                        equipped
-                          ? 'bg-[#16a34a] text-white cursor-default'
-                          : owned || canMilestone
-                          ? 'bg-[#2563eb] text-white'
-                          : 'bg-[#d97706] text-[#140a02]'
-                      }`}
-                    >
-                      {equipped ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Надето</span>
-                        </>
-                      ) : owned ? (
+                    {equipped ? (
+                      <button
+                        type="button"
+                        disabled
+                        className="frost-btn py-1.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5 bg-[#16a34a] text-white cursor-default"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Активна</span>
+                      </button>
+                    ) : unlocked ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const err = onUnlockOrEquipFrame(frame.id);
+                          if (err) setFeedback(err);
+                          else {
+                            setFeedback(`Надета рамка: ${frame.name}`);
+                            soundManager.playBell();
+                          }
+                        }}
+                        className="frost-btn py-1.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5 bg-[#0284c7] text-white hover:bg-[#0369a1] cursor-pointer"
+                      >
                         <span>Надеть</span>
-                      ) : canMilestone ? (
-                        <span>Получить бесплатно (Волна {frame.unlockWave})</span>
-                      ) : (
-                        <>
-                          <Lock className="w-3.5 h-3.5" />
-                          <span>Открыть</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {section === 'titles' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {PROFILE_TITLES.map((title) => {
-                const owned = profile.unlockedTitles.includes(title.id);
-                const equipped = profile.equippedTitleId === title.id;
-                const canMilestone = Boolean(title.unlockWave && bestWave >= title.unlockWave);
-                return (
-                  <div
-                    key={title.id}
-                    className={`p-3 border-2 flex flex-col justify-between gap-2.5 ${
-                      equipped
-                        ? 'frost-panel-amber bg-[#221c15]'
-                        : 'frost-panel bg-[#171b26]'
-                    }`}
-                  >
-                    <div className="flex flex-col items-center text-center gap-2">
-                      <TitleBadge titleId={title.id} size="md" />
-                      <p className="text-[11px] text-slate-300 leading-snug">{title.subtitle}</p>
-                    </div>
-
-                    {!owned && (
-                      <div className="text-[10px] text-slate-200 flex items-center justify-between bg-[#0e1118] border border-[#3d4658] px-2.5 py-1">
-                        <span>Волна {title.unlockWave ?? '—'}</span>
-                        {title.diamondsCost && (
-                          <span className="flex items-center gap-1 text-cyan-200 font-pixel text-[9px]">
-                            <PixelDiamond size={10} /> {title.diamondsCost.toLocaleString()}
-                          </span>
-                        )}
-                        {title.rubiesCost && (
-                          <span className="flex items-center gap-1 text-rose-200 font-pixel text-[9px]">
-                            <PixelRuby size={10} /> {title.rubiesCost}
-                          </span>
-                        )}
-                      </div>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const err = onUnlockOrEquipFrame(frame.id);
+                          if (err) setFeedback(err);
+                          else {
+                            setFeedback(`Рамка «${frame.name}» успешно куплена и надета!`);
+                            soundManager.playBell();
+                          }
+                        }}
+                        disabled={!canAfford}
+                        className={`frost-btn py-1.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer ${
+                          canAfford
+                            ? 'bg-gradient-to-r from-red-600 via-rose-600 to-amber-500 text-white shadow-[0_0_12px_rgba(239,68,68,0.7)]'
+                            : 'bg-[#29171d] text-rose-300/60 border border-rose-900 cursor-not-allowed'
+                        }`}
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>Купить за 250к 💎 + 150 🔴</span>
+                      </button>
                     )}
-
-                    <button
-                      type="button"
-                      disabled={equipped}
-                      onClick={() => {
-                        soundManager.playClick();
-                        const err = onUnlockOrEquipTitle(title.id);
-                        if (err) setFeedback(err);
-                        else {
-                          soundManager.playBell();
-                          setFeedback(`Титул «${title.name}» надет!`);
-                        }
-                      }}
-                      className={`frost-btn py-1.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer ${
-                        equipped
-                          ? 'bg-[#16a34a] text-white cursor-default'
-                          : owned || canMilestone
-                          ? 'bg-[#2563eb] text-white'
-                          : 'bg-[#d97706] text-[#140a02]'
-                      }`}
-                    >
-                      {equipped ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Активен</span>
-                        </>
-                      ) : owned ? (
-                        <span>Надеть титул</span>
-                      ) : canMilestone ? (
-                        <span>Получить бесплатно (Волна {title.unlockWave})</span>
-                      ) : (
-                        <>
-                          <Lock className="w-3.5 h-3.5" />
-                          <span>Открыть титул</span>
-                        </>
-                      )}
-                    </button>
                   </div>
                 );
               })}
@@ -491,91 +409,90 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           {section === 'cards' && (
             <div className="flex flex-col gap-3">
               {PROFILE_CARDS.map((card) => {
-                const owned = profile.unlockedCards.includes(card.id);
+                const unlocked = profile.unlockedCards.includes(card.id);
                 const equipped = profile.equippedCardId === card.id;
-                const canMilestone = Boolean(card.unlockWave && bestWave >= card.unlockWave);
+                const waveOk = !card.unlockWave || bestWave >= card.unlockWave;
+
                 return (
                   <div
                     key={card.id}
                     className={`p-3 border-2 flex flex-col gap-2.5 ${
-                      equipped
-                        ? 'frost-panel-amber bg-[#221c15]'
-                        : 'frost-panel bg-[#171b26]'
+                      card.id === 'card_vip_emperor'
+                        ? 'frost-panel-amber bg-[#221c15] border-amber-400/80 shadow-[0_0_16px_rgba(239,68,68,0.35)]'
+                        : 'frost-panel bg-[#151924] border-slate-700'
                     }`}
                   >
                     <ProfileCardBanner
                       cardId={card.id}
                       frameId={profile.equippedFrameId}
-                      titleId={profile.equippedTitleId}
                       avatarType={profile.avatarType}
                       avatarHeroKey={profile.avatarHeroKey}
                       avatarCustomDataUrl={profile.avatarCustomDataUrl}
                       displayName={nameDraft.trim() || playerName}
                       bio={card.subtitle}
                       subtitle={`Ур.${playerLevel} · Волна ${Math.max(1, bestWave)}`}
-                      rightSlot={
-                        <div className="hidden sm:flex flex-col items-end">
-                          <TitleBadge titleId={profile.equippedTitleId} size="sm" />
-                        </div>
-                      }
                     />
 
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <span className="font-heading font-bold text-sm text-white">{card.name}</span>
-                        {!owned && (
-                          <div className="flex items-center gap-3 text-[10px] text-slate-300 mt-0.5">
-                            <span>Цель: Волна {card.unlockWave ?? '—'}</span>
-                            {card.diamondsCost && (
-                              <span className="flex items-center gap-1 text-cyan-200 font-pixel text-[9px]">
-                                <PixelDiamond size={10} /> {card.diamondsCost.toLocaleString()}
-                              </span>
-                            )}
-                            {card.rubiesCost && (
-                              <span className="flex items-center gap-1 text-rose-200 font-pixel text-[9px]">
-                                <PixelRuby size={10} /> {card.rubiesCost}
-                              </span>
-                            )}
-                          </div>
-                        )}
+                        <div className="text-[10px] text-amber-200 mt-0.5">
+                          {card.id === 'card_vip_emperor'
+                            ? 'Элитная полноразмерная карта профиля (Доступна с 500-й волны, 500–1000)'
+                            : 'Классическое базовое оформление'}
+                        </div>
                       </div>
 
-                      <button
-                        type="button"
-                        disabled={equipped}
-                        onClick={() => {
-                          soundManager.playClick();
-                          const err = onUnlockOrEquipCard(card.id);
-                          if (err) setFeedback(err);
-                          else {
-                            soundManager.playBell();
-                            setFeedback(`Карточка «${card.name}» выбрана!`);
-                          }
-                        }}
-                        className={`frost-btn py-1.5 px-4 text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
-                          equipped
-                            ? 'bg-[#16a34a] text-white cursor-default'
-                            : owned || canMilestone
-                            ? 'bg-[#0284c7] text-white'
-                            : 'bg-[#d97706] text-[#140a02]'
-                        }`}
-                      >
-                        {equipped ? (
-                          <>
-                            <Check className="w-3.5 h-3.5" />
-                            <span>Надето</span>
-                          </>
-                        ) : owned ? (
-                          <span>Выбрать карточку</span>
-                        ) : canMilestone ? (
-                          <span>Получить бесплатно</span>
-                        ) : (
-                          <>
-                            <Lock className="w-3.5 h-3.5" />
-                            <span>Открыть</span>
-                          </>
-                        )}
-                      </button>
+                      {equipped ? (
+                        <button
+                          type="button"
+                          disabled
+                          className="frost-btn py-1.5 px-4 text-xs font-bold flex items-center gap-1.5 bg-[#16a34a] text-white cursor-default"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Выбрана</span>
+                        </button>
+                      ) : unlocked ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const err = onUnlockOrEquipCard(card.id);
+                            if (err) setFeedback(err);
+                            else {
+                              setFeedback(`Выбрана карточка: ${card.name}`);
+                              soundManager.playBell();
+                            }
+                          }}
+                          className="frost-btn py-1.5 px-4 text-xs font-bold flex items-center gap-1.5 bg-[#0284c7] text-white hover:bg-[#0369a1] cursor-pointer"
+                        >
+                          <span>Выбрать</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const err = onUnlockOrEquipCard(card.id);
+                            if (err) setFeedback(err);
+                            else {
+                              setFeedback(`Карточка получена и активирована!`);
+                              soundManager.playBell();
+                            }
+                          }}
+                          disabled={!waveOk}
+                          className={`frost-btn py-1.5 px-4 text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
+                            waveOk
+                              ? 'bg-gradient-to-r from-amber-600 to-yellow-500 text-white shadow-[0_0_12px_rgba(251,191,36,0.6)]'
+                              : 'bg-[#1e2330] text-slate-400 border border-slate-700 cursor-not-allowed'
+                          }`}
+                        >
+                          {!waveOk ? <Lock className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
+                          <span>
+                            {waveOk
+                              ? 'Получить (Волна 500+)'
+                              : `Нужна Волна 500+ (Сейчас: ${bestWave})`}
+                          </span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 );

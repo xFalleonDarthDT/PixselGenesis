@@ -6,22 +6,21 @@ export interface ProcessedAvatarResult {
 function isSkinPixel(r: number, g: number, b: number): boolean {
   const maxC = Math.max(r, g, b);
   const minC = Math.min(r, g, b);
+  // Stricter skin tone detection for 18+/nude filtering
   return (
-    r > 95 &&
-    g > 40 &&
-    b > 20 &&
-    maxC - minC > 15 &&
-    Math.abs(r - g) > 15 &&
+    r > 80 &&
+    g > 35 &&
+    b > 15 &&
+    maxC - minC > 12 &&
     r > g &&
-    r > b
+    r > b &&
+    r - g < 90
   );
 }
 
 /**
- * Fallback pixel safety heuristic used only when server-side classification is unavailable
- * (e.g., offline or static hosting). Designed so portraits, anime, swimsuits, and bikinis pass,
- * while extreme un-clothed full-torso skin saturation triggers a silent block.
- */
+  * Extremely strict fallback pixel safety heuristic blocking any uncovered/nude images.
+  */
 export function evaluatePixelsFallback(
   rgba: Uint8ClampedArray,
   width: number,
@@ -32,16 +31,16 @@ export function evaluatePixelsFallback(
   let centerTotal = 0;
   let centerSkin = 0;
 
-  const xMin = Math.floor(width * 0.25);
-  const xMax = Math.floor(width * 0.75);
-  const yMin = Math.floor(height * 0.35);
-  const yMax = Math.floor(height * 0.88);
+  const xMin = Math.floor(width * 0.15);
+  const xMax = Math.floor(width * 0.85);
+  const yMin = Math.floor(height * 0.2);
+  const yMax = Math.floor(height * 0.95);
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const idx = (y * width + x) * 4;
       const a = rgba[idx + 3];
-      if (a < 200) continue;
+      if (a < 180) continue;
       const r = rgba[idx];
       const g = rgba[idx + 1];
       const b = rgba[idx + 2];
@@ -55,10 +54,11 @@ export function evaluatePixelsFallback(
     }
   }
 
-  if (total < 64 || centerTotal < 32) return false;
+  if (total < 32 || centerTotal < 16) return false;
   const overallRatio = skinCount / total;
   const centerRatio = centerSkin / centerTotal;
-  return overallRatio > 0.68 && centerRatio > 0.78;
+  // Any photo with over 35% overall skin or 40% center skin is treated as 18+/naked and blocked
+  return overallRatio > 0.35 || centerRatio > 0.40;
 }
 
 async function loadImageFromFile(file: File): Promise<HTMLImageElement> {
@@ -120,11 +120,6 @@ function encodeAvatarCanvas(img: HTMLImageElement): {
   return { dataUrl, mimeType, base64, rgba: imageData.data };
 }
 
-/**
- * Downscales the selected avatar image to a crisp 64x64 square thumbnail and checks it
- * via server classification (falling back gracefully when offline/static).
- * Never throws or exposes moderation text to the UI.
- */
 export async function processAndGuardAvatarFile(file: File): Promise<ProcessedAvatarResult | null> {
   if (!file || !file.type.startsWith('image/')) return null;
 
@@ -149,10 +144,9 @@ export async function processAndGuardAvatarFile(file: File): Promise<ProcessedAv
         if (json.blocked === true) {
           return { blocked: true, dataUrl: '' };
         }
-        return { blocked: false, dataUrl };
       }
     } catch {
-      // Fallback when running on static hosting or offline
+      // Fallback
     }
 
     const fallbackBlocked = evaluatePixelsFallback(rgba, 64, 64);
