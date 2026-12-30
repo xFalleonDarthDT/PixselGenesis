@@ -85,7 +85,7 @@ export const Header: React.FC<HeaderProps> = ({
   const animIce = useRollingNumber(ice);
 
   return (
-    <header className="bg-gradient-to-r from-[#16345c] via-[#1b4070] to-[#16345c] border-b-2 border-[#5994cc] px-2 lg:px-3 py-1 lg:py-2 flex items-center justify-between gap-1.5 lg:gap-2 z-40 relative shrink-0 shadow-[0_4px_14px_rgba(6,18,38,0.3)]">
+    <header className="bg-gradient-to-r from-[#141720] via-[#1c202d] to-[#141720] border-b-2 border-[#475569] px-2 lg:px-3 py-1 lg:py-2 flex items-center justify-between gap-1.5 lg:gap-2 z-40 relative shrink-0 shadow-[0_4px_14px_rgba(4,6,12,0.45)]">
       {/* Left: Clickable Player Avatar in Frame + Name & Title */}
       <div className="flex items-center gap-1.5 shrink-0">
         <button
@@ -95,7 +95,7 @@ export const Header: React.FC<HeaderProps> = ({
             onOpenProfile();
           }}
           aria-label="Открыть профиль игрока"
-          className="frost-panel bg-[#1b3d6b] hover:bg-[#234d85] px-2.5 lg:px-3.5 py-1.5 flex items-center gap-2.5 lg:gap-3 cursor-pointer transition-colors text-left"
+          className="frost-panel bg-[#191d29] hover:bg-[#23293a] px-2 lg:px-3 py-1 flex items-center gap-2 lg:gap-2.5 cursor-pointer transition-colors text-left"
         >
           <AvatarWithFrame
             avatarType={profile.avatarType}
@@ -115,13 +115,13 @@ export const Header: React.FC<HeaderProps> = ({
               </span>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="w-14 lg:w-24 h-1.5 lg:h-2 bg-[#0d1f38]">
+              <div className="w-14 lg:w-24 h-1.5 lg:h-2 bg-[#0b0d14]">
                 <div
-                  className="h-full bg-gradient-to-r from-sky-300 to-cyan-200 transition-all duration-300"
+                  className="h-full bg-gradient-to-r from-amber-300 to-yellow-200 transition-all duration-300"
                   style={{ width: `${Math.min(100, playerXp)}%` }}
                 />
               </div>
-              <span className="text-[8px] lg:text-[9px] font-pixel text-sky-200 tabular-nums">
+              <span className="text-[8px] lg:text-[9px] font-pixel text-amber-200 tabular-nums">
                 Ур.{playerLevel}
               </span>
             </div>
@@ -135,7 +135,7 @@ export const Header: React.FC<HeaderProps> = ({
           soundManager.playClick();
           setActiveTab('battle');
         }}
-        className="frost-panel-amber bg-[#1b3c69] px-3 lg:px-5 py-0.5 lg:py-1 flex flex-col items-center shrink min-w-0 lg:min-w-[200px] cursor-pointer hover:brightness-110 transition-all"
+        className="frost-panel-amber bg-[#1b1f2c] px-3 lg:px-5 py-0.5 lg:py-1 flex flex-col items-center shrink min-w-0 lg:min-w-[200px] cursor-pointer hover:brightness-110 transition-all"
       >
         <div className="flex items-center gap-1.5 lg:gap-2">
           <span className="hidden sm:inline-flex">
@@ -161,7 +161,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Right: Currencies, Sound, Settings */}
       <div className="flex items-center gap-1 lg:gap-2 shrink-0">
-        <div className="frost-panel bg-[#1b3d6b] px-2 lg:px-3 py-1 lg:py-1.5 flex items-center gap-1.5 lg:gap-2.5 tabular-nums">
+        <div className="frost-panel bg-[#191d29] px-2 lg:px-3 py-1 lg:py-1.5 flex items-center gap-1.5 lg:gap-2.5 tabular-nums">
           <button
             type="button"
             onClick={() => {
@@ -174,12 +174,12 @@ export const Header: React.FC<HeaderProps> = ({
             <PixelIceCrystal size={14} />
             <span className="font-pixel text-[9px] lg:text-[10px] text-sky-200">{animIce}</span>
           </button>
-          <div className="w-[1px] h-3.5 bg-[#5994cc]" />
+          <div className="w-[1px] h-3.5 bg-[#475569]" />
           <div className="flex items-center gap-1" title="Рубины">
             <PixelRuby size={13} />
             <span className="font-pixel text-[9px] lg:text-[10px] text-rose-100">{animRubies}</span>
           </div>
-          <div className="w-[1px] h-3.5 bg-[#5994cc]" />
+          <div className="w-[1px] h-3.5 bg-[#475569]" />
           <button
             type="button"
             onClick={() => {
@@ -194,7 +194,7 @@ export const Header: React.FC<HeaderProps> = ({
               {animDiamonds >= 10000 ? `${Math.floor(animDiamonds / 1000)}k` : animDiamonds.toLocaleString()}
             </span>
           </button>
-          <div className="w-[1px] h-3.5 bg-[#5994cc] hidden sm:block" />
+          <div className="w-[1px] h-3.5 bg-[#475569] hidden sm:block" />
           <button
             type="button"
             onClick={() => {
@@ -216,7 +216,7 @@ export const Header: React.FC<HeaderProps> = ({
             soundManager.playClick();
             onToggleSound();
           }}
-          className="frost-btn bg-[#22487a] p-1 lg:p-2 cursor-pointer"
+          className="frost-btn bg-[#232838] p-1 lg:p-2 cursor-pointer"
           aria-label={soundEnabled ? 'Выключить звук' : 'Включить звук'}
           title={soundEnabled ? 'Выключить звук' : 'Включить звук'}
         >
@@ -232,7 +232,7 @@ export const Header: React.FC<HeaderProps> = ({
             soundManager.playClick();
             onOpenSettings();
           }}
-          className="frost-panel frost-btn bg-[#244e85] p-1 lg:px-3 lg:py-1.5 flex items-center gap-1.5 text-white text-xs font-bold cursor-pointer"
+          className="frost-panel frost-btn bg-[#232838] p-1 lg:px-3 lg:py-1.5 flex items-center gap-1.5 text-white text-xs font-bold cursor-pointer"
           aria-label="Настройки"
         >
           <PixelGear size={15} />

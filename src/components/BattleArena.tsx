@@ -599,7 +599,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
 
   return (
     <div
-      className={`flex-1 flex flex-col relative overflow-hidden isolate bg-[#0a1322] min-h-0 ${
+      className={`flex-1 flex flex-col relative overflow-hidden isolate bg-[#0d0f15] min-h-0 ${
         shaking ? 'animate-screen-shake' : ''
       }`}
     >
@@ -615,8 +615,8 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           style={{
             background:
               arenaTheme === 'winter'
-                ? 'linear-gradient(180deg, rgba(8,18,34,0.45) 0%, rgba(8,18,34,0.06) 45%, rgba(7,14,26,0.52) 100%)'
-                : 'linear-gradient(180deg, rgba(20,9,24,0.4) 0%, rgba(20,9,24,0.08) 50%, rgba(14,7,18,0.58) 100%)',
+                ? 'linear-gradient(180deg, rgba(12,13,18,0.28) 0%, rgba(12,13,18,0.03) 45%, rgba(10,11,16,0.42) 100%)'
+                : 'linear-gradient(180deg, rgba(18,9,18,0.34) 0%, rgba(18,9,18,0.06) 50%, rgba(12,6,14,0.5) 100%)',
           }}
         />
 
@@ -631,7 +631,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
             }}
             aria-label={isPaused ? 'Продолжить бой' : 'Пауза'}
             className={`frost-btn px-2 py-0.5 lg:px-4 lg:py-1.5 flex items-center gap-1 lg:gap-1.5 font-heading font-bold text-[10px] lg:text-sm cursor-pointer ${
-              isPaused ? 'bg-[#e5a93c] text-[#09111e]' : 'bg-[#1a304d] text-white'
+              isPaused ? 'bg-[#e5a93c] text-[#09111e]' : 'bg-[#1c212e] text-white'
             }`}
           >
             {isPaused ? <Play className="w-3 h-3 lg:w-4 lg:h-4" /> : <Pause className="w-3 h-3 lg:w-4 lg:h-4" />}
@@ -716,7 +716,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
               onOpenEvent();
             }}
             aria-label="Новый год — Пикселмас"
-            className="frost-panel-amber bg-[#11243b]/95 hover:bg-[#193352] px-2 py-1 lg:px-3 lg:py-2 flex flex-row lg:flex-col items-center gap-1.5 lg:gap-1 cursor-pointer transition-transform hover:scale-105"
+            className="frost-panel-amber bg-[#181922]/95 hover:bg-[#232635] px-2 py-1 lg:px-3 lg:py-2 flex flex-row lg:flex-col items-center gap-1.5 lg:gap-1 cursor-pointer transition-transform hover:scale-105"
           >
             <div className="hidden lg:flex items-center gap-1">
               <PixelOrnament color="red" size={14} />
@@ -1093,7 +1093,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
       </div>
 
       {/* Bottom Rarity-Colored Squad Bar + Chest Button */}
-      <div className="bg-[#0b1524]/95 border-t-2 border-[#35547a] px-2 lg:px-3 py-1 lg:py-2 flex items-center gap-1.5 lg:gap-2.5 z-40 shrink-0">
+      <div className="bg-[#0e1118]/94 border-t-2 border-[#475569] px-2 lg:px-3 py-1 lg:py-2 flex items-center gap-1.5 lg:gap-2.5 z-40 shrink-0">
         <div className="flex-1 grid grid-cols-4 gap-1.5 lg:gap-2 min-w-0">
           {heroStates.slice(0, 4).map((hero, idx) => {
             const effMax = getEffMaxHp(hero);

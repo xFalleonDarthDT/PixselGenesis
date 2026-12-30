@@ -48,7 +48,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ];
 
   return (
-    <aside className="w-[94px] lg:w-[98px] bg-gradient-to-b from-[#17365e] via-[#132c4f] to-[#102442] border-r-2 border-[#5994cc] flex flex-col items-center py-1.5 lg:py-2 gap-1.5 lg:gap-1 z-30 shrink-0 overflow-x-hidden overflow-y-auto shadow-[4px_0_16px_rgba(6,18,38,0.35)]">
+    <aside className="w-[94px] lg:w-[98px] bg-gradient-to-b from-[#151822] via-[#12151e] to-[#0e1017] border-r-2 border-[#475569] flex flex-col items-center py-1.5 lg:py-2 gap-1.5 lg:gap-1 z-30 shrink-0 overflow-x-hidden overflow-y-auto shadow-[4px_0_16px_rgba(4,6,12,0.45)]">
       {menuItems.map((item) => {
         const isActive = activeTab === item.id;
         return (
@@ -62,8 +62,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             aria-current={isActive ? 'page' : undefined}
             className={`relative w-[82px] lg:w-[84px] min-h-[44px] lg:min-h-[42px] py-1.5 lg:py-1 px-1 flex flex-col items-center justify-center gap-0.5 cursor-pointer border-2 transition-all shrink-0 ${
               isActive
-                ? `bg-gradient-to-b ${item.accent} border-[#e0f2fe] text-white shadow-[0_0_12px_rgba(125,211,252,0.5)]`
-                : 'bg-[#1c3e6b]/90 border-[#4272a6] text-sky-50 hover:bg-[#244e85] hover:border-[#8cd3ff] hover:brightness-110'
+                ? `bg-gradient-to-b ${item.accent} border-[#fde68a] text-white shadow-[0_0_12px_rgba(251,191,36,0.4)]`
+                : 'bg-[#1a1e2b]/90 border-[#3f495c] text-slate-100 hover:bg-[#23293b] hover:border-[#94a3b8] hover:brightness-110'
             }`}
           >
             {item.badge && (

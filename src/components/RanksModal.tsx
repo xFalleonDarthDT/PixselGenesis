@@ -187,17 +187,17 @@ export const RanksModal: React.FC<RanksModalProps> = ({
   const podiumStyles = [
     {
       label: '1 МЕСТО',
-      card: 'bg-gradient-to-b from-[#66460b]/95 via-[#47300a]/95 to-[#2b1d07]/95 border-amber-300 shadow-[0_0_24px_rgba(251,191,36,0.45)]',
+      card: 'bg-gradient-to-b from-[#3d2907]/92 via-[#241805]/94 to-[#140e04]/95 border-amber-300 shadow-[0_0_24px_rgba(251,191,36,0.42)]',
       badge: 'bg-amber-300 text-[#231402]',
     },
     {
       label: '2 МЕСТО',
-      card: 'bg-gradient-to-b from-[#2c4e7d]/95 via-[#1f3b61]/95 to-[#162a47]/95 border-sky-200 shadow-[0_0_18px_rgba(186,230,253,0.3)]',
-      badge: 'bg-sky-200 text-[#0c2340]',
+      card: 'bg-gradient-to-b from-[#252a36]/92 via-[#191d26]/94 to-[#11131a]/95 border-slate-200 shadow-[0_0_18px_rgba(226,232,240,0.28)]',
+      badge: 'bg-slate-200 text-[#0e1117]',
     },
     {
       label: '3 МЕСТО',
-      card: 'bg-gradient-to-b from-[#61361c]/95 via-[#452613]/95 to-[#2b170b]/95 border-orange-300 shadow-[0_0_18px_rgba(253,186,116,0.3)]',
+      card: 'bg-gradient-to-b from-[#3d2111]/92 via-[#26140a]/94 to-[#160b05]/95 border-orange-300 shadow-[0_0_18px_rgba(253,186,116,0.3)]',
       badge: 'bg-orange-300 text-[#261105]',
     },
   ];
@@ -221,9 +221,9 @@ export const RanksModal: React.FC<RanksModalProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 lg:gap-2">
-          <div className="bg-[#0f2b52]/92 border-2 border-amber-300/80 px-2 py-0.5 lg:py-1 flex items-center gap-1 text-[9px] lg:text-xs font-pixel text-amber-200 tabular-nums">
+          <div className="bg-[#12151e]/92 border-2 border-amber-300/80 px-2 py-0.5 lg:py-1 flex items-center gap-1 text-[9px] lg:text-xs font-pixel text-amber-200 tabular-nums">
             <Clock className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-amber-300 shrink-0" />
-            <span className="hidden lg:inline font-heading font-bold text-xs text-sky-100">Обновление через</span>
+            <span className="hidden lg:inline font-heading font-bold text-xs text-slate-200">Обновление через</span>
             <span>{formatCountdown(nextResetMs)}</span>
           </div>
 
@@ -232,7 +232,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
               <button
                 onClick={handleGoogleSignIn}
                 disabled={authBusy}
-                className="frost-btn bg-[#0284c7] px-2.5 lg:px-3.5 py-1 lg:py-1.5 text-[10px] lg:text-xs font-bold text-white flex items-center gap-1 cursor-pointer disabled:opacity-60"
+                className="frost-btn bg-[#2563eb] px-2.5 lg:px-3.5 py-1 lg:py-1.5 text-[10px] lg:text-xs font-bold text-white flex items-center gap-1 cursor-pointer disabled:opacity-60"
               >
                 <LogIn className="w-3 h-3 lg:w-3.5 lg:h-3.5" />
                 <span>Google</span>
@@ -243,7 +243,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                   setShowEmailForm((prev) => !prev);
                   setErrorMsg(null);
                 }}
-                className="frost-btn bg-[#274873] px-2.5 lg:px-3.5 py-1 lg:py-1.5 text-[10px] lg:text-xs font-bold text-white flex items-center gap-1 cursor-pointer"
+                className="frost-btn bg-[#252a38] px-2.5 lg:px-3.5 py-1 lg:py-1.5 text-[10px] lg:text-xs font-bold text-white flex items-center gap-1 cursor-pointer"
               >
                 <Mail className="w-3 h-3 lg:w-3.5 lg:h-3.5" />
                 <span>Почта</span>
@@ -257,7 +257,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
       {!user && showEmailForm && (
         <form
           onSubmit={handleEmailSubmit}
-          className="frost-panel bg-[#132f58]/95 p-2.5 lg:p-4 flex flex-col gap-2 lg:gap-3 shrink-0"
+          className="frost-panel bg-[#141822]/95 p-2.5 lg:p-4 flex flex-col gap-2 lg:gap-3 shrink-0"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex gap-2">
@@ -268,7 +268,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                   setErrorMsg(null);
                 }}
                 className={`frost-btn px-2.5 lg:px-3 py-1 text-[11px] lg:text-xs font-bold cursor-pointer ${
-                  authMode === 'login' ? 'bg-[#0284c7] text-white' : 'bg-[#1f3d66] text-sky-100'
+                  authMode === 'login' ? 'bg-[#0284c7] text-white' : 'bg-[#232836] text-slate-200'
                 }`}
               >
                 Вход по почте
@@ -280,7 +280,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                   setErrorMsg(null);
                 }}
                 className={`frost-btn px-2.5 lg:px-3 py-1 text-[11px] lg:text-xs font-bold cursor-pointer ${
-                  authMode === 'register' ? 'bg-[#16a34a] text-white' : 'bg-[#1f3d66] text-sky-100'
+                  authMode === 'register' ? 'bg-[#16a34a] text-white' : 'bg-[#232836] text-slate-200'
                 }`}
               >
                 Регистрация
@@ -289,7 +289,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
             <button
               type="button"
               onClick={() => setShowEmailForm(false)}
-              className="text-xs font-bold text-sky-200 hover:text-white cursor-pointer"
+              className="text-xs font-bold text-slate-300 hover:text-white cursor-pointer"
             >
               Скрыть
             </button>
@@ -303,7 +303,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                 value={nickDraft}
                 onChange={(e) => setNickDraft(e.target.value)}
                 placeholder="Никнейм в рейтинге"
-                className="bg-[#0d2240] border-2 border-[#4d82ba] px-2.5 py-1.5 lg:py-2 text-xs text-white focus:outline-none focus:border-sky-300"
+                className="bg-[#0e1118] border-2 border-[#475569] px-2.5 py-1.5 lg:py-2 text-xs text-white focus:outline-none focus:border-amber-300"
               />
             )}
             <input
@@ -313,7 +313,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
               value={emailDraft}
               onChange={(e) => setEmailDraft(e.target.value)}
               placeholder="Почта (example@mail.ru)"
-              className="bg-[#0d2240] border-2 border-[#4d82ba] px-2.5 py-1.5 lg:py-2 text-xs text-white focus:outline-none focus:border-sky-300"
+              className="bg-[#0e1118] border-2 border-[#475569] px-2.5 py-1.5 lg:py-2 text-xs text-white focus:outline-none focus:border-amber-300"
             />
             <input
               type="password"
@@ -323,7 +323,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
               value={passwordDraft}
               onChange={(e) => setPasswordDraft(e.target.value)}
               placeholder="Пароль (от 6 символов)"
-              className="bg-[#0d2240] border-2 border-[#4d82ba] px-2.5 py-1.5 lg:py-2 text-xs text-white focus:outline-none focus:border-sky-300"
+              className="bg-[#0e1118] border-2 border-[#475569] px-2.5 py-1.5 lg:py-2 text-xs text-white focus:outline-none focus:border-amber-300"
             />
           </div>
 
@@ -399,13 +399,13 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                     soundManager.playClick();
                     onOpenProfile();
                   }}
-                  className="frost-btn bg-[#0284c7] px-2.5 py-1 text-[10px] lg:text-xs font-bold text-white flex items-center gap-1 cursor-pointer"
+                  className="frost-btn bg-[#d97706] px-2.5 py-1 text-[10px] lg:text-xs font-bold text-white flex items-center gap-1 cursor-pointer"
                 >
                   <Sparkles className="w-3 h-3" />
                   <span>Профиль</span>
                 </button>
               )}
-              <div className="min-w-[54px] lg:min-w-[68px] px-2 lg:px-2.5 py-1 bg-[#0b1b33]/95 border-2 border-amber-300 flex flex-col items-center justify-center tabular-nums">
+              <div className="min-w-[54px] lg:min-w-[68px] px-2 lg:px-2.5 py-1 bg-[#10121a]/92 border-2 border-amber-300 flex flex-col items-center justify-center tabular-nums">
                 <span className="text-[7px] lg:text-[8px] font-heading font-bold text-amber-200 leading-none uppercase">
                   Место
                 </span>
@@ -418,7 +418,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
         />
 
         {!user && (
-          <div className="bg-[#0d2240]/92 border border-amber-300/65 px-2.5 py-1 text-[10px] lg:text-[11px] font-bold text-amber-100">
+          <div className="bg-[#12151e]/88 border border-amber-300/65 px-2.5 py-1 text-[10px] lg:text-[11px] font-bold text-amber-100">
             Войдите через Google или почту, чтобы ваша карточка, рамка и титул попали в ТОП-{LEADERBOARD_MAX_RANK}
           </div>
         )}
@@ -504,9 +504,9 @@ export const RanksModal: React.FC<RanksModalProps> = ({
         </div>
       )}
 
-      {/* TOP 1–300 Ranking Table */}
-      <div className="frost-panel bg-[#14335e]/92 overflow-hidden flex-1 min-h-[120px] flex flex-col">
-        <div className="grid grid-cols-12 bg-[#0e274a] px-2 lg:px-3 py-1 lg:py-2 text-[9px] lg:text-xs font-heading font-bold text-amber-300 border-b-2 border-[#4d84bd] shrink-0">
+      {/* TOP 1–300 Ranking Table (translucent smoked glass so leaderboard hall shines behind) */}
+      <div className="frost-panel bg-[#10131c]/78 backdrop-blur-sm overflow-hidden flex-1 min-h-[120px] flex flex-col">
+        <div className="grid grid-cols-12 bg-[#0b0d14]/92 px-2 lg:px-3 py-1 lg:py-2 text-[9px] lg:text-xs font-heading font-bold text-amber-300 border-b-2 border-[#475569] shrink-0">
           <div className="col-span-2 text-center">Место</div>
           <div className="col-span-5">Игрок и титул</div>
           <div className="col-span-3 lg:col-span-2 text-center">Сила</div>
@@ -514,7 +514,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
         </div>
 
         {loading ? (
-          <div className="py-6 lg:py-10 flex flex-col items-center justify-center gap-2 text-sky-100">
+          <div className="py-6 lg:py-10 flex flex-col items-center justify-center gap-2 text-slate-200">
             <PixelSnowflake size={22} />
             <span className="text-xs font-bold">Загрузка таблицы лидеров...</span>
           </div>
@@ -524,12 +524,12 @@ export const RanksModal: React.FC<RanksModalProps> = ({
             <div className="font-heading font-bold text-sm lg:text-lg text-white">
               Таблица лидеров пока пуста
             </div>
-            <p className="text-[10px] lg:text-[11px] text-sky-100 max-w-sm">
+            <p className="text-[10px] lg:text-[11px] text-slate-200 max-w-sm">
               Войдите через Google или почту — ваш рекорд попадёт в ТОП-{LEADERBOARD_MAX_RANK} автоматически!
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-[#335b8a] overflow-y-auto tabular-nums">
+          <div className="divide-y divide-[#293040] overflow-y-auto tabular-nums">
             {(restEntries.length > 0 ? restEntries : entries).map((entry, idx) => {
               const rank = restEntries.length > 0 ? idx + 4 : idx + 1;
               const isMe = Boolean(user && entry.uid === user.uid);
@@ -543,14 +543,14 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                   }}
                   className={`w-full text-left grid grid-cols-12 px-2 lg:px-3 py-1.5 lg:py-2 items-center transition-colors cursor-pointer hover:brightness-115 ${
                     isMe
-                      ? 'bg-[#1f568f]/95 border-l-4 border-amber-300'
+                      ? 'bg-[#2a2212]/90 border-l-4 border-amber-300'
                       : idx % 2 === 0
-                      ? 'bg-[#163866]/85'
-                      : 'bg-[#122e54]/85'
+                      ? 'bg-[#141722]/78'
+                      : 'bg-[#0f121b]/78'
                   }`}
                 >
                   <div className="col-span-2 flex items-center justify-center">
-                    <span className="font-pixel text-[9px] lg:text-xs text-sky-100">
+                    <span className="font-pixel text-[9px] lg:text-xs text-slate-200">
                       #{rank}
                     </span>
                   </div>
@@ -573,13 +573,13 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                         )}
                         <TitleBadge titleId={entry.titleId ?? 'title_wanderer'} compact />
                       </div>
-                      <div className="text-[9px] lg:text-[11px] text-sky-100/85 truncate">
+                      <div className="text-[9px] lg:text-[11px] text-slate-300 truncate">
                         Ур.{entry.playerLevel}
                         {entry.bio ? ` · ${entry.bio}` : ''}
                       </div>
                     </div>
                   </div>
-                  <div className="col-span-3 lg:col-span-2 text-center font-pixel text-[8.5px] lg:text-[11px] text-sky-200 truncate">
+                  <div className="col-span-3 lg:col-span-2 text-center font-pixel text-[8.5px] lg:text-[11px] text-cyan-200 truncate">
                     {entry.power.toLocaleString()}
                   </div>
                   <div className="col-span-2 lg:col-span-3 text-right font-pixel text-[10px] lg:text-sm text-amber-300">
@@ -595,7 +595,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
       {/* Player Profile Inspect Modal */}
       {inspectedEntry && (
         <div
-          className="fixed inset-0 z-[210] bg-[#050b16]/85 flex items-center justify-center p-3"
+          className="fixed inset-0 z-[210] bg-black/82 flex items-center justify-center p-3"
           role="dialog"
           aria-modal="true"
           aria-label={`Профиль ${inspectedEntry.displayName}`}
@@ -603,8 +603,8 @@ export const RanksModal: React.FC<RanksModalProps> = ({
             if (e.target === e.currentTarget) setInspectedEntry(null);
           }}
         >
-          <div className="frost-panel bg-[#132c4f] w-full max-w-xl p-3 lg:p-5 flex flex-col gap-3.5 text-slate-50">
-            <div className="flex items-center justify-between border-b border-[#4476ab] pb-2">
+          <div className="frost-panel bg-[#13161f] w-full max-w-2xl p-3 lg:p-5 flex flex-col gap-3.5 text-slate-50">
+            <div className="flex items-center justify-between border-b border-[#3d4658] pb-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-amber-300" />
                 <h3 className="font-heading font-bold text-base lg:text-xl text-white">
@@ -615,7 +615,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                 type="button"
                 onClick={() => setInspectedEntry(null)}
                 aria-label="Закрыть карточку игрока"
-                className="frost-btn bg-[#274f82] p-1 text-sky-50 cursor-pointer"
+                className="frost-btn bg-[#252b3b] p-1 text-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -634,39 +634,39 @@ export const RanksModal: React.FC<RanksModalProps> = ({
             />
 
             <div className="flex justify-center py-1">
-              <TitleBadge titleId={inspectedEntry.titleId ?? 'title_wanderer'} />
+              <TitleBadge titleId={inspectedEntry.titleId ?? 'title_wanderer'} size="md" />
             </div>
 
-            <div className="grid grid-cols-3 gap-2 text-center bg-[#0e2240] border-2 border-[#3c6ca1] p-2.5 tabular-nums">
+            <div className="grid grid-cols-3 gap-2 text-center bg-[#0e1118] border-2 border-[#3d4658] p-2.5 tabular-nums">
               <div>
-                <div className="text-[10px] text-sky-200">Волна</div>
+                <div className="text-[10px] text-slate-300">Волна</div>
                 <div className="font-pixel text-sm text-amber-300 mt-0.5">{inspectedEntry.bestWave}</div>
               </div>
               <div>
-                <div className="text-[10px] text-sky-200">Сила отряда</div>
+                <div className="text-[10px] text-slate-300">Сила отряда</div>
                 <div className="font-pixel text-sm text-cyan-200 mt-0.5">
                   {inspectedEntry.power.toLocaleString()}
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-sky-200">Уровень</div>
+                <div className="text-[10px] text-slate-300">Уровень</div>
                 <div className="font-pixel text-sm text-emerald-300 mt-0.5">
                   {inspectedEntry.playerLevel}
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 text-[10px] text-sky-100 bg-[#0e2240]/80 border border-[#325a87] p-2">
+            <div className="grid grid-cols-3 gap-2 text-[10px] text-slate-200 bg-[#0e1118]/85 border border-[#323a4a] p-2">
               <div>
-                <span className="text-sky-300 block">Рамка:</span>
+                <span className="text-slate-400 block">Рамка:</span>
                 <span className="font-bold text-white">{getFrameMeta(inspectedEntry.frameId).name}</span>
               </div>
               <div>
-                <span className="text-sky-300 block">Титул:</span>
+                <span className="text-slate-400 block">Титул:</span>
                 <span className="font-bold text-white">{getTitleMeta(inspectedEntry.titleId).name}</span>
               </div>
               <div>
-                <span className="text-sky-300 block">Карточка:</span>
+                <span className="text-slate-400 block">Карточка:</span>
                 <span className="font-bold text-white">{getCardMeta(inspectedEntry.cardId).name}</span>
               </div>
             </div>

@@ -52,9 +52,9 @@ export const LandscapeGate: React.FC = () => {
       role="dialog"
       aria-modal="true"
       aria-label="Поверните экран горизонтально"
-      className="fixed inset-0 z-[200] bg-gradient-to-b from-[#0b1f3a] via-[#132c4f] to-[#0a192f] flex flex-col items-center justify-center p-6 text-center gap-5"
+      className="fixed inset-0 z-[200] bg-gradient-to-b from-[#0c0e14] via-[#141722] to-[#0a0c12] flex flex-col items-center justify-center p-6 text-center gap-5"
     >
-      <div className="frost-panel bg-[#173660]/95 p-6 max-w-sm w-full flex flex-col items-center gap-4">
+      <div className="frost-panel bg-[#181c29]/95 p-6 max-w-sm w-full flex flex-col items-center gap-4">
         <div className="flex items-center gap-2">
           <PixelSnowflake size={18} />
           <span className="font-pixel text-[10px] text-amber-300 tracking-wider">
@@ -64,7 +64,7 @@ export const LandscapeGate: React.FC = () => {
         </div>
 
         <div className="relative w-24 h-16 flex items-center justify-center my-1">
-          <div className="w-16 h-10 border-4 border-sky-300 bg-[#0d2240] rounded-sm flex items-center justify-center animate-pulse shadow-[0_0_20px_rgba(56,189,248,0.45)]">
+          <div className="w-16 h-10 border-4 border-amber-300 bg-[#0d1018] rounded-sm flex items-center justify-center animate-pulse shadow-[0_0_20px_rgba(251,191,36,0.35)]">
             <RotateCw className="w-6 h-6 text-amber-300 animate-spin" style={{ animationDuration: '3.2s' }} />
           </div>
         </div>

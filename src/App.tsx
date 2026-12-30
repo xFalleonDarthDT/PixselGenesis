@@ -1220,7 +1220,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex flex-col h-dvh w-screen overflow-hidden bg-[#132c4f] text-slate-100">
+    <div className="flex flex-col h-dvh w-screen overflow-hidden bg-[#11131a] text-slate-100">
       <LandscapeGate />
 
       <Header

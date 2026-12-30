@@ -127,29 +127,29 @@ export const EventModal: React.FC<EventModalProps> = ({
   return (
     <ScreenBackdrop theme="winter" className="p-1.5 lg:p-5 overflow-y-auto gap-1.5 lg:gap-4">
       {/* Header */}
-      <div className="frost-panel bg-[#173660]/88 px-2.5 lg:px-4 py-1 lg:py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div className="frost-panel bg-[#141722]/86 px-2.5 lg:px-4 py-1 lg:py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2">
           <PixelChristmasTree size={20} className="lg:w-8 lg:h-8" />
           <div>
             <h2 className="font-heading font-bold text-sm lg:text-2xl text-white pixel-text-shadow leading-tight">
               Новогоднее событие: Ледяной Фестиваль
             </h2>
-            <p className="hidden lg:block text-xs text-sky-100">
+            <p className="hidden lg:block text-xs text-slate-200">
               Ловите кристаллы льда, призывайте 8 рождественских героев и забирайте подарки каждый день.
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-1.5 lg:gap-2 tabular-nums">
-          <div className="frost-panel bg-[#123663] px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1">
+          <div className="frost-panel bg-[#1a1e2b] px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1">
             <PixelIceCrystal size={13} />
             <span className="font-pixel text-[9px] lg:text-xs text-sky-200">{ice}</span>
-            <span className="hidden lg:inline text-[10px] text-sky-100/90">льда</span>
+            <span className="hidden lg:inline text-[10px] text-slate-200/90">льда</span>
           </div>
-          <div className="frost-panel bg-[#1c4070] px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1">
+          <div className="frost-panel bg-[#1a1e2b] px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1">
             <PixelSnowflake size={13} />
             <span className="font-pixel text-[9px] lg:text-xs text-cyan-100">{snowflakes}</span>
-            <span className="hidden lg:inline text-[10px] text-sky-100/90">снеж.</span>
+            <span className="hidden lg:inline text-[10px] text-slate-200/90">снеж.</span>
           </div>
         </div>
       </div>
@@ -170,8 +170,8 @@ export const EventModal: React.FC<EventModalProps> = ({
                 active
                   ? t.id === 'summon'
                     ? 'bg-gradient-to-b from-rose-500 to-rose-700 text-white'
-                    : 'bg-sky-500 text-white'
-                  : 'bg-[#1a3a66]/92 text-sky-50'
+                    : 'bg-[#d97706] text-white'
+                  : 'bg-[#1a1e2b]/92 text-slate-100'
               }`}
             >
               {t.icon}
@@ -185,7 +185,7 @@ export const EventModal: React.FC<EventModalProps> = ({
       </div>
 
       {notice && (
-        <div className="bg-[#153966]/95 border border-sky-300/70 px-2.5 py-1 text-[11px] lg:text-xs font-bold text-sky-50 shrink-0">
+        <div className="bg-[#141822]/94 border border-amber-300/70 px-2.5 py-1 text-[11px] lg:text-xs font-bold text-amber-50 shrink-0">
           {notice}
         </div>
       )}
@@ -193,7 +193,7 @@ export const EventModal: React.FC<EventModalProps> = ({
       {/* ---------------- TAB 1: CHRISTMAS HERO SUMMON BANNER (NO CHEST BOX) ---------------- */}
       {subTab === 'summon' && (
         <div className="xmas-banner-card w-full">
-          <div className="relative overflow-hidden bg-[#10294d] flex flex-col">
+          <div className="relative overflow-hidden bg-[#11131b] flex flex-col">
             {/* Bright Winter Palace Aurora Backdrop */}
             <img
               src={BG_XMAS_EVENT_BANNER}
@@ -372,7 +372,7 @@ export const EventModal: React.FC<EventModalProps> = ({
 
       {/* ---------------- TAB 3: 7-DAY ADVENT CALENDAR ---------------- */}
       {subTab === 'calendar' && (
-        <div className="frost-panel-amber bg-[#183763]/92 p-2.5 lg:p-5 flex flex-col gap-2 lg:gap-3">
+        <div className="frost-panel-amber bg-[#151824]/92 p-2.5 lg:p-5 flex flex-col gap-2 lg:gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <PixelGiftBox size={22} />
@@ -380,7 +380,7 @@ export const EventModal: React.FC<EventModalProps> = ({
                 <h3 className="font-heading font-bold text-sm lg:text-xl text-amber-300">
                   Ежедневный новогодний календарь (7 дней)
                 </h3>
-                <p className="hidden lg:block text-xs text-sky-100/90">
+                <p className="hidden lg:block text-xs text-slate-200/90">
                   Заходи раз в сутки, чтобы забирать подарки.
                 </p>
               </div>
@@ -400,7 +400,7 @@ export const EventModal: React.FC<EventModalProps> = ({
                 <span>Забрать день {currentDayNum}</span>
               </button>
             ) : (
-              <div className="inline-flex items-center gap-1.5 bg-[#122b4f] border-2 border-[#4e7fb8] px-2.5 py-1 text-sky-100 text-[9px] lg:text-[10px] font-pixel tabular-nums">
+              <div className="inline-flex items-center gap-1.5 bg-[#0e1118] border-2 border-[#475569] px-2.5 py-1 text-slate-100 text-[9px] lg:text-[10px] font-pixel tabular-nums">
                 <Clock className="w-3 h-3 text-amber-300" />
                 <span>{formatRemaining(remainingMs)}</span>
               </div>
@@ -421,7 +421,7 @@ export const EventModal: React.FC<EventModalProps> = ({
                       ? 'bg-[#123b30] border-emerald-400/85'
                       : isToday
                       ? 'bg-[#3d3417] border-amber-300 shadow-[0_0_16px_rgba(250,204,21,0.38)]'
-                      : 'bg-[#132f57] border-[#4270a6]'
+                      : 'bg-[#11141e] border-[#3d4658]'
                   }`}
                 >
                   <span className="font-pixel text-[7px] lg:text-[9px] text-sky-100">ДЕНЬ {gift.day}</span>
@@ -465,26 +465,26 @@ export const EventModal: React.FC<EventModalProps> = ({
 
       {/* ---------------- TAB 4: SNOWMAN SHOP ---------------- */}
       {subTab === 'shop' && (
-        <div className="frost-panel bg-[#173660]/92 p-2.5 lg:p-5 flex flex-col gap-2 lg:gap-3">
+        <div className="frost-panel bg-[#151824]/92 p-2.5 lg:p-5 flex flex-col gap-2 lg:gap-3">
           <div className="flex items-center gap-2.5">
             <PixelSnowman size={32} className="lg:w-10 lg:h-10" />
             <div>
               <h3 className="font-heading font-bold text-base lg:text-xl text-white">Лавка Снеговика</h3>
-              <p className="hidden lg:block text-xs text-sky-100/90">
+              <p className="hidden lg:block text-xs text-slate-200/90">
                 Обменивайте снежинки с волн (+3), боссов (+12), мини-игры и ёлки (+1).
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-4 gap-1.5 lg:gap-2.5">
-            <div className="bg-[#122b52] border-2 border-sky-300/85 p-2 lg:p-3 flex flex-col items-center gap-1.5 lg:gap-2 text-center">
+            <div className="bg-[#0e1118] border-2 border-sky-300/85 p-2 lg:p-3 flex flex-col items-center gap-1.5 lg:gap-2 text-center">
               <PixelIceCrystal size={22} />
               <div className="font-heading font-bold text-xs lg:text-lg text-sky-200">12 Льда</div>
               <button
                 onClick={() => handleSnowOffer('ice', '+12 Льда')}
                 disabled={snowflakes < 20}
                 className={`frost-btn w-full py-1 lg:py-1.5 text-[10px] lg:text-xs font-bold flex items-center justify-center gap-1 cursor-pointer ${
-                  snowflakes >= 20 ? 'bg-sky-500 text-white' : 'bg-[#26446b] text-slate-300 cursor-not-allowed'
+                  snowflakes >= 20 ? 'bg-sky-500 text-white' : 'bg-[#262b38] text-slate-300 cursor-not-allowed'
                 }`}
               >
                 <PixelSnowflake size={11} />
@@ -492,14 +492,14 @@ export const EventModal: React.FC<EventModalProps> = ({
               </button>
             </div>
 
-            <div className="bg-[#122b52] border-2 border-[#4d82ba] p-2 lg:p-3 flex flex-col items-center gap-1.5 lg:gap-2 text-center">
+            <div className="bg-[#0e1118] border-2 border-amber-400/75 p-2 lg:p-3 flex flex-col items-center gap-1.5 lg:gap-2 text-center">
               <PixelCoin size={22} />
               <div className="font-heading font-bold text-xs lg:text-lg text-amber-200">1 500 золота</div>
               <button
                 onClick={() => handleSnowOffer('gold', '+1 500 золота')}
                 disabled={snowflakes < 20}
                 className={`frost-btn w-full py-1 lg:py-1.5 text-[10px] lg:text-xs font-bold flex items-center justify-center gap-1 cursor-pointer ${
-                  snowflakes >= 20 ? 'bg-[#0284c7] text-white' : 'bg-[#26446b] text-slate-300 cursor-not-allowed'
+                  snowflakes >= 20 ? 'bg-[#0284c7] text-white' : 'bg-[#262b38] text-slate-300 cursor-not-allowed'
                 }`}
               >
                 <PixelSnowflake size={11} />
@@ -507,14 +507,14 @@ export const EventModal: React.FC<EventModalProps> = ({
               </button>
             </div>
 
-            <div className="bg-[#122b52] border-2 border-cyan-400/80 p-2 lg:p-3 flex flex-col items-center gap-1.5 lg:gap-2 text-center">
+            <div className="bg-[#0e1118] border-2 border-cyan-400/80 p-2 lg:p-3 flex flex-col items-center gap-1.5 lg:gap-2 text-center">
               <PixelDiamond size={22} />
               <div className="font-heading font-bold text-xs lg:text-lg text-cyan-200">25 алмазов</div>
               <button
                 onClick={() => handleSnowOffer('diamonds', '+25 алмазов')}
                 disabled={snowflakes < 35}
                 className={`frost-btn w-full py-1 lg:py-1.5 text-[10px] lg:text-xs font-bold flex items-center justify-center gap-1 cursor-pointer ${
-                  snowflakes >= 35 ? 'bg-cyan-600 text-white' : 'bg-[#26446b] text-slate-300 cursor-not-allowed'
+                  snowflakes >= 35 ? 'bg-cyan-600 text-white' : 'bg-[#262b38] text-slate-300 cursor-not-allowed'
                 }`}
               >
                 <PixelSnowflake size={11} />
@@ -522,14 +522,14 @@ export const EventModal: React.FC<EventModalProps> = ({
               </button>
             </div>
 
-            <div className="bg-[#122b52] border-2 border-rose-400/80 p-2 lg:p-3 flex flex-col items-center gap-1.5 lg:gap-2 text-center">
+            <div className="bg-[#0e1118] border-2 border-rose-400/80 p-2 lg:p-3 flex flex-col items-center gap-1.5 lg:gap-2 text-center">
               <PixelRuby size={22} />
               <div className="font-heading font-bold text-xs lg:text-lg text-rose-200">1 рубин</div>
               <button
                 onClick={() => handleSnowOffer('ruby', '+1 рубин')}
                 disabled={snowflakes < 90}
                 className={`frost-btn w-full py-1 lg:py-1.5 text-[10px] lg:text-xs font-bold flex items-center justify-center gap-1 cursor-pointer ${
-                  snowflakes >= 90 ? 'bg-rose-600 text-white' : 'bg-[#26446b] text-slate-300 cursor-not-allowed'
+                  snowflakes >= 90 ? 'bg-rose-600 text-white' : 'bg-[#262b38] text-slate-300 cursor-not-allowed'
                 }`}
               >
                 <PixelSnowflake size={11} />
@@ -542,7 +542,7 @@ export const EventModal: React.FC<EventModalProps> = ({
 
       {/* Summon Reveal Loading Overlay */}
       {revealing && (
-        <div className="fixed inset-0 z-50 bg-[#050d1c]/85 flex flex-col items-center justify-center gap-4">
+        <div className="fixed inset-0 z-50 bg-black/85 flex flex-col items-center justify-center gap-4">
           <div className="animate-bounce">
             <PixelIceCrystal size={64} />
           </div>
@@ -554,8 +554,8 @@ export const EventModal: React.FC<EventModalProps> = ({
 
       {/* Summon Pull Results Modal */}
       {pullResult && (
-        <div className="fixed inset-0 z-50 bg-[#050d1c]/88 flex items-center justify-center p-3">
-          <div className="frost-panel bg-[#132c52] max-w-4xl w-full max-h-[90dvh] flex flex-col p-3 lg:p-5 gap-3">
+        <div className="fixed inset-0 z-50 bg-black/88 flex items-center justify-center p-3">
+          <div className="frost-panel bg-[#141722] max-w-4xl w-full max-h-[90dvh] flex flex-col p-3 lg:p-5 gap-3">
             <div className="flex items-center justify-between gap-2 border-b border-sky-400/40 pb-2">
               <div>
                 <h3 className="font-heading font-bold text-xl lg:text-2xl text-amber-300 pixel-text-shadow">

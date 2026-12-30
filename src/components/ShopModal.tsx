@@ -236,24 +236,24 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   return (
     <ScreenBackdrop theme="armory" className="p-1.5 lg:p-4 overflow-y-auto gap-1.5 lg:gap-3">
       {/* Header + Currencies */}
-      <div className="frost-panel bg-[#173660]/88 px-2.5 lg:px-3 py-1 lg:py-2 flex flex-wrap items-center justify-between gap-2">
+      <div className="frost-panel bg-[#141722]/86 px-2.5 lg:px-3 py-1 lg:py-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <PixelShopStall size={22} />
           <div>
             <h2 className="font-heading font-bold text-sm lg:text-xl text-white pixel-text-shadow leading-tight">
               Призыв героев и сундуки
             </h2>
-            <p className="hidden lg:block text-[11px] text-sky-100">
+            <p className="hidden lg:block text-[11px] text-slate-200">
               Все 18 героев, питомцы и аксессуары. Золото и скорость теперь в разделе «Магазин».
             </p>
           </div>
         </div>
         <div className="flex items-center gap-1.5 tabular-nums">
-          <div className="frost-panel bg-[#1c4070] px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1 text-[10px] lg:text-[11px] font-pixel text-rose-100">
+          <div className="frost-panel bg-[#1a1e2b] px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1 text-[10px] lg:text-[11px] font-pixel text-rose-100">
             <PixelRuby size={12} />
             <span>{rubies}</span>
           </div>
-          <div className="frost-panel bg-[#1c4070] px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1 text-[10px] lg:text-[11px] font-pixel text-cyan-100">
+          <div className="frost-panel bg-[#1a1e2b] px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1 text-[10px] lg:text-[11px] font-pixel text-cyan-100">
             <PixelDiamond size={12} />
             <span>{diamonds.toLocaleString()}</span>
           </div>
@@ -279,7 +279,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 setNotice(null);
               }}
               className={`frost-btn px-2.5 lg:px-4 py-1 lg:py-1.5 font-heading font-bold text-xs lg:text-base cursor-pointer ${
-                active ? 'bg-[#0284c7] text-white' : 'bg-[#1a3a66]/92 text-sky-50'
+                active ? 'bg-[#d97706] text-white' : 'bg-[#1a1e2b]/92 text-slate-100'
               }`}
             >
               {tab.label}
@@ -289,7 +289,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
       </div>
 
       {notice && (
-        <div className="bg-[#153966]/95 border border-sky-300/70 px-2.5 py-1 text-[11px] lg:text-xs font-bold text-sky-50">
+        <div className="bg-[#141822]/94 border border-amber-300/70 px-2.5 py-1 text-[11px] lg:text-xs font-bold text-amber-50">
           {notice}
         </div>
       )}

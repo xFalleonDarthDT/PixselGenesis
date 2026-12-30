@@ -111,9 +111,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="frost-panel bg-[#132c4f] w-full max-w-4xl max-h-[94dvh] flex flex-col overflow-hidden text-slate-50">
+      <div className="frost-panel bg-[#13161f] w-full max-w-4xl max-h-[94dvh] flex flex-col overflow-hidden text-slate-50">
         {/* Top Modal Header */}
-        <div className="bg-[#0e2240] border-b-2 border-[#4d84bd] px-3 lg:px-5 py-2 lg:py-3 flex items-center justify-between gap-2 shrink-0">
+        <div className="bg-[#0e1118] border-b-2 border-[#475569] px-3 lg:px-5 py-2 lg:py-3 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <Sparkles className="w-4 h-4 lg:w-5 lg:h-5 text-amber-300 shrink-0" />
             <h2 className="font-heading font-bold text-base lg:text-2xl text-white pixel-text-shadow truncate">
@@ -122,12 +122,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <div className="hidden sm:flex items-center gap-2 bg-[#16345c] border border-[#4d84bd] px-2.5 py-1 text-[10px] font-pixel tabular-nums">
+            <div className="hidden sm:flex items-center gap-2 bg-[#181c28] border border-[#475569] px-2.5 py-1 text-[10px] font-pixel tabular-nums">
               <span className="flex items-center gap-1 text-rose-200">
                 <PixelRuby size={11} />
                 {rubies}
               </span>
-              <span className="text-sky-400">·</span>
+              <span className="text-slate-400">·</span>
               <span className="flex items-center gap-1 text-cyan-200">
                 <PixelDiamond size={11} />
                 {diamonds.toLocaleString()}
@@ -139,7 +139,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 onClose();
               }}
               aria-label="Закрыть профиль"
-              className="frost-btn bg-[#274f82] p-1.5 text-sky-50 cursor-pointer"
+              className="frost-btn bg-[#252b3b] p-1.5 text-slate-100 cursor-pointer"
             >
               <X className="w-4 h-4 lg:w-5 lg:h-5" />
             </button>
@@ -147,7 +147,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
 
         {/* Live Profile Banner Preview */}
-        <div className="bg-[#0b1b33] border-b-2 border-[#396799] px-3 lg:px-5 py-2.5 lg:py-3 shrink-0 flex flex-col gap-2">
+        <div className="bg-[#0b0d13] border-b-2 border-[#3d4658] px-3 lg:px-5 py-2.5 lg:py-3 shrink-0 flex flex-col gap-2">
           <ProfileCardBanner
             cardId={profile.equippedCardId}
             frameId={profile.equippedFrameId}
@@ -160,19 +160,19 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             subtitle={`Ур.${playerLevel} · Волна ${Math.max(1, bestWave)} · Сила ${squadPower.toLocaleString()}`}
             rightSlot={
               <div className="hidden md:flex flex-col items-end">
-                <TitleBadge titleId={profile.equippedTitleId} />
+                <TitleBadge titleId={profile.equippedTitleId} size="sm" />
               </div>
             }
           />
           {feedback && (
-            <div className="bg-[#12385c] border border-amber-300/70 px-2.5 py-1 text-[11px] font-bold text-amber-100">
+            <div className="bg-[#1b222e] border border-amber-300/70 px-2.5 py-1 text-[11px] font-bold text-amber-100">
               {feedback}
             </div>
           )}
         </div>
 
         {/* Section Tabs */}
-        <div className="bg-[#102645] border-b border-[#396799] px-3 lg:px-5 py-1.5 flex flex-wrap gap-1.5 shrink-0">
+        <div className="bg-[#10131c] border-b border-[#3d4658] px-3 lg:px-5 py-1.5 flex flex-wrap gap-1.5 shrink-0">
           {(
             [
               { id: 'general', label: 'Аватар и данные' },
@@ -189,7 +189,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 setFeedback(null);
               }}
               className={`frost-btn px-2.5 lg:px-3.5 py-1 text-xs lg:text-sm font-heading font-bold cursor-pointer ${
-                section === tab.id ? 'bg-[#0284c7] text-white' : 'bg-[#1c3e6b] text-sky-100'
+                section === tab.id ? 'bg-[#d97706] text-white' : 'bg-[#1c202e] text-slate-200'
               }`}
             >
               {tab.label}
@@ -202,7 +202,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           {section === 'general' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {/* Identity Form */}
-              <div className="frost-panel bg-[#183863] p-3 lg:p-4 flex flex-col gap-3">
+              <div className="frost-panel bg-[#181c28] p-3 lg:p-4 flex flex-col gap-3">
                 <div className="flex items-center gap-3">
                   <AvatarWithFrame
                     avatarType={profile.avatarType}
@@ -228,7 +228,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                       type="button"
                       disabled={busyUpload}
                       onClick={() => fileInputRef.current?.click()}
-                      className="frost-btn bg-[#0284c7] px-3 py-1.5 text-xs font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                      className="frost-btn bg-[#2563eb] px-3 py-1.5 text-xs font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
                     >
                       <Upload className="w-3.5 h-3.5" />
                       <span>{busyUpload ? 'Загрузка...' : 'Загрузить фото'}</span>
@@ -237,7 +237,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label htmlFor="profile-nickname-input" className="text-xs font-bold text-sky-100">
+                  <label htmlFor="profile-nickname-input" className="text-xs font-bold text-slate-200">
                     Никнейм
                   </label>
                   <input
@@ -246,15 +246,15 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     maxLength={24}
                     value={nameDraft}
                     onChange={(e) => setNameDraft(e.target.value)}
-                    className="bg-[#0e2240] border-2 border-[#5489c2] px-3 py-1.5 text-sm text-white focus:outline-none focus:border-sky-300"
+                    className="bg-[#0e1118] border-2 border-[#4b5568] px-3 py-1.5 text-sm text-white focus:outline-none focus:border-amber-300"
                     placeholder="Введите никнейм (2–24)"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <div className="flex items-center justify-between text-xs font-bold text-sky-100">
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-200">
                     <label htmlFor="profile-bio-input">Описание профиля</label>
-                    <span className="font-pixel text-[9px] text-sky-200 tabular-nums">
+                    <span className="font-pixel text-[9px] text-slate-300 tabular-nums">
                       {bioDraft.length}/120
                     </span>
                   </div>
@@ -264,7 +264,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     maxLength={120}
                     value={bioDraft}
                     onChange={(e) => setBioDraft(e.target.value)}
-                    className="bg-[#0e2240] border-2 border-[#5489c2] px-3 py-1.5 text-xs text-white focus:outline-none focus:border-sky-300 resize-none"
+                    className="bg-[#0e1118] border-2 border-[#4b5568] px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-300 resize-none"
                     placeholder="Расскажите о себе и своём отряде..."
                   />
                 </div>
@@ -279,7 +279,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               </div>
 
               {/* Pick from Unlocked Hero Sprites */}
-              <div className="frost-panel bg-[#183863] p-3 lg:p-4 flex flex-col gap-2.5">
+              <div className="frost-panel bg-[#181c28] p-3 lg:p-4 flex flex-col gap-2.5">
                 <div className="font-heading font-bold text-sm lg:text-base text-white">
                   Выбрать героя на аватар ({unlockedHeroes.length})
                 </div>
@@ -298,13 +298,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                         }}
                         className={`p-1.5 border-2 flex flex-col items-center gap-1 cursor-pointer transition-colors ${
                           selected
-                            ? 'bg-[#0284c7]/45 border-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.45)]'
-                            : 'bg-[#0e2240] border-[#4272a6] hover:border-sky-300'
+                            ? 'bg-amber-500/20 border-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.4)]'
+                            : 'bg-[#0e1118] border-[#3d4658] hover:border-amber-300/70'
                         }`}
                         title={h.name}
                       >
                         <HeroSprite spriteKey={h.spriteKey} name={h.name} size={42} />
-                        <span className="text-[9px] text-sky-100 font-bold truncate w-full text-center">
+                        <span className="text-[9px] text-slate-200 font-bold truncate w-full text-center">
                           {h.name.split(' ')[0]}
                         </span>
                       </button>
@@ -326,8 +326,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     key={frame.id}
                     className={`p-3 border-2 flex flex-col justify-between gap-3 ${
                       equipped
-                        ? 'frost-panel-amber bg-[#224678]'
-                        : 'frost-panel bg-[#173660]'
+                        ? 'frost-panel-amber bg-[#221c15]'
+                        : 'frost-panel bg-[#171b26]'
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -346,14 +346,14 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                         <h3 className="font-heading font-bold text-sm lg:text-base text-white leading-tight">
                           {frame.name}
                         </h3>
-                        <p className="text-[10px] text-sky-100/85 mt-0.5 leading-snug">
+                        <p className="text-[10px] text-slate-300 mt-0.5 leading-snug">
                           {frame.subtitle}
                         </p>
                       </div>
                     </div>
 
                     {!owned && (
-                      <div className="text-[10px] text-sky-200 flex flex-wrap items-center justify-between gap-1 bg-[#0e2240] border border-[#3a6394] px-2 py-1">
+                      <div className="text-[10px] text-slate-200 flex flex-wrap items-center justify-between gap-1 bg-[#0e1118] border border-[#3d4658] px-2 py-1">
                         <span>Волна {frame.unlockWave ?? '—'}</span>
                         {frame.diamondsCost && (
                           <span className="flex items-center gap-1 text-cyan-200 font-pixel text-[9px]">
@@ -384,7 +384,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                         equipped
                           ? 'bg-[#16a34a] text-white cursor-default'
                           : owned || canMilestone
-                          ? 'bg-[#0284c7] text-white'
+                          ? 'bg-[#2563eb] text-white'
                           : 'bg-[#d97706] text-[#140a02]'
                       }`}
                     >
@@ -421,17 +421,17 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     key={title.id}
                     className={`p-3 border-2 flex flex-col justify-between gap-2.5 ${
                       equipped
-                        ? 'frost-panel-amber bg-[#224678]'
-                        : 'frost-panel bg-[#173660]'
+                        ? 'frost-panel-amber bg-[#221c15]'
+                        : 'frost-panel bg-[#171b26]'
                     }`}
                   >
                     <div className="flex flex-col items-center text-center gap-2">
-                      <TitleBadge titleId={title.id} />
-                      <p className="text-[11px] text-sky-100/90 leading-snug">{title.subtitle}</p>
+                      <TitleBadge titleId={title.id} size="md" />
+                      <p className="text-[11px] text-slate-300 leading-snug">{title.subtitle}</p>
                     </div>
 
                     {!owned && (
-                      <div className="text-[10px] text-sky-200 flex items-center justify-between bg-[#0e2240] border border-[#3a6394] px-2.5 py-1">
+                      <div className="text-[10px] text-slate-200 flex items-center justify-between bg-[#0e1118] border border-[#3d4658] px-2.5 py-1">
                         <span>Волна {title.unlockWave ?? '—'}</span>
                         {title.diamondsCost && (
                           <span className="flex items-center gap-1 text-cyan-200 font-pixel text-[9px]">
@@ -462,7 +462,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                         equipped
                           ? 'bg-[#16a34a] text-white cursor-default'
                           : owned || canMilestone
-                          ? 'bg-[#0284c7] text-white'
+                          ? 'bg-[#2563eb] text-white'
                           : 'bg-[#d97706] text-[#140a02]'
                       }`}
                     >
@@ -499,8 +499,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     key={card.id}
                     className={`p-3 border-2 flex flex-col gap-2.5 ${
                       equipped
-                        ? 'frost-panel-amber bg-[#224678]'
-                        : 'frost-panel bg-[#173660]'
+                        ? 'frost-panel-amber bg-[#221c15]'
+                        : 'frost-panel bg-[#171b26]'
                     }`}
                   >
                     <ProfileCardBanner
@@ -513,13 +513,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                       displayName={nameDraft.trim() || playerName}
                       bio={card.subtitle}
                       subtitle={`Ур.${playerLevel} · Волна ${Math.max(1, bestWave)}`}
+                      rightSlot={
+                        <div className="hidden sm:flex flex-col items-end">
+                          <TitleBadge titleId={profile.equippedTitleId} size="sm" />
+                        </div>
+                      }
                     />
 
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <span className="font-heading font-bold text-sm text-white">{card.name}</span>
                         {!owned && (
-                          <div className="flex items-center gap-3 text-[10px] text-sky-200 mt-0.5">
+                          <div className="flex items-center gap-3 text-[10px] text-slate-300 mt-0.5">
                             <span>Цель: Волна {card.unlockWave ?? '—'}</span>
                             {card.diamondsCost && (
                               <span className="flex items-center gap-1 text-cyan-200 font-pixel text-[9px]">

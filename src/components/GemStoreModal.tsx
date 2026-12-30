@@ -103,15 +103,15 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
         </div>
 
         <div className="flex items-center gap-1.5 lg:gap-2 tabular-nums">
-          <div className="bg-[#112a52]/90 border-2 border-rose-300/80 px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1 lg:gap-1.5 text-[9px] lg:text-xs font-pixel text-rose-100">
+          <div className="bg-[#12151f]/90 border-2 border-rose-300/80 px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1 lg:gap-1.5 text-[9px] lg:text-xs font-pixel text-rose-100">
             <PixelRuby size={11} />
             <span>{rubies.toLocaleString()}</span>
           </div>
-          <div className="bg-[#112a52]/90 border-2 border-cyan-300/80 px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1 lg:gap-1.5 text-[9px] lg:text-xs font-pixel text-cyan-100">
+          <div className="bg-[#12151f]/90 border-2 border-cyan-300/80 px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1 lg:gap-1.5 text-[9px] lg:text-xs font-pixel text-cyan-100">
             <PixelDiamond size={11} />
             <span>{diamonds.toLocaleString()}</span>
           </div>
-          <div className="bg-[#112a52]/90 border-2 border-amber-300/85 px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1 lg:gap-1.5 text-[9px] lg:text-xs font-pixel text-amber-200">
+          <div className="bg-[#12151f]/90 border-2 border-amber-300/85 px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1 lg:gap-1.5 text-[9px] lg:text-xs font-pixel text-amber-200">
             <PixelCoin size={12} />
             <span>{gold.toLocaleString()}</span>
           </div>
@@ -119,14 +119,14 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
       </div>
 
       {notice && (
-        <div className="bg-[#0e3963]/95 border-2 border-cyan-200 px-2.5 lg:px-3 py-1 lg:py-1.5 text-[10px] lg:text-xs font-bold text-white shrink-0">
+        <div className="bg-[#141822]/94 border-2 border-amber-300 px-2.5 lg:px-3 py-1 lg:py-1.5 text-[10px] lg:text-xs font-bold text-white shrink-0">
           {notice}
         </div>
       )}
 
       {/* ---------------- SECTION 1: BATTLE SPEED BOOSTS (x2 & x4) ---------------- */}
       <section className="flex flex-col gap-1.5 lg:gap-2">
-        <div className="inline-flex self-start items-center gap-1.5 lg:gap-2 bg-[#123363]/90 border-2 border-amber-300/80 px-2.5 lg:px-3 py-0.5 lg:py-1 shadow-[0_4px_10px_rgba(8,24,52,0.3)]">
+        <div className="inline-flex self-start items-center gap-1.5 lg:gap-2 bg-[#141822]/90 border-2 border-amber-300/80 px-2.5 lg:px-3 py-0.5 lg:py-1 shadow-[0_4px_10px_rgba(8,10,16,0.35)]">
           <Zap className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-amber-300" />
           <h3 className="font-heading font-bold text-xs lg:text-lg text-amber-200 tracking-wide">
             Ускорение боя навсегда
@@ -253,13 +253,13 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
       {/* ---------------- SECTION 2: 64x64 PIXEL CRYSTAL PACKS ---------------- */}
       <section className="flex flex-col gap-1.5 lg:gap-2">
         <div className="flex flex-wrap items-center justify-between gap-1.5 lg:gap-2">
-          <div className="inline-flex items-center gap-1.5 lg:gap-2 bg-[#123363]/90 border-2 border-cyan-300/80 px-2.5 lg:px-3 py-0.5 lg:py-1 shadow-[0_4px_10px_rgba(8,24,52,0.3)]">
+          <div className="inline-flex items-center gap-1.5 lg:gap-2 bg-[#141822]/90 border-2 border-cyan-300/80 px-2.5 lg:px-3 py-0.5 lg:py-1 shadow-[0_4px_10px_rgba(8,10,16,0.35)]">
             <PixelDiamond size={14} />
             <h3 className="font-heading font-bold text-xs lg:text-lg text-cyan-200 tracking-wide">
               Наборы кристаллов
             </h3>
           </div>
-          <span className="text-[9px] lg:text-[10px] font-bold text-white bg-[#123363]/90 border border-sky-300/70 px-2 lg:px-2.5 py-0.5">
+          <span className="text-[9px] lg:text-[10px] font-bold text-white bg-[#141822]/90 border border-[#475569] px-2 lg:px-2.5 py-0.5">
             Бесплатная горсть каждые {Math.round(FREE_GEM_COOLDOWN_MS / 60000)} мин
           </span>
         </div>

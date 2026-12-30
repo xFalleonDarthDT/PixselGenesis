@@ -172,9 +172,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="frost-panel bg-[#19365e] w-full max-w-2xl max-h-[92vh] overflow-y-auto p-5 sm:p-6 flex flex-col gap-5 text-slate-50">
+      <div className="frost-panel bg-[#141722] w-full max-w-2xl max-h-[92vh] overflow-y-auto p-5 sm:p-6 flex flex-col gap-5 text-slate-50">
         {/* Header */}
-        <div className="flex items-center justify-between border-b-2 border-[#4272a6] pb-3">
+        <div className="flex items-center justify-between border-b-2 border-[#3d4658] pb-3">
           <div className="flex items-center gap-2.5">
             <PixelGear size={26} />
             <h2 className="font-heading font-bold text-2xl text-white pixel-text-shadow">
@@ -187,21 +187,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               onClose();
             }}
             aria-label="Закрыть настройки"
-            className="frost-btn bg-[#274f82] p-1.5 text-sky-50 cursor-pointer"
+            className="frost-btn bg-[#252b3b] p-1.5 text-slate-100 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Real Minecraft-style Shaders Card */}
-        <div className="bg-[#132c4f] border-2 border-[#4d82ba] p-4 flex flex-col gap-3">
+        <div className="bg-[#10131c] border-2 border-[#475569] p-4 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 text-sm font-heading font-bold text-white">
                 <PixelOrnament color="gold" size={16} />
                 <span>Шейдеры освещения (Minecraft-стиль)</span>
               </div>
-              <p className="text-[11px] text-sky-100/90 mt-0.5">{activePresetMeta.desc}</p>
+              <p className="text-[11px] text-slate-300 mt-0.5">{activePresetMeta.desc}</p>
             </div>
             <button
               onClick={() => {
@@ -209,7 +209,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 onChange({ shaderEnabled: !settings.shaderEnabled });
               }}
               className={`frost-btn px-4 py-2 text-xs font-bold shrink-0 cursor-pointer ${
-                settings.shaderEnabled ? 'bg-[#16a34a] text-white' : 'bg-[#2c4b75] text-slate-100'
+                settings.shaderEnabled ? 'bg-[#16a34a] text-white' : 'bg-[#262c3d] text-slate-100'
               }`}
             >
               {settings.shaderEnabled ? 'Шейдеры: ВКЛ' : 'Шейдеры: ВЫКЛ'}
@@ -217,7 +217,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           {settings.shaderEnabled && (
-            <div className="flex flex-col gap-3 pt-2 border-t border-[#2d5282]">
+            <div className="flex flex-col gap-3 pt-2 border-t border-[#323a4a]">
               <div className="grid grid-cols-3 gap-2">
                 {SHADER_PRESETS.map((preset) => {
                   const active = settings.shaderPreset === preset.id;
@@ -229,7 +229,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         onChange({ shaderPreset: preset.id });
                       }}
                       className={`frost-btn py-2 px-2 text-xs font-bold cursor-pointer ${
-                        active ? 'bg-[#0284c7] text-white' : 'bg-[#1e3e6b] text-sky-100'
+                        active ? 'bg-[#d97706] text-white' : 'bg-[#1c202e] text-slate-200'
                       }`}
                     >
                       {preset.label}
@@ -260,13 +260,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Full Game Save & Cloud Backup Card */}
-        <div className="bg-[#132c4f] border-2 border-[#4d82ba] p-4 flex flex-col gap-3">
+        <div className="bg-[#10131c] border-2 border-[#475569] p-4 flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="text-sm font-heading font-bold text-white">
                 Сохранение и резервная копия игры
               </div>
-              <p className="text-[11px] text-sky-200/85 mt-0.5 tabular-nums">
+              <p className="text-[11px] text-slate-300 mt-0.5 tabular-nums">
                 Автосохранение активно · Волна {saveSummary.wave} (рекорд {saveSummary.bestWave}) · Герои {saveSummary.unlockedHeroes}/{saveSummary.totalHeroes}
               </p>
             </div>
@@ -279,9 +279,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           {/* Cloud sync section */}
-          <div className="bg-[#183863] border border-[#4a7eb5] p-3 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs text-sky-50">
-              <Cloud className="w-4 h-4 text-sky-300 shrink-0" />
+          <div className="bg-[#181c28] border border-[#3d4658] p-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs text-slate-100">
+              <Cloud className="w-4 h-4 text-amber-300 shrink-0" />
               <span>
                 {user
                   ? `Аккаунт: ${user.displayName ?? user.email ?? 'Подключён'}${
@@ -304,7 +304,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <button
                     onClick={handleCloudDownload}
                     disabled={cloudBusy}
-                    className="frost-btn bg-[#254b7d] px-3 py-1.5 text-xs font-bold text-sky-50 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    className="frost-btn bg-[#252b3b] px-3 py-1.5 text-xs font-bold text-slate-100 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Загрузить из облака</span>
@@ -369,7 +369,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 readOnly
                 value={exportedCode}
                 onFocus={(e) => e.currentTarget.select()}
-                className="w-full bg-[#102645] border border-[#5489c2] px-2.5 py-1.5 text-[11px] font-mono text-amber-200 select-all"
+                className="w-full bg-[#0c0f16] border border-[#475569] px-2.5 py-1.5 text-[11px] font-mono text-amber-200 select-all"
                 aria-label="Код сохранения для копирования"
               />
             )}
@@ -380,7 +380,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 value={importDraft}
                 onChange={(e) => setImportDraft(e.target.value)}
                 placeholder="Вставьте код сохранения (PAC1:...) для восстановления"
-                className="flex-1 bg-[#102645] border-2 border-[#4d82ba] px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-300"
+                className="flex-1 bg-[#0c0f16] border-2 border-[#475569] px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-300"
               />
               <button
                 onClick={handleImport}
@@ -400,7 +400,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Snowfall Density */}
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-sky-100">
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-200">
             <PixelSnowflake size={15} />
             <span>Плотность снегопада</span>
           </div>
@@ -415,7 +415,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 className={`frost-btn py-2 text-xs font-bold cursor-pointer ${
                   settings.snowDensity === opt.id
                     ? 'bg-[#0284c7] text-white'
-                    : 'bg-[#224473] text-slate-100'
+                    : 'bg-[#1f2433] text-slate-100'
                 }`}
               >
                 {opt.label}
@@ -426,7 +426,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Arena Theme Switcher */}
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-bold text-sky-100">Арена сражений</span>
+          <span className="text-xs font-bold text-slate-200">Арена сражений</span>
           <div className="grid grid-cols-2 gap-2">
             {ARENA_OPTIONS.map((opt) => (
               <button
@@ -438,7 +438,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 className={`frost-btn py-2 text-xs font-bold cursor-pointer ${
                   settings.arenaTheme === opt.id
                     ? 'bg-[#16a34a] text-white'
-                    : 'bg-[#224473] text-slate-100'
+                    : 'bg-[#1f2433] text-slate-100'
                 }`}
               >
                 {opt.label}
@@ -448,9 +448,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Audio Volume */}
-        <div className="flex flex-col gap-2 bg-[#132c4f] border-2 border-[#4d82ba] p-3">
+        <div className="flex flex-col gap-2 bg-[#10131c] border-2 border-[#475569] p-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-sky-100 flex items-center gap-2">
+            <span className="text-xs font-bold text-slate-200 flex items-center gap-2">
               {settings.soundEnabled ? (
                 <Volume2 className="w-4 h-4 text-emerald-300" />
               ) : (
@@ -472,12 +472,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 const vol = Number(e.target.value) / 100;
                 onChange({ sfxVolume: vol, soundEnabled: vol > 0 });
               }}
-              className="flex-1 accent-sky-400 cursor-pointer"
+              className="flex-1 accent-amber-400 cursor-pointer"
               aria-label="Громкость звуковых эффектов"
             />
             <button
               onClick={() => onChange({ soundEnabled: !settings.soundEnabled })}
-              className="frost-btn bg-[#254b7d] px-3 py-1 text-xs font-bold text-white cursor-pointer"
+              className="frost-btn bg-[#252b3b] px-3 py-1 text-xs font-bold text-white cursor-pointer"
             >
               {settings.soundEnabled ? 'Без звука' : 'Вкл'}
             </button>
@@ -488,7 +488,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           <button
             onClick={toggleFullscreen}
-            className="frost-btn bg-[#244e85] hover:bg-[#2c5d9e] py-2.5 px-4 flex items-center justify-center gap-2 font-heading font-bold text-base text-white cursor-pointer"
+            className="frost-btn bg-[#262d3d] hover:bg-[#313a4f] py-2.5 px-4 flex items-center justify-center gap-2 font-heading font-bold text-base text-white cursor-pointer"
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             <span>{isFullscreen ? 'Выйти из полного экрана' : 'Полноэкранный режим'}</span>
@@ -500,7 +500,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               onChange({ screenShake: !settings.screenShake });
             }}
             className={`frost-btn py-2.5 px-4 font-heading font-bold text-base cursor-pointer ${
-              settings.screenShake ? 'bg-[#16a34a] text-white' : 'bg-[#2c4b75] text-slate-100'
+              settings.screenShake ? 'bg-[#16a34a] text-white' : 'bg-[#262c3d] text-slate-100'
             }`}
           >
             Тряска экрана: {settings.screenShake ? 'Вкл' : 'Выкл'}

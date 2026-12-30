@@ -36,14 +36,14 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
   return (
     <ScreenBackdrop theme="sanctuary" className="p-1.5 lg:p-4 overflow-y-auto gap-2 lg:gap-3">
       {/* Header */}
-      <div className="frost-panel bg-[#173660]/88 px-2.5 lg:px-3 py-1.5 lg:py-2 flex flex-wrap items-center justify-between gap-2">
+      <div className="frost-panel bg-[#141722]/86 px-2.5 lg:px-3 py-1.5 lg:py-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <PixelEgg size={22} />
           <div>
             <h2 className="font-heading font-bold text-sm lg:text-xl text-white pixel-text-shadow leading-tight">
               Питомцы ({unlockedCount}/{pets.length})
             </h2>
-            <p className="hidden lg:block text-[11px] text-sky-100">
+            <p className="hidden lg:block text-[11px] text-slate-200">
               Нажмите на любого питомца, чтобы открыть его способности и характеристики справа.
             </p>
           </div>
@@ -260,36 +260,36 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
                   )}
                 </div>
 
-                <div className={`w-14 h-14 lg:w-20 lg:h-20 bg-[#10294d] border-2 ${rm.borderClass} flex items-center justify-center relative`}>
+                <div className={`w-14 h-14 lg:w-20 lg:h-20 bg-[#0e1118] border-2 ${rm.borderClass} flex items-center justify-center relative`}>
                   <PetSprite spriteKey={pet.spriteKey} name={pet.name} size={64} className="!w-12 !h-12 lg:!w-16 lg:!h-16" />
                   {!pet.unlocked && (
-                    <div className="absolute top-0.5 right-0.5 bg-[#0a192e]/90 border border-white/25 p-0.5">
+                    <div className="absolute top-0.5 right-0.5 bg-[#0a0c12]/90 border border-white/25 p-0.5">
                       <Lock className="w-2.5 h-2.5 text-slate-100" />
                     </div>
                   )}
                 </div>
 
                 <h3 className="font-heading font-bold text-[11px] lg:text-base text-white leading-tight truncate w-full">{pet.name}</h3>
-                <p className="text-[8.5px] lg:text-[10px] text-sky-100/90 line-clamp-1 lg:line-clamp-2">{pet.bonus}</p>
+                <p className="text-[8.5px] lg:text-[10px] text-slate-200/90 line-clamp-1 lg:line-clamp-2">{pet.bonus}</p>
               </button>
             );
           })}
         </div>
 
-        {/* Custom Frost-RPG Right-Hand Pet Inspector */}
+        {/* Custom Obsidian-RPG Right-Hand Pet Inspector */}
         {selectedPet && (
-          <aside className="w-[215px] lg:w-[290px] shrink-0 frost-panel bg-[#183763]/94 p-2 lg:p-3 flex flex-col gap-1.5 lg:gap-2.5">
-            <div className="flex items-center justify-between gap-2 border-b border-[#3c6ca1] pb-1.5 lg:pb-2.5">
+          <aside className="w-[215px] lg:w-[290px] shrink-0 frost-panel bg-[#151824]/92 p-2 lg:p-3 flex flex-col gap-1.5 lg:gap-2.5">
+            <div className="flex items-center justify-between gap-2 border-b border-[#3d4658] pb-1.5 lg:pb-2.5">
               <span className={`text-[9px] lg:text-[10px] font-bold border px-1.5 lg:px-2 py-0.5 ${selectedMeta.badgeClass}`}>
                 {selectedMeta.label}
               </span>
-              <span className="font-pixel text-[8px] lg:text-[9px] text-sky-200 tabular-nums">
+              <span className="font-pixel text-[8px] lg:text-[9px] text-amber-200 tabular-nums">
                 УР.{selectedPet.level}
               </span>
             </div>
 
             <div
-              className={`relative h-24 lg:h-44 bg-[#10294d] border-2 ${selectedMeta.borderClass} flex items-center justify-center overflow-hidden`}
+              className={`relative h-24 lg:h-44 bg-[#0e1118] border-2 ${selectedMeta.borderClass} flex items-center justify-center overflow-hidden`}
               style={selectedPet.rarity === 'divine' ? { boxShadow: selectedMeta.glowShadow } : undefined}
             >
               {selectedPet.rarity === 'divine' && (
@@ -330,19 +330,19 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
             </div>
 
             {selectedPet.abilityDescription && (
-              <div className="bg-[#122b52] border border-cyan-400/55 p-2 lg:p-3 flex flex-col gap-0.5 lg:gap-1">
+              <div className="bg-[#0e1118] border border-cyan-400/55 p-2 lg:p-3 flex flex-col gap-0.5 lg:gap-1">
                 <div className="flex items-center gap-1 text-[10px] lg:text-xs font-heading font-bold text-cyan-200">
                   <Zap className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-amber-300" />
                   <span>{selectedPet.abilityName ?? 'Особый дар'}</span>
                 </div>
-                <p className="text-[9.5px] lg:text-[11px] text-sky-50/90 leading-snug">
+                <p className="text-[9.5px] lg:text-[11px] text-slate-200/90 leading-snug">
                   {selectedPet.abilityDescription}
                 </p>
               </div>
             )}
 
             {selectedPet.rageDescription && (
-              <div className="bg-[#2c193d] border border-rose-400/55 p-2 lg:p-3 flex flex-col gap-0.5 lg:gap-1">
+              <div className="bg-[#211126] border border-rose-400/55 p-2 lg:p-3 flex flex-col gap-0.5 lg:gap-1">
                 <div className="flex items-center gap-1 text-[10px] lg:text-xs font-heading font-bold text-rose-200">
                   <Flame className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-rose-400" />
                   <span>Ярость (ХП ниже 30%)</span>
@@ -355,21 +355,21 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
 
             {selectedPet.rarity !== 'divine' ? (
               <div className="grid grid-cols-2 gap-1 lg:gap-2 text-[9.5px] lg:text-xs tabular-nums">
-                <div className="bg-[#122b52] border border-[#4476ab] px-1.5 lg:px-2.5 py-1 lg:py-1.5 text-amber-300 font-bold">
+                <div className="bg-[#0e1118] border border-[#3d4658] px-1.5 lg:px-2.5 py-1 lg:py-1.5 text-amber-300 font-bold">
                   АТК: +{selectedPet.atkPctBonus}%
                 </div>
-                <div className="bg-[#122b52] border border-[#4476ab] px-1.5 lg:px-2.5 py-1 lg:py-1.5 text-emerald-300 font-bold">
+                <div className="bg-[#0e1118] border border-[#3d4658] px-1.5 lg:px-2.5 py-1 lg:py-1.5 text-emerald-300 font-bold">
                   ХП: +{selectedPet.hpPctBonus}%
                 </div>
-                <div className="bg-[#122b52] border border-[#4476ab] px-1.5 lg:px-2.5 py-1 lg:py-1.5 text-rose-300 font-bold">
+                <div className="bg-[#0e1118] border border-[#3d4658] px-1.5 lg:px-2.5 py-1 lg:py-1.5 text-rose-300 font-bold">
                   Крит: +{selectedPet.critPctBonus}%
                 </div>
-                <div className="bg-[#122b52] border border-[#4476ab] px-1.5 lg:px-2.5 py-1 lg:py-1.5 text-yellow-300 font-bold">
+                <div className="bg-[#0e1118] border border-[#3d4658] px-1.5 lg:px-2.5 py-1 lg:py-1.5 text-yellow-300 font-bold">
                   Золото: +{selectedPet.goldPctBonus}%
                 </div>
               </div>
             ) : (
-              <div className="bg-[#122b52] border border-violet-400/50 p-2 flex items-center gap-1.5 text-[10px] lg:text-[11px] text-violet-100 font-bold">
+              <div className="bg-[#0e1118] border border-violet-400/50 p-2 flex items-center gap-1.5 text-[10px] lg:text-[11px] text-violet-100 font-bold">
                 <Shield className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
                 <span>Костяные крылья отражают 20% входящего урона врагу</span>
               </div>
