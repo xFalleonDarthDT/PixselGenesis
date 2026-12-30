@@ -13,14 +13,19 @@ import { auth, googleProvider, testFirestoreConnection } from './firebase';
 import {
   ChestPullResult,
   Enemy,
+  FrameId,
   GameSaveSnapshot,
   GameSettings,
   Hero,
+  HeroSpriteKey,
   Item,
   Pet,
+  PlayerProfile,
+  ProfileCardId,
   Quest,
   Rarity,
   TabType,
+  TitleId,
 } from './types';
 import {
   ACCESSORY_POOL,
@@ -63,6 +68,7 @@ import {
 import {
   buildSaveSnapshot,
   decodeSaveCode,
+  DEFAULT_QUEST_PROGRESS,
   encodeSaveCode,
   loadLocalSave,
   restoreHeroesFromSave,
@@ -71,6 +77,13 @@ import {
   restoreQuestsFromSave,
   saveLocalSave,
 } from './game/saveSystem';
+import {
+  createDefaultProfile,
+  getCardMeta,
+  getFrameMeta,
+  getTitleMeta,
+  sanitizeBio,
+} from './data/cosmeticsData';
 import { loadCloudSave, saveCloudSave } from './services/cloudSave';
 import { getLeaderboardCycleId, publishPlayerScore } from './services/leaderboard';
 import { soundManager } from './utils/audio';
@@ -90,6 +103,7 @@ import { GemStoreModal } from './components/GemStoreModal';
 import { RanksModal } from './components/RanksModal';
 import { EventModal } from './components/EventModal';
 import { SettingsModal } from './components/SettingsModal';
+import { ProfileModal } from './components/ProfileModal';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -222,6 +236,10 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabType>('battle');
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
   const [showSettings, setShowSettings] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
+  const [profile, setProfile] = useState<PlayerProfile>(
+    () => initialSave?.profile ?? createDefaultProfile()
+  );
 
   const [user, setUser] = useState<User | null>(null);
   const [emailVerified, setEmailVerified] = useState(false);
@@ -274,15 +292,8 @@ export default function App() {
 
   const [questProgress, setQuestProgress] = useState<Record<Quest['progressKey'], number>>(() =>
     initialSave
-      ? { ...initialSave.questProgress }
-      : {
-          wavesCleared: 0,
-          heroesUpgraded: 0,
-          summonsDone: 0,
-          eventClaimed: 0,
-          shaderUsed: 0,
-          treesClicked: 0,
-        }
+      ? { ...DEFAULT_QUEST_PROGRESS, ...initialSave.questProgress }
+      : { ...DEFAULT_QUEST_PROGRESS }
   );
 
   const applySaveSnapshot = useCallback((snap: GameSaveSnapshot) => {
@@ -307,7 +318,8 @@ export default function App() {
     setItems(restoreItemsFromSave(snap.items, ACCESSORY_POOL));
     setPets(restorePetsFromSave(snap.pets, INITIAL_PETS));
     setQuests(restoreQuestsFromSave(snap.questsClaimed, INITIAL_QUESTS));
-    setQuestProgress({ ...snap.questProgress });
+    setQuestProgress({ ...DEFAULT_QUEST_PROGRESS, ...snap.questProgress });
+    setProfile(snap.profile ?? createDefaultProfile());
     saveLocalSave(snap);
     setLastSavedAt(Date.now());
   }, []);
@@ -338,6 +350,7 @@ export default function App() {
         items,
         quests,
         questProgress,
+        profile,
       }),
     [
       playerLevel,
@@ -363,6 +376,7 @@ export default function App() {
       items,
       quests,
       questProgress,
+      profile,
     ]
   );
 
@@ -458,7 +472,7 @@ export default function App() {
   const lastCloudDigestRef = useRef<string>('');
   useEffect(() => {
     if (!user || !user.emailVerified) return;
-    const digest = `${wave}|${bestWave}|${diamonds}|${gold}|${rubies}|${ice}|${speed2xUnlocked ? 1 : 0}${speed4xUnlocked ? 1 : 0}|${Object.values(heroes).filter((h) => h.unlocked).length}|${playerLevel}`;
+    const digest = `${wave}|${bestWave}|${diamonds}|${gold}|${rubies}|${ice}|${speed2xUnlocked ? 1 : 0}${speed4xUnlocked ? 1 : 0}|${Object.values(heroes).filter((h) => h.unlocked).length}|${playerLevel}|${profile.equippedFrameId}|${profile.equippedTitleId}|${profile.equippedCardId}|${profile.avatarType}|${profile.avatarHeroKey}|${profile.bio}`;
     if (digest === lastCloudDigestRef.current) return;
 
     const timer = window.setTimeout(() => {
@@ -468,7 +482,7 @@ export default function App() {
         .catch(() => {});
     }, 8000);
     return () => window.clearTimeout(timer);
-  }, [user, wave, bestWave, diamonds, gold, rubies, ice, speed2xUnlocked, speed4xUnlocked, heroes, playerLevel]);
+  }, [user, wave, bestWave, diamonds, gold, rubies, ice, speed2xUnlocked, speed4xUnlocked, heroes, playerLevel, profile]);
 
   const handleSyncCloudNow = async () => {
     if (!user || !user.emailVerified) return;
@@ -630,13 +644,14 @@ export default function App() {
   const featuredHeroKey = activeSquad[0]?.spriteKey ?? 'aurora_ronin';
   const unlockedHeroesCount = useMemo(() => heroes.filter((h) => h.unlocked).length, [heroes]);
 
-  // Automatic silent leaderboard score sync (updates on new best wave or new 2-hour cycle)
+  // Automatic silent leaderboard score sync (updates on new best wave, profile changes, or new 2-hour cycle)
   const lastLbSyncKeyRef = useRef<string>('');
   useEffect(() => {
     if (!user || !user.emailVerified) return;
     const safeWave = Math.max(1, bestWave);
     const cycleId = getLeaderboardCycleId();
-    const syncKey = `${user.uid}|${cycleId}|${safeWave}|${Math.floor(squadPower / 100)}`;
+    const avatarHero = profile.avatarHeroKey || featuredHeroKey;
+    const syncKey = `${user.uid}|${cycleId}|${safeWave}|${Math.floor(squadPower / 100)}|${settings.playerName}|${profile.bio}|${profile.avatarType}|${avatarHero}|${profile.avatarCustomDataUrl.length}|${profile.equippedFrameId}|${profile.equippedTitleId}|${profile.equippedCardId}`;
     if (syncKey === lastLbSyncKeyRef.current) return;
 
     const timer = window.setTimeout(() => {
@@ -646,13 +661,19 @@ export default function App() {
         bestWave: safeWave,
         playerLevel,
         power: squadPower,
-        avatarHeroKey: featuredHeroKey,
+        avatarHeroKey: avatarHero,
+        bio: profile.bio,
+        avatarType: profile.avatarType,
+        avatarCustomDataUrl: profile.avatarCustomDataUrl,
+        frameId: profile.equippedFrameId,
+        titleId: profile.equippedTitleId,
+        cardId: profile.equippedCardId,
       }).catch(() => {
         // Silent retry on next cycle or progress change
       });
     }, 6000);
     return () => window.clearTimeout(timer);
-  }, [user, bestWave, playerLevel, squadPower, settings.playerName, featuredHeroKey]);
+  }, [user, bestWave, playerLevel, squadPower, settings.playerName, featuredHeroKey, profile]);
 
   const hasUpgradeAlert = heroes.some(
     (h) => h.unlocked && gold >= getHeroUpgradeCost(h.level, h.rarity, h.upgradeMultiplier)
@@ -678,7 +699,11 @@ export default function App() {
       return next;
     });
 
-    setQuestProgress((prev) => ({ ...prev, wavesCleared: prev.wavesCleared + 1 }));
+    setQuestProgress((prev) => ({
+      ...prev,
+      wavesCleared: prev.wavesCleared + 1,
+      bossesCleared: wave % 5 === 0 ? prev.bossesCleared + 1 : prev.bossesCleared,
+    }));
 
     const nextWave = wave + 1;
     setWave(nextWave);
@@ -923,7 +948,11 @@ export default function App() {
         shards: p.shards + (shardsAdd[p.id] ?? 0),
       }))
     );
-    setQuestProgress((prev) => ({ ...prev, summonsDone: prev.summonsDone + count }));
+    setQuestProgress((prev) => ({
+      ...prev,
+      summonsDone: prev.summonsDone + count,
+      petsUnlocked: unlockSet.size > 0 ? prev.petsUnlocked + unlockSet.size : prev.petsUnlocked,
+    }));
 
     return {
       category: 'pets',
@@ -1028,6 +1057,7 @@ export default function App() {
       }
       return { ...prev, xp: nextXp };
     });
+    setQuestProgress((prev) => ({ ...prev, guildDonated: prev.guildDonated + 1 }));
     return true;
   };
 
@@ -1092,6 +1122,103 @@ export default function App() {
     setQuestProgress((prev) => ({ ...prev, treesClicked: prev.treesClicked + 1 }));
   };
 
+  const handleUpdatePlayerName = (name: string) => {
+    const clean = name.trim().replace(/\s+/g, ' ').slice(0, 24);
+    if (clean.length < 2) return;
+    setSettings((prev) => ({ ...prev, playerName: clean }));
+  };
+
+  const handleUpdateBio = (bio: string) => {
+    setProfile((prev) => ({ ...prev, bio: sanitizeBio(bio) }));
+  };
+
+  const handleSelectHeroAvatar = (heroKey: HeroSpriteKey) => {
+    setProfile((prev) => ({ ...prev, avatarType: 'hero', avatarHeroKey: heroKey }));
+  };
+
+  const handleApplyCustomAvatar = (blocked: boolean, dataUrl: string) => {
+    setProfile((prev) => ({
+      ...prev,
+      avatarType: blocked ? 'blocked' : 'custom',
+      avatarCustomDataUrl: blocked ? '' : dataUrl,
+    }));
+  };
+
+  const handleUnlockOrEquipFrame = (frameId: FrameId): string | null => {
+    if (profile.unlockedFrames.includes(frameId)) {
+      setProfile((prev) => ({ ...prev, equippedFrameId: frameId }));
+      return null;
+    }
+    const meta = getFrameMeta(frameId);
+    const waveOk = Boolean(meta.unlockWave && bestWave >= meta.unlockWave);
+    if (!waveOk) {
+      if (meta.diamondsCost && diamonds < meta.diamondsCost) {
+        return `Нужна Волна ${meta.unlockWave} или ${meta.diamondsCost.toLocaleString()} кристаллов.`;
+      }
+      if (meta.rubiesCost && rubies < meta.rubiesCost) {
+        return `Нужна Волна ${meta.unlockWave} или ${meta.rubiesCost} рубинов.`;
+      }
+      if (meta.diamondsCost) setDiamonds((prev) => prev - meta.diamondsCost!);
+      else if (meta.rubiesCost) setRubies((prev) => prev - meta.rubiesCost!);
+    }
+    setProfile((prev) => ({
+      ...prev,
+      unlockedFrames: Array.from(new Set([...prev.unlockedFrames, frameId])),
+      equippedFrameId: frameId,
+    }));
+    return null;
+  };
+
+  const handleUnlockOrEquipTitle = (titleId: TitleId): string | null => {
+    if (profile.unlockedTitles.includes(titleId)) {
+      setProfile((prev) => ({ ...prev, equippedTitleId: titleId }));
+      return null;
+    }
+    const meta = getTitleMeta(titleId);
+    const waveOk = Boolean(meta.unlockWave && bestWave >= meta.unlockWave);
+    if (!waveOk) {
+      if (meta.diamondsCost && diamonds < meta.diamondsCost) {
+        return `Нужна Волна ${meta.unlockWave} или ${meta.diamondsCost.toLocaleString()} кристаллов.`;
+      }
+      if (meta.rubiesCost && rubies < meta.rubiesCost) {
+        return `Нужна Волна ${meta.unlockWave} или ${meta.rubiesCost} рубинов.`;
+      }
+      if (meta.diamondsCost) setDiamonds((prev) => prev - meta.diamondsCost!);
+      else if (meta.rubiesCost) setRubies((prev) => prev - meta.rubiesCost!);
+    }
+    setProfile((prev) => ({
+      ...prev,
+      unlockedTitles: Array.from(new Set([...prev.unlockedTitles, titleId])),
+      equippedTitleId: titleId,
+    }));
+    return null;
+  };
+
+  const handleUnlockOrEquipCard = (cardId: ProfileCardId): string | null => {
+    if (profile.unlockedCards.includes(cardId)) {
+      setProfile((prev) => ({ ...prev, equippedCardId: cardId }));
+      return null;
+    }
+    const meta = getCardMeta(cardId);
+    const waveOk = Boolean(meta.unlockWave && bestWave >= meta.unlockWave);
+    if (!waveOk) {
+      if (meta.diamondsCost && diamonds < meta.diamondsCost) {
+        return `Нужна Волна ${meta.unlockWave} или ${meta.diamondsCost.toLocaleString()} кристаллов.`;
+      }
+      if (meta.rubiesCost && rubies < meta.rubiesCost) {
+        return `Нужна Волна ${meta.unlockWave} или ${meta.rubiesCost} рубинов.`;
+      }
+      if (meta.diamondsCost) setDiamonds((prev) => prev - meta.diamondsCost!);
+      else if (meta.rubiesCost) setRubies((prev) => prev - meta.rubiesCost!);
+    }
+    setProfile((prev) => ({
+      ...prev,
+      unlockedCards: Array.from(new Set([...prev.unlockedCards, cardId])),
+      equippedCardId: cardId,
+    }));
+    return null;
+  };
+
   return (
     <div className="flex flex-col h-dvh w-screen overflow-hidden bg-[#132c4f] text-slate-100">
       <LandscapeGate />
@@ -1100,6 +1227,7 @@ export default function App() {
         playerName={settings.playerName}
         playerLevel={playerLevel}
         playerXp={playerXp}
+        profile={profile}
         diamonds={diamonds}
         rubies={rubies}
         gold={gold}
@@ -1110,6 +1238,7 @@ export default function App() {
         soundEnabled={settings.soundEnabled}
         onToggleSound={() => handleUpdateSettings({ soundEnabled: !settings.soundEnabled })}
         setActiveTab={setActiveTab}
+        onOpenProfile={() => setShowProfile(true)}
         onOpenSettings={() => setShowSettings(true)}
       />
 
@@ -1218,6 +1347,8 @@ export default function App() {
               bestWave={bestWave}
               squadPower={squadPower}
               featuredHeroKey={featuredHeroKey}
+              profile={profile}
+              onOpenProfile={() => setShowProfile(true)}
               onSignIn={handleSignIn}
               onEmailSignIn={handleEmailSignIn}
               onEmailSignUp={handleEmailSignUp}
@@ -1247,6 +1378,29 @@ export default function App() {
         preset={settings.shaderPreset}
         intensity={settings.shaderIntensity}
       />
+
+      {showProfile && (
+        <ErrorBoundary onReset={() => setShowProfile(false)}>
+          <ProfileModal
+            playerName={settings.playerName}
+            playerLevel={playerLevel}
+            bestWave={bestWave}
+            squadPower={squadPower}
+            diamonds={diamonds}
+            rubies={rubies}
+            heroes={heroes}
+            profile={profile}
+            onUpdatePlayerName={handleUpdatePlayerName}
+            onUpdateBio={handleUpdateBio}
+            onSelectHeroAvatar={handleSelectHeroAvatar}
+            onApplyCustomAvatar={handleApplyCustomAvatar}
+            onUnlockOrEquipFrame={handleUnlockOrEquipFrame}
+            onUnlockOrEquipTitle={handleUnlockOrEquipTitle}
+            onUnlockOrEquipCard={handleUnlockOrEquipCard}
+            onClose={() => setShowProfile(false)}
+          />
+        </ErrorBoundary>
+      )}
 
       {showSettings && (
         <ErrorBoundary onReset={() => setShowSettings(false)}>

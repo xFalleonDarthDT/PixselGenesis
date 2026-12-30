@@ -57,6 +57,75 @@ service cloud.firestore {
       ];
     }
 
+    function isValidFrameId(id) {
+      return id in [
+        'frame_iron',
+        'frame_frost_crown',
+        'frame_golden_drip',
+        'frame_crimson_wings',
+        'frame_abyssal_storm',
+        'frame_celestial_prism'
+      ];
+    }
+
+    function isValidTitleId(id) {
+      return id in [
+        'title_wanderer',
+        'title_storm_slayer',
+        'title_crimson_lion',
+        'title_winter_monarch',
+        'title_eclipse_lord'
+      ];
+    }
+
+    function isValidCardId(id) {
+      return id in [
+        'card_default',
+        'card_glacial_star',
+        'card_infernal_blaze',
+        'card_obsidian_abyss',
+        'card_royal_eclipse'
+      ];
+    }
+
+    function isValidProfileMap(p) {
+      return p is map
+        && p.keys().hasAll([
+          'bio',
+          'avatarType',
+          'avatarHeroKey',
+          'avatarCustomDataUrl',
+          'equippedFrameId',
+          'equippedTitleId',
+          'equippedCardId',
+          'unlockedFrames',
+          'unlockedTitles',
+          'unlockedCards'
+        ])
+        && p.keys().hasOnly([
+          'bio',
+          'avatarType',
+          'avatarHeroKey',
+          'avatarCustomDataUrl',
+          'equippedFrameId',
+          'equippedTitleId',
+          'equippedCardId',
+          'unlockedFrames',
+          'unlockedTitles',
+          'unlockedCards'
+        ])
+        && p.bio is string && p.bio.size() <= 120
+        && p.avatarType in ['hero', 'custom', 'blocked']
+        && p.avatarHeroKey is string && p.avatarHeroKey.size() <= 32 && isValidHeroKey(p.avatarHeroKey)
+        && p.avatarCustomDataUrl is string && p.avatarCustomDataUrl.size() <= 16384
+        && p.equippedFrameId is string && isValidFrameId(p.equippedFrameId)
+        && p.equippedTitleId is string && isValidTitleId(p.equippedTitleId)
+        && p.equippedCardId is string && isValidCardId(p.equippedCardId)
+        && p.unlockedFrames is list && p.unlockedFrames.size() <= 16
+        && p.unlockedTitles is list && p.unlockedTitles.size() <= 16
+        && p.unlockedCards is list && p.unlockedCards.size() <= 16;
+    }
+
     function isValidLeaderboardEntry(data) {
       return data.uid is string
         && data.uid.size() >= 1
@@ -78,6 +147,12 @@ service cloud.firestore {
         && data.avatarHeroKey is string
         && data.avatarHeroKey.size() <= 32
         && isValidHeroKey(data.avatarHeroKey)
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 120))
+        && (!('avatarType' in data) || data.avatarType in ['hero', 'custom', 'blocked'])
+        && (!('avatarCustomDataUrl' in data) || (data.avatarCustomDataUrl is string && data.avatarCustomDataUrl.size() <= 16384))
+        && (!('frameId' in data) || (data.frameId is string && isValidFrameId(data.frameId)))
+        && (!('titleId' in data) || (data.titleId is string && isValidTitleId(data.titleId)))
+        && (!('cardId' in data) || (data.cardId is string && isValidCardId(data.cardId)))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -154,6 +229,7 @@ service cloud.firestore {
         && data.questsClaimed.size() <= 32
         && data.questProgress is map
         && data.questProgress.size() <= 16
+        && (!('profile' in data) || isValidProfileMap(data.profile))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -190,6 +266,12 @@ service cloud.firestore {
           'playerLevel',
           'power',
           'avatarHeroKey',
+          'bio',
+          'avatarType',
+          'avatarCustomDataUrl',
+          'frameId',
+          'titleId',
+          'cardId',
           'createdAt',
           'updatedAt'
         ])
@@ -209,6 +291,12 @@ service cloud.firestore {
           'playerLevel',
           'power',
           'avatarHeroKey',
+          'bio',
+          'avatarType',
+          'avatarCustomDataUrl',
+          'frameId',
+          'titleId',
+          'cardId',
           'updatedAt'
         ]);
 
@@ -286,6 +374,7 @@ service cloud.firestore {
           'items',
           'questsClaimed',
           'questProgress',
+          'profile',
           'createdAt',
           'updatedAt'
         ])
@@ -325,6 +414,7 @@ service cloud.firestore {
           'items',
           'questsClaimed',
           'questProgress',
+          'profile',
           'updatedAt'
         ]);
 

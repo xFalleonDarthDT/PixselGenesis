@@ -14,6 +14,10 @@ export const BG_MYTHIC_BANNER_SANCTUM = new URL(
   './images/bg_mythic_banner_sanctum_1798508346828.jpg',
   import.meta.url
 ).href;
+export const BG_CRIMSON_APOCALYPSE = new URL(
+  './images/crimson_apocalypse_sky_1798580074076.jpg',
+  import.meta.url
+).href;
 export const BG_CRYSTAL_CITADEL = new URL(
   './images/bg_crystal_citadel_1798510006091.jpg',
   import.meta.url
@@ -79,6 +83,12 @@ export const HERO_SPRITE_MAP = {
 };
 
 export const PET_IMAGE_MAP = {
+  forest_spirit: new URL('./sprites/pet_forest_spirit.png', import.meta.url).href,
+  ice_owl: new URL('./sprites/pet_ice_owl.png', import.meta.url).href,
+  samurai_cat: new URL('./sprites/pet_samurai_cat.png', import.meta.url).href,
+  flame_fox: new URL('./sprites/pet_flame_fox.png', import.meta.url).href,
+  dragon: new URL('./sprites/pet_snow_dragon.png', import.meta.url).href,
+  celestial_wolf: new URL('./sprites/pet_celestial_wolf.png', import.meta.url).href,
   divine_dragon: new URL('./sprites/pet_divine_dragon.png', import.meta.url).href,
 };
 
@@ -88,4 +98,8 @@ export const ENEMY_SPRITE_MAP = {
   boss: new URL('./sprites/boss_blizzard_lord.png', import.meta.url).href,
   golem: new URL('./sprites/enemy_frost_golem.png', import.meta.url).href,
   blizzard_lord: new URL('./sprites/boss_blizzard_lord.png', import.meta.url).href,
+  void_wendigo: new URL('./sprites/enemy_void_wendigo.png', import.meta.url).href,
+  ash_knight: new URL('./sprites/enemy_ash_knight.png', import.meta.url).href,
+  blood_gargoyle: new URL('./sprites/enemy_blood_gargoyle.png', import.meta.url).href,
+  rift_behemoth: new URL('./sprites/enemy_rift_behemoth.png', import.meta.url).href,
 };

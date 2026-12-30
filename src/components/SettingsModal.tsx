@@ -76,7 +76,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onClose,
 }) => {
   const [isFullscreen, setIsFullscreen] = useState(Boolean(document.fullscreenElement));
-  const [nameDraft, setNameDraft] = useState(settings.playerName);
   const [exportedCode, setExportedCode] = useState('');
   const [copiedCode, setCopiedCode] = useState(false);
   const [importDraft, setImportDraft] = useState('');
@@ -99,14 +98,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       }
     } catch {
       // Browser iframe may restrict fullscreen
-    }
-  };
-
-  const commitName = () => {
-    const trimmed = nameDraft.trim().slice(0, 24);
-    if (trimmed.length >= 2) {
-      onChange({ playerName: trimmed });
-      soundManager.playBell();
     }
   };
 
@@ -200,34 +191,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           >
             <X className="w-5 h-5" />
           </button>
-        </div>
-
-        {/* Player Nickname */}
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="player-name-input" className="text-xs font-bold text-sky-100">
-            Имя игрока (для таблицы лидеров)
-          </label>
-          <div className="flex gap-2">
-            <input
-              id="player-name-input"
-              type="text"
-              maxLength={24}
-              value={nameDraft}
-              onChange={(e) => setNameDraft(e.target.value)}
-              onBlur={commitName}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') commitName();
-              }}
-              className="flex-1 bg-[#112847] border-2 border-[#5489c2] px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-300"
-              placeholder="Твой никнейм"
-            />
-            <button
-              onClick={commitName}
-              className="frost-btn bg-[#0284c7] px-4 py-2 text-sm font-bold text-white cursor-pointer"
-            >
-              Сохранить
-            </button>
-          </div>
         </div>
 
         {/* Real Minecraft-style Shaders Card */}

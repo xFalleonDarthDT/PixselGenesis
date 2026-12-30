@@ -12,7 +12,20 @@ import {
   where,
 } from 'firebase/firestore';
 import { db, auth, handleFirestoreError, OperationType } from '../firebase';
-import { HeroSpriteKey } from '../types';
+import {
+  AvatarType,
+  FrameId,
+  HeroSpriteKey,
+  ProfileCardId,
+  TitleId,
+} from '../types';
+import {
+  CARD_ID_LIST,
+  FRAME_ID_LIST,
+  TITLE_ID_LIST,
+  isValidCustomAvatarDataUrl,
+  sanitizeBio,
+} from '../data/cosmeticsData';
 
 export interface LeaderboardEntry {
   uid: string;
@@ -21,6 +34,12 @@ export interface LeaderboardEntry {
   playerLevel: number;
   power: number;
   avatarHeroKey: HeroSpriteKey;
+  bio?: string;
+  avatarType?: AvatarType;
+  avatarCustomDataUrl?: string;
+  frameId?: FrameId;
+  titleId?: TitleId;
+  cardId?: ProfileCardId;
 }
 
 export interface LeaderboardSnapshot {
@@ -98,6 +117,13 @@ export async function fetchLeaderboard(maxItems = LEADERBOARD_MAX_RANK): Promise
     const snap = await getDocs(q);
     const list: LeaderboardEntry[] = snap.docs.map((d) => {
       const data = d.data();
+      const rawAvatarType = data.avatarType;
+      const avatarType: AvatarType =
+        rawAvatarType === 'custom' || rawAvatarType === 'blocked' ? rawAvatarType : 'hero';
+      const customUrl =
+        avatarType === 'custom' && isValidCustomAvatarDataUrl(data.avatarCustomDataUrl)
+          ? data.avatarCustomDataUrl
+          : '';
       return {
         uid: String(data.uid ?? d.id),
         displayName: String(data.displayName ?? 'Игрок'),
@@ -105,6 +131,12 @@ export async function fetchLeaderboard(maxItems = LEADERBOARD_MAX_RANK): Promise
         playerLevel: Number(data.playerLevel ?? 1),
         power: Number(data.power ?? 0),
         avatarHeroKey: (data.avatarHeroKey as HeroSpriteKey) ?? 'aurora_ronin',
+        bio: typeof data.bio === 'string' ? sanitizeBio(data.bio) : '',
+        avatarType: avatarType === 'custom' && !customUrl ? 'hero' : avatarType,
+        avatarCustomDataUrl: customUrl,
+        frameId: FRAME_ID_LIST.includes(data.frameId as FrameId) ? (data.frameId as FrameId) : 'frame_iron',
+        titleId: TITLE_ID_LIST.includes(data.titleId as TitleId) ? (data.titleId as TitleId) : 'title_wanderer',
+        cardId: CARD_ID_LIST.includes(data.cardId as ProfileCardId) ? (data.cardId as ProfileCardId) : 'card_default',
       };
     });
     return sortLeaderboardEntries(list);
@@ -138,6 +170,12 @@ export async function publishPlayerScore(payload: {
   playerLevel: number;
   power: number;
   avatarHeroKey: HeroSpriteKey;
+  bio?: string;
+  avatarType?: AvatarType;
+  avatarCustomDataUrl?: string;
+  frameId?: FrameId;
+  titleId?: TitleId;
+  cardId?: ProfileCardId;
 }): Promise<void> {
   const user = auth.currentUser;
   if (!user) {
@@ -154,6 +192,23 @@ export async function publishPlayerScore(payload: {
   const safeWave = Math.max(1, Math.min(10000, Math.round(payload.bestWave)));
   const safeLevel = Math.max(1, Math.min(1000, Math.round(payload.playerLevel)));
   const safePower = Math.max(0, Math.min(100000000, Math.round(payload.power)));
+  const safeBio = sanitizeBio(payload.bio ?? '');
+  const rawAvatarType = payload.avatarType;
+  const safeCustomUrl =
+    rawAvatarType === 'custom' && isValidCustomAvatarDataUrl(payload.avatarCustomDataUrl)
+      ? payload.avatarCustomDataUrl
+      : '';
+  const safeAvatarType: AvatarType =
+    rawAvatarType === 'blocked' ? 'blocked' : safeCustomUrl ? 'custom' : 'hero';
+  const safeFrameId: FrameId = FRAME_ID_LIST.includes(payload.frameId as FrameId)
+    ? (payload.frameId as FrameId)
+    : 'frame_iron';
+  const safeTitleId: TitleId = TITLE_ID_LIST.includes(payload.titleId as TitleId)
+    ? (payload.titleId as TitleId)
+    : 'title_wanderer';
+  const safeCardId: ProfileCardId = CARD_ID_LIST.includes(payload.cardId as ProfileCardId)
+    ? (payload.cardId as ProfileCardId)
+    : 'card_default';
 
   try {
     const existingSnap = await getDoc(docRef);
@@ -165,6 +220,12 @@ export async function publishPlayerScore(payload: {
         playerLevel: safeLevel,
         power: safePower,
         avatarHeroKey: payload.avatarHeroKey,
+        bio: safeBio,
+        avatarType: safeAvatarType,
+        avatarCustomDataUrl: safeCustomUrl,
+        frameId: safeFrameId,
+        titleId: safeTitleId,
+        cardId: safeCardId,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -176,6 +237,12 @@ export async function publishPlayerScore(payload: {
         playerLevel: Math.max(Number(prev.playerLevel ?? 1), safeLevel),
         power: Math.max(Number(prev.power ?? 0), safePower),
         avatarHeroKey: payload.avatarHeroKey,
+        bio: safeBio,
+        avatarType: safeAvatarType,
+        avatarCustomDataUrl: safeCustomUrl,
+        frameId: safeFrameId,
+        titleId: safeTitleId,
+        cardId: safeCardId,
         updatedAt: serverTimestamp(),
       });
     }

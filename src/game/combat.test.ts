@@ -51,6 +51,14 @@ import {
   getNextLeaderboardResetAt,
   sortLeaderboardEntries,
 } from '../services/leaderboard';
+import {
+  PROFILE_CARDS,
+  PROFILE_FRAMES,
+  PROFILE_TITLES,
+  createDefaultProfile,
+  sanitizeBio,
+} from '../data/cosmeticsData';
+import { evaluatePixelsFallback } from '../utils/avatarGuard';
 import { Hero, Item } from '../types';
 
 const sampleHero: Hero = INITIAL_HEROES[0];
@@ -92,11 +100,39 @@ test('rollRarity follows realistic weights and enforces pity guarantees', () => 
   assert.equal(rollRarity(PET_CHEST_RATES, 0.0005), 'divine');
   assert.equal(rollRarity(PET_CHEST_RATES, 0.003), 'mythic');
 
-  // Pity guarantees
+  // Pity guarantees preserve exact top rarity percentages (no artificial 9x mythic spike)
   const epicGuarantee = rollRarity(HERO_CHEST_RATES, 0.99, 9, 0);
   assert.ok(['epic', 'legendary', 'mythic', 'divine'].includes(epicGuarantee));
   assert.equal(rollRarity(HERO_CHEST_RATES, 0.9, 0, 79), 'legendary');
-  assert.equal(rollRarity(HERO_CHEST_RATES, 0.02, 0, 79), 'mythic');
+  assert.equal(rollRarity(HERO_CHEST_RATES, 0.02, 0, 79), 'legendary');
+  assert.equal(rollRarity(HERO_CHEST_RATES, 0.001, 0, 79), 'mythic');
+
+  // Empirical Monte Carlo check over 10,000 deterministic uniform rolls with active pity
+  let mythicHits = 0;
+  let epicHits = 0;
+  let pityE = 0;
+  let pityL = 0;
+  for (let i = 0; i < 10000; i++) {
+    const u = ((i * 7919 + 104729) % 10000) / 10000;
+    const r = rollRarity(HERO_CHEST_RATES, u, pityE, pityL);
+    if (r === 'mythic') {
+      mythicHits++;
+      pityE = 0;
+      pityL = 0;
+    } else if (r === 'legendary') {
+      pityE = 0;
+      pityL = 0;
+    } else if (r === 'epic') {
+      epicHits++;
+      pityE = 0;
+      pityL++;
+    } else {
+      pityE++;
+      pityL++;
+    }
+  }
+  assert.ok(mythicHits >= 10 && mythicHits <= 35, `Expected ~20 mythics in 10k pulls (0.2%), got ${mythicHits}`);
+  assert.ok(epicHits > 700, `Expected epic drops + 10-pull guarantee, got ${epicHits}`);
 });
 
 test('per-rarity upgrade costs differ sharply and scale with level', () => {
@@ -341,6 +377,21 @@ test('V1.5 x100 summon costs, cheaper ruby summon, and full saveSystem round-tri
       eventClaimed: 2,
       shaderUsed: 1,
       treesClicked: 5,
+      bossesCleared: 5,
+      petsUnlocked: 2,
+      guildDonated: 3,
+    },
+    profile: {
+      bio: 'Покоритель алого разлома\nи охотник бурь!',
+      avatarType: 'hero',
+      avatarHeroKey: 'ember_empress',
+      avatarCustomDataUrl: '',
+      equippedFrameId: 'frame_golden_drip',
+      equippedTitleId: 'title_crimson_lion',
+      equippedCardId: 'card_infernal_blaze',
+      unlockedFrames: ['frame_iron', 'frame_golden_drip'],
+      unlockedTitles: ['title_wanderer', 'title_crimson_lion'],
+      unlockedCards: ['card_default', 'card_infernal_blaze'],
     },
   });
 
@@ -358,6 +409,13 @@ test('V1.5 x100 summon costs, cheaper ruby summon, and full saveSystem round-tri
   assert.equal(decoded!.speed4xUnlocked, true);
   assert.equal(decoded!.freeGemNextAt, 1700001800000);
   assert.equal(decoded!.guildLevel, 3);
+  assert.equal(decoded!.questProgress.bossesCleared, 5);
+  assert.equal(decoded!.questProgress.petsUnlocked, 2);
+  assert.equal(decoded!.questProgress.guildDonated, 3);
+  assert.equal(decoded!.profile?.equippedFrameId, 'frame_golden_drip');
+  assert.equal(decoded!.profile?.equippedTitleId, 'title_crimson_lion');
+  assert.equal(decoded!.profile?.equippedCardId, 'card_infernal_blaze');
+  assert.equal(decoded!.profile?.bio, 'Покоритель алого разлома и охотник бурь!');
 
   const restoredHeroes = restoreHeroesFromSave(decoded!.heroes, INITIAL_HEROES);
   const restoredArchon = restoredHeroes.find((h) => h.id === 'hero_archon')!;
@@ -382,4 +440,84 @@ test('V5.0 leaderboard 2-hour cycle helpers and TOP-300 tie-breaking', () => {
   ]);
   assert.deepEqual(sorted.map((e) => e.uid), ['b', 'c', 'a']);
 });
+
+test('V7.0 expanded quests, 4 new monsters alongside classic 4, and smoother HP scaling', () => {
+  assert.ok(INITIAL_QUESTS.length >= 15, `Expected >= 15 quests, got ${INITIAL_QUESTS.length}`);
+  const uniqueQuestIds = new Set(INITIAL_QUESTS.map((q) => q.id));
+  assert.equal(uniqueQuestIds.size, INITIAL_QUESTS.length);
+
+  // Verify all 8 monsters (4 classic + 4 new) appear across waves 1..10
+  const seenKeys = new Set<string>();
+  for (let w = 1; w <= 10; w++) {
+    for (const enemy of buildWaveEnemies(w)) {
+      seenKeys.add(enemy.spriteKey);
+    }
+  }
+  for (const expectedKey of [
+    'golem',
+    'samurai',
+    'oni',
+    'blizzard_lord',
+    'void_wendigo',
+    'ash_knight',
+    'blood_gargoyle',
+    'rift_behemoth',
+  ]) {
+    assert.ok(seenKeys.has(expectedKey), `Missing enemy spriteKey in waves 1..10: ${expectedKey}`);
+  }
+
+  // Verify smoother HP scaling on wave 10 and hero upgrade boost
+  const w10 = buildWaveEnemies(10);
+  assert.equal(w10[0].spriteKey, 'rift_behemoth');
+  assert.equal(w10[0].isBoss, true);
+  assert.ok(w10[0].maxHp < 3000, `Expected rebalanced wave 10 boss HP < 3000, got ${w10[0].maxHp}`);
+});
+
+test('V7.0 profile cosmetics catalog, bio sanitization, and offline avatar guard heuristic', () => {
+  assert.ok(PROFILE_FRAMES.length >= 6);
+  assert.ok(PROFILE_TITLES.length >= 5);
+  assert.ok(PROFILE_CARDS.length >= 5);
+  const def = createDefaultProfile();
+  assert.equal(def.equippedFrameId, 'frame_iron');
+  assert.equal(def.equippedTitleId, 'title_wanderer');
+  assert.equal(def.equippedCardId, 'card_default');
+
+  assert.equal(sanitizeBio('  Привет\n  мир!  '), 'Привет мир!');
+  assert.equal(sanitizeBio('a'.repeat(160)).length, 120);
+
+  // Clean landscape buffer (blue/green) -> allowed
+  const safeBuf = new Uint8ClampedArray(64 * 64 * 4);
+  for (let i = 0; i < 64 * 64; i++) {
+    safeBuf[i * 4] = 30;
+    safeBuf[i * 4 + 1] = 140;
+    safeBuf[i * 4 + 2] = 220;
+    safeBuf[i * 4 + 3] = 255;
+  }
+  assert.equal(evaluatePixelsFallback(safeBuf, 64, 64), false);
+
+  // Swimsuit/portrait buffer (~35% skin + colored suit & background) -> allowed
+  const swimsuitBuf = new Uint8ClampedArray(64 * 64 * 4);
+  for (let y = 0; y < 64; y++) {
+    for (let x = 0; x < 64; x++) {
+      const idx = (y * 64 + x) * 4;
+      const inSkin = x >= 22 && x < 42 && y >= 12 && y < 38;
+      swimsuitBuf[idx] = inSkin ? 220 : 20;
+      swimsuitBuf[idx + 1] = inSkin ? 160 : 120;
+      swimsuitBuf[idx + 2] = inSkin ? 130 : 200;
+      swimsuitBuf[idx + 3] = 255;
+    }
+  }
+  assert.equal(evaluatePixelsFallback(swimsuitBuf, 64, 64), false);
+
+  // Extreme un-clothed full-torso skin buffer (>80% center + >70% overall) -> blocked silently
+  const bareBuf = new Uint8ClampedArray(64 * 64 * 4);
+  for (let i = 0; i < 64 * 64; i++) {
+    bareBuf[i * 4] = 225;
+    bareBuf[i * 4 + 1] = 162;
+    bareBuf[i * 4 + 2] = 126;
+    bareBuf[i * 4 + 3] = 255;
+  }
+  assert.equal(evaluatePixelsFallback(bareBuf, 64, 64), true);
+});
+
 

@@ -1,9 +1,15 @@
 import {
+  AvatarType,
+  FrameId,
   GameSaveSnapshot,
   Hero,
+  HeroSpriteKey,
   Item,
   Pet,
+  PlayerProfile,
+  ProfileCardId,
   Quest,
+  TitleId,
 } from '../types';
 import {
   ACCESSORY_POOL,
@@ -12,19 +18,30 @@ import {
   INITIAL_QUESTS,
   WINTER_CALENDAR,
 } from '../data/heroesData';
+import {
+  CARD_ID_LIST,
+  FRAME_ID_LIST,
+  TITLE_ID_LIST,
+  createDefaultProfile,
+  isValidCustomAvatarDataUrl,
+  sanitizeBio,
+} from '../data/cosmeticsData';
 import { ascendHero, upgradeHeroStats } from './combat';
 
 export const SAVE_STORAGE_KEY = 'pac_winter_full_save_v1';
 export const SAVE_BACKUP_KEY = 'pac_winter_full_save_backup_v1';
 export const CURRENT_SAVE_VERSION = 1;
 
-const DEFAULT_QUEST_PROGRESS: Record<Quest['progressKey'], number> = {
+export const DEFAULT_QUEST_PROGRESS: Record<Quest['progressKey'], number> = {
   wavesCleared: 0,
   heroesUpgraded: 0,
   summonsDone: 0,
   eventClaimed: 0,
   shaderUsed: 0,
   treesClicked: 0,
+  bossesCleared: 0,
+  petsUnlocked: 0,
+  guildDonated: 0,
 };
 
 function clampInt(val: unknown, fallback: number, min: number, max: number): number {
@@ -182,6 +199,62 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
     });
   }
 
+  const baseHeroKeys = new Set(INITIAL_HEROES.map((h) => h.spriteKey));
+  const fallbackProfile = createDefaultProfile();
+  let profile: PlayerProfile = fallbackProfile;
+  if (obj.profile && typeof obj.profile === 'object') {
+    const p = obj.profile as Record<string, unknown>;
+    const rawAvatarType = p.avatarType;
+    const avatarType: AvatarType =
+      rawAvatarType === 'custom' || rawAvatarType === 'blocked' ? rawAvatarType : 'hero';
+    const avatarHeroKey: HeroSpriteKey =
+      typeof p.avatarHeroKey === 'string' && baseHeroKeys.has(p.avatarHeroKey as HeroSpriteKey)
+        ? (p.avatarHeroKey as HeroSpriteKey)
+        : fallbackProfile.avatarHeroKey;
+    const avatarCustomDataUrl =
+      avatarType === 'custom' && isValidCustomAvatarDataUrl(p.avatarCustomDataUrl)
+        ? p.avatarCustomDataUrl
+        : '';
+
+    const unlockedFramesRaw = Array.isArray(p.unlockedFrames)
+      ? p.unlockedFrames.filter((id): id is FrameId => FRAME_ID_LIST.includes(id as FrameId))
+      : [];
+    const unlockedFrames = Array.from(new Set<FrameId>(['frame_iron', ...unlockedFramesRaw]));
+
+    const unlockedTitlesRaw = Array.isArray(p.unlockedTitles)
+      ? p.unlockedTitles.filter((id): id is TitleId => TITLE_ID_LIST.includes(id as TitleId))
+      : [];
+    const unlockedTitles = Array.from(new Set<TitleId>(['title_wanderer', ...unlockedTitlesRaw]));
+
+    const unlockedCardsRaw = Array.isArray(p.unlockedCards)
+      ? p.unlockedCards.filter((id): id is ProfileCardId => CARD_ID_LIST.includes(id as ProfileCardId))
+      : [];
+    const unlockedCards = Array.from(new Set<ProfileCardId>(['card_default', ...unlockedCardsRaw]));
+
+    const equippedFrameId: FrameId = unlockedFrames.includes(p.equippedFrameId as FrameId)
+      ? (p.equippedFrameId as FrameId)
+      : 'frame_iron';
+    const equippedTitleId: TitleId = unlockedTitles.includes(p.equippedTitleId as TitleId)
+      ? (p.equippedTitleId as TitleId)
+      : 'title_wanderer';
+    const equippedCardId: ProfileCardId = unlockedCards.includes(p.equippedCardId as ProfileCardId)
+      ? (p.equippedCardId as ProfileCardId)
+      : 'card_default';
+
+    profile = {
+      bio: typeof p.bio === 'string' ? sanitizeBio(p.bio) : '',
+      avatarType: avatarType === 'custom' && !avatarCustomDataUrl ? 'hero' : avatarType,
+      avatarHeroKey,
+      avatarCustomDataUrl,
+      equippedFrameId,
+      equippedTitleId,
+      equippedCardId,
+      unlockedFrames,
+      unlockedTitles,
+      unlockedCards,
+    };
+  }
+
   return {
     version: clampInt(obj.version, CURRENT_SAVE_VERSION, 1, 100),
     updatedAt: clampInt(obj.updatedAt, Date.now(), 0, 9999999999999),
@@ -208,6 +281,7 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
     items,
     questsClaimed,
     questProgress,
+    profile,
   };
 }
 
@@ -235,6 +309,7 @@ export function buildSaveSnapshot(params: {
   items: Item[];
   quests: Quest[];
   questProgress: Record<Quest['progressKey'], number>;
+  profile?: PlayerProfile;
 }): GameSaveSnapshot {
   const heroes: GameSaveSnapshot['heroes'] = {};
   for (const h of params.heroes) {
@@ -295,6 +370,7 @@ export function buildSaveSnapshot(params: {
     items,
     questsClaimed,
     questProgress: { ...params.questProgress },
+    profile: params.profile ?? createDefaultProfile(),
   };
 }
 

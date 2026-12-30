@@ -12,7 +12,7 @@ import {
   compareRarity,
 } from '../game/rarity';
 import { getRubySummonCost, getSummonCost } from '../game/combat';
-import { BG_MYTHIC_BANNER_SANCTUM } from '../assets/sprites';
+import { BG_CRIMSON_APOCALYPSE } from '../assets/sprites';
 import { soundManager } from '../utils/audio';
 import {
   HeroSprite,
@@ -74,6 +74,14 @@ const BANNER_SPARKLES = [
   { left: '84%', top: '24%', delay: '0.8s', size: 6, color: '#fde047' },
   { left: '92%', top: '65%', delay: '1.5s', size: 4, color: '#f87171' },
 ];
+
+const RED_RAIN_STREAKS = Array.from({ length: 22 }, (_, i) => ({
+  left: `${3 + ((i * 4.3) % 94)}%`,
+  height: `${18 + (i % 4) * 7}px`,
+  duration: `${0.62 + (i % 5) * 0.11}s`,
+  delay: `${(i % 7) * 0.16}s`,
+  opacity: 0.48 + (i % 3) * 0.18,
+}));
 
 const RateBar: React.FC<{ table: DropTable }> = ({ table }) => {
   const showDivine = table.divine > 0;
@@ -226,34 +234,34 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   const rubyX10 = getRubySummonCost(10);
 
   return (
-    <ScreenBackdrop theme="armory" className="p-2 sm:p-3 lg:p-4 overflow-y-auto gap-2 sm:gap-2.5 lg:gap-3">
+    <ScreenBackdrop theme="armory" className="p-1.5 lg:p-4 overflow-y-auto gap-1.5 lg:gap-3">
       {/* Header + Currencies */}
-      <div className="frost-panel bg-[#173660]/88 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <PixelShopStall size={26} />
+      <div className="frost-panel bg-[#173660]/88 px-2.5 lg:px-3 py-1 lg:py-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <PixelShopStall size={22} />
           <div>
-            <h2 className="font-heading font-bold text-lg sm:text-xl text-white pixel-text-shadow leading-tight">
+            <h2 className="font-heading font-bold text-sm lg:text-xl text-white pixel-text-shadow leading-tight">
               Призыв героев и сундуки
             </h2>
-            <p className="hidden sm:block text-[11px] text-sky-100">
+            <p className="hidden lg:block text-[11px] text-sky-100">
               Все 18 героев, питомцы и аксессуары. Золото и скорость теперь в разделе «Магазин».
             </p>
           </div>
         </div>
         <div className="flex items-center gap-1.5 tabular-nums">
-          <div className="frost-panel bg-[#1c4070] px-2.5 py-1 flex items-center gap-1 text-[11px] font-pixel text-rose-100">
-            <PixelRuby size={13} />
+          <div className="frost-panel bg-[#1c4070] px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1 text-[10px] lg:text-[11px] font-pixel text-rose-100">
+            <PixelRuby size={12} />
             <span>{rubies}</span>
           </div>
-          <div className="frost-panel bg-[#1c4070] px-2.5 py-1 flex items-center gap-1 text-[11px] font-pixel text-cyan-100">
-            <PixelDiamond size={13} />
+          <div className="frost-panel bg-[#1c4070] px-2 lg:px-2.5 py-0.5 lg:py-1 flex items-center gap-1 text-[10px] lg:text-[11px] font-pixel text-cyan-100">
+            <PixelDiamond size={12} />
             <span>{diamonds.toLocaleString()}</span>
           </div>
         </div>
       </div>
 
       {/* Category Tabs */}
-      <div className="flex flex-wrap gap-1.5 sm:gap-2">
+      <div className="flex flex-wrap gap-1.5 lg:gap-2">
         {(
           [
             { id: 'heroes', label: 'Призыв героев' },
@@ -270,7 +278,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 setCategory(tab.id);
                 setNotice(null);
               }}
-              className={`frost-btn px-3.5 sm:px-4 py-1.5 font-heading font-bold text-sm sm:text-base cursor-pointer ${
+              className={`frost-btn px-2.5 lg:px-4 py-1 lg:py-1.5 font-heading font-bold text-xs lg:text-base cursor-pointer ${
                 active ? 'bg-[#0284c7] text-white' : 'bg-[#1a3a66]/92 text-sky-50'
               }`}
             >
@@ -281,7 +289,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
       </div>
 
       {notice && (
-        <div className="bg-[#153966]/95 border border-sky-300/70 px-3 py-1.5 text-xs font-bold text-sky-50">
+        <div className="bg-[#153966]/95 border border-sky-300/70 px-2.5 py-1 text-[11px] lg:text-xs font-bold text-sky-50">
           {notice}
         </div>
       )}
@@ -289,28 +297,48 @@ export const ShopModal: React.FC<ShopModalProps> = ({
       {/* ---------------- ANIMATED MYTHIC ALL-HERO SUMMON BANNER ---------------- */}
       {category === 'heroes' && (
         <div className="mythic-banner-card">
-          <div className="mythic-banner-card-inner p-2 sm:p-3 flex flex-col gap-2">
-            {/* Cosmic Animated Stage */}
-            <div className="relative overflow-hidden border-2 border-rose-500/65 bg-[#12070c] min-h-[210px] lg:min-h-[290px] flex flex-col justify-between p-2 sm:p-3">
-              {/* Bright, vivid cosmic animated art backdrop */}
+          <div className="mythic-banner-card-inner p-1.5 lg:p-3 flex flex-col gap-1.5 lg:gap-2">
+            {/* Crimson Cataclysm Animated Stage */}
+            <div className="relative overflow-hidden border-2 border-rose-500/75 bg-[#1b0509] min-h-[168px] lg:min-h-[296px] flex flex-col justify-between p-1.5 lg:p-3">
+              {/* Apocalyptic red storm sky with distant monsters & lightning */}
               <img
-                src={BG_MYTHIC_BANNER_SANCTUM}
-                alt="Святилище призыва"
-                className="absolute inset-0 w-full h-full object-cover brightness-125 contrast-105 saturate-115 animate-bg-storm-drift pointer-events-none select-none"
+                src={BG_CRIMSON_APOCALYPSE}
+                alt="Алый катаклизм призыва"
+                className="absolute inset-0 w-full h-full object-cover brightness-110 contrast-115 saturate-125 animate-bg-storm-drift pointer-events-none select-none"
               />
+
+              {/* Periodic crimson lightning flash */}
+              <div className="absolute inset-0 apocalypse-lightning-overlay pointer-events-none" />
+
+              {/* Animated falling red rain */}
+              <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                {RED_RAIN_STREAKS.map((drop, i) => (
+                  <span
+                    key={i}
+                    className="red-rain-streak"
+                    style={{
+                      left: drop.left,
+                      height: drop.height,
+                      animationDuration: drop.duration,
+                      animationDelay: drop.delay,
+                      opacity: drop.opacity,
+                    }}
+                  />
+                ))}
+              </div>
 
               {/* Subtle bottom gradient ONLY for hero nameplates */}
               <div
-                className="absolute inset-x-0 bottom-0 h-[42%] pointer-events-none"
+                className="absolute inset-x-0 bottom-0 h-[36%] pointer-events-none"
                 style={{
                   background:
-                    'linear-gradient(to top, rgba(12, 4, 8, 0.84) 0%, rgba(12, 4, 8, 0.25) 60%, transparent 100%)',
+                    'linear-gradient(to top, rgba(16, 4, 8, 0.78) 0%, rgba(16, 4, 8, 0.18) 60%, transparent 100%)',
                 }}
               />
               <div className="mythic-shimmer" />
 
               {/* Rotating crimson-gold magic circle behind center hero */}
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[230px] h-[230px] sm:w-[340px] sm:h-[340px] pointer-events-none opacity-45">
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[180px] h-[180px] lg:w-[340px] lg:h-[340px] pointer-events-none opacity-45">
                 <div className="w-full h-full mythic-aura rounded-full" />
               </div>
 
@@ -332,19 +360,19 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               ))}
 
               {/* Top HUD inside Banner Stage */}
-              <div className="relative z-10 flex flex-wrap items-start justify-between gap-2">
-                <div className="bg-[#16060b]/85 border border-rose-400/60 px-2.5 sm:px-3 py-1 sm:py-1.5">
-                  <div className="font-heading font-extrabold text-lg sm:text-3xl tracking-wide mythic-title-text drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] leading-none">
+              <div className="relative z-10 flex flex-wrap items-start justify-between gap-1.5">
+                <div className="bg-[#16060b]/85 border border-rose-400/60 px-2 lg:px-3 py-0.5 lg:py-1.5">
+                  <div className="font-heading font-extrabold text-sm lg:text-3xl tracking-wide mythic-title-text drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] leading-none">
                     ПРИЗЫВ ГЕРОЕВ
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 sm:gap-2">
-                  <div className="bg-[#14060b]/88 border border-rose-400/65 px-2 sm:px-3 py-1 sm:py-1.5 text-right tabular-nums">
-                    <div className="font-pixel text-[7px] sm:text-[9px] text-rose-100">
+                <div className="flex items-center gap-1 lg:gap-2">
+                  <div className="bg-[#14060b]/88 border border-rose-400/65 px-2 lg:px-3 py-0.5 lg:py-1.5 text-right tabular-nums">
+                    <div className="font-pixel text-[7px] lg:text-[9px] text-rose-100">
                       ГАРАНТ ЭПИК: <span className="text-white">{pityEpic}/10</span>
                     </div>
-                    <div className="font-pixel text-[7px] sm:text-[9px] text-amber-300 mt-0.5 sm:mt-1">
+                    <div className="font-pixel text-[7px] lg:text-[9px] text-amber-300 mt-0.5">
                       ЛЕГЕНДА: <span className="text-white">{pityLegendary}/80</span>
                     </div>
                   </div>
@@ -353,7 +381,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                       soundManager.playClick();
                       setShowRatesDrawer((prev) => !prev);
                     }}
-                    className="frost-btn bg-[#420d1a]/95 hover:bg-[#5c1425] border-rose-400/70 px-2 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-xs font-bold text-rose-100 cursor-pointer"
+                    className="frost-btn bg-[#420d1a]/95 hover:bg-[#5c1425] border-rose-400/70 px-2 lg:px-3 py-1 lg:py-2 text-[10px] lg:text-xs font-bold text-rose-100 cursor-pointer"
                   >
                     {showRatesDrawer ? 'Скрыть' : 'Шансы'}
                   </button>
@@ -361,12 +389,12 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               </div>
 
               {/* Three Huge Live Animated Mythic Heroes on Stage */}
-              <div className="relative z-10 grid grid-cols-3 items-end gap-0.5 sm:gap-3 pt-3 sm:pt-4 pb-1">
+              <div className="relative z-10 grid grid-cols-3 items-end gap-0.5 lg:gap-3 pt-2 lg:pt-4 pb-0.5">
                 {FEATURED_TRIO.map((hero, idx) => (
                   <div
                     key={hero.spriteKey}
                     className={`flex flex-col items-center text-center ${
-                      hero.elevated ? '-translate-y-1.5 sm:-translate-y-4' : ''
+                      hero.elevated ? '-translate-y-1 lg:-translate-y-4' : ''
                     }`}
                   >
                     <div
@@ -381,24 +409,17 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                       <HeroSprite
                         spriteKey={hero.spriteKey}
                         name={hero.name}
-                        size={
-                          isMobile
-                            ? hero.elevated
-                              ? 94
-                              : 78
-                            : hero.elevated
-                            ? 172
-                            : 146
-                        }
+                        size={hero.elevated ? 172 : 146}
+                        className={hero.elevated ? '!w-[86px] !h-[86px] lg:!w-[172px] lg:!h-[172px]' : '!w-[72px] !h-[72px] lg:!w-[146px] lg:!h-[146px]'}
                       />
                     </div>
 
-                    <div className="mt-0.5 bg-[#12050a]/92 border border-rose-500/70 px-1.5 sm:px-2.5 py-0.5 sm:py-1 max-w-full">
-                      <div className="text-[7px] sm:text-[9px] font-pixel text-rose-400 leading-none mb-0.5">
+                    <div className="mt-0.5 bg-[#12050a]/92 border border-rose-500/70 px-1.5 lg:px-2.5 py-0.5 lg:py-1 max-w-full">
+                      <div className="text-[6.5px] lg:text-[9px] font-pixel text-rose-400 leading-none mb-0.5">
                         МИФИК
                       </div>
                       <div
-                        className={`font-heading font-extrabold text-[8px] sm:text-sm leading-tight ${
+                        className={`font-heading font-extrabold text-[8.5px] lg:text-sm leading-tight truncate ${
                           hero.elevated ? 'mythic-title-text' : 'text-amber-100'
                         }`}
                       >
@@ -406,7 +427,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                       </div>
                       <div className="flex items-center justify-center gap-0.5 mt-0.5">
                         {Array.from({ length: hero.stars }).map((_, sIdx) => (
-                          <PixelStar key={sIdx} size={isMobile ? 7 : 10} filled />
+                          <PixelStar key={sIdx} size={isMobile ? 7 : 9} filled />
                         ))}
                       </div>
                     </div>
@@ -416,20 +437,20 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             </div>
 
             {showRatesDrawer && (
-              <div className="bg-[#12070d] border border-rose-500/55 p-3 flex flex-col gap-2">
-                <div className="text-[11px] font-bold text-rose-200">
+              <div className="bg-[#12070d] border border-rose-500/55 p-2 lg:p-3 flex flex-col gap-1.5 lg:gap-2">
+                <div className="text-[10px] lg:text-[11px] font-bold text-rose-200">
                   Шансы за алмазы (x1 / x10 / x100):
                 </div>
                 <RateBar table={HERO_CHEST_RATES} />
-                <div className="text-[11px] font-bold text-amber-300 mt-1">
+                <div className="text-[10px] lg:text-[11px] font-bold text-amber-300 mt-0.5 lg:mt-1">
                   Шансы за рубины (Алый x1 / Алый x10):
                 </div>
                 <RateBar table={MYTHIC_CHEST_RATES} />
               </div>
             )}
 
-            {/* Action Purchase Bar: Red-Black Crimson Shockwave Buttons */}
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-2.5">
+            {/* Action Purchase Bar: All 5 Crimson Shockwave Buttons in 1 tidy row on landscape phone & PC */}
+            <div className="grid grid-cols-5 gap-1.5 lg:gap-2.5">
               <button
                 onClick={() =>
                   triggerChest(
@@ -440,14 +461,14 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   )
                 }
                 disabled={diamonds < costX1}
-                className="summon-btn-crimson py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer tabular-nums"
+                className="summon-btn-crimson py-1.5 lg:py-2.5 px-1.5 lg:px-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer tabular-nums"
               >
                 {waveBurst?.btn === 'd1' && (
                   <span key={waveBurst.key} className="summon-click-ring" />
                 )}
-                <span className="font-heading font-extrabold text-lg leading-none text-white">x1</span>
-                <span className="flex items-center gap-1 text-[11px] sm:text-xs font-pixel mt-1 text-rose-100">
-                  <PixelDiamond size={13} />
+                <span className="font-heading font-extrabold text-sm lg:text-lg leading-none text-white">x1</span>
+                <span className="flex items-center gap-1 text-[9px] lg:text-xs font-pixel mt-0.5 text-rose-100">
+                  <PixelDiamond size={11} />
                   <span>{costX1}</span>
                 </span>
               </button>
@@ -462,14 +483,14 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   )
                 }
                 disabled={diamonds < costX10}
-                className="summon-btn-crimson py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer tabular-nums"
+                className="summon-btn-crimson py-1.5 lg:py-2.5 px-1.5 lg:px-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer tabular-nums"
               >
                 {waveBurst?.btn === 'd10' && (
                   <span key={waveBurst.key} className="summon-click-ring" />
                 )}
-                <span className="font-heading font-extrabold text-lg leading-none text-white">x10</span>
-                <span className="flex items-center gap-1 text-[11px] sm:text-xs font-pixel mt-1 text-rose-100">
-                  <PixelDiamond size={13} />
+                <span className="font-heading font-extrabold text-sm lg:text-lg leading-none text-white">x10</span>
+                <span className="flex items-center gap-1 text-[9px] lg:text-xs font-pixel mt-0.5 text-rose-100">
+                  <PixelDiamond size={11} />
                   <span>{costX10.toLocaleString()}</span>
                 </span>
               </button>
@@ -484,14 +505,14 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   )
                 }
                 disabled={diamonds < costX100}
-                className="summon-btn-crimson summon-btn-crimson-elite py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer tabular-nums"
+                className="summon-btn-crimson summon-btn-crimson-elite py-1.5 lg:py-2.5 px-1.5 lg:px-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer tabular-nums"
               >
                 {waveBurst?.btn === 'd100' && (
                   <span key={waveBurst.key} className="summon-click-ring" />
                 )}
-                <span className="font-heading font-extrabold text-lg leading-none text-amber-200">x100</span>
-                <span className="flex items-center gap-1 text-[11px] sm:text-xs font-pixel mt-1 text-amber-100">
-                  <PixelDiamond size={13} />
+                <span className="font-heading font-extrabold text-sm lg:text-lg leading-none text-amber-200">x100</span>
+                <span className="flex items-center gap-1 text-[9px] lg:text-xs font-pixel mt-0.5 text-amber-100">
+                  <PixelDiamond size={11} />
                   <span>{costX100.toLocaleString()}</span>
                 </span>
               </button>
@@ -506,16 +527,16 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   )
                 }
                 disabled={rubies < rubyX1}
-                className="summon-btn-crimson py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer tabular-nums"
+                className="summon-btn-crimson py-1.5 lg:py-2.5 px-1.5 lg:px-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer tabular-nums"
               >
                 {waveBurst?.btn === 'r1' && (
                   <span key={waveBurst.key} className="summon-click-ring" />
                 )}
-                <span className="font-heading font-extrabold text-base leading-none text-rose-200">
+                <span className="font-heading font-extrabold text-xs lg:text-base leading-none text-rose-200">
                   АЛЫЙ x1
                 </span>
-                <span className="flex items-center gap-1 text-[11px] sm:text-xs font-pixel mt-1 text-rose-100">
-                  <PixelRuby size={13} />
+                <span className="flex items-center gap-1 text-[9px] lg:text-xs font-pixel mt-0.5 text-rose-100">
+                  <PixelRuby size={11} />
                   <span>{rubyX1} руб.</span>
                 </span>
               </button>
@@ -530,29 +551,29 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   )
                 }
                 disabled={rubies < rubyX10}
-                className="summon-btn-crimson summon-btn-crimson-elite py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer tabular-nums col-span-2 sm:col-span-1"
+                className="summon-btn-crimson summon-btn-crimson-elite py-1.5 lg:py-2.5 px-1.5 lg:px-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer tabular-nums"
               >
                 {waveBurst?.btn === 'r10' && (
                   <span key={waveBurst.key} className="summon-click-ring" />
                 )}
-                <span className="font-heading font-extrabold text-base leading-none text-amber-200">
+                <span className="font-heading font-extrabold text-xs lg:text-base leading-none text-amber-200">
                   АЛЫЙ x10
                 </span>
-                <span className="flex items-center gap-1 text-[11px] sm:text-xs font-pixel mt-1 text-amber-100">
-                  <PixelRuby size={13} />
+                <span className="flex items-center gap-1 text-[9px] lg:text-xs font-pixel mt-0.5 text-amber-100">
+                  <PixelRuby size={11} />
                   <span>{rubyX10} руб.</span>
                 </span>
               </button>
             </div>
 
             {/* Utility Bottom Row */}
-            <div className="flex items-center justify-start pt-1">
+            <div className="flex items-center justify-start pt-0.5">
               <button
                 onClick={() => {
                   soundManager.playClick();
                   setSkipAnimation((prev) => !prev);
                 }}
-                className={`frost-btn px-4 py-1.5 text-xs font-bold cursor-pointer ${
+                className={`frost-btn px-3 lg:px-4 py-1 lg:py-1.5 text-[10px] lg:text-xs font-bold cursor-pointer ${
                   skipAnimation
                     ? 'bg-[#16a34a] text-white'
                     : 'bg-[#210b12] text-rose-100/90 border-rose-500/50'
@@ -565,102 +586,239 @@ export const ShopModal: React.FC<ShopModalProps> = ({
         </div>
       )}
 
-      {/* ---------------- PET CHEST ---------------- */}
+      {/* ---------------- ANIMATED PET SANCTUM SUMMON CARD ---------------- */}
       {category === 'pets' && (
-        <div className="max-w-xl frost-panel bg-[#154542]/92 border-emerald-400 p-4 flex flex-col items-center gap-3 text-center">
-          <div className="py-1 animate-idle-bob">
-            <PixelChest variant="pet" size={96} />
-          </div>
-          <div>
-            <h3 className="font-heading font-bold text-xl text-emerald-200">Сундук Питомцев</h3>
-            <p className="text-xs text-emerald-50/90 mt-1">
-              Только верные питомцы — включая божественного Небесного Костяного Дракона (0.1%)!
-            </p>
-          </div>
-          <RateBar table={PET_CHEST_RATES} />
-          <div className="grid grid-cols-2 gap-3 w-full pt-1">
-            <button
-              onClick={() =>
-                triggerChest(
-                  'pet',
-                  () => onOpenPetChest(1),
-                  'Недостаточно алмазов (нужно 400).'
-                )
-              }
-              disabled={diamonds < 400}
-              className={`frost-btn py-2.5 font-heading font-bold text-base flex items-center justify-center gap-1.5 cursor-pointer ${
-                diamonds >= 400 ? 'bg-emerald-500 text-white' : 'bg-[#26446b] text-slate-300 cursor-not-allowed'
-              }`}
-            >
-              <PixelDiamond size={15} />
-              <span>x1 · 400</span>
-            </button>
-            <button
-              onClick={() =>
-                triggerChest(
-                  'pet',
-                  () => onOpenPetChest(5),
-                  'Недостаточно алмазов (нужно 1800).'
-                )
-              }
-              disabled={diamonds < 1800}
-              className={`frost-btn py-2.5 font-heading font-bold text-base flex items-center justify-center gap-1.5 cursor-pointer ${
-                diamonds >= 1800 ? 'bg-[#e5a93c] text-[#09111e]' : 'bg-[#26446b] text-slate-300 cursor-not-allowed'
-              }`}
-            >
-              <PixelDiamond size={15} />
-              <span>x5 · 1800</span>
-            </button>
+        <div className="pet-sanctum-card">
+          <div className="relative overflow-hidden bg-gradient-to-b from-[#072924] via-[#071f2b] to-[#05111a] p-2 lg:p-4 flex flex-col gap-2.5 lg:gap-3.5">
+            {/* Astral Pet Stage */}
+            <div className="relative overflow-hidden border-2 border-emerald-400/70 bg-gradient-to-b from-[#0c3f36] via-[#092935] to-[#061822] min-h-[156px] lg:min-h-[246px] p-2 lg:p-3.5 flex flex-col justify-between">
+              <div className="divine-prism-shimmer opacity-55" />
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[170px] h-[170px] lg:w-[290px] lg:h-[290px] pointer-events-none opacity-40">
+                <div className="w-full h-full divine-aura rounded-full" />
+              </div>
+
+              {BANNER_SPARKLES.map((sp, i) => (
+                <span
+                  key={i}
+                  className="divine-sparkle z-10"
+                  style={{
+                    left: sp.left,
+                    top: sp.top,
+                    width: `${sp.size}px`,
+                    height: `${sp.size}px`,
+                    backgroundColor: i % 2 === 0 ? '#6ee7b7' : '#67e8f9',
+                    boxShadow: '0 0 10px #34d399',
+                    animationDelay: sp.delay,
+                  }}
+                />
+              ))}
+
+              <div className="relative z-10 flex flex-wrap items-start justify-between gap-2">
+                <div className="bg-[#051e1b]/90 border border-emerald-300/75 px-2.5 lg:px-3.5 py-1 iridescent-sweep">
+                  <div className="font-heading font-extrabold text-sm lg:text-2xl text-emerald-200 pixel-text-shadow leading-none">
+                    СВЯТИЛИЩЕ ПИТОМЦЕВ
+                  </div>
+                  <div className="text-[9px] lg:text-xs text-cyan-100/90 mt-0.5">
+                    Верные звери отряда · Шанс Божественного Дракона 0.1%
+                  </div>
+                </div>
+                <span className="bg-[#06241f]/90 border border-cyan-300/70 px-2 py-0.5 font-pixel text-[8px] lg:text-[9px] text-cyan-200">
+                  7 СПУТНИКОВ
+                </span>
+              </div>
+
+              {/* 3 Featured Showcase Pets */}
+              <div className="relative z-10 grid grid-cols-3 items-end gap-1.5 lg:gap-4 pt-2">
+                <div className="flex flex-col items-center text-center">
+                  <div className="animate-idle-bob" style={{ filter: 'drop-shadow(0 0 12px rgba(244,63,94,0.65))' }}>
+                    <PetSprite spriteKey="celestial_wolf" name="Алый Волк" size={isMobile ? 56 : 96} />
+                  </div>
+                  <div className="mt-1 bg-[#06181c]/92 border border-rose-400/70 px-1.5 lg:px-2.5 py-0.5 max-w-full">
+                    <div className="font-pixel text-[6.5px] lg:text-[8px] text-rose-300">МИФИК</div>
+                    <div className="font-heading font-bold text-[9px] lg:text-xs text-white truncate">Алый Волк Авроры</div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col items-center text-center -translate-y-1 lg:-translate-y-3">
+                  <div className="animate-dragon-soar">
+                    <PetSprite spriteKey="divine_dragon" name="Костяной Дракон" size={isMobile ? 74 : 124} />
+                  </div>
+                  <div className="mt-1 bg-[#050d1d]/95 border border-cyan-300/80 px-2 lg:px-3 py-0.5 max-w-full">
+                    <div className="font-pixel text-[6.5px] lg:text-[8px] rgb-rainbow-text">БОЖЕСТВЕННЫЙ</div>
+                    <div className="font-heading font-extrabold text-[9.5px] lg:text-sm text-amber-200 truncate">
+                      Небесный Костяной Дракон
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col items-center text-center">
+                  <div className="animate-idle-bob" style={{ animationDelay: '0.35s', filter: 'drop-shadow(0 0 12px rgba(251,191,36,0.55))' }}>
+                    <PetSprite spriteKey="dragon" name="Снежный Дракончик" size={isMobile ? 56 : 96} />
+                  </div>
+                  <div className="mt-1 bg-[#06181c]/92 border border-amber-300/70 px-1.5 lg:px-2.5 py-0.5 max-w-full">
+                    <div className="font-pixel text-[6.5px] lg:text-[8px] text-amber-300">ЛЕГЕНДА</div>
+                    <div className="font-heading font-bold text-[9px] lg:text-xs text-white truncate">Снежный Дракончик</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <RateBar table={PET_CHEST_RATES} />
+
+            <div className="grid grid-cols-2 gap-2.5 lg:gap-4">
+              <button
+                onClick={() =>
+                  triggerChest(
+                    'pet',
+                    () => onOpenPetChest(1),
+                    'Недостаточно алмазов (нужно 400).',
+                    'pet1'
+                  )
+                }
+                disabled={diamonds < 400}
+                className="store-btn-3d store-btn-emerald py-2 lg:py-3 px-3 flex items-center justify-center gap-2 font-heading font-extrabold text-sm lg:text-lg cursor-pointer tabular-nums"
+              >
+                <PixelDiamond size={16} />
+                <span>ПРИЗВАТЬ x1 · 400</span>
+              </button>
+              <button
+                onClick={() =>
+                  triggerChest(
+                    'pet',
+                    () => onOpenPetChest(5),
+                    'Недостаточно алмазов (нужно 1800).',
+                    'pet5'
+                  )
+                }
+                disabled={diamonds < 1800}
+                className="store-btn-3d store-btn-gold py-2 lg:py-3 px-3 flex items-center justify-center gap-2 font-heading font-extrabold text-sm lg:text-lg cursor-pointer tabular-nums"
+              >
+                <PixelDiamond size={16} />
+                <span>ПРИЗВАТЬ x5 · 1 800</span>
+              </button>
+            </div>
           </div>
         </div>
       )}
 
-      {/* ---------------- ACCESSORY CHEST ---------------- */}
+      {/* ---------------- ANIMATED ACCESSORY FORGE VAULT CARD ---------------- */}
       {category === 'accessories' && (
-        <div className="max-w-xl frost-panel border-2 border-purple-400 bg-[#2d2154]/92 p-4 flex flex-col items-center gap-3 text-center">
-          <div className="py-1 animate-idle-bob">
-            <PixelChest variant="accessory" size={96} />
-          </div>
-          <div>
-            <h3 className="font-heading font-bold text-xl text-purple-200">Сундук Аксессуаров и Оружия</h3>
-            <p className="text-xs text-purple-100/90 mt-1">
-              Выбитые вещи сразу попадают в «Сумку» — их можно надевать на отряд для реального бонуса урона и брони!
-            </p>
-          </div>
-          <RateBar table={ACCESSORY_CHEST_RATES} />
-          <div className="grid grid-cols-2 gap-3 w-full pt-1">
-            <button
-              onClick={() =>
-                triggerChest(
-                  'accessory',
-                  () => onOpenAccessoryChest(1),
-                  'Недостаточно алмазов (нужно 280).'
-                )
-              }
-              disabled={diamonds < 280}
-              className={`frost-btn py-2 font-heading font-bold text-base flex items-center justify-center gap-1.5 cursor-pointer ${
-                diamonds >= 280 ? 'bg-purple-500 text-white' : 'bg-[#26446b] text-slate-300 cursor-not-allowed'
-              }`}
-            >
-              <PixelDiamond size={15} />
-              <span>x1 · 280</span>
-            </button>
-            <button
-              onClick={() =>
-                triggerChest(
-                  'accessory',
-                  () => onOpenAccessoryChest(5),
-                  'Недостаточно алмазов (нужно 1250).'
-                )
-              }
-              disabled={diamonds < 1250}
-              className={`frost-btn py-2 font-heading font-bold text-base flex items-center justify-center gap-1.5 cursor-pointer ${
-                diamonds >= 1250 ? 'bg-[#e5a93c] text-[#09111e]' : 'bg-[#26446b] text-slate-300 cursor-not-allowed'
-              }`}
-            >
-              <PixelDiamond size={15} />
-              <span>x5 · 1250</span>
-            </button>
+        <div className="accessory-vault-card">
+          <div className="relative overflow-hidden bg-gradient-to-b from-[#23103d] via-[#170b2b] to-[#0d051a] p-2 lg:p-4 flex flex-col gap-2.5 lg:gap-3.5">
+            {/* Arcane Relic Stage */}
+            <div className="relative overflow-hidden border-2 border-purple-400/75 bg-gradient-to-b from-[#341659] via-[#210f3c] to-[#120724] min-h-[156px] lg:min-h-[246px] p-2 lg:p-3.5 flex flex-col justify-between">
+              <div className="mythic-shimmer opacity-80" />
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[170px] h-[170px] lg:w-[290px] lg:h-[290px] pointer-events-none opacity-45">
+                <div
+                  className="w-full h-full rounded-full animate-rune-spin"
+                  style={{
+                    background:
+                      'conic-gradient(from 0deg, rgba(168,85,247,0.55), rgba(244,63,94,0.45), rgba(251,191,36,0.5), rgba(168,85,247,0.55))',
+                    filter: 'blur(20px)',
+                  }}
+                />
+              </div>
+
+              {BANNER_SPARKLES.map((sp, i) => (
+                <span
+                  key={i}
+                  className="divine-sparkle z-10"
+                  style={{
+                    left: sp.left,
+                    top: sp.top,
+                    width: `${sp.size}px`,
+                    height: `${sp.size}px`,
+                    backgroundColor: i % 2 === 0 ? '#d8b4fe' : '#fde047',
+                    boxShadow: '0 0 10px #c084fc',
+                    animationDelay: sp.delay,
+                  }}
+                />
+              ))}
+
+              <div className="relative z-10 flex flex-wrap items-start justify-between gap-2">
+                <div className="bg-[#1b082e]/92 border border-purple-300/75 px-2.5 lg:px-3.5 py-1 iridescent-sweep">
+                  <div className="font-heading font-extrabold text-sm lg:text-2xl text-purple-100 pixel-text-shadow leading-none">
+                    КУЗНИЦА РЕЛИКВИЙ
+                  </div>
+                  <div className="text-[9px] lg:text-xs text-amber-100/90 mt-0.5">
+                    Боевое снаряжение отряда · Бонусы атаки, крита и брони в «Сумке»
+                  </div>
+                </div>
+                <span className="bg-[#230b3b]/90 border border-amber-300/70 px-2 py-0.5 font-pixel text-[8px] lg:text-[9px] text-amber-200">
+                  9 АРТЕФАКТОВ
+                </span>
+              </div>
+
+              {/* 3 Featured Relics */}
+              <div className="relative z-10 grid grid-cols-3 items-end gap-1.5 lg:gap-4 pt-2">
+                <div className="flex flex-col items-center text-center">
+                  <div className="animate-idle-bob" style={{ filter: 'drop-shadow(0 0 12px rgba(251,191,36,0.6))' }}>
+                    <ItemSprite spriteKey="aurora_crown" name="Корона Сияния" size={isMobile ? 50 : 84} />
+                  </div>
+                  <div className="mt-1 bg-[#140724]/92 border border-amber-300/70 px-1.5 lg:px-2.5 py-0.5 max-w-full">
+                    <div className="font-pixel text-[6.5px] lg:text-[8px] text-amber-300">ЛЕГЕНДА</div>
+                    <div className="font-heading font-bold text-[9px] lg:text-xs text-white truncate">Корона Сияния</div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col items-center text-center -translate-y-1 lg:-translate-y-3">
+                  <div className="animate-idle-hover" style={{ filter: 'drop-shadow(0 0 18px rgba(244,63,94,0.85))' }}>
+                    <ItemSprite spriteKey="ruby_ring" name="Перстень Затмения" size={isMobile ? 62 : 102} />
+                  </div>
+                  <div className="mt-1 bg-[#1a0515]/95 border border-rose-400/85 px-2 lg:px-3 py-0.5 max-w-full">
+                    <div className="font-pixel text-[6.5px] lg:text-[8px] text-rose-300">МИФИК</div>
+                    <div className="font-heading font-extrabold text-[9.5px] lg:text-sm text-amber-200 truncate">
+                      Перстень Затмения
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col items-center text-center">
+                  <div className="animate-idle-bob" style={{ animationDelay: '0.35s', filter: 'drop-shadow(0 0 12px rgba(56,189,248,0.65))' }}>
+                    <ItemSprite spriteKey="frost_blade" name="Меч Абсолютного Нуля" size={isMobile ? 50 : 84} />
+                  </div>
+                  <div className="mt-1 bg-[#140724]/92 border border-sky-300/70 px-1.5 lg:px-2.5 py-0.5 max-w-full">
+                    <div className="font-pixel text-[6.5px] lg:text-[8px] text-amber-300">ЛЕГЕНДА</div>
+                    <div className="font-heading font-bold text-[9px] lg:text-xs text-white truncate">Меч Абс. Нуля</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <RateBar table={ACCESSORY_CHEST_RATES} />
+
+            <div className="grid grid-cols-2 gap-2.5 lg:gap-4">
+              <button
+                onClick={() =>
+                  triggerChest(
+                    'accessory',
+                    () => onOpenAccessoryChest(1),
+                    'Недостаточно алмазов (нужно 280).',
+                    'acc1'
+                  )
+                }
+                disabled={diamonds < 280}
+                className="store-btn-3d store-btn-blue py-2 lg:py-3 px-3 flex items-center justify-center gap-2 font-heading font-extrabold text-sm lg:text-lg cursor-pointer tabular-nums"
+              >
+                <PixelDiamond size={16} />
+                <span>КОВАТЬ x1 · 280</span>
+              </button>
+              <button
+                onClick={() =>
+                  triggerChest(
+                    'accessory',
+                    () => onOpenAccessoryChest(5),
+                    'Недостаточно алмазов (нужно 1250).',
+                    'acc5'
+                  )
+                }
+                disabled={diamonds < 1250}
+                className="store-btn-3d store-btn-gold py-2 lg:py-3 px-3 flex items-center justify-center gap-2 font-heading font-extrabold text-sm lg:text-lg cursor-pointer tabular-nums"
+              >
+                <PixelDiamond size={16} />
+                <span>КОВАТЬ x5 · 1 250</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

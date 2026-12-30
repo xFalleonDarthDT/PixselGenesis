@@ -2,6 +2,7 @@ import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firest
 import { auth, db, handleFirestoreError, OperationType } from '../firebase';
 import { GameSaveSnapshot } from '../types';
 import { sanitizeSnapshot } from '../game/saveSystem';
+import { createDefaultProfile } from '../data/cosmeticsData';
 
 const SAVES_COLLECTION = 'saves';
 
@@ -33,6 +34,7 @@ function toFirestoreSavePayload(uid: string, snapshot: GameSaveSnapshot) {
     items: snapshot.items,
     questsClaimed: snapshot.questsClaimed,
     questProgress: snapshot.questProgress,
+    profile: snapshot.profile ?? createDefaultProfile(),
   };
 }
 

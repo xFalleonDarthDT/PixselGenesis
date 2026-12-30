@@ -460,179 +460,34 @@ export const PixelScroll: React.FC<{ size?: number }> = ({ size = 28 }) => (
   />
 );
 
-/* ---------------- PET SPRITES (6 COMPLETELY UNIQUE MODELS) ---------------- */
+/* ---------------- PET SPRITES (7 UNIQUE 64x64+ PIXEL ART MODELS) ---------------- */
 
-// 1. Forest Spirit (Common) — glowing emerald moss sprite with leaf sprout & dewdrop cheeks
-const SPIRIT_ROWS = [
-  '.......KKK......',
-  '......KLGGK.....',
-  '.....KLLGGK.....',
-  '......KKKGGK....',
-  '....KKGGGGGGK...',
-  '...KGGLLLLLGGK..',
-  '..KGLWGGGGGWLGK.',
-  '..KGLLKEGKELLGK.',
-  '..KGGPPPPPPGGGK.',
-  '..KGGLLLLLLGGGK.',
-  '...KGGDDDDDGGK..',
-  '....KDDK..KDDK..',
-  '.....KK....KK...',
-];
-
-// 2. Ice Owl (Common) — plump round snowy owl with ear tufts, big amber eyes & spread blue wings
-const OWL_ROWS = [
-  '..KK........KK..',
-  '.KCCK..KK..KCCK.',
-  '.KSSKKSWWSSKSSK.',
-  '..KSSWWWWWWSSK..',
-  '.KBBWKYWKWYKWBK.',
-  'KBBBWKOWWOKWBBBK',
-  'KBSSWWWWWWWWSSBK',
-  'KBBWWSSWWSSWWBBK',
-  '.KBBWWWWWWWWBBK.',
-  '..KBBSSWWSSBBK..',
-  '...KKKKYYKKKK...',
-  '.....KY..YK.....',
-  '.....KK..KK.....',
-];
-
-// 3. Samurai Cat (Rare) — calico white cat with crimson headband, golden coin & katana on back
-const CAT_ROWS = [
-  '............KK..',
-  '.KK....KK..KSK..',
-  'KPPK..KPPKKSK...',
-  'KWWKKKKWWKSK....',
-  'KRRRRRRRRRRK....',
-  'KWWKEWKWKEWK....',
-  'KWWWWWPWWWWK....',
-  '.KKNNYNNNK......',
-  '.KNNNNNNNK......',
-  '.KNNWWNWNK..KK..',
-  '..KNKNNK...KWWK.',
-  '..KK..KK...KKKK.',
-];
-
-// 4. Flame Fox (Epic) — sleek orange-gold kitsune with twin blazing tails
-const FOX_ROWS = [
-  '.KK...KK....KK..',
-  'KOOOKKOO...KYWK.',
-  'KOOOOOOK..KOOYK.',
-  'KOORROOK.KROOOK.',
-  'KOEWWEOOKRRROK..',
-  'KOOWWOOOKRRRK...',
-  '.KOWWWOKKOOOK...',
-  '..KOOOKKOOOOOK..',
-  '..KROOK.KOOOK...',
-  '..KRRK..KRRK....',
-  '.KRRK....KRRK...',
-  '.KKK......KKK...',
-];
-
-// 5. Frost Crystal Dragon (Legendary) — winged sky-cyan & violet drake with crown horns
-const DRAGON_ROWS = [
-  '.KK.KK..........',
-  'KYYKYYK....KKKK.',
-  '.KBBBBK...KPVVPK',
-  'KBBWKBK..KPVVVPK',
-  'KBBBBBBKKPVBBPK.',
-  '.KBBCCKKBBBBBK..',
-  '..KCCCBBBBBBKK..',
-  '..KCCBBBCCCCBK..',
-  '.KBBK.KBBK.KCBK.',
-  '.KBBK.KBBK..KCK.',
-  'KKKK..KKKK...KK.',
-];
-
-// 6. Celestial Aurora Wolf (Mythic) — regal crimson-gold astral wolf with glowing mane & star tail
-const WOLF_ROWS = [
-  '....K.KK.K...KK.',
-  '...KYKRRYK..KCCK',
-  '..KRRRRRRYKKCWYK',
-  '.KRRKRRRKYYKCYK.',
-  'KRWWKRRRKYYKKK..',
-  'KRRRRRRRKRRK....',
-  '.KGGGGGGRRRRK...',
-  '..KRWWWRRRGGK...',
-  '..KRRKKRRK.KK...',
-  '..KRRK.KRRK.....',
-  '.KYYK...KYYK....',
-  '.KKK.....KKK....',
-];
-
-export const PetSprite: React.FC<{ spriteKey: PetSpriteKey; size?: number; name?: string }> = ({
+export const PetSprite: React.FC<{
+  spriteKey: PetSpriteKey;
+  size?: number;
+  name?: string;
+  className?: string;
+}> = ({
   spriteKey,
   size = 56,
   name,
+  className = '',
 }) => {
-  if (spriteKey === 'divine_dragon') {
-    return (
-      <img
-        src={PET_IMAGE_MAP.divine_dragon}
-        alt={name ?? 'Небесный Костяной Дракон'}
-        width={size}
-        height={size}
-        referrerPolicy="no-referrer"
-        className="pixelated object-contain select-none pointer-events-none drop-shadow-[0_0_16px_rgba(56,189,248,0.85)]"
-        style={{ width: size, height: size }}
-      />
-    );
-  }
-  if (spriteKey === 'forest_spirit') {
-    return (
-      <PixelGrid
-        rows={SPIRIT_ROWS}
-        palette={{ K: '#09111e', G: '#16a34a', L: '#86efac', D: '#14532d', W: '#f0fdf4', E: '#052e16', P: '#f9a8d4' }}
-        size={size}
-        title={name}
-      />
-    );
-  }
-  if (spriteKey === 'ice_owl') {
-    return (
-      <PixelGrid
-        rows={OWL_ROWS}
-        palette={{ K: '#09111e', W: '#f8fafc', S: '#cbd5e1', B: '#1d4ed8', C: '#7dd3fc', Y: '#facc15', O: '#f97316' }}
-        size={size}
-        title={name}
-      />
-    );
-  }
-  if (spriteKey === 'samurai_cat') {
-    return (
-      <PixelGrid
-        rows={CAT_ROWS}
-        palette={{ K: '#09111e', W: '#fef3c7', P: '#fb7185', R: '#e11d48', E: '#1e293b', N: '#334155', Y: '#facc15', S: '#94a3b8' }}
-        size={size}
-        title={name}
-      />
-    );
-  }
-  if (spriteKey === 'flame_fox') {
-    return (
-      <PixelGrid
-        rows={FOX_ROWS}
-        palette={{ K: '#09111e', O: '#f97316', R: '#dc2626', Y: '#fde047', W: '#fffbeb', E: '#450a0a' }}
-        size={size}
-        title={name}
-      />
-    );
-  }
-  if (spriteKey === 'dragon') {
-    return (
-      <PixelGrid
-        rows={DRAGON_ROWS}
-        palette={{ K: '#09111e', B: '#0284c7', C: '#7dd3fc', W: '#f0f9ff', P: '#7c3aed', V: '#c4b5fd', Y: '#fde047' }}
-        size={size}
-        title={name}
-      />
-    );
-  }
+  const src = PET_IMAGE_MAP[spriteKey] ?? PET_IMAGE_MAP.forest_spirit;
+  const isDivine = spriteKey === 'divine_dragon';
   return (
-    <PixelGrid
-      rows={WOLF_ROWS}
-      palette={{ K: '#09111e', R: '#dc2626', G: '#7f1d1d', Y: '#facc15', C: '#22d3ee', W: '#fef2f2' }}
-      size={size}
-      title={name}
+    <img
+      src={src}
+      alt={name ?? 'Питомец'}
+      width={size}
+      height={size}
+      referrerPolicy="no-referrer"
+      className={`pixelated object-contain select-none pointer-events-none ${
+        isDivine
+          ? 'drop-shadow-[0_0_16px_rgba(56,189,248,0.85)]'
+          : 'drop-shadow-[0_3px_0_rgba(7,13,24,0.85)]'
+      } ${className}`}
+      style={{ width: size, height: size }}
     />
   );
 };
@@ -772,30 +627,36 @@ const CRYSTAL_ROWS = [
   '.....KK.....',
 ];
 
-export const ItemSprite: React.FC<{ spriteKey: ItemSpriteKey; size?: number; name?: string }> = ({
+export const ItemSprite: React.FC<{
+  spriteKey: ItemSpriteKey;
+  size?: number;
+  name?: string;
+  className?: string;
+}> = ({
   spriteKey,
   size = 48,
   name,
+  className = '',
 }) => {
   if (spriteKey === 'pine_charm')
-    return <PixelGrid rows={PINE_CHARM_ROWS} palette={{ K: '#09111e', G: '#15803d', L: '#4ade80', R: '#ef4444', Y: '#facc15' }} size={size} title={name} />;
+    return <PixelGrid rows={PINE_CHARM_ROWS} palette={{ K: '#09111e', G: '#15803d', L: '#4ade80', R: '#ef4444', Y: '#facc15' }} size={size} title={name} className={className} />;
   if (spriteKey === 'iron_dagger')
-    return <PixelGrid rows={DAGGER_ROWS} palette={{ K: '#09111e', W: '#f1f5f9', S: '#94a3b8', G: '#d97706', B: '#78350f', D: '#451a03' }} size={size} title={name} />;
+    return <PixelGrid rows={DAGGER_ROWS} palette={{ K: '#09111e', W: '#f1f5f9', S: '#94a3b8', G: '#d97706', B: '#78350f', D: '#451a03' }} size={size} title={name} className={className} />;
   if (spriteKey === 'storm_amulet')
-    return <PixelGrid rows={STORM_AMULET_ROWS} palette={{ K: '#09111e', S: '#cbd5e1', B: '#2563eb', D: '#1e3a8a', Y: '#fde047' }} size={size} title={name} />;
+    return <PixelGrid rows={STORM_AMULET_ROWS} palette={{ K: '#09111e', S: '#cbd5e1', B: '#2563eb', D: '#1e3a8a', Y: '#fde047' }} size={size} title={name} className={className} />;
   if (spriteKey === 'mithril_armor')
-    return <PixelGrid rows={MITHRIL_ARMOR_ROWS} palette={{ K: '#09111e', W: '#f8fafc', S: '#94a3b8', C: '#38bdf8', B: '#0369a1' }} size={size} title={name} />;
+    return <PixelGrid rows={MITHRIL_ARMOR_ROWS} palette={{ K: '#09111e', W: '#f8fafc', S: '#94a3b8', C: '#38bdf8', B: '#0369a1' }} size={size} title={name} className={className} />;
   if (spriteKey === 'winter_coat')
-    return <PixelGrid rows={WINTER_COAT_ROWS} palette={{ K: '#09111e', P: '#7c3aed', V: '#a855f7', D: '#4c1d95', Y: '#facc15', W: '#fef9c3' }} size={size} title={name} />;
+    return <PixelGrid rows={WINTER_COAT_ROWS} palette={{ K: '#09111e', P: '#7c3aed', V: '#a855f7', D: '#4c1d95', Y: '#facc15', W: '#fef9c3' }} size={size} title={name} className={className} />;
   if (spriteKey === 'flame_sword')
-    return <PixelGrid rows={FLAME_SWORD_ROWS} palette={{ K: '#09111e', W: '#fef9c3', Y: '#facc15', O: '#f97316', F: '#ea580c', R: '#dc2626', G: '#eab308', B: '#78350f' }} size={size} title={name} />;
+    return <PixelGrid rows={FLAME_SWORD_ROWS} palette={{ K: '#09111e', W: '#fef9c3', Y: '#facc15', O: '#f97316', F: '#ea580c', R: '#dc2626', G: '#eab308', B: '#78350f' }} size={size} title={name} className={className} />;
   if (spriteKey === 'frost_blade')
-    return <PixelGrid rows={FROST_BLADE_ROWS} palette={{ K: '#09111e', W: '#f0f9ff', C: '#38bdf8', B: '#0284c7', Y: '#fde047', S: '#64748b' }} size={size} title={name} />;
+    return <PixelGrid rows={FROST_BLADE_ROWS} palette={{ K: '#09111e', W: '#f0f9ff', C: '#38bdf8', B: '#0284c7', Y: '#fde047', S: '#64748b' }} size={size} title={name} className={className} />;
   if (spriteKey === 'aurora_crown')
-    return <PixelCrown size={size} />;
+    return <PixelCrown size={size} className={className} />;
   if (spriteKey === 'ruby_ring')
-    return <PixelGrid rows={RING_ROWS} palette={{ K: '#09111e', G: '#facc15', Y: '#fef08a', R: '#ef4444', W: '#fecdd3', C: '#38bdf8' }} size={size} title={name} />;
-  return <PixelGrid rows={CRYSTAL_ROWS} palette={{ K: '#09111e', W: '#e0f2fe', C: '#38bdf8', B: '#0284c7', D: '#1e3a8a' }} size={size} title={name} />;
+    return <PixelGrid rows={RING_ROWS} palette={{ K: '#09111e', G: '#facc15', Y: '#fef08a', R: '#ef4444', W: '#fecdd3', C: '#38bdf8' }} size={size} title={name} className={className} />;
+  return <PixelGrid rows={CRYSTAL_ROWS} palette={{ K: '#09111e', W: '#e0f2fe', C: '#38bdf8', B: '#0284c7', D: '#1e3a8a' }} size={size} title={name} className={className} />;
 };
 
 /* ---------------- PIXEL UI ICONS ---------------- */
@@ -1145,9 +1006,10 @@ export const PixelBolt: React.FC<{ size?: number }> = ({ size = 16 }) => (
   />
 );
 
-export const PixelCrown: React.FC<{ size?: number }> = ({ size = 22 }) => (
+export const PixelCrown: React.FC<{ size?: number; className?: string }> = ({ size = 22, className = '' }) => (
   <PixelGrid
     size={size}
+    className={className}
     rows={[
       'K..KK..K',
       'KK.KK.KK',

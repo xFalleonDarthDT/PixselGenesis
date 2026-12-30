@@ -40,7 +40,16 @@ export type HeroSpriteKey =
   | 'xmas_santa'
   | 'xmas_snow_vixen';
 
-export type EnemySpriteKey = 'samurai' | 'oni' | 'boss' | 'golem' | 'blizzard_lord';
+export type EnemySpriteKey =
+  | 'samurai'
+  | 'oni'
+  | 'boss'
+  | 'golem'
+  | 'blizzard_lord'
+  | 'void_wendigo'
+  | 'ash_knight'
+  | 'blood_gargoyle'
+  | 'rift_behemoth';
 export type ItemSpriteKey =
   | 'pine_charm'
   | 'iron_dagger'
@@ -60,6 +69,43 @@ export type PetSpriteKey =
   | 'flame_fox'
   | 'celestial_wolf'
   | 'divine_dragon';
+
+export type FrameId =
+  | 'frame_iron'
+  | 'frame_frost_crown'
+  | 'frame_golden_drip'
+  | 'frame_crimson_wings'
+  | 'frame_abyssal_storm'
+  | 'frame_celestial_prism';
+
+export type TitleId =
+  | 'title_wanderer'
+  | 'title_storm_slayer'
+  | 'title_crimson_lion'
+  | 'title_winter_monarch'
+  | 'title_eclipse_lord';
+
+export type ProfileCardId =
+  | 'card_default'
+  | 'card_glacial_star'
+  | 'card_infernal_blaze'
+  | 'card_obsidian_abyss'
+  | 'card_royal_eclipse';
+
+export type AvatarType = 'hero' | 'custom' | 'blocked';
+
+export interface PlayerProfile {
+  bio: string;
+  avatarType: AvatarType;
+  avatarHeroKey: HeroSpriteKey;
+  avatarCustomDataUrl: string;
+  equippedFrameId: FrameId;
+  equippedTitleId: TitleId;
+  equippedCardId: ProfileCardId;
+  unlockedFrames: FrameId[];
+  unlockedTitles: TitleId[];
+  unlockedCards: ProfileCardId[];
+}
 
 export type AttackStyle =
   | 'slash'
@@ -170,18 +216,23 @@ export interface Pet {
   shards: number;
 }
 
+export type QuestProgressKey =
+  | 'wavesCleared'
+  | 'heroesUpgraded'
+  | 'summonsDone'
+  | 'eventClaimed'
+  | 'shaderUsed'
+  | 'treesClicked'
+  | 'bossesCleared'
+  | 'petsUnlocked'
+  | 'guildDonated';
+
 export interface Quest {
   id: string;
   title: string;
   description: string;
   target: number;
-  progressKey:
-    | 'wavesCleared'
-    | 'heroesUpgraded'
-    | 'summonsDone'
-    | 'eventClaimed'
-    | 'shaderUsed'
-    | 'treesClicked';
+  progressKey: QuestProgressKey;
   rewardDiamonds: number;
   rewardGold: number;
   claimed: boolean;
@@ -289,6 +340,7 @@ export interface GameSaveSnapshot {
   pets: Record<string, PetSaveState>;
   items: Record<string, ItemSaveState>;
   questsClaimed: Record<string, boolean>;
-  questProgress: Record<Quest['progressKey'], number>;
+  questProgress: Record<QuestProgressKey, number>;
+  profile?: PlayerProfile;
 }
 

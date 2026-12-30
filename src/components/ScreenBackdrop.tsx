@@ -33,52 +33,52 @@ const THEME_CONFIG: Record<
 > = {
   citadel: {
     image: BG_CRYSTAL_CITADEL,
-    imgFilter: 'brightness(1.06) saturate(1.16)',
+    imgFilter: 'brightness(1.22) saturate(1.16)',
     overlayGradient:
-      'linear-gradient(180deg, rgba(16, 42, 79, 0.34) 0%, rgba(14, 36, 68, 0.44) 55%, rgba(12, 31, 60, 0.56) 100%)',
-    topAccent: 'radial-gradient(ellipse at 20% 0%, rgba(125, 211, 252, 0.24), transparent 60%)',
+      'linear-gradient(180deg, rgba(24, 62, 112, 0.12) 0%, rgba(20, 52, 96, 0.18) 55%, rgba(16, 42, 80, 0.26) 100%)',
+    topAccent: 'radial-gradient(ellipse at 20% 0%, rgba(186, 230, 253, 0.28), transparent 62%)',
   },
   sanctuary: {
     image: BG_CRYSTAL_CITADEL,
-    imgFilter: 'brightness(1.06) saturate(1.18) hue-rotate(-14deg)',
+    imgFilter: 'brightness(1.22) saturate(1.18) hue-rotate(-14deg)',
     overlayGradient:
-      'linear-gradient(180deg, rgba(14, 48, 66, 0.34) 0%, rgba(12, 42, 60, 0.44) 55%, rgba(10, 34, 52, 0.56) 100%)',
-    topAccent: 'radial-gradient(ellipse at 50% 0%, rgba(52, 211, 153, 0.22), transparent 62%)',
+      'linear-gradient(180deg, rgba(18, 64, 88, 0.12) 0%, rgba(16, 56, 78, 0.18) 55%, rgba(14, 46, 68, 0.26) 100%)',
+    topAccent: 'radial-gradient(ellipse at 50% 0%, rgba(110, 231, 183, 0.26), transparent 64%)',
   },
   guild: {
     image: BG_GOLDEN_GUILDHALL,
-    imgFilter: 'brightness(1.08) saturate(1.14)',
+    imgFilter: 'brightness(1.24) saturate(1.16)',
     overlayGradient:
-      'linear-gradient(180deg, rgba(28, 38, 64, 0.34) 0%, rgba(24, 32, 54, 0.44) 55%, rgba(19, 27, 46, 0.56) 100%)',
-    topAccent: 'radial-gradient(ellipse at 18% 0%, rgba(251, 191, 36, 0.22), transparent 58%)',
+      'linear-gradient(180deg, rgba(36, 54, 90, 0.12) 0%, rgba(30, 46, 78, 0.18) 55%, rgba(24, 38, 66, 0.26) 100%)',
+    topAccent: 'radial-gradient(ellipse at 18% 0%, rgba(253, 224, 71, 0.26), transparent 60%)',
   },
   armory: {
     image: BG_GOLDEN_GUILDHALL,
-    imgFilter: 'brightness(1.08) saturate(1.18)',
+    imgFilter: 'brightness(1.22) saturate(1.18)',
     overlayGradient:
-      'linear-gradient(180deg, rgba(24, 36, 66, 0.34) 0%, rgba(20, 32, 58, 0.44) 55%, rgba(16, 26, 50, 0.56) 100%)',
-    topAccent: 'radial-gradient(ellipse at 82% 0%, rgba(56, 189, 248, 0.22), transparent 60%)',
+      'linear-gradient(180deg, rgba(30, 50, 88, 0.12) 0%, rgba(26, 44, 78, 0.18) 55%, rgba(20, 36, 66, 0.26) 100%)',
+    topAccent: 'radial-gradient(ellipse at 82% 0%, rgba(125, 211, 252, 0.26), transparent 60%)',
   },
   winter: {
     image: BG_WINTER_FESTIVAL,
-    imgFilter: 'brightness(1.18) saturate(1.18)',
+    imgFilter: 'brightness(1.26) saturate(1.18)',
     overlayGradient:
-      'linear-gradient(180deg, rgba(18, 44, 78, 0.3) 0%, rgba(15, 38, 68, 0.42) 55%, rgba(13, 32, 58, 0.54) 100%)',
-    topAccent: 'radial-gradient(ellipse at 50% 0%, rgba(186, 230, 253, 0.24), transparent 62%)',
+      'linear-gradient(180deg, rgba(24, 58, 102, 0.12) 0%, rgba(20, 50, 90, 0.18) 55%, rgba(16, 42, 76, 0.26) 100%)',
+    topAccent: 'radial-gradient(ellipse at 50% 0%, rgba(224, 242, 254, 0.28), transparent 64%)',
   },
   store: {
     image: BG_BRIGHT_STORE,
-    imgFilter: 'brightness(1.14) saturate(1.16)',
+    imgFilter: 'brightness(1.2) saturate(1.16)',
     overlayGradient:
-      'linear-gradient(180deg, rgba(20, 56, 98, 0.14) 0%, rgba(24, 60, 108, 0.2) 55%, rgba(18, 46, 86, 0.28) 100%)',
-    topAccent: 'radial-gradient(ellipse at 50% 0%, rgba(254, 249, 195, 0.32), transparent 62%)',
+      'linear-gradient(180deg, rgba(24, 64, 110, 0.1) 0%, rgba(24, 60, 108, 0.16) 55%, rgba(18, 46, 86, 0.24) 100%)',
+    topAccent: 'radial-gradient(ellipse at 50% 0%, rgba(254, 249, 195, 0.34), transparent 62%)',
   },
   leaderboard: {
     image: BG_LEADERBOARD_HALL,
-    imgFilter: 'brightness(1.14) saturate(1.18)',
+    imgFilter: 'brightness(1.2) saturate(1.18)',
     overlayGradient:
-      'linear-gradient(180deg, rgba(18, 52, 98, 0.14) 0%, rgba(18, 50, 92, 0.2) 55%, rgba(14, 42, 78, 0.28) 100%)',
-    topAccent: 'radial-gradient(ellipse at 50% 0%, rgba(253, 224, 71, 0.28), transparent 64%)',
+      'linear-gradient(180deg, rgba(22, 58, 106, 0.1) 0%, rgba(18, 50, 92, 0.16) 55%, rgba(14, 42, 78, 0.24) 100%)',
+    topAccent: 'radial-gradient(ellipse at 50% 0%, rgba(253, 224, 71, 0.3), transparent 64%)',
   },
 };
 
@@ -90,7 +90,7 @@ export const ScreenBackdrop: React.FC<ScreenBackdropProps> = ({
   const cfg = THEME_CONFIG[theme];
 
   return (
-    <div className="relative flex-1 overflow-hidden flex flex-col bg-[#16345c]">
+    <div className="relative flex-1 overflow-hidden flex flex-col bg-[#224c80]">
       {/* Bright sunlit pixel-art architectural hall backdrop */}
       <img
         src={cfg.image}

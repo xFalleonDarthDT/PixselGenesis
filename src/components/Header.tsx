@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { soundManager } from '../utils/audio';
-import { TabType } from '../types';
+import { PlayerProfile, TabType } from '../types';
+import { AvatarWithFrame, TitleBadge } from './ProfileCosmetics';
 import {
   PixelFlame,
   PixelDiamond,
@@ -16,6 +17,7 @@ interface HeaderProps {
   playerName: string;
   playerLevel: number;
   playerXp: number;
+  profile: PlayerProfile;
   diamonds: number;
   rubies: number;
   gold: number;
@@ -26,6 +28,7 @@ interface HeaderProps {
   soundEnabled: boolean;
   onToggleSound: () => void;
   setActiveTab: (tab: TabType) => void;
+  onOpenProfile: () => void;
   onOpenSettings: () => void;
 }
 
@@ -62,6 +65,7 @@ export const Header: React.FC<HeaderProps> = ({
   playerName,
   playerLevel,
   playerXp,
+  profile,
   diamonds,
   rubies,
   gold,
@@ -72,6 +76,7 @@ export const Header: React.FC<HeaderProps> = ({
   soundEnabled,
   onToggleSound,
   setActiveTab,
+  onOpenProfile,
   onOpenSettings,
 }) => {
   const animDiamonds = useRollingNumber(diamonds);
@@ -81,27 +86,47 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="bg-gradient-to-r from-[#16345c] via-[#1b4070] to-[#16345c] border-b-2 border-[#5994cc] px-2 lg:px-3 py-1 lg:py-2 flex items-center justify-between gap-1.5 lg:gap-2 z-40 relative shrink-0 shadow-[0_4px_14px_rgba(6,18,38,0.3)]">
-      {/* Left: Player Level & XP */}
+      {/* Left: Clickable Player Avatar in Frame + Name & Title */}
       <div className="flex items-center gap-1.5 shrink-0">
-        <div className="frost-panel bg-[#1b3d6b] px-2 lg:px-3 py-0.5 lg:py-1 flex items-center gap-1.5 lg:gap-2.5">
-          <div className="w-6 h-6 lg:w-8 lg:h-8 bg-[#0284c7] border-2 border-[#bae6fd] flex items-center justify-center font-pixel text-[9px] lg:text-xs text-white tabular-nums shrink-0">
-            {playerLevel}
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <div className="flex items-center justify-between gap-2 lg:gap-3">
-              <span className="font-heading font-bold text-[11px] lg:text-xs text-white truncate max-w-[76px] lg:max-w-[110px]">
+        <button
+          type="button"
+          onClick={() => {
+            soundManager.playClick();
+            onOpenProfile();
+          }}
+          aria-label="Открыть профиль игрока"
+          className="frost-panel bg-[#1b3d6b] hover:bg-[#234d85] px-2.5 lg:px-3.5 py-1.5 flex items-center gap-2.5 lg:gap-3 cursor-pointer transition-colors text-left"
+        >
+          <AvatarWithFrame
+            avatarType={profile.avatarType}
+            avatarHeroKey={profile.avatarHeroKey}
+            avatarCustomDataUrl={profile.avatarCustomDataUrl}
+            frameId={profile.equippedFrameId}
+            name={playerName}
+            size="xs"
+          />
+          <div className="flex flex-col gap-0.5 min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span className="font-heading font-bold text-[11px] lg:text-xs text-white truncate max-w-[78px] lg:max-w-[116px]">
                 {playerName}
               </span>
-              <span className="hidden lg:inline text-[9px] font-pixel text-sky-100 tabular-nums">{playerXp}/100</span>
+              <span className="hidden xl:inline-flex">
+                <TitleBadge titleId={profile.equippedTitleId} compact />
+              </span>
             </div>
-            <div className="w-16 lg:w-28 h-1.5 lg:h-2 bg-[#0d1f38]">
-              <div
-                className="h-full bg-gradient-to-r from-sky-300 to-cyan-200 transition-all duration-300"
-                style={{ width: `${Math.min(100, playerXp)}%` }}
-              />
+            <div className="flex items-center gap-1.5">
+              <div className="w-14 lg:w-24 h-1.5 lg:h-2 bg-[#0d1f38]">
+                <div
+                  className="h-full bg-gradient-to-r from-sky-300 to-cyan-200 transition-all duration-300"
+                  style={{ width: `${Math.min(100, playerXp)}%` }}
+                />
+              </div>
+              <span className="text-[8px] lg:text-[9px] font-pixel text-sky-200 tabular-nums">
+                Ур.{playerLevel}
+              </span>
             </div>
           </div>
-        </div>
+        </button>
       </div>
 
       {/* Center: Wave Indicator */}

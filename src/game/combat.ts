@@ -71,8 +71,8 @@ export function getHeroUpgradeCost(
 ): number {
   const lvl = Math.max(1, Math.floor(level));
   const base = RARITY_META[rarity].upgradeBaseCost;
-  const scaling = 1 + (lvl - 1) * 0.08;
-  return Math.max(50, Math.round(base * lvl * scaling * multiplier));
+  const scaling = 1 + (lvl - 1) * 0.055;
+  return Math.max(30, Math.round(base * lvl * scaling * multiplier));
 }
 
 export function getAscendShardCost(currentStars: number): number {
@@ -82,7 +82,7 @@ export function getAscendShardCost(currentStars: number): number {
 export function upgradeHeroStats(hero: Hero): Hero {
   const meta = RARITY_META[hero.rarity];
   const nextLevel = hero.level + 1;
-  const lvlBonus = 1 + Math.floor((hero.level - 1) / 10) * 0.25;
+  const lvlBonus = 1 + Math.floor((hero.level - 1) / 8) * 0.3;
   const hpInc = Math.round(meta.hpGain * hero.upgradeMultiplier * lvlBonus);
   const atkInc = Math.round(meta.atkGain * hero.upgradeMultiplier * lvlBonus);
   const defInc = Math.round(meta.defGain * hero.upgradeMultiplier * lvlBonus);
@@ -209,20 +209,24 @@ export function rollRarity(
   pityEpic = 0,
   pityLegendary = 0
 ): Rarity {
+  const total = RARITY_ORDER.reduce((sum, r) => sum + table[r], 0);
+  const clamped = Math.max(0, Math.min(0.999999, rngRoll));
+  const rollVal = clamped * total;
+
+  // Hard pity never inflates Mythic/Divine probabilities above their exact banner rates
   if (pityLegendary >= 79) {
-    return rngRoll < 0.05 ? 'mythic' : 'legendary';
+    if (rollVal < table.divine) return 'divine';
+    if (rollVal < table.divine + table.mythic) return 'mythic';
+    return 'legendary';
   }
   if (pityEpic >= 9) {
-    const epicPool = table.epic + table.legendary + table.mythic + table.divine;
-    const x = Math.max(0, Math.min(0.9999, rngRoll)) * epicPool;
-    if (x < table.divine) return 'divine';
-    if (x < table.divine + table.mythic) return 'mythic';
-    if (x < table.divine + table.mythic + table.legendary) return 'legendary';
+    if (rollVal < table.divine) return 'divine';
+    if (rollVal < table.divine + table.mythic) return 'mythic';
+    if (rollVal < table.divine + table.mythic + table.legendary) return 'legendary';
     return 'epic';
   }
 
-  const total = RARITY_ORDER.reduce((sum, r) => sum + table[r], 0);
-  let cursor = Math.max(0, Math.min(0.9999, rngRoll)) * total;
+  let cursor = rollVal;
   const orderDesc: Rarity[] = ['divine', 'mythic', 'legendary', 'epic', 'rare', 'common'];
   for (const r of orderDesc) {
     cursor -= table[r];
@@ -249,22 +253,48 @@ export function getBossDistance(wave: number): number {
 }
 
 /**
- * Balanced wave scaling so 3 Common starters comfortably beat Wave 1
- * and steadily hit walls that reward upgrades, chests, pets, and gear.
+ * Balanced wave scaling with smoother HP curve and 8 total enemies
+ * (keeping all 4 original enemies + rotating in the 4 new 64x64 monsters).
  */
 export function buildWaveEnemies(wave: number): Enemy[] {
-  const scale = Math.pow(1.135, Math.max(0, wave - 1));
+  const scale = Math.pow(1.095, Math.max(0, wave - 1));
   const isBossWave = wave % 5 === 0;
 
   if (isBossWave) {
+    const useRiftBoss = wave % 10 === 0;
+    if (useRiftBoss) {
+      return [
+        {
+          id: `wave_${wave}_boss`,
+          name: 'Исполин Разлома',
+          level: wave + 2,
+          hp: Math.round(560 * scale),
+          maxHp: Math.round(560 * scale),
+          atk: Math.round(44 * scale),
+          spriteKey: 'rift_behemoth',
+          isBoss: true,
+        },
+        {
+          id: `wave_${wave}_guard`,
+          name: 'Рыцарь Пепла',
+          level: wave,
+          hp: Math.round(220 * scale),
+          maxHp: Math.round(220 * scale),
+          atk: Math.round(26 * scale),
+          spriteKey: 'ash_knight',
+          isBoss: false,
+        },
+      ];
+    }
+
     return [
       {
         id: `wave_${wave}_boss`,
         name: 'Повелитель Метели',
         level: wave + 2,
-        hp: Math.round(720 * scale),
-        maxHp: Math.round(720 * scale),
-        atk: Math.round(46 * scale),
+        hp: Math.round(540 * scale),
+        maxHp: Math.round(540 * scale),
+        atk: Math.round(42 * scale),
         spriteKey: 'blizzard_lord',
         isBoss: true,
       },
@@ -272,10 +302,81 @@ export function buildWaveEnemies(wave: number): Enemy[] {
         id: `wave_${wave}_guard`,
         name: 'Ледяной Голем',
         level: wave,
-        hp: Math.round(290 * scale),
-        maxHp: Math.round(290 * scale),
-        atk: Math.round(28 * scale),
+        hp: Math.round(215 * scale),
+        maxHp: Math.round(215 * scale),
+        atk: Math.round(25 * scale),
         spriteKey: 'golem',
+        isBoss: false,
+      },
+    ];
+  }
+
+  const tier = (wave - 1) % 3;
+  if (tier === 1) {
+    return [
+      {
+        id: `wave_${wave}_e1`,
+        name: 'Вендиго Бездны',
+        level: wave,
+        hp: Math.round(185 * scale),
+        maxHp: Math.round(185 * scale),
+        atk: Math.round(23 * scale),
+        spriteKey: 'void_wendigo',
+        isBoss: false,
+      },
+      {
+        id: `wave_${wave}_e2`,
+        name: 'Рыцарь Пепла',
+        level: wave,
+        hp: Math.round(170 * scale),
+        maxHp: Math.round(170 * scale),
+        atk: Math.round(22 * scale),
+        spriteKey: 'ash_knight',
+        isBoss: false,
+      },
+      {
+        id: `wave_${wave}_e3`,
+        name: 'Багровая Гаргулья',
+        level: wave + 1,
+        hp: Math.round(175 * scale),
+        maxHp: Math.round(175 * scale),
+        atk: Math.round(23 * scale),
+        spriteKey: 'blood_gargoyle',
+        isBoss: false,
+      },
+    ];
+  }
+
+  if (tier === 2) {
+    return [
+      {
+        id: `wave_${wave}_e1`,
+        name: 'Исполин Разлома',
+        level: wave,
+        hp: Math.round(205 * scale),
+        maxHp: Math.round(205 * scale),
+        atk: Math.round(24 * scale),
+        spriteKey: 'rift_behemoth',
+        isBoss: false,
+      },
+      {
+        id: `wave_${wave}_e2`,
+        name: 'Теневой Самурай',
+        level: wave,
+        hp: Math.round(160 * scale),
+        maxHp: Math.round(160 * scale),
+        atk: Math.round(22 * scale),
+        spriteKey: 'samurai',
+        isBoss: false,
+      },
+      {
+        id: `wave_${wave}_e3`,
+        name: 'Багровая Гаргулья',
+        level: wave + 1,
+        hp: Math.round(175 * scale),
+        maxHp: Math.round(175 * scale),
+        atk: Math.round(23 * scale),
+        spriteKey: 'blood_gargoyle',
         isBoss: false,
       },
     ];
@@ -286,9 +387,9 @@ export function buildWaveEnemies(wave: number): Enemy[] {
       id: `wave_${wave}_e1`,
       name: 'Ледяной Голем',
       level: wave,
-      hp: Math.round(240 * scale),
-      maxHp: Math.round(240 * scale),
-      atk: Math.round(24 * scale),
+      hp: Math.round(190 * scale),
+      maxHp: Math.round(190 * scale),
+      atk: Math.round(22 * scale),
       spriteKey: 'golem',
       isBoss: false,
     },
@@ -296,9 +397,9 @@ export function buildWaveEnemies(wave: number): Enemy[] {
       id: `wave_${wave}_e2`,
       name: 'Теневой Самурай',
       level: wave,
-      hp: Math.round(190 * scale),
-      maxHp: Math.round(190 * scale),
-      atk: Math.round(22 * scale),
+      hp: Math.round(160 * scale),
+      maxHp: Math.round(160 * scale),
+      atk: Math.round(21 * scale),
       spriteKey: 'samurai',
       isBoss: false,
     },
@@ -306,9 +407,9 @@ export function buildWaveEnemies(wave: number): Enemy[] {
       id: `wave_${wave}_e3`,
       name: 'Багровый Они',
       level: wave + 1,
-      hp: Math.round(215 * scale),
-      maxHp: Math.round(215 * scale),
-      atk: Math.round(23 * scale),
+      hp: Math.round(175 * scale),
+      maxHp: Math.round(175 * scale),
+      atk: Math.round(22 * scale),
       spriteKey: 'oni',
       isBoss: false,
     },

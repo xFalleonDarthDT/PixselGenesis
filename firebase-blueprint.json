@@ -62,6 +62,55 @@
             "xmas_snow_vixen"
           ]
         },
+        "bio": {
+          "type": "string",
+          "description": "Short player profile bio displayed on profile card.",
+          "maxLength": 120
+        },
+        "avatarType": {
+          "type": "string",
+          "description": "Selected avatar display mode.",
+          "enum": ["hero", "custom", "blocked"]
+        },
+        "avatarCustomDataUrl": {
+          "type": "string",
+          "description": "Resized 64x64 data URL for player's custom avatar.",
+          "maxLength": 16384
+        },
+        "frameId": {
+          "type": "string",
+          "description": "Equipped avatar frame identifier.",
+          "enum": [
+            "frame_iron",
+            "frame_frost_crown",
+            "frame_golden_drip",
+            "frame_crimson_wings",
+            "frame_abyssal_storm",
+            "frame_celestial_prism"
+          ]
+        },
+        "titleId": {
+          "type": "string",
+          "description": "Equipped player title plaque identifier.",
+          "enum": [
+            "title_wanderer",
+            "title_storm_slayer",
+            "title_crimson_lion",
+            "title_winter_monarch",
+            "title_eclipse_lord"
+          ]
+        },
+        "cardId": {
+          "type": "string",
+          "description": "Equipped full profile card theme identifier.",
+          "enum": [
+            "card_default",
+            "card_glacial_star",
+            "card_infernal_blaze",
+            "card_obsidian_abyss",
+            "card_royal_eclipse"
+          ]
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
@@ -195,6 +244,10 @@
         "questProgress": {
           "type": "object",
           "description": "Map of quest counter key to integer progress."
+        },
+        "profile": {
+          "type": "object",
+          "description": "Player profile customization, bio, avatar, frames, titles, and cards."
         },
         "createdAt": {
           "type": "string",
