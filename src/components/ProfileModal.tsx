@@ -412,6 +412,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 const unlocked = profile.unlockedCards.includes(card.id);
                 const equipped = profile.equippedCardId === card.id;
                 const waveOk = !card.unlockWave || bestWave >= card.unlockWave;
+                const needDiamonds = card.diamondsCost || 0;
+                const needRubies = card.rubiesCost || 0;
+                const canAfford = diamonds >= needDiamonds && rubies >= needRubies;
+                const canBuy = waveOk && canAfford;
 
                 return (
                   <div
@@ -438,9 +442,19 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                         <span className="font-heading font-bold text-sm text-white">{card.name}</span>
                         <div className="text-[10px] text-amber-200 mt-0.5">
                           {card.id === 'card_vip_emperor'
-                            ? 'Элитная полноразмерная карта профиля (Доступна с 500-й волны, 500–1000)'
+                            ? 'Элитная полноразмерная карта профиля (Волны 500–1000)'
                             : 'Классическое базовое оформление'}
                         </div>
+                        {!unlocked && (needDiamonds > 0 || needRubies > 0) && (
+                          <div className="flex items-center gap-2.5 mt-1 text-[11px] font-bold text-amber-200">
+                            <span className="flex items-center gap-0.5">
+                              <PixelDiamond size={13} /> {needDiamonds.toLocaleString()}
+                            </span>
+                            <span className="flex items-center gap-0.5">
+                              <PixelRuby size={13} /> {needRubies}
+                            </span>
+                          </div>
+                        )}
                       </div>
 
                       {equipped ? (
@@ -474,22 +488,22 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                             const err = onUnlockOrEquipCard(card.id);
                             if (err) setFeedback(err);
                             else {
-                              setFeedback(`Карточка получена и активирована!`);
+                              setFeedback(`Карточка «${card.name}» куплена и активирована!`);
                               soundManager.playBell();
                             }
                           }}
-                          disabled={!waveOk}
+                          disabled={!canBuy}
                           className={`frost-btn py-1.5 px-4 text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
-                            waveOk
-                              ? 'bg-gradient-to-r from-amber-600 to-yellow-500 text-white shadow-[0_0_12px_rgba(251,191,36,0.6)]'
+                            canBuy
+                              ? 'bg-gradient-to-r from-red-600 via-rose-600 to-amber-500 text-white shadow-[0_0_12px_rgba(239,68,68,0.7)]'
                               : 'bg-[#1e2330] text-slate-400 border border-slate-700 cursor-not-allowed'
                           }`}
                         >
                           {!waveOk ? <Lock className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
                           <span>
-                            {waveOk
-                              ? 'Получить (Волна 500+)'
-                              : `Нужна Волна 500+ (Сейчас: ${bestWave})`}
+                            {!waveOk
+                              ? `Волна 500+ (${bestWave}/500) · 500к 💎 + 300 🔴`
+                              : 'Купить за 500к 💎 + 300 🔴'}
                           </span>
                         </button>
                       )}

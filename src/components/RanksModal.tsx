@@ -10,6 +10,7 @@ import {
 } from '../services/leaderboard';
 import { HeroSpriteKey, PlayerProfile } from '../types';
 import { getCardMeta, getFrameMeta } from '../data/cosmeticsData';
+import { CARD_ART_MAP } from '../assets/sprites';
 import { AvatarWithFrame, ProfileCardBanner } from './ProfileCosmetics';
 import { PixelTrophy, PixelRankBadge, PixelSnowflake } from './PixelArt';
 import { ScreenBackdrop } from './ScreenBackdrop';
@@ -444,6 +445,10 @@ export const RanksModal: React.FC<RanksModalProps> = ({
           {topThree.map((entry, idx) => {
             const st = podiumStyles[idx];
             const isMe = Boolean(user && entry.uid === user.uid);
+            const entryFrameId = isMe ? profile.equippedFrameId : (entry.frameId ?? 'frame_none');
+            const entryCardId = isMe ? profile.equippedCardId : (entry.cardId ?? 'card_default');
+            const hasVipCard = entryCardId === 'card_vip_emperor';
+
             return (
               <button
                 key={entry.uid}
@@ -452,41 +457,69 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                   soundManager.playClick();
                   setInspectedEntry(entry);
                 }}
-                className={`border-2 p-2 lg:p-3 flex flex-col items-center text-center gap-1 lg:gap-1.5 relative overflow-hidden cursor-pointer hover:brightness-110 transition-all iridescent-sweep ${st.card}`}
+                className={`border-2 p-2 lg:p-3 flex flex-col items-center text-center gap-1 lg:gap-1.5 relative overflow-hidden cursor-pointer hover:brightness-110 transition-all ${
+                  hasVipCard
+                    ? 'border-amber-400 bg-[#0d0f17] shadow-[0_0_24px_rgba(239,68,68,0.55),0_0_14px_rgba(251,191,36,0.45)] iridescent-sweep'
+                    : st.card
+                }`}
               >
-                <div className="flex items-center gap-1">
-                  {idx === 0 && <Crown className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-amber-300" />}
+                {hasVipCard && (
+                  <>
+                    <img
+                      src={CARD_ART_MAP.card_vip_emperor}
+                      alt=""
+                      aria-hidden="true"
+                      className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none opacity-85"
+                    />
+                    <div
+                      className="absolute inset-0 pointer-events-none"
+                      style={{
+                        background:
+                          'linear-gradient(180deg, rgba(6,7,12,0.52) 0%, rgba(10,12,20,0.72) 60%, rgba(6,7,12,0.88) 100%)',
+                      }}
+                      aria-hidden="true"
+                    />
+                  </>
+                )}
+
+                <div className="relative z-10 flex items-center gap-1">
+                  {(idx === 0 || hasVipCard) && <Crown className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-amber-300" />}
                   <span className={`font-pixel text-[6.5px] lg:text-[8px] px-1 lg:px-1.5 py-0.5 ${st.badge}`}>
                     {st.label}
                   </span>
+                  {hasVipCard && (
+                    <span className="font-pixel text-[6px] lg:text-[7px] px-1 py-0.5 bg-gradient-to-r from-red-600 to-amber-500 text-white">
+                      VIP
+                    </span>
+                  )}
                 </div>
 
-                <div className="my-0.5">
+                <div className="relative z-10 my-0.5">
                   <AvatarWithFrame
                     avatarType={entry.avatarType ?? 'hero'}
                     avatarHeroKey={entry.avatarHeroKey}
                     avatarCustomDataUrl={entry.avatarCustomDataUrl}
-                    frameId="frame_user_vip"
+                    frameId={entryFrameId}
                     name={entry.displayName}
                     size="md"
                   />
                 </div>
 
-                <div className="font-heading font-bold text-[11px] lg:text-base text-white truncate max-w-full pixel-text-shadow">
+                <div className="relative z-10 font-heading font-bold text-[11px] lg:text-base text-white truncate max-w-full pixel-text-shadow">
                   {entry.displayName}
                   {isMe ? ' (Вы)' : ''}
                 </div>
 
                 {entry.bio && (
-                  <div className="text-[9px] lg:text-[10px] text-amber-100/90 italic truncate max-w-full">
+                  <div className="relative z-10 text-[9px] lg:text-[10px] text-amber-100/90 italic truncate max-w-full pixel-text-shadow">
                     «{entry.bio}»
                   </div>
                 )}
 
-                <div className="font-pixel text-[9px] lg:text-xs text-amber-200 tabular-nums">
+                <div className="relative z-10 font-pixel text-[9px] lg:text-xs text-amber-200 tabular-nums pixel-text-shadow">
                   Волна {entry.bestWave}
                 </div>
-                <div className="text-[8.5px] lg:text-[11px] text-sky-100/90 tabular-nums">
+                <div className="relative z-10 text-[8.5px] lg:text-[11px] text-sky-100/90 tabular-nums pixel-text-shadow">
                   Сила {entry.power.toLocaleString()}
                 </div>
               </button>
@@ -499,7 +532,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
       <div className="frost-panel bg-[#10131c]/78 backdrop-blur-sm overflow-hidden flex-1 min-h-[120px] flex flex-col">
         <div className="grid grid-cols-12 bg-[#0b0d14]/92 px-2 lg:px-3 py-1 lg:py-2 text-[9px] lg:text-xs font-heading font-bold text-amber-300 border-b-2 border-[#475569] shrink-0">
           <div className="col-span-2 text-center">Место</div>
-          <div className="col-span-6">Игрок (VIP)</div>
+          <div className="col-span-6">Игрок</div>
           <div className="col-span-2 text-center">Сила</div>
           <div className="col-span-2 text-right">Волна</div>
         </div>
@@ -521,6 +554,10 @@ export const RanksModal: React.FC<RanksModalProps> = ({
             {(restEntries.length > 0 ? restEntries : entries).map((entry, idx) => {
               const rank = restEntries.length > 0 ? idx + 4 : idx + 1;
               const isMe = Boolean(user && entry.uid === user.uid);
+              const entryFrameId = isMe ? profile.equippedFrameId : (entry.frameId ?? 'frame_none');
+              const entryCardId = isMe ? profile.equippedCardId : (entry.cardId ?? 'card_default');
+              const hasVipCard = entryCardId === 'card_vip_emperor';
+
               return (
                 <button
                   key={entry.uid}
@@ -529,47 +566,76 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                     soundManager.playClick();
                     setInspectedEntry(entry);
                   }}
-                  className={`w-full text-left grid grid-cols-12 px-2 lg:px-3 py-1.5 lg:py-2 items-center transition-colors cursor-pointer hover:brightness-115 ${
-                    isMe
+                  className={`relative overflow-hidden w-full text-left grid grid-cols-12 px-2 lg:px-3 py-1.5 lg:py-2 items-center transition-colors cursor-pointer hover:brightness-115 ${
+                    hasVipCard
+                      ? 'bg-[#120e14] border-l-4 border-amber-400 shadow-[inset_0_0_24px_rgba(239,68,68,0.35)] iridescent-sweep'
+                      : isMe
                       ? 'bg-[#2a2212]/90 border-l-4 border-amber-300'
                       : idx % 2 === 0
                       ? 'bg-[#141722]/78'
                       : 'bg-[#0f121b]/78'
                   }`}
                 >
-                  <div className="col-span-2 flex items-center justify-center">
-                    <span className="font-pixel text-[9px] lg:text-xs text-slate-200">
+                  {hasVipCard && (
+                    <>
+                      <img
+                        src={CARD_ART_MAP.card_vip_emperor}
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none opacity-80"
+                      />
+                      <div
+                        className="absolute inset-0 pointer-events-none"
+                        style={{
+                          background:
+                            'linear-gradient(90deg, rgba(8,9,15,0.78) 0%, rgba(12,14,24,0.52) 55%, rgba(8,9,15,0.8) 100%)',
+                        }}
+                        aria-hidden="true"
+                      />
+                    </>
+                  )}
+
+                  <div className="relative z-10 col-span-2 flex items-center justify-center">
+                    <span className="font-pixel text-[9px] lg:text-xs text-slate-200 pixel-text-shadow">
                       #{rank}
                     </span>
                   </div>
-                  <div className="col-span-6 flex items-center gap-2 min-w-0">
+                  <div className="relative z-10 col-span-6 flex items-center gap-2 min-w-0">
                     <AvatarWithFrame
                       avatarType={entry.avatarType ?? 'hero'}
                       avatarHeroKey={entry.avatarHeroKey}
                       avatarCustomDataUrl={entry.avatarCustomDataUrl}
-                      frameId="frame_user_vip"
+                      frameId={entryFrameId}
                       name={entry.displayName}
                       size="xs"
                     />
                     <div className="min-w-0 flex-1">
-                      <div className="font-heading font-bold text-xs lg:text-base text-white flex flex-wrap items-center gap-1 min-w-0">
+                      <div className="font-heading font-bold text-xs lg:text-base text-white flex flex-wrap items-center gap-1 min-w-0 pixel-text-shadow">
+                        {hasVipCard && (
+                          <Crown className="w-3.5 h-3.5 text-amber-300 drop-shadow-[0_0_6px_#f59e0b] shrink-0" />
+                        )}
                         <span className="truncate">{entry.displayName}</span>
+                        {hasVipCard && (
+                          <span className="bg-gradient-to-r from-red-600 to-amber-500 text-white font-pixel text-[6.5px] lg:text-[7px] px-1 py-0.5 shrink-0">
+                            VIP
+                          </span>
+                        )}
                         {isMe && (
                           <span className="bg-amber-300 text-[#09111e] font-pixel text-[6.5px] lg:text-[7px] px-1 py-0.5 shrink-0">
                             ВЫ
                           </span>
                         )}
                       </div>
-                      <div className="text-[9px] lg:text-[11px] text-slate-300 truncate">
+                      <div className="text-[9px] lg:text-[11px] text-slate-300 truncate pixel-text-shadow">
                         Ур.{entry.playerLevel}
                         {entry.bio ? ` · ${entry.bio}` : ''}
                       </div>
                     </div>
                   </div>
-                  <div className="col-span-2 text-center font-pixel text-[8.5px] lg:text-[11px] text-cyan-200 truncate">
+                  <div className="relative z-10 col-span-2 text-center font-pixel text-[8.5px] lg:text-[11px] text-cyan-200 truncate pixel-text-shadow">
                     {entry.power.toLocaleString()}
                   </div>
-                  <div className="col-span-2 text-right font-pixel text-[10px] lg:text-sm text-amber-300">
+                  <div className="relative z-10 col-span-2 text-right font-pixel text-[10px] lg:text-sm text-amber-300 pixel-text-shadow">
                     {entry.bestWave}
                   </div>
                 </button>
@@ -609,8 +675,16 @@ export const RanksModal: React.FC<RanksModalProps> = ({
             </div>
 
             <ProfileCardBanner
-              cardId={inspectedEntry.cardId ?? 'card_vip_emperor'}
-              frameId="frame_user_vip"
+              cardId={
+                user && inspectedEntry.uid === user.uid
+                  ? profile.equippedCardId
+                  : (inspectedEntry.cardId ?? 'card_default')
+              }
+              frameId={
+                user && inspectedEntry.uid === user.uid
+                  ? profile.equippedFrameId
+                  : (inspectedEntry.frameId ?? 'frame_none')
+              }
               avatarType={inspectedEntry.avatarType ?? 'hero'}
               avatarHeroKey={inspectedEntry.avatarHeroKey}
               avatarCustomDataUrl={inspectedEntry.avatarCustomDataUrl}
@@ -641,11 +715,27 @@ export const RanksModal: React.FC<RanksModalProps> = ({
             <div className="grid grid-cols-2 gap-2 text-[10px] text-slate-200 bg-[#0e1118]/85 border border-[#323a4a] p-2">
               <div>
                 <span className="text-slate-400 block">Рамка:</span>
-                <span className="font-bold text-white">Золотая Небесная Рамка (VIP)</span>
+                <span className="font-bold text-white">
+                  {
+                    getFrameMeta(
+                      user && inspectedEntry.uid === user.uid
+                        ? profile.equippedFrameId
+                        : inspectedEntry.frameId
+                    ).name
+                  }
+                </span>
               </div>
               <div>
                 <span className="text-slate-400 block">Карточка:</span>
-                <span className="font-bold text-white">Императорский Штандарт Света</span>
+                <span className="font-bold text-white">
+                  {
+                    getCardMeta(
+                      user && inspectedEntry.uid === user.uid
+                        ? profile.equippedCardId
+                        : inspectedEntry.cardId
+                    ).name
+                  }
+                </span>
               </div>
             </div>
           </div>

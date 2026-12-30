@@ -1171,6 +1171,13 @@ export default function App() {
     if (meta.unlockWave && bestWave < meta.unlockWave) {
       return `Карточка открывается только с ${meta.unlockWave}-й волны (Волны 500–1000)! Ваша лучшая волна: ${bestWave}.`;
     }
+    const needDiamonds = meta.diamondsCost || 0;
+    const needRubies = meta.rubiesCost || 0;
+    if (diamonds < needDiamonds || rubies < needRubies) {
+      return `Недостаточно ресурсов! Требуется: ${needDiamonds.toLocaleString()} кристаллов и ${needRubies} рубинов.`;
+    }
+    if (needDiamonds > 0) setDiamonds((prev) => prev - needDiamonds);
+    if (needRubies > 0) setRubies((prev) => prev - needRubies);
     setProfile((prev) => ({
       ...prev,
       unlockedCards: Array.from(new Set([...prev.unlockedCards, cardId])),

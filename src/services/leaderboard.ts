@@ -131,8 +131,8 @@ export async function fetchLeaderboard(maxItems = LEADERBOARD_MAX_RANK): Promise
         bio: typeof data.bio === 'string' ? sanitizeBio(data.bio) : '',
         avatarType: avatarType === 'custom' && !customUrl ? 'hero' : avatarType,
         avatarCustomDataUrl: customUrl,
-        frameId: FRAME_ID_LIST.includes(data.frameId as FrameId) ? (data.frameId as FrameId) : 'frame_user_vip',
-        cardId: CARD_ID_LIST.includes(data.cardId as ProfileCardId) ? (data.cardId as ProfileCardId) : 'card_vip_emperor',
+        frameId: FRAME_ID_LIST.includes(data.frameId as FrameId) ? (data.frameId as FrameId) : 'frame_none',
+        cardId: CARD_ID_LIST.includes(data.cardId as ProfileCardId) ? (data.cardId as ProfileCardId) : 'card_default',
       };
     });
     return sortLeaderboardEntries(list);
@@ -197,10 +197,10 @@ export async function publishPlayerScore(payload: {
     rawAvatarType === 'blocked' ? 'blocked' : safeCustomUrl ? 'custom' : 'hero';
   const safeFrameId: FrameId = FRAME_ID_LIST.includes(payload.frameId as FrameId)
     ? (payload.frameId as FrameId)
-    : 'frame_user_vip';
+    : 'frame_none';
   const safeCardId: ProfileCardId = CARD_ID_LIST.includes(payload.cardId as ProfileCardId)
     ? (payload.cardId as ProfileCardId)
-    : 'card_vip_emperor';
+    : 'card_default';
 
   try {
     const existingSnap = await getDoc(docRef);

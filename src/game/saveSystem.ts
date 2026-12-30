@@ -28,7 +28,7 @@ import { ascendHero, upgradeHeroStats } from './combat';
 
 export const SAVE_STORAGE_KEY = 'pac_winter_full_save_v1';
 export const SAVE_BACKUP_KEY = 'pac_winter_full_save_backup_v1';
-export const CURRENT_SAVE_VERSION = 1;
+export const CURRENT_SAVE_VERSION = 2;
 
 export const DEFAULT_QUEST_PROGRESS: Record<Quest['progressKey'], number> = {
   wavesCleared: 0,
@@ -196,6 +196,7 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
     });
   }
 
+  const savedVersion = clampInt(obj.version, 1, 1, 100);
   const baseHeroKeys = new Set(INITIAL_HEROES.map((h) => h.spriteKey));
   const fallbackProfile = createDefaultProfile();
   let profile: PlayerProfile = fallbackProfile;
@@ -213,14 +214,16 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
         ? p.avatarCustomDataUrl
         : '';
 
-    const unlockedFramesRaw = Array.isArray(p.unlockedFrames)
-      ? p.unlockedFrames.filter((id): id is FrameId => FRAME_ID_LIST.includes(id as FrameId))
-      : [];
+    const unlockedFramesRaw =
+      savedVersion >= 2 && Array.isArray(p.unlockedFrames)
+        ? p.unlockedFrames.filter((id): id is FrameId => FRAME_ID_LIST.includes(id as FrameId))
+        : [];
     const unlockedFrames = Array.from(new Set<FrameId>(['frame_none', ...unlockedFramesRaw]));
 
-    const unlockedCardsRaw = Array.isArray(p.unlockedCards)
-      ? p.unlockedCards.filter((id): id is ProfileCardId => CARD_ID_LIST.includes(id as ProfileCardId))
-      : [];
+    const unlockedCardsRaw =
+      savedVersion >= 2 && Array.isArray(p.unlockedCards)
+        ? p.unlockedCards.filter((id): id is ProfileCardId => CARD_ID_LIST.includes(id as ProfileCardId))
+        : [];
     const unlockedCards = Array.from(new Set<ProfileCardId>(['card_default', ...unlockedCardsRaw]));
 
     const equippedFrameId: FrameId = unlockedFrames.includes(p.equippedFrameId as FrameId)
@@ -243,7 +246,7 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
   }
 
   return {
-    version: clampInt(obj.version, CURRENT_SAVE_VERSION, 1, 100),
+    version: CURRENT_SAVE_VERSION,
     updatedAt: clampInt(obj.updatedAt, Date.now(), 0, 9999999999999),
     playerLevel: clampInt(obj.playerLevel, 1, 1, 1000),
     playerXp: clampInt(obj.playerXp, 0, 0, 100000000),

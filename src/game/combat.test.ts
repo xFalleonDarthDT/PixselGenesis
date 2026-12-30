@@ -23,6 +23,7 @@ import {
   decodeSaveCode,
   encodeSaveCode,
   restoreHeroesFromSave,
+  sanitizeSnapshot,
 } from './saveSystem';
 import {
   ACCESSORY_CHEST_RATES,
@@ -475,6 +476,40 @@ test('V7.0 profile cosmetics catalog, bio sanitization, and offline avatar guard
   const def = createDefaultProfile();
   assert.equal(def.equippedFrameId, 'frame_none');
   assert.equal(def.equippedCardId, 'card_default');
+  assert.deepEqual(def.unlockedFrames, ['frame_none']);
+  assert.deepEqual(def.unlockedCards, ['card_default']);
+
+  const vipFrame = PROFILE_FRAMES.find((f) => f.id === 'frame_user_vip')!;
+  assert.equal(vipFrame.starter, false);
+  assert.equal(vipFrame.diamondsCost, 250000);
+  assert.equal(vipFrame.rubiesCost, 150);
+
+  const vipCard = PROFILE_CARDS.find((c) => c.id === 'card_vip_emperor')!;
+  assert.equal(vipCard.starter, false);
+  assert.equal(vipCard.unlockWave, 500);
+  assert.equal(vipCard.diamondsCost, 500000);
+  assert.equal(vipCard.rubiesCost, 300);
+
+  // V1 polluted auto-granted cosmetics should migrate back to starter defaults
+  const v1Migrated = sanitizeSnapshot({
+    version: 1,
+    profile: {
+      bio: 'Тест',
+      avatarType: 'hero',
+      avatarHeroKey: 'ember_empress',
+      avatarCustomDataUrl: '',
+      equippedFrameId: 'frame_user_vip',
+      equippedCardId: 'card_vip_emperor',
+      unlockedFrames: ['frame_user_vip'],
+      unlockedCards: ['card_vip_emperor'],
+    },
+  });
+  assert.ok(v1Migrated);
+  assert.equal(v1Migrated!.version, 2);
+  assert.equal(v1Migrated!.profile?.equippedFrameId, 'frame_none');
+  assert.equal(v1Migrated!.profile?.equippedCardId, 'card_default');
+  assert.deepEqual(v1Migrated!.profile?.unlockedFrames, ['frame_none']);
+  assert.deepEqual(v1Migrated!.profile?.unlockedCards, ['card_default']);
 
   assert.equal(sanitizeBio('  Привет\n  мир!  '), 'Привет мир!');
   assert.equal(sanitizeBio('a'.repeat(160)).length, 120);

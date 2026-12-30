@@ -73,6 +73,8 @@ export const PROFILE_CARDS: ProfileCardMeta[] = [
     theme: 'royal',
     starter: false,
     unlockWave: 500,
+    diamondsCost: 500000,
+    rubiesCost: 300,
   },
 ];
 
