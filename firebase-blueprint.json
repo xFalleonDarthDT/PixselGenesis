@@ -188,6 +188,10 @@
           "type": "integer",
           "description": "Guild hall XP."
         },
+        "guildBlessings": {
+          "type": "object",
+          "description": "Guild order blessings levels (atkLv, goldLv, critLv)."
+        },
         "claimedDay": {
           "type": "integer",
           "description": "Calendar days claimed."

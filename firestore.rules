@@ -23,7 +23,7 @@ service cloud.firestore {
     }
 
     function isVerified() {
-      return isSignedIn();
+      return isSignedIn() && request.auth.token.email_verified == true;
     }
 
     function isValidHeroKey(key) {
@@ -92,6 +92,15 @@ service cloud.firestore {
       ];
     }
 
+    function isValidGuildBlessings(b) {
+      return b is map
+        && b.keys().hasAll(['atkLv', 'goldLv', 'critLv'])
+        && b.keys().hasOnly(['atkLv', 'goldLv', 'critLv'])
+        && b.atkLv is int && b.atkLv >= 0 && b.atkLv <= 1000
+        && b.goldLv is int && b.goldLv >= 0 && b.goldLv <= 1000
+        && b.critLv is int && b.critLv >= 0 && b.critLv <= 1000;
+    }
+
     function isValidProfileMap(p) {
       return p is map
         && p.keys().hasAll([
@@ -139,13 +148,13 @@ service cloud.firestore {
         && data.displayName.size() <= 24
         && data.bestWave is int
         && data.bestWave >= 1
-        && data.bestWave <= 10000
+        && data.bestWave <= 100000
         && data.playerLevel is int
         && data.playerLevel >= 1
-        && data.playerLevel <= 1000
+        && data.playerLevel <= 10000
         && data.power is int
         && data.power >= 0
-        && data.power <= 1000000000000
+        && data.power <= 1000000000000000
         && data.avatarHeroKey is string
         && data.avatarHeroKey.size() <= 32
         && isValidHeroKey(data.avatarHeroKey)
@@ -173,25 +182,25 @@ service cloud.firestore {
         && data.clientUpdatedAt <= 9999999999999
         && data.playerLevel is int
         && data.playerLevel >= 1
-        && data.playerLevel <= 1000
+        && data.playerLevel <= 10000
         && data.playerXp is int
         && data.playerXp >= 0
-        && data.playerXp <= 100000000
+        && data.playerXp <= 100000000000
         && data.rubies is int
         && data.rubies >= 0
-        && data.rubies <= 100000000
+        && data.rubies <= 10000000000
         && data.diamonds is int
         && data.diamonds >= 0
-        && data.diamonds <= 1000000000
+        && data.diamonds <= 1000000000000
         && data.gold is int
         && data.gold >= 0
         && data.gold <= 1000000000000000
         && data.snowflakes is int
         && data.snowflakes >= 0
-        && data.snowflakes <= 100000000
+        && data.snowflakes <= 10000000000
         && data.ice is int
         && data.ice >= 0
-        && data.ice <= 100000000
+        && data.ice <= 10000000000
         && data.wave is int
         && data.wave >= 1
         && data.wave <= 100000
@@ -200,16 +209,17 @@ service cloud.firestore {
         && data.bestWave <= 100000
         && data.pityEpic is int
         && data.pityEpic >= 0
-        && data.pityEpic <= 100
+        && data.pityEpic <= 1000
         && data.pityLegendary is int
         && data.pityLegendary >= 0
-        && data.pityLegendary <= 100
+        && data.pityLegendary <= 1000
         && data.guildLevel is int
         && data.guildLevel >= 1
-        && data.guildLevel <= 1000
+        && data.guildLevel <= 10000
         && data.guildXp is int
         && data.guildXp >= 0
-        && data.guildXp <= 100000000
+        && data.guildXp <= 100000000000
+        && (!('guildBlessings' in data) || isValidGuildBlessings(data.guildBlessings))
         && data.claimedDay is int
         && data.claimedDay >= 0
         && data.claimedDay <= 30
@@ -235,7 +245,7 @@ service cloud.firestore {
         && (!('iceTower' in data) || data.iceTower is map)
         && (!('storeBuffs' in data) || data.storeBuffs is map)
         && (!('questsResetDate' in data) || (data.questsResetDate is string && data.questsResetDate.size() <= 32))
-        && (!('achievementsClaimed' in data) || data.achievementsClaimed is map)
+        && (!('achievementsClaimed' in data) || (data.achievementsClaimed is map && data.achievementsClaimed.size() <= 32))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -370,6 +380,7 @@ service cloud.firestore {
           'pityLegendary',
           'guildLevel',
           'guildXp',
+          'guildBlessings',
           'claimedDay',
           'nextClaimAt',
           'speed2xUnlocked',
@@ -414,6 +425,7 @@ service cloud.firestore {
           'pityLegendary',
           'guildLevel',
           'guildXp',
+          'guildBlessings',
           'claimedDay',
           'nextClaimAt',
           'speed2xUnlocked',
