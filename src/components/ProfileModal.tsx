@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { X, Upload, Check, Lock, Sparkles } from 'lucide-react';
+import { X, Upload, Check, Lock, Sparkles, User as UserIcon, Frame, CreditCard } from 'lucide-react';
 import {
   FrameId,
   Hero,
@@ -59,7 +59,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const [nameDraft, setNameDraft] = useState(playerName);
   const [bioDraft, setBioDraft] = useState(profile.bio);
   const [busyUpload, setBusyUpload] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ text: string; tone: 'ok' | 'warn' } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const unlockedHeroes = heroes.filter((h) => h.unlocked);
@@ -67,7 +67,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const handleSaveIdentity = () => {
     const cleanName = nameDraft.trim().replace(/\s+/g, ' ').slice(0, 24);
     if (cleanName.length < 2) {
-      setFeedback('Никнейм должен содержать минимум 2 символа.');
+      setFeedback({ text: 'Никнейм должен содержать минимум 2 символа.', tone: 'warn' });
       return;
     }
     const cleanBio = sanitizeBio(bioDraft);
@@ -75,7 +75,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     onUpdateBio(cleanBio);
     setBioDraft(cleanBio);
     soundManager.playBell();
-    setFeedback('Профиль обновлён и синхронизируется с таблицей лидеров.');
+    setFeedback({ text: 'Профиль сохранён и обновится в рейтинге.', tone: 'ok' });
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -89,18 +89,24 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     setBusyUpload(false);
 
     if (!result) {
-      setFeedback('Не удалось загрузить изображение. Выберите PNG, JPG или WebP.');
+      setFeedback({ text: 'Не удалось загрузить файл. Подойдут PNG, JPG или WebP.', tone: 'warn' });
       return;
     }
 
     soundManager.playBell();
     onApplyCustomAvatar(result.blocked, result.dataUrl);
-    setFeedback('Аватар профиля обновлён.');
+    setFeedback({ text: 'Фото профиля обновлено.', tone: 'ok' });
   };
+
+  const tabs: Array<{ id: ProfileSectionTab; label: string; icon: React.ReactNode }> = [
+    { id: 'general', label: 'Профиль', icon: <UserIcon className="w-3.5 h-3.5" /> },
+    { id: 'frames', label: 'Рамки', icon: <Frame className="w-3.5 h-3.5" /> },
+    { id: 'cards', label: 'Карточки', icon: <CreditCard className="w-3.5 h-3.5" /> },
+  ];
 
   return (
     <div
-      className="fixed inset-0 z-[200] bg-[#050b16]/85 flex items-center justify-center p-1 lg:p-4"
+      className="fixed inset-0 z-[200] bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Профиль игрока"
@@ -108,48 +114,52 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="frost-panel bg-[#13161f] w-full max-w-4xl max-h-[96dvh] flex flex-col overflow-hidden text-slate-50">
-        {/* Top Modal Header */}
-        <div className="bg-[#0e1118] border-b-2 border-[#475569] px-2.5 lg:px-5 py-1.5 lg:py-3 flex items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center gap-1.5 lg:gap-2 min-w-0">
-            <Sparkles className="w-4 h-4 lg:w-5 lg:h-5 text-amber-300 shrink-0" />
-            <h2 className="font-heading font-bold text-sm lg:text-2xl text-white pixel-text-shadow truncate">
-              Профиль и оформление
+      <div className="w-full max-w-4xl max-h-[94dvh] flex flex-col bg-[#0f131d] border border-slate-700/80 rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.85)] overflow-hidden text-slate-100">
+        {/* Clean Modern Header */}
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-800/90 bg-[#121723] shrink-0">
+          <div className="min-w-0">
+            <h2 className="font-heading font-bold text-base sm:text-xl text-white tracking-tight truncate">
+              Профиль игрока
             </h2>
+            <p className="text-[11px] sm:text-xs text-slate-400 tabular-nums mt-0.5 hidden sm:block">
+              Уровень {playerLevel} · Рекорд: волна {Math.max(1, bestWave)} · Сила {formatCompactNumber(squadPower)}
+            </p>
           </div>
 
-          <div className="flex items-center gap-1.5 lg:gap-2 shrink-0">
-            <div className="flex items-center gap-1.5 lg:gap-2 bg-[#181c28] border border-[#475569] px-2 py-0.5 lg:px-2.5 lg:py-1 text-[9px] lg:text-[10px] font-pixel tabular-nums">
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-2.5 text-xs font-semibold tabular-nums text-slate-200">
               <span className="flex items-center gap-1 text-rose-200">
-                <PixelRuby size={11} />
+                <PixelRuby size={12} />
                 {formatCompactNumber(rubies)}
               </span>
-              <span className="text-slate-400">·</span>
-              <span className="flex items-center gap-1 text-cyan-200">
-                <PixelDiamond size={11} />
+              <span className="text-slate-600">/</span>
+              <span className="flex items-center gap-1 text-sky-200">
+                <PixelDiamond size={12} />
                 {formatCompactNumber(diamonds)}
               </span>
             </div>
+
             <button
+              type="button"
               onClick={() => {
                 soundManager.playClick();
                 onClose();
               }}
               aria-label="Закрыть профиль"
-              className="frost-btn bg-[#252b3b] p-1 lg:p-1.5 text-slate-100 cursor-pointer"
+              className="w-8 h-8 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-300 hover:text-white transition-colors cursor-pointer"
             >
-              <X className="w-4 h-4 lg:w-5 lg:h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Live Profile Banner Preview */}
+        {/* Live Card Preview */}
         <div
-          className={`bg-[#0b0d13] border-b-2 border-[#3d4658] px-2.5 lg:px-5 shrink-0 flex flex-col gap-1 overflow-visible relative z-10 ${
-            profile.equippedCardId === 'card_celestial_monarch' ? 'py-4 lg:py-6' : 'py-1.5 lg:py-3'
+          className={`px-4 sm:px-6 border-b border-slate-800/80 bg-[#0b0e16] shrink-0 overflow-visible relative z-10 ${
+            profile.equippedCardId === 'card_celestial_monarch' ? 'py-4 sm:py-6' : 'py-2.5 sm:py-4'
           }`}
         >
-          <div className="lg:hidden">
+          <div className="sm:hidden">
             <ProfileCardBanner
               cardId={profile.equippedCardId}
               frameId={profile.equippedFrameId}
@@ -158,11 +168,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               avatarCustomDataUrl={profile.avatarCustomDataUrl}
               displayName={nameDraft.trim() || playerName}
               bio={bioDraft}
-              subtitle={`Ур.${playerLevel} · Волна ${Math.max(1, bestWave)} · Сила ${formatCompactNumber(squadPower)}`}
+              subtitle={`Ур.${playerLevel} · Волна ${Math.max(1, bestWave)} · ${formatCompactNumber(squadPower)}`}
               compact
             />
           </div>
-          <div className="hidden lg:block">
+          <div className="hidden sm:block">
             <ProfileCardBanner
               cardId={profile.equippedCardId}
               frameId={profile.equippedFrameId}
@@ -174,68 +184,69 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               subtitle={`Ур.${playerLevel} · Волна ${Math.max(1, bestWave)} · Сила ${formatCompactNumber(squadPower)}`}
             />
           </div>
+
           {feedback && (
-            <div className="bg-[#1b222e] border border-amber-300/70 px-2 py-0.5 text-[10px] lg:text-[11px] font-bold text-amber-100">
-              {feedback}
+            <div
+              className={`mt-2.5 px-3 py-1.5 rounded-lg text-xs font-medium border ${
+                feedback.tone === 'ok'
+                  ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
+                  : 'bg-amber-950/60 border-amber-500/40 text-amber-200'
+              }`}
+            >
+              {feedback.text}
             </div>
           )}
         </div>
 
-        {/* Section Tabs */}
-        <div className="bg-[#10131c] border-b border-[#3d4658] px-2.5 lg:px-5 py-1 flex flex-wrap gap-1.5 shrink-0">
-          {(
-            [
-              { id: 'general', label: 'Аватар и данные' },
-              { id: 'frames', label: `Рамка VIP` },
-              { id: 'cards', label: `Карточка Арены` },
-            ] as Array<{ id: ProfileSectionTab; label: string }>
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => {
-                soundManager.playClick();
-                setSection(tab.id);
-                setFeedback(null);
-              }}
-              className={`frost-btn px-2.5 lg:px-3.5 py-1 text-[11px] lg:text-sm font-heading font-bold cursor-pointer ${
-                section === tab.id ? 'bg-[#d97706] text-white' : 'bg-[#1c202e] text-slate-200'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+        {/* Segmented Tab Navigation */}
+        <div className="px-4 sm:px-6 py-2.5 border-b border-slate-800/80 bg-[#0f131d] shrink-0">
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#161c2a] border border-slate-800">
+            {tabs.map((tab) => {
+              const active = section === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    soundManager.playClick();
+                    setSection(tab.id);
+                    setFeedback(null);
+                  }}
+                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? 'bg-amber-500 text-[#120c04] shadow-sm font-semibold'
+                      : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
+                  }`}
+                >
+                  {tab.icon}
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-2 lg:p-5 flex flex-col gap-2.5 lg:gap-4">
+        {/* Scrollable Content Body */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           {section === 'general' && (
-            <div className="grid grid-cols-2 gap-2 lg:gap-4">
-              {/* Identity Form */}
-              <div className="frost-panel bg-[#181c28] p-2 lg:p-4 flex flex-col gap-1.5 lg:gap-3">
-                <div className="flex items-center gap-2.5 lg:gap-4">
-                  <div className="lg:hidden shrink-0">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 items-start">
+              {/* Left Column: Avatar Upload + Nickname & Bio */}
+              <div className="md:col-span-5 flex flex-col gap-4 bg-[#141926] border border-slate-800 rounded-xl p-4">
+                <div className="flex items-center gap-3.5">
+                  <div className="shrink-0">
                     <AvatarWithFrame
                       avatarType={profile.avatarType}
                       avatarHeroKey={profile.avatarHeroKey}
                       avatarCustomDataUrl={profile.avatarCustomDataUrl}
                       frameId={profile.equippedFrameId}
                       name={playerName}
-                      size="sm"
+                      size="md"
                     />
                   </div>
-                  <div className="hidden lg:block shrink-0">
-                    <AvatarWithFrame
-                      avatarType={profile.avatarType}
-                      avatarHeroKey={profile.avatarHeroKey}
-                      avatarCustomDataUrl={profile.avatarCustomDataUrl}
-                      frameId={profile.equippedFrameId}
-                      name={playerName}
-                      size="lg"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1 min-w-0 flex-1">
-                    <div className="font-heading font-bold text-xs lg:text-base text-white">
-                      Изображение профиля
+                  <div className="min-w-0 flex-1 flex flex-col gap-1.5">
+                    <div>
+                      <div className="font-heading font-semibold text-sm text-white">Фото профиля</div>
+                      <p className="text-[11px] text-slate-400">PNG, JPG или WebP</p>
                     </div>
                     <input
                       ref={fileInputRef}
@@ -249,16 +260,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                       type="button"
                       disabled={busyUpload}
                       onClick={() => fileInputRef.current?.click()}
-                      className="frost-btn bg-[#2563eb] px-2.5 py-1 lg:px-3 lg:py-1.5 text-[11px] lg:text-xs font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-white transition-colors cursor-pointer disabled:opacity-60"
                     >
-                      <Upload className="w-3 h-3 lg:w-3.5 lg:h-3.5" />
-                      <span>{busyUpload ? 'Загрузка...' : 'Загрузить фото'}</span>
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{busyUpload ? 'Загрузка…' : 'Загрузить фото'}</span>
                     </button>
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-0.5 lg:gap-1">
-                  <label htmlFor="profile-nickname-input" className="text-[10px] lg:text-xs font-bold text-slate-200">
+                <div className="h-px bg-slate-800/90" />
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="profile-nickname-input" className="text-xs font-medium text-slate-300">
                     Никнейм
                   </label>
                   <input
@@ -267,44 +280,48 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     maxLength={24}
                     value={nameDraft}
                     onChange={(e) => setNameDraft(e.target.value)}
-                    className="bg-[#0e1118] border-2 border-[#4b5568] px-2 py-1 lg:px-3 lg:py-1.5 text-xs lg:text-sm text-white focus:outline-none focus:border-amber-300"
-                    placeholder="Введите никнейм (2–24)"
+                    className="w-full rounded-lg bg-[#0b0e16] border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
+                    placeholder="От 2 до 24 символов"
                   />
                 </div>
 
-                <div className="flex flex-col gap-0.5 lg:gap-1">
-                  <div className="flex items-center justify-between text-[10px] lg:text-xs font-bold text-slate-200">
-                    <label htmlFor="profile-bio-input">Описание профиля</label>
-                    <span className="font-pixel text-[8px] lg:text-[9px] text-slate-300 tabular-nums">
-                      {bioDraft.length}/120
-                    </span>
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between text-xs font-medium text-slate-300">
+                    <label htmlFor="profile-bio-input">О себе</label>
+                    <span className="text-[11px] text-slate-500 tabular-nums">{bioDraft.length}/120</span>
                   </div>
                   <textarea
                     id="profile-bio-input"
-                    rows={1}
+                    rows={2}
                     maxLength={120}
                     value={bioDraft}
                     onChange={(e) => setBioDraft(e.target.value)}
-                    className="bg-[#0e1118] border-2 border-[#4b5568] px-2 py-1 lg:px-3 lg:py-1.5 text-[11px] lg:text-xs text-white focus:outline-none focus:border-amber-300 resize-none"
-                    placeholder="Расскажите о себе и своём отряде..."
+                    className="w-full rounded-lg bg-[#0b0e16] border border-slate-700 px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-colors resize-none"
+                    placeholder="Коротко о себе или вашем отряде…"
                   />
                 </div>
 
                 <button
                   type="button"
                   onClick={handleSaveIdentity}
-                  className="frost-btn bg-[#16a34a] py-1.5 lg:py-2 text-[11px] lg:text-sm font-bold text-white cursor-pointer"
+                  className="w-full py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#120c04] font-semibold text-sm transition-colors cursor-pointer"
                 >
-                  Сохранить ник и описание
+                  Сохранить изменения
                 </button>
               </div>
 
-              {/* Pick from Unlocked Hero Sprites */}
-              <div className="frost-panel bg-[#181c28] p-2 lg:p-4 flex flex-col gap-1.5 lg:gap-2.5">
-                <div className="font-heading font-bold text-xs lg:text-base text-white">
-                  Выбрать героя на аватар ({unlockedHeroes.length})
+              {/* Right Column: Hero Avatar Picker */}
+              <div className="md:col-span-7 flex flex-col gap-3 bg-[#141926] border border-slate-800 rounded-xl p-4">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h3 className="font-heading font-semibold text-sm sm:text-base text-white">
+                    Аватар героя
+                  </h3>
+                  <span className="text-xs text-slate-400 tabular-nums">
+                    Открыто: {unlockedHeroes.length}
+                  </span>
                 </div>
-                <div className="grid grid-cols-4 sm:grid-cols-5 gap-1 lg:gap-2 max-h-[165px] lg:max-h-[250px] overflow-y-auto pr-1">
+
+                <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 max-h-[260px] overflow-y-auto pr-1">
                   {unlockedHeroes.map((h) => {
                     const selected =
                       profile.avatarType === 'hero' && profile.avatarHeroKey === h.spriteKey;
@@ -315,17 +332,17 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                         onClick={() => {
                           soundManager.playClick();
                           onSelectHeroAvatar(h.spriteKey);
-                          setFeedback(`Выбран аватар: ${h.name}`);
+                          setFeedback({ text: `Выбран герой: ${h.name}`, tone: 'ok' });
                         }}
-                        className={`p-1 lg:p-1.5 border-2 flex flex-col items-center gap-0.5 lg:gap-1 cursor-pointer transition-colors ${
+                        className={`p-2 rounded-xl border flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
                           selected
-                            ? 'bg-amber-500/20 border-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.4)]'
-                            : 'bg-[#0e1118] border-[#3d4658] hover:border-amber-300/70'
+                            ? 'bg-amber-500/15 border-amber-400 shadow-[0_0_16px_rgba(245,158,11,0.18)]'
+                            : 'bg-[#0c101a] border-slate-800 hover:border-slate-600'
                         }`}
                         title={h.name}
                       >
-                        <HeroSprite spriteKey={h.spriteKey} name={h.name} size={32} />
-                        <span className="text-[8px] lg:text-[9px] text-slate-200 font-bold truncate w-full text-center">
+                        <HeroSprite spriteKey={h.spriteKey} name={h.name} size={36} />
+                        <span className="text-[10px] text-slate-200 font-medium truncate w-full text-center">
                           {h.name.split(' ')[0]}
                         </span>
                       </button>
@@ -337,7 +354,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           )}
 
           {section === 'frames' && (
-            <div className="grid grid-cols-2 gap-2 lg:gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {PROFILE_FRAMES.map((frame) => {
                 const unlocked = profile.unlockedFrames.includes(frame.id);
                 const equipped = profile.equippedFrameId === frame.id;
@@ -348,37 +365,39 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 return (
                   <div
                     key={frame.id}
-                    className={`p-3 lg:p-4 border-2 flex flex-col justify-between gap-3 ${
+                    className={`rounded-xl border p-4 flex flex-col justify-between gap-4 transition-colors ${
                       frame.id === 'frame_user_vip'
-                        ? 'frost-panel-amber bg-[#221c15] border-amber-400/80'
-                        : 'frost-panel bg-[#151924] border-slate-700'
+                        ? 'bg-[#1b1716] border-amber-500/50'
+                        : 'bg-[#141926] border-slate-800'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <AvatarWithFrame
-                        avatarType={profile.avatarType}
-                        avatarHeroKey={profile.avatarHeroKey}
-                        avatarCustomDataUrl={profile.avatarCustomDataUrl}
-                        frameId={frame.id}
-                        name={frame.name}
-                        size="md"
-                      />
+                    <div className="flex items-center gap-4">
+                      <div className="shrink-0">
+                        <AvatarWithFrame
+                          avatarType={profile.avatarType}
+                          avatarHeroKey={profile.avatarHeroKey}
+                          avatarCustomDataUrl={profile.avatarCustomDataUrl}
+                          frameId={frame.id}
+                          name={frame.name}
+                          size="md"
+                        />
+                      </div>
                       <div className="min-w-0 flex-1">
-                        <span className={`text-[9px] font-pixel ${frame.id === 'frame_user_vip' ? 'text-amber-300' : 'text-slate-400'}`}>
+                        <div className="text-[11px] font-medium text-amber-300/90">
                           {frame.rarityLabel}
-                        </span>
-                        <h3 className="font-heading font-bold text-sm lg:text-base text-white leading-tight">
+                        </div>
+                        <h3 className="font-heading font-semibold text-base text-white mt-0.5 leading-tight">
                           {frame.name}
                         </h3>
-                        <p className="text-[10px] text-slate-300 mt-0.5 leading-snug">
+                        <p className="text-xs text-slate-400 mt-1 leading-relaxed">
                           {frame.subtitle}
                         </p>
-                        {!unlocked && (
-                          <div className="flex items-center gap-2 mt-1 text-[11px] font-bold text-amber-200">
-                            <span className="flex items-center gap-0.5">
+                        {!unlocked && (needDiamonds > 0 || needRubies > 0) && (
+                          <div className="flex items-center gap-3 mt-2 text-xs font-semibold text-slate-200 tabular-nums">
+                            <span className="flex items-center gap-1 text-sky-200">
                               <PixelDiamond size={13} /> {formatCompactNumber(needDiamonds)}
                             </span>
-                            <span className="flex items-center gap-0.5">
+                            <span className="flex items-center gap-1 text-rose-200">
                               <PixelRuby size={13} /> {formatCompactNumber(needRubies)}
                             </span>
                           </div>
@@ -390,47 +409,47 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                       <button
                         type="button"
                         disabled
-                        className="frost-btn py-1.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5 bg-[#16a34a] text-white cursor-default"
+                        className="w-full py-2 px-4 rounded-lg bg-emerald-600/25 border border-emerald-500/40 text-emerald-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-default"
                       >
                         <Check className="w-3.5 h-3.5" />
-                        <span>Активна</span>
+                        <span>Используется</span>
                       </button>
                     ) : unlocked ? (
                       <button
                         type="button"
                         onClick={() => {
                           const err = onUnlockOrEquipFrame(frame.id);
-                          if (err) setFeedback(err);
+                          if (err) setFeedback({ text: err, tone: 'warn' });
                           else {
-                            setFeedback(`Надета рамка: ${frame.name}`);
+                            setFeedback({ text: `Надета рамка «${frame.name}».`, tone: 'ok' });
                             soundManager.playBell();
                           }
                         }}
-                        className="frost-btn py-1.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5 bg-[#0284c7] text-white hover:bg-[#0369a1] cursor-pointer"
+                        className="w-full py-2 px-4 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition-colors cursor-pointer"
                       >
-                        <span>Надеть</span>
+                        Надеть
                       </button>
                     ) : (
                       <button
                         type="button"
                         onClick={() => {
                           const err = onUnlockOrEquipFrame(frame.id);
-                          if (err) setFeedback(err);
+                          if (err) setFeedback({ text: err, tone: 'warn' });
                           else {
-                            setFeedback(`Рамка «${frame.name}» успешно куплена и надета!`);
+                            setFeedback({ text: `Рамка «${frame.name}» куплена и надета!`, tone: 'ok' });
                             soundManager.playBell();
                           }
                         }}
                         disabled={!canAfford}
-                        className={`frost-btn py-1.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer ${
+                        className={`w-full py-2 px-4 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                           canAfford
-                            ? 'bg-gradient-to-r from-red-600 via-rose-600 to-amber-500 text-white shadow-[0_0_12px_rgba(239,68,68,0.7)]'
-                            : 'bg-[#29171d] text-rose-300/60 border border-rose-900 cursor-not-allowed'
+                            ? 'bg-amber-500 hover:bg-amber-400 text-[#120c04]'
+                            : 'bg-slate-800/80 text-slate-500 border border-slate-700 cursor-not-allowed'
                         }`}
                       >
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>
-                          Купить за {formatCompactNumber(needDiamonds)} 💎 + {formatCompactNumber(needRubies)} 🔴
+                          Купить · {formatCompactNumber(needDiamonds)} / {formatCompactNumber(needRubies)}
                         </span>
                       </button>
                     )}
@@ -441,7 +460,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           )}
 
           {section === 'cards' && (
-            <div className="flex flex-col gap-2.5 lg:gap-3">
+            <div className="flex flex-col gap-4">
               {PROFILE_CARDS.map((card) => {
                 const unlocked = profile.unlockedCards.includes(card.id);
                 const equipped = profile.equippedCardId === card.id;
@@ -454,15 +473,15 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 return (
                   <div
                     key={card.id}
-                    className={`p-2 lg:p-3 flex flex-col gap-2 overflow-visible ${
+                    className={`rounded-xl border p-4 flex flex-col gap-3 overflow-visible ${
                       card.id === 'card_celestial_monarch'
-                        ? 'bg-[#0b0712]/70 border border-fuchsia-400/25 rounded-sm pt-5 lg:pt-6'
+                        ? 'bg-[#17121e] border-fuchsia-500/40 pt-6'
                         : card.id === 'card_vip_emperor'
-                        ? 'frost-panel-amber bg-[#221c15] border-2 border-amber-400/80 shadow-[0_0_16px_rgba(239,68,68,0.35)]'
-                        : 'frost-panel bg-[#151924] border-2 border-slate-700'
+                        ? 'bg-[#1b1715] border-amber-500/45'
+                        : 'bg-[#141926] border-slate-800'
                     }`}
                   >
-                    <div className={card.id === 'card_celestial_monarch' ? 'py-2 lg:py-3 overflow-visible' : ''}>
+                    <div className={card.id === 'card_celestial_monarch' ? 'py-2 overflow-visible' : ''}>
                       <ProfileCardBanner
                         cardId={card.id}
                         frameId={profile.equippedFrameId}
@@ -476,22 +495,20 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                       />
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <span className="font-heading font-bold text-xs lg:text-sm text-white">{card.name}</span>
-                        <div className={`text-[10px] mt-0.5 ${card.id === 'card_celestial_monarch' ? 'text-fuchsia-200' : 'text-amber-200'}`}>
-                          {card.id === 'card_celestial_monarch'
-                            ? 'Багрово-золотая 128×128 пиксель-карта с крылатой оправой и драконом (без иконок справа)'
-                            : card.id === 'card_vip_emperor'
-                            ? 'Элитная карта профиля в золотом обрамлении с короной и огненными переливами'
-                            : 'Классическое базовое оформление'}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                      <div className="min-w-0">
+                        <div className="font-heading font-semibold text-sm sm:text-base text-white">
+                          {card.name}
                         </div>
+                        <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                          {card.subtitle}
+                        </p>
                         {!unlocked && (needDiamonds > 0 || needRubies > 0) && (
-                          <div className="flex items-center gap-2.5 mt-1 text-[11px] font-bold text-amber-200">
-                            <span className="flex items-center gap-0.5">
+                          <div className="flex items-center gap-3 mt-1.5 text-xs font-semibold tabular-nums">
+                            <span className="flex items-center gap-1 text-sky-200">
                               <PixelDiamond size={13} /> {formatCompactNumber(needDiamonds)}
                             </span>
-                            <span className="flex items-center gap-0.5">
+                            <span className="flex items-center gap-1 text-rose-200">
                               <PixelRuby size={13} /> {formatCompactNumber(needRubies)}
                             </span>
                           </div>
@@ -502,7 +519,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                         <button
                           type="button"
                           disabled
-                          className="frost-btn py-1.5 px-4 text-xs font-bold flex items-center gap-1.5 bg-[#16a34a] text-white cursor-default"
+                          className="shrink-0 py-2 px-4 rounded-lg bg-emerald-600/25 border border-emerald-500/40 text-emerald-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-default"
                         >
                           <Check className="w-3.5 h-3.5" />
                           <span>Выбрана</span>
@@ -512,39 +529,39 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                           type="button"
                           onClick={() => {
                             const err = onUnlockOrEquipCard(card.id);
-                            if (err) setFeedback(err);
+                            if (err) setFeedback({ text: err, tone: 'warn' });
                             else {
-                              setFeedback(`Выбрана карточка: ${card.name}`);
+                              setFeedback({ text: `Выбрана карточка «${card.name}».`, tone: 'ok' });
                               soundManager.playBell();
                             }
                           }}
-                          className="frost-btn py-1.5 px-4 text-xs font-bold flex items-center gap-1.5 bg-[#0284c7] text-white hover:bg-[#0369a1] cursor-pointer"
+                          className="shrink-0 py-2 px-5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition-colors cursor-pointer"
                         >
-                          <span>Выбрать</span>
+                          Выбрать
                         </button>
                       ) : (
                         <button
                           type="button"
                           onClick={() => {
                             const err = onUnlockOrEquipCard(card.id);
-                            if (err) setFeedback(err);
+                            if (err) setFeedback({ text: err, tone: 'warn' });
                             else {
-                              setFeedback(`Карточка «${card.name}» куплена и активирована!`);
+                              setFeedback({ text: `Карточка «${card.name}» куплена!`, tone: 'ok' });
                               soundManager.playBell();
                             }
                           }}
                           disabled={!canBuy}
-                          className={`frost-btn py-1.5 px-4 text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
+                          className={`shrink-0 py-2 px-4 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                             canBuy
-                              ? 'bg-gradient-to-r from-red-600 via-rose-600 to-amber-500 text-white shadow-[0_0_12px_rgba(239,68,68,0.7)]'
-                              : 'bg-[#1e2330] text-slate-400 border border-slate-700 cursor-not-allowed'
+                              ? 'bg-amber-500 hover:bg-amber-400 text-[#120c04]'
+                              : 'bg-slate-800/80 text-slate-500 border border-slate-700 cursor-not-allowed'
                           }`}
                         >
                           {!waveOk ? <Lock className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
                           <span>
                             {!waveOk
-                              ? `Нужна волна ${card.unlockWave} (${bestWave}/${card.unlockWave}) · ${formatCompactNumber(needDiamonds)} 💎 + ${formatCompactNumber(needRubies)} 🔴`
-                              : `Купить за ${formatCompactNumber(needDiamonds)} 💎 + ${formatCompactNumber(needRubies)} 🔴`}
+                              ? `Волна ${card.unlockWave}`
+                              : 'Купить'}
                           </span>
                         </button>
                       )}

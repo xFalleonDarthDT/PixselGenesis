@@ -218,20 +218,25 @@ test('calculateAttackDamage, getBossDistance, buildWaveEnemies, and rewards', ()
   const w5 = buildWaveEnemies(5);
   assert.equal(w5[0].spriteKey, 'eclipse_overlord');
   assert.equal(w5[0].isBoss, true);
-  assert.equal(buildWaveEnemies(10)[0].spriteKey, 'rift_behemoth');
-  assert.equal(buildWaveEnemies(15)[0].spriteKey, 'blizzard_lord');
+  assert.equal(buildWaveEnemies(10)[0].spriteKey, 'frost_titan');
+  assert.equal(buildWaveEnemies(15)[0].spriteKey, 'abyss_seraph');
+  assert.equal(buildWaveEnemies(20)[0].spriteKey, 'inferno_shogun');
+  assert.equal(buildWaveEnemies(25)[0].spriteKey, 'void_monarch');
+
+  const w240 = buildWaveEnemies(240);
+  assert.ok(w240[0].maxHp < 10_000_000, `Expected playable wave 240 boss HP < 10M, got ${w240[0].maxHp}`);
 
   assert.equal(getSummonCost(1), 350);
   assert.equal(getSummonCost(10), 3150);
-  assert.equal(computeWaveReward(1).diamonds, 4);
-  assert.equal(computeWaveReward(1).snowflakes, 3);
+  assert.equal(computeWaveReward(1).diamonds, 8);
+  assert.equal(computeWaveReward(1).snowflakes, 5);
   assert.ok(computeWaveReward(1).ice > 0);
   assert.ok(computeWaveReward(1, 0, 0, 0.5, 50).ice > computeWaveReward(1, 0, 0, 0.5, 0).ice);
   assert.ok(computeWaveReward(1, 0, 25).snowflakes > computeWaveReward(1, 0, 0).snowflakes);
   assert.equal(computeWaveReward(5, 0, 0, 0.05).rubies, 1);
   assert.equal(computeWaveReward(5, 0, 0, 0.5).rubies, 0);
-  assert.equal(computeWaveReward(5).diamonds, 18);
-  assert.equal(computeWaveReward(5).snowflakes, 12);
+  assert.equal(computeWaveReward(5).diamonds, 30);
+  assert.equal(computeWaveReward(5).snowflakes, 18);
 });
 
 test('V1.0 start state, rarity stat jumps, gold packs, and winter calendar', () => {
@@ -462,9 +467,9 @@ test('V7.0 expanded quests, 4 new monsters alongside classic 4, and smoother HP 
   const uniqueQuestIds = new Set(INITIAL_QUESTS.map((q) => q.id));
   assert.equal(uniqueQuestIds.size, INITIAL_QUESTS.length);
 
-  // Verify all classic + new monsters and all 3 bosses appear across waves 1..15
+  // Verify all classic + new monsters and all 5 colossal bosses appear across waves 1..25
   const seenKeys = new Set<string>();
-  for (let w = 1; w <= 15; w++) {
+  for (let w = 1; w <= 25; w++) {
     for (const enemy of buildWaveEnemies(w)) {
       seenKeys.add(enemy.spriteKey);
     }
@@ -474,18 +479,21 @@ test('V7.0 expanded quests, 4 new monsters alongside classic 4, and smoother HP 
     'samurai',
     'oni',
     'eclipse_overlord',
-    'blizzard_lord',
+    'frost_titan',
+    'abyss_seraph',
+    'inferno_shogun',
+    'void_monarch',
     'void_wendigo',
     'crystal_fiend',
     'blood_gargoyle',
     'rift_behemoth',
   ]) {
-    assert.ok(seenKeys.has(expectedKey), `Missing enemy spriteKey in waves 1..15: ${expectedKey}`);
+    assert.ok(seenKeys.has(expectedKey), `Missing enemy spriteKey in waves 1..25: ${expectedKey}`);
   }
 
-  // Verify smoother HP scaling on wave 10 and hero upgrade boost
+  // Verify smoother HP scaling on wave 10
   const w10 = buildWaveEnemies(10);
-  assert.equal(w10[0].spriteKey, 'rift_behemoth');
+  assert.equal(w10[0].spriteKey, 'frost_titan');
   assert.equal(w10[0].isBoss, true);
   assert.ok(w10[0].maxHp < 3000, `Expected rebalanced wave 10 boss HP < 3000, got ${w10[0].maxHp}`);
 });

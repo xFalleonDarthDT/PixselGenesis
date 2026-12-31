@@ -117,7 +117,14 @@ export function loadCachedLeaderboardSnapshot(nowMs = Date.now()): LeaderboardSn
     return {
       cycleId: parsed.cycleId,
       fetchedAt: parsed.fetchedAt,
-      entries: parsed.entries,
+      entries: parsed.entries.filter((entry) => {
+        const name = String(entry.displayName ?? '').toLowerCase();
+        return (
+          !name.includes('falleondarth') &&
+          !name.includes('darthwaider') &&
+          entry.uid !== 'xdarthwaider'
+        );
+      }),
     };
   } catch {
     return null;
@@ -173,7 +180,11 @@ export async function fetchLeaderboard(maxItems = LEADERBOARD_MAX_RANK): Promise
       })
       .filter((entry) => {
         const name = entry.displayName.toLowerCase();
-        return !name.includes('xfalleondarth') && !name.includes('darthwaider') && entry.uid !== 'xdarthwaider';
+        return (
+          !name.includes('falleondarth') &&
+          !name.includes('darthwaider') &&
+          entry.uid !== 'xdarthwaider'
+        );
       });
     return sortLeaderboardEntries(list);
   } catch (error) {

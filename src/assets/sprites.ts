@@ -144,6 +144,10 @@ export const ENEMY_SPRITE_MAP = {
   golem: new URL('./sprites/enemy_frost_golem.png', import.meta.url).href,
   blizzard_lord: new URL('./sprites/boss_blizzard_lord.png', import.meta.url).href,
   eclipse_overlord: new URL('./sprites/boss_eclipse_overlord.png', import.meta.url).href,
+  frost_titan: new URL('./sprites/boss_frost_titan.png', import.meta.url).href,
+  abyss_seraph: new URL('./sprites/boss_abyss_seraph.png', import.meta.url).href,
+  inferno_shogun: new URL('./sprites/boss_inferno_shogun.png', import.meta.url).href,
+  void_monarch: new URL('./sprites/boss_void_monarch.png', import.meta.url).href,
   void_wendigo: new URL('./sprites/enemy_void_wendigo.png', import.meta.url).href,
   ash_knight: new URL('./sprites/enemy_ash_knight.png', import.meta.url).href,
   blood_gargoyle: new URL('./sprites/enemy_blood_gargoyle.png', import.meta.url).href,
@@ -167,5 +171,5 @@ export const TITLE_ART_MAP = {
 export const CARD_ART_MAP = {
   card_default: new URL('./cosmetics/card_default.jpg', import.meta.url).href,
   card_vip_emperor: new URL('./cosmetics/card_royal_eclipse.jpg', import.meta.url).href,
-  card_celestial_monarch: new URL('./images/dragon_card_chamber.png', import.meta.url).href,
+  card_celestial_monarch: new URL('./images/dragon_card_alpha.png', import.meta.url).href,
 };

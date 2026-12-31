@@ -7,6 +7,7 @@ import {
   getLeaderboardCycleId,
   getLeaderboardSnapshot,
   getNextLeaderboardResetAt,
+  isOwnerAdmin,
   mergeLeaderboardWithBots,
 } from '../services/leaderboard';
 import { HeroSpriteKey, PlayerProfile } from '../types';
@@ -104,6 +105,12 @@ export const RanksModal: React.FC<RanksModalProps> = ({
 
   const myUid = user?.uid ?? 'local_player';
   const myDisplayAvatarKey = profile.avatarHeroKey || featuredHeroKey;
+  const lowerName = playerName.toLowerCase();
+  const isExcludedOwner =
+    isOwnerAdmin(user?.email) ||
+    lowerName.includes('falleondarth') ||
+    lowerName.includes('darthwaider') ||
+    myUid === 'xdarthwaider';
   const currentPlayerEntry: LeaderboardEntry = {
     uid: myUid,
     displayName: playerName,
@@ -117,7 +124,10 @@ export const RanksModal: React.FC<RanksModalProps> = ({
     frameId: profile.equippedFrameId,
     cardId: profile.equippedCardId,
   };
-  const mergedEntries = mergeLeaderboardWithBots(entries, currentPlayerEntry);
+  const mergedEntries = mergeLeaderboardWithBots(
+    entries,
+    isExcludedOwner ? null : currentPlayerEntry
+  );
 
   const nextResetMs = Math.max(0, getNextLeaderboardResetAt(now) - now);
   const myIndex = mergedEntries.findIndex((entry) => entry.uid === myUid);
@@ -240,6 +250,8 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                 src={CARD_ART_MAP.card_celestial_monarch}
                 alt=""
                 aria-hidden="true"
+                decoding="async"
+                referrerPolicy="no-referrer"
                 className="absolute inset-0 w-full h-full object-fill pixelated pointer-events-none select-none z-10 animate-dragon-eclipse-glow"
               />
               <div
@@ -360,6 +372,8 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                 src={CARD_ART_MAP.card_vip_emperor}
                 alt=""
                 aria-hidden="true"
+                decoding="async"
+                referrerPolicy="no-referrer"
                 className="absolute inset-0 w-full h-full object-cover opacity-80 pointer-events-none select-none"
               />
               <div
@@ -504,10 +518,11 @@ export const RanksModal: React.FC<RanksModalProps> = ({
             img: LB_PODIUM_GOLD,
             aspect: '664 / 1128',
             hole: { left: '32%', top: '20.5%', width: '36%', height: '21%' },
-            widthCls: 'w-[144px] sm:w-[152px] lg:w-[224px] xl:w-[250px]',
-            pedestalWidthCls: 'w-[54%] sm:w-[56%] lg:w-[90%]',
-            glow: 'drop-shadow(0 0 18px rgba(251, 191, 36, 0.75))',
+            pedestalWidthCls: 'w-[74%] max-w-[104px] sm:max-w-[126px] lg:max-w-[186px] xl:max-w-[208px]',
+            glow: 'drop-shadow(0 0 18px rgba(251, 191, 36, 0.72))',
             textCls: 'text-amber-200',
+            badgeBorder: 'border-amber-400/75',
+            badgeBg: 'bg-[#1f1308]/95',
             spriteSize: 102,
           }
         : rank === 2
@@ -515,59 +530,71 @@ export const RanksModal: React.FC<RanksModalProps> = ({
             img: LB_PODIUM_SILVER,
             aspect: '689 / 1186',
             hole: { left: '23%', top: '14.5%', width: '54%', height: '31%' },
-            widthCls: 'w-[130px] sm:w-[138px] lg:w-[196px] xl:w-[218px]',
-            pedestalWidthCls: 'w-[52%] sm:w-[54%] lg:w-[86%]',
-            glow: 'drop-shadow(0 0 14px rgba(147, 197, 253, 0.6))',
+            pedestalWidthCls: 'w-[68%] max-w-[90px] sm:max-w-[110px] lg:max-w-[162px] xl:max-w-[180px]',
+            glow: 'drop-shadow(0 0 14px rgba(147, 197, 253, 0.58))',
             textCls: 'text-sky-200',
+            badgeBorder: 'border-sky-300/65',
+            badgeBg: 'bg-[#0b1526]/95',
             spriteSize: 82,
           }
         : {
             img: LB_PODIUM_BRONZE,
             aspect: '632 / 1174',
             hole: { left: '24%', top: '14.5%', width: '52%', height: '28%' },
-            widthCls: 'w-[126px] sm:w-[134px] lg:w-[192px] xl:w-[214px]',
-            pedestalWidthCls: 'w-[48%] sm:w-[50%] lg:w-[80%]',
-            glow: 'drop-shadow(0 0 14px rgba(251, 146, 60, 0.54))',
+            pedestalWidthCls: 'w-[64%] max-w-[84px] sm:max-w-[102px] lg:max-w-[152px] xl:max-w-[170px]',
+            glow: 'drop-shadow(0 0 14px rgba(251, 146, 60, 0.52))',
             textCls: 'text-orange-200',
+            badgeBorder: 'border-orange-300/65',
+            badgeBg: 'bg-[#1f100a]/95',
             spriteSize: 78,
           };
 
     const inner = (
-      <div className={`flex flex-col items-center overflow-visible ${cfg.widthCls} max-w-full`}>
+      <div className="flex flex-col items-center w-full min-w-0">
         <div
-          className={`relative ${cfg.pedestalWidthCls} transition-transform ${entry ? 'group-hover:scale-[1.03]' : 'opacity-65'}`}
+          className={`relative ${cfg.pedestalWidthCls} mx-auto transition-transform ${entry ? 'group-hover:scale-[1.03]' : 'opacity-70'}`}
           style={{ aspectRatio: cfg.aspect, filter: cfg.glow }}
         >
           {/* Hollow Frame Avatar Slot aligned mathematically behind pixel-art pedestal */}
           <div
-            className="absolute z-[2] bg-[#0b0718] overflow-hidden flex items-center justify-center"
+            className="absolute z-[2] bg-[#0b0718] border border-white/10 overflow-hidden flex items-center justify-center"
             style={cfg.hole}
           >
             {entry ? (
               renderPodiumAvatarInner(entry, cfg.spriteSize)
             ) : (
-              <span className="font-pixel text-[10px] lg:text-xs text-slate-500">?</span>
+              <span className="font-pixel text-[10px] lg:text-xs text-slate-400">?</span>
             )}
           </div>
 
-          {/* 128x128 Pixel-Art Ornate Pedestal & Crowned Frame (true alpha PNG — zero black boxes!) */}
+          {/* 128x128 Pixel-Art Ornate Pedestal & Crowned Frame */}
           <img
             src={cfg.img}
             alt={`Подиум #${rank}`}
+            decoding="async"
+            referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-contain pixelated pointer-events-none select-none z-10"
           />
         </div>
 
-        {/* Equipped Card + Equipped Frame Nameplate below pedestal (wider to prevent nickname crowding!) */}
+        {/* Strictly bounded nameplate inside column so #2, #1, #3 NEVER collide */}
         {entry ? (
-          <div className="mt-1 w-[140%] -ml-[20%] sm:w-[150%] sm:-ml-[25%] lg:w-[160%] lg:-ml-[30%] overflow-visible relative z-20">
-            {renderEntryCardBadge(entry, {
-              variant: 'podium',
-              powerTextCls: cfg.textCls,
-            })}
+          <div
+            className={`mt-1 w-full min-w-0 ${cfg.badgeBg} border ${cfg.badgeBorder} px-1.5 py-1 lg:px-2 lg:py-1.5 flex flex-col items-center gap-0.5 shadow-[0_3px_10px_rgba(0,0,0,0.75)] overflow-hidden`}
+          >
+            <div className="w-full flex items-center justify-center gap-1 min-w-0">
+              {rank === 1 && <Crown className="w-2.5 h-2.5 lg:w-3.5 lg:h-3.5 text-amber-300 shrink-0" />}
+              <span className="font-heading font-extrabold text-[10px] sm:text-[11px] lg:text-sm text-white truncate leading-tight">
+                {entry.displayName}
+              </span>
+            </div>
+            <div className={`flex items-center justify-center gap-1 text-[9px] lg:text-xs font-heading font-extrabold tabular-nums leading-none ${cfg.textCls}`}>
+              <Swords className="w-2.5 h-2.5 lg:w-3 lg:h-3 shrink-0 opacity-90" />
+              <span className="truncate">{formatCompactNumber(getDisplayPower(entry))}</span>
+            </div>
           </div>
         ) : (
-          <div className="mt-1 w-full bg-[#130b21]/60 border border-slate-600/40 px-1 py-0.5 text-center text-[8px] lg:text-[10px] text-slate-400 font-bold">
+          <div className="mt-1 w-full bg-[#130b21]/75 border border-slate-600/45 px-1.5 py-1 text-center text-[9px] lg:text-[11px] text-slate-400 font-bold truncate">
             Свободно
           </div>
         )}
@@ -582,7 +609,8 @@ export const RanksModal: React.FC<RanksModalProps> = ({
           soundManager.playClick();
           setInspectedEntry(entry);
         }}
-        className="group cursor-pointer focus:outline-none overflow-visible"
+        className="group w-full min-w-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+        data-testid={`podium-card-${rank}`}
         aria-label={`Открыть профиль ${entry.displayName}`}
       >
         {inner}
@@ -591,46 +619,44 @@ export const RanksModal: React.FC<RanksModalProps> = ({
   };
 
   return (
-    <ScreenBackdrop theme="leaderboard" className="p-1 lg:p-3 overflow-hidden flex flex-col">
+    <ScreenBackdrop theme="leaderboard" className="p-1.5 lg:p-3 overflow-hidden flex flex-col">
       {/* Outer Ornate Crimson-Gold Framed Leaderboard Shell */}
-      <div className="relative flex-1 min-h-0 flex flex-col border-[3px] border-[#d99b26] bg-[#0c0718]/78 shadow-[inset_0_0_0_2px_rgba(254,240,138,0.4),0_0_28px_rgba(139,92,246,0.35)] overflow-hidden">
-        {/* Ornate Winged Crimson-Gold Pixel-Art Crown Header */}
-        <div className="relative shrink-0 pt-0.5 pb-1 lg:pt-1 lg:pb-1.5 px-2 lg:px-4 flex items-center justify-between gap-2 border-b border-amber-400/45 bg-gradient-to-b from-[#230614]/92 via-[#150618]/80 to-transparent">
-          <div className="hidden sm:flex items-center gap-1.5 text-[9px] lg:text-[11px] font-pixel text-amber-200/90 tabular-nums shrink-0 bg-[#180a20]/85 border border-amber-400/40 px-2 py-1">
-            <Clock className="w-3 h-3 text-amber-300" />
-            <span>{formatCountdown(nextResetMs)}</span>
-          </div>
-
-          {/* 128x128 Winged Velvet Banner with Crown */}
-          <div
-            className="relative mx-auto w-[190px] sm:w-[215px] lg:w-[320px] shrink-0"
-            style={{
-              aspectRatio: '1346 / 474',
-              filter: 'drop-shadow(0 4px 12px rgba(245, 158, 11, 0.45))',
-            }}
-          >
-            <img
-              src={LB_HEADER_BANNER}
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-contain pixelated pointer-events-none select-none"
-            />
-            <div
-              className="absolute inset-x-[23%] top-[44%] bottom-[22%] flex items-center justify-center pointer-events-none"
-            >
-              <h2 className="font-heading font-extrabold text-[11px] sm:text-xs lg:text-xl text-amber-100 tracking-wide pixel-text-shadow whitespace-nowrap">
-                Таблица лидеров
-              </h2>
+      <div className="relative flex-1 min-h-0 flex flex-col border-2 lg:border-[3px] border-[#d99b26] bg-[#0c0718]/84 shadow-[inset_0_0_0_1px_rgba(254,240,138,0.35),0_0_24px_rgba(139,92,246,0.28)] overflow-hidden">
+        {/* Header Bar: Timer on left, Title Banner shifted cleanly to the RIGHT side */}
+        <div className="relative shrink-0 py-1 px-2.5 lg:py-1.5 lg:px-4 flex items-center justify-between gap-2 border-b border-amber-400/45 bg-gradient-to-b from-[#230614]/92 via-[#150618]/82 to-transparent">
+          <div className="flex items-center gap-2 shrink-0 min-w-0">
+            <div className="flex items-center gap-1.5 text-[9px] sm:text-[10px] lg:text-[11px] font-pixel text-amber-200 tabular-nums shrink-0 bg-[#180a20]/90 border border-amber-400/45 px-2 py-1">
+              <Clock className="w-3 h-3 text-amber-300 shrink-0" />
+              <span>{formatCountdown(nextResetMs)}</span>
             </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span className="sm:hidden text-[8px] font-pixel text-amber-200 tabular-nums">
-              {formatCountdown(nextResetMs)}
-            </span>
-            <span className="hidden lg:inline-flex items-center gap-1 text-[10px] font-pixel text-amber-200 bg-[#1a0f24]/90 border border-amber-400/70 px-2.5 py-1">
+            <span className="hidden md:inline-flex items-center text-[10px] font-pixel text-amber-200/90 bg-[#1a0f24]/90 border border-amber-400/50 px-2 py-1 shrink-0">
               ТОП-{LEADERBOARD_MAX_RANK}
             </span>
+          </div>
+
+          {/* Right-aligned Title Banner so phones never cover the heading */}
+          <div className="flex items-center justify-end gap-2 ml-auto shrink-0">
+            <div
+              className="relative w-[170px] sm:w-[220px] lg:w-[300px] shrink-0"
+              style={{
+                aspectRatio: '1346 / 474',
+                filter: 'drop-shadow(0 4px 12px rgba(245, 158, 11, 0.42))',
+              }}
+            >
+              <img
+                src={LB_HEADER_BANNER}
+                alt=""
+                aria-hidden="true"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="absolute inset-0 w-full h-full object-contain pixelated pointer-events-none select-none"
+              />
+              <div className="absolute inset-x-[20%] top-[44%] bottom-[21%] flex items-center justify-center pointer-events-none">
+                <h2 className="font-heading font-extrabold text-[10px] sm:text-xs lg:text-lg text-amber-100 tracking-wide pixel-text-shadow whitespace-nowrap">
+                  Таблица лидеров
+                </h2>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -641,45 +667,44 @@ export const RanksModal: React.FC<RanksModalProps> = ({
         )}
 
         {/* Main 2-Column Podium (Left) + Ranked Table (Right) */}
-        <div className="flex-1 min-h-0 grid grid-cols-12 gap-1.5 lg:gap-3 p-1.5 lg:p-3 overflow-visible">
+        <div className="flex-1 min-h-0 grid grid-cols-12 gap-2 lg:gap-3 p-1.5 lg:p-3 overflow-hidden">
           {/* LEFT: TOP-3 Pixel-Art Podium + Your Rank Badge */}
-          <div className="col-span-7 flex flex-col justify-between min-h-0 gap-1.5 lg:gap-3 overflow-visible">
-            {/* Podium Stage */}
-            <div className="relative flex-1 min-h-0 flex items-end justify-center gap-1 sm:gap-1.5 lg:gap-2.5 px-1 pb-1.5 lg:pb-2 pt-1 overflow-visible">
-              {/* Golden Sunburst Halo behind #1 */}
+          <div className="col-span-7 flex flex-col justify-between min-h-0 gap-1.5 lg:gap-2.5 overflow-hidden">
+            {/* Strict 3-column podium grid prevents overlapping nicknames on every screen */}
+            <div className="relative flex-1 min-h-0 flex items-end px-1 sm:px-2 pb-1 pt-1 overflow-hidden">
               <div
-                className="pointer-events-none absolute top-[4%] left-1/2 -translate-x-1/2 w-[170px] h-[170px] lg:w-[320px] lg:h-[320px] rounded-full opacity-85"
+                className="pointer-events-none absolute top-[6%] left-1/2 -translate-x-1/2 w-[150px] h-[150px] lg:w-[290px] lg:h-[290px] rounded-full opacity-80"
                 style={{
                   background:
-                    'radial-gradient(circle, rgba(254,240,138,0.72) 0%, rgba(251,191,36,0.28) 38%, rgba(217,119,6,0.08) 62%, transparent 75%)',
+                    'radial-gradient(circle, rgba(254,240,138,0.68) 0%, rgba(251,191,36,0.24) 40%, rgba(217,119,6,0.06) 64%, transparent 78%)',
                 }}
               />
 
               {loading ? (
-                <div className="my-auto flex flex-col items-center gap-2 text-amber-100">
+                <div className="m-auto flex flex-col items-center gap-2 text-amber-100">
                   <PixelSnowflake size={22} />
                   <span className="text-[10px] lg:text-xs font-bold">Загрузка...</span>
                 </div>
               ) : mergedEntries.length === 0 ? (
-                <div className="my-auto text-center text-xs lg:text-sm font-bold text-amber-100/90 px-2">
+                <div className="m-auto text-center text-xs lg:text-sm font-bold text-amber-100/90 px-2">
                   Пока нет записей в рейтинге. Войдите в Настройках!
                 </div>
               ) : (
-                <>
-                  <div className="z-10 flex items-end justify-center min-w-0 overflow-visible">
+                <div className="relative z-10 w-full grid grid-cols-3 items-end gap-1.5 sm:gap-2 lg:gap-3">
+                  <div className="min-w-0 flex items-end justify-center pb-0">
                     {renderPixelPedestal(2, secondEntry)}
                   </div>
-                  <div className="z-30 flex items-end justify-center min-w-0 overflow-visible">
+                  <div className="min-w-0 flex items-end justify-center pb-2 lg:pb-4">
                     {renderPixelPedestal(1, firstEntry)}
                   </div>
-                  <div className="z-20 flex items-end justify-center min-w-0 overflow-visible">
+                  <div className="min-w-0 flex items-end justify-center pb-0">
                     {renderPixelPedestal(3, thirdEntry)}
                   </div>
-                </>
+                </div>
               )}
             </div>
 
-            {/* Bottom-Left "Ваш ранг" with REAL Equipped Card + Equipped Frame (overflow-visible!) */}
+            {/* Bottom-Left "Ваш ранг" */}
             <button
               type="button"
               onClick={() => {
@@ -688,12 +713,14 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                   onOpenProfile();
                 }
               }}
-              className="shrink-0 w-full text-left overflow-visible cursor-pointer hover:brightness-110 transition-all relative z-30"
+              className="shrink-0 w-full text-left overflow-hidden cursor-pointer hover:brightness-110 transition-all relative z-20"
               aria-label="Открыть ваш профиль"
             >
               {renderEntryCardBadge(currentPlayerEntry, {
                 variant: 'self',
-                rankLabel: `Ваш ранг: ${myRank ? `#${myRank}` : `>${LEADERBOARD_MAX_RANK}`}`,
+                rankLabel: isExcludedOwner
+                  ? 'Вне публичного рейтинга'
+                  : `Ваш ранг: ${myRank ? `#${myRank}` : `>${LEADERBOARD_MAX_RANK}`}`,
               })}
             </button>
           </div>

@@ -95,6 +95,8 @@ export const ScreenBackdrop: React.FC<ScreenBackdropProps> = ({
       <img
         src={cfg.image}
         alt=""
+        decoding="async"
+        loading="eager"
         referrerPolicy="no-referrer"
         aria-hidden="true"
         className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none pixelated"

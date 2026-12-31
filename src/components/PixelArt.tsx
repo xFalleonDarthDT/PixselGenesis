@@ -49,12 +49,21 @@ export const HeroSprite: React.FC<{
       alt={name}
       width={size}
       height={size}
+      decoding="async"
       referrerPolicy="no-referrer"
       className={`pixelated object-contain select-none pointer-events-none drop-shadow-[0_4px_0_rgba(7,13,24,0.85)] ${className}`}
       style={{ width: size, height: size }}
     />
   );
 };
+
+export const GIANT_BOSS_KEYS = new Set<EnemySpriteKey>([
+  'eclipse_overlord',
+  'frost_titan',
+  'abyss_seraph',
+  'inferno_shogun',
+  'void_monarch',
+]);
 
 export const EnemySprite: React.FC<{
   spriteKey: EnemySpriteKey;
@@ -63,15 +72,29 @@ export const EnemySprite: React.FC<{
   className?: string;
 }> = ({ spriteKey, name, size = 128, className = '' }) => {
   const src = ENEMY_SPRITE_MAP[spriteKey];
-  const isEclipse = spriteKey === 'eclipse_overlord';
-  const width = isEclipse ? Math.round(size * 0.76) : size;
-  const filter = isEclipse
-    ? 'drop-shadow(0 0 18px rgba(220,38,38,0.82)) drop-shadow(0 4px 0 rgba(7,13,24,0.9))'
-    : spriteKey === 'boss' || spriteKey === 'blizzard_lord'
-    ? 'drop-shadow(0 0 12px rgba(103,232,249,0.5))'
-    : spriteKey === 'rift_behemoth'
-    ? 'drop-shadow(0 0 14px rgba(192,132,252,0.55))'
-    : undefined;
+  const isGiantBoss = GIANT_BOSS_KEYS.has(spriteKey);
+  const width =
+    spriteKey === 'abyss_seraph'
+      ? Math.round(size * 0.84)
+      : isGiantBoss
+      ? Math.round(size * 0.76)
+      : size;
+  const filter =
+    spriteKey === 'eclipse_overlord'
+      ? 'drop-shadow(0 0 22px rgba(220,38,38,0.88)) drop-shadow(0 5px 0 rgba(7,13,24,0.92))'
+      : spriteKey === 'frost_titan'
+      ? 'drop-shadow(0 0 22px rgba(56,189,248,0.88)) drop-shadow(0 5px 0 rgba(7,13,24,0.92))'
+      : spriteKey === 'abyss_seraph'
+      ? 'drop-shadow(0 0 22px rgba(217,70,239,0.85)) drop-shadow(0 5px 0 rgba(7,13,24,0.92))'
+      : spriteKey === 'inferno_shogun'
+      ? 'drop-shadow(0 0 22px rgba(249,115,22,0.9)) drop-shadow(0 5px 0 rgba(7,13,24,0.92))'
+      : spriteKey === 'void_monarch'
+      ? 'drop-shadow(0 0 22px rgba(129,140,248,0.9)) drop-shadow(0 5px 0 rgba(7,13,24,0.92))'
+      : spriteKey === 'boss' || spriteKey === 'blizzard_lord'
+      ? 'drop-shadow(0 0 14px rgba(103,232,249,0.55))'
+      : spriteKey === 'rift_behemoth'
+      ? 'drop-shadow(0 0 14px rgba(192,132,252,0.55))'
+      : undefined;
 
   return (
     <img
@@ -79,6 +102,7 @@ export const EnemySprite: React.FC<{
       alt={name}
       width={width}
       height={size}
+      decoding="async"
       referrerPolicy="no-referrer"
       className={`pixelated object-contain object-bottom select-none pointer-events-none drop-shadow-[0_4px_0_rgba(7,13,24,0.85)] ${className}`}
       style={{ width, height: size, filter }}

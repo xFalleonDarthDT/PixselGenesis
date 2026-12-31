@@ -63,9 +63,63 @@ export function getAllAssetUrls(): string[] {
   return Array.from(new Set(urls));
 }
 
+export function getCriticalAssetUrls(): string[] {
+  return Array.from(
+    new Set([
+      BG_WINTER_FESTIVAL,
+      BG_BOSS_CRIMSON_RIFT,
+      ENEMY_SPRITE_MAP.golem,
+      ENEMY_SPRITE_MAP.samurai,
+      ENEMY_SPRITE_MAP.oni,
+      ENEMY_SPRITE_MAP.eclipse_overlord,
+      HERO_SPRITE_MAP.captain,
+      HERO_SPRITE_MAP.knight,
+      HERO_SPRITE_MAP.sniper,
+      CARD_ART_MAP.card_celestial_monarch,
+    ])
+  );
+}
+
+function getPriorityBackgroundUrls(): string[] {
+  return Array.from(
+    new Set([
+      BG_LEADERBOARD_HALL,
+      LB_HEADER_BANNER,
+      LB_PODIUM_GOLD,
+      LB_PODIUM_SILVER,
+      LB_PODIUM_BRONZE,
+      ENEMY_SPRITE_MAP.frost_titan,
+      ENEMY_SPRITE_MAP.abyss_seraph,
+      ENEMY_SPRITE_MAP.inferno_shogun,
+      ENEMY_SPRITE_MAP.void_monarch,
+    ])
+  );
+}
+
+function warmUrlsInBackground(urls: string[]): void {
+  const priority = getPriorityBackgroundUrls().filter((u) => urls.includes(u));
+  const rest = urls.filter((u) => !priority.includes(u));
+  const ordered = [...priority, ...rest];
+  let idx = 0;
+  const loadBatch = () => {
+    const end = Math.min(idx + 5, ordered.length);
+    for (; idx < end; idx++) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = ordered[idx];
+    }
+    if (idx < ordered.length) {
+      window.setTimeout(loadBatch, 140);
+    }
+  };
+  window.setTimeout(loadBatch, 220);
+}
+
 export function preloadAllGameAssets(onProgress?: (loaded: number, total: number) => void): Promise<void> {
-  const urls = getAllAssetUrls();
-  const total = urls.length;
+  const critical = getCriticalAssetUrls();
+  const all = getAllAssetUrls();
+  const background = all.filter((u) => !critical.includes(u));
+  const total = critical.length;
   if (total === 0) return Promise.resolve();
 
   let loaded = 0;
@@ -74,15 +128,17 @@ export function preloadAllGameAssets(onProgress?: (loaded: number, total: number
       loaded++;
       onProgress?.(loaded, total);
       if (loaded >= total) {
+        warmUrlsInBackground(background);
         resolve();
       }
     };
 
-    for (const url of urls) {
+    for (const url of critical) {
       const img = new Image();
+      img.decoding = 'async';
       img.src = url;
       img.onload = checkDone;
-      img.onerror = checkDone; // Don't block preloader if 1 asset fails
+      img.onerror = checkDone;
     }
   });
 }

@@ -19,24 +19,24 @@ export const PixelPreloader: React.FC<PixelPreloaderProps> = ({ onLoaded }) => {
     }
 
     let isMounted = true;
-    const safetyTimer = setTimeout(() => {
-      if (isMounted && !isReady) {
-        setIsReady(true);
-        onLoaded();
-      }
-    }, 2200); // Max 2.2s safety ceiling
+    let finished = false;
+    const finish = () => {
+      if (!isMounted || finished) return;
+      finished = true;
+      setIsReady(true);
+      onLoaded();
+    };
+
+    const safetyTimer = setTimeout(finish, 900); // Fast ceiling so game opens almost immediately
 
     preloadAllGameAssets((loaded, total) => {
-      if (!isMounted) return;
+      if (!isMounted || finished) return;
       const pct = Math.min(100, Math.round((loaded / total) * 100));
       setProgress(pct);
     }).then(() => {
-      if (!isMounted) return;
+      if (!isMounted || finished) return;
       setProgress(100);
-      setIsReady(true);
-      setTimeout(() => {
-        onLoaded();
-      }, 350);
+      setTimeout(finish, 120);
     });
 
     return () => {
@@ -50,10 +50,12 @@ export const PixelPreloader: React.FC<PixelPreloaderProps> = ({ onLoaded }) => {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(220,38,38,0.18)_0%,transparent_70%)] pointer-events-none" />
 
       <div className="relative z-10 flex flex-col items-center max-w-md w-full p-6 frost-panel bg-[#0d1322]/95 rounded-xl border-2 border-amber-500/60 shadow-2xl">
-        <div className="w-full max-w-[280px] h-20 mb-4 relative flex items-center justify-center overflow-hidden rounded-lg border border-amber-500/40">
+        <div className="w-full max-w-[280px] h-20 mb-4 relative flex items-center justify-center overflow-hidden rounded-lg border border-amber-500/40 bg-[#1a0b1e]">
           <img
             src={LB_HEADER_BANNER}
             alt="Pixel Banner"
+            decoding="async"
+            referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover pixelated opacity-85"
           />
           <div className="absolute inset-0 bg-black/40" />

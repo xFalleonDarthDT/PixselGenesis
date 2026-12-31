@@ -2,8 +2,24 @@ import React, { useEffect, useState } from 'react';
 import { User } from 'firebase/auth';
 import { GameSettings, SnowDensity, ArenaTheme, ShaderPreset } from '../types';
 import { soundManager } from '../utils/audio';
-import { Maximize2, Minimize2, X, Volume2, VolumeX, Cloud, Download, Upload, Copy, Check, Mail, ShieldCheck } from 'lucide-react';
-import { PixelGear, PixelSnowflake, PixelOrnament, PixelDiamond, PixelRuby } from './PixelArt';
+import {
+  Maximize2,
+  Minimize2,
+  X,
+  Volume2,
+  VolumeX,
+  Cloud,
+  Download,
+  Upload,
+  Copy,
+  Check,
+  Mail,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
+  UserCheck,
+} from 'lucide-react';
+import { PixelDiamond, PixelRuby } from './PixelArt';
 import { formatCompactNumber } from '../utils/formatNumber';
 
 interface SettingsModalProps {
@@ -41,6 +57,8 @@ interface SettingsModalProps {
   onClose: () => void;
 }
 
+type SettingsTab = 'general' | 'graphics' | 'account' | 'admin';
+
 const SNOW_OPTIONS: Array<{ id: SnowDensity; label: string }> = [
   { id: 'off', label: 'Выкл' },
   { id: 'light', label: 'Лёгкий' },
@@ -48,28 +66,51 @@ const SNOW_OPTIONS: Array<{ id: SnowDensity; label: string }> = [
   { id: 'blizzard', label: 'Метель' },
 ];
 
-const ARENA_OPTIONS: Array<{ id: ArenaTheme; label: string }> = [
-  { id: 'winter', label: 'Зимний фестиваль' },
-  { id: 'shrine', label: 'Ночной храм' },
+const ARENA_OPTIONS: Array<{ id: ArenaTheme; label: string; desc: string }> = [
+  { id: 'winter', label: 'Зимний фестиваль', desc: 'Ёлка, снеговик и мягкий свет' },
+  { id: 'shrine', label: 'Ночной храм', desc: 'Тихий вечер и тёмное небо' },
 ];
 
 const SHADER_PRESETS: Array<{ id: ShaderPreset; label: string; desc: string }> = [
   {
     id: 'bsl',
     label: 'BSL Классик',
-    desc: 'Объёмные лучи солнца, тёплое свечение фонарей, утренний туман и сочный контраст',
+    desc: 'Тёплый свет, лучи и мягкий контраст',
   },
   {
     id: 'aurora',
-    label: 'Ночное Сияние',
-    desc: 'Полярные переливы, лунный свет, морозная дымка и ледяные блики',
+    label: 'Ночное сияние',
+    desc: 'Полярные переливы и морозная дымка',
   },
   {
     id: 'vanilla',
-    label: 'Ультра Ванилла',
-    desc: 'Мягкая цветокоррекция и деликатное свечение без тяжёлых лучей',
+    label: 'Ультра ванилла',
+    desc: 'Лёгкая цветокоррекция без нагрузки',
   },
 ];
+
+const ToggleSwitch: React.FC<{
+  checked: boolean;
+  onToggle: () => void;
+  label: string;
+}> = ({ checked, onToggle, label }) => (
+  <button
+    type="button"
+    role="switch"
+    aria-checked={checked}
+    aria-label={label}
+    onClick={onToggle}
+    className={`relative w-11 h-6 rounded-full transition-colors shrink-0 cursor-pointer ${
+      checked ? 'bg-amber-500' : 'bg-slate-700'
+    }`}
+  >
+    <span
+      className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-150 ${
+        checked ? 'translate-x-5' : 'translate-x-0'
+      }`}
+    />
+  </button>
+);
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   settings,
@@ -93,6 +134,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onAdminGrantResources,
   onClose,
 }) => {
+  const [activeTab, setActiveTab] = useState<SettingsTab>('general');
   const [isFullscreen, setIsFullscreen] = useState(Boolean(document.fullscreenElement));
   const [exportedCode, setExportedCode] = useState('');
   const [copiedCode, setCopiedCode] = useState(false);
@@ -167,7 +209,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setSaveFeedback('Код сохранения скопирован в буфер обмена.');
       window.setTimeout(() => setCopiedCode(false), 2000);
     } catch {
-      setSaveFeedback('Код сохранения создан ниже — выделите и скопируйте его.');
+      setSaveFeedback('Код создан ниже — выделите и скопируйте его.');
     }
   };
 
@@ -193,7 +235,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     try {
       await onSyncCloudNow();
       soundManager.playBell();
-      setSaveFeedback('Прогресс сохранён в облако Firebase.');
+      setSaveFeedback('Прогресс сохранён в облако.');
     } catch {
       setSaveFeedback('Не удалось сохранить в облако. Проверьте подключение.');
     } finally {
@@ -215,12 +257,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     }
   };
 
+  const tabs: Array<{ id: SettingsTab; label: string; icon: React.ReactNode }> = [
+    { id: 'general', label: 'Основные', icon: <SlidersHorizontal className="w-3.5 h-3.5" /> },
+    { id: 'graphics', label: 'Графика', icon: <Sparkles className="w-3.5 h-3.5" /> },
+    { id: 'account', label: 'Аккаунт', icon: <UserCheck className="w-3.5 h-3.5" /> },
+    ...(isAdmin && onAdminGrantResources
+      ? [{ id: 'admin' as SettingsTab, label: 'Админ', icon: <ShieldCheck className="w-3.5 h-3.5" /> }]
+      : []),
+  ];
+
   const activePresetMeta =
     SHADER_PRESETS.find((p) => p.id === settings.shaderPreset) ?? SHADER_PRESETS[0];
 
   return (
     <div
-      className="fixed inset-0 z-[200] bg-[#060c18]/80 flex items-center justify-center p-4"
+      className="fixed inset-0 z-[200] bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Настройки игры"
@@ -228,577 +279,640 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="frost-panel bg-[#141722] w-full max-w-2xl max-h-[92vh] overflow-y-auto p-5 sm:p-6 flex flex-col gap-5 text-slate-50">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b-2 border-[#3d4658] pb-3">
-          <div className="flex items-center gap-2.5">
-            <PixelGear size={26} />
-            <h2 className="font-heading font-bold text-2xl text-white pixel-text-shadow">
+      <div className="w-full max-w-3xl max-h-[94dvh] flex flex-col bg-[#0f131d] border border-slate-700/80 rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.85)] overflow-hidden text-slate-100">
+        {/* Clean Header */}
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-800/90 bg-[#121723] shrink-0">
+          <div className="min-w-0">
+            <h2 className="font-heading font-bold text-base sm:text-xl text-white tracking-tight">
               Настройки
             </h2>
+            <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 tabular-nums hidden sm:block">
+              Автосохранение · Волна {saveSummary.wave} · Герои {saveSummary.unlockedHeroes}/{saveSummary.totalHeroes}
+            </p>
           </div>
           <button
+            type="button"
             onClick={() => {
               soundManager.playClick();
               onClose();
             }}
             aria-label="Закрыть настройки"
-            className="frost-btn bg-[#252b3b] p-1.5 text-slate-100 cursor-pointer"
+            className="w-8 h-8 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-300 hover:text-white transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Owner-Only Admin Panel (strictly visible for xdarthwaider@gmail.com) */}
-        {isAdmin && onAdminGrantResources && (
-          <div className="bg-gradient-to-br from-[#2b0f1b] via-[#1c0c24] to-[#26160a] border-2 border-amber-400 p-4 flex flex-col gap-3 shadow-[0_0_20px_rgba(245,158,11,0.3)]">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-sm font-heading font-extrabold text-amber-200">
-                <ShieldCheck className="w-5 h-5 text-amber-300 shrink-0" />
-                <span>Админ-панель владельца</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-[10px] font-pixel tabular-nums bg-[#0d0814] border border-amber-400/50 px-2.5 py-1">
-                <span className="flex items-center gap-1 text-cyan-200">
-                  <PixelDiamond size={12} /> {formatCompactNumber(diamonds)}
-                </span>
-                <span className="text-slate-500">·</span>
-                <span className="flex items-center gap-1 text-rose-200">
-                  <PixelRuby size={12} /> {formatCompactNumber(rubies)}
-                </span>
-              </div>
-            </div>
-
-            {/* Diamonds Controls */}
-            <div className="flex flex-col gap-1.5 bg-[#0e0914]/80 border border-cyan-500/40 p-2.5">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-cyan-200">
-                <PixelDiamond size={14} />
-                <span>Самоцветы (кристаллы)</span>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {[10000, 100000, 1000000, 10000000].map((amt) => (
-                  <button
-                    key={amt}
-                    type="button"
-                    onClick={() => {
-                      soundManager.playBell();
-                      onAdminGrantResources({ diamondsDelta: amt });
-                      setAdminFeedback(`Выдано +${formatCompactNumber(amt)} самоцветов.`);
-                    }}
-                    className="frost-btn bg-[#0369a1] px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
-                  >
-                    +{formatCompactNumber(amt)}
-                  </button>
-                ))}
-              </div>
-              <div className="flex flex-wrap gap-1.5 mt-0.5">
-                <input
-                  type="number"
-                  min={0}
-                  max={1000000000}
-                  value={adminDiamondInput}
-                  onChange={(e) => setAdminDiamondInput(e.target.value)}
-                  className="flex-1 min-w-[110px] bg-[#07050c] border border-cyan-500/50 px-2 py-1 text-xs text-white focus:outline-none focus:border-amber-300 tabular-nums"
-                  aria-label="Количество самоцветов"
-                />
+        {/* Clean Segmented Tabs */}
+        <div className="px-4 sm:px-6 py-2.5 border-b border-slate-800/80 bg-[#0f131d] shrink-0 overflow-x-auto">
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#161c2a] border border-slate-800">
+            {tabs.map((tab) => {
+              const active = activeTab === tab.id;
+              return (
                 <button
+                  key={tab.id}
                   type="button"
                   onClick={() => {
-                    const n = Math.max(0, Math.min(1_000_000_000, Math.floor(Number(adminDiamondInput) || 0)));
-                    if (n <= 0) return;
-                    soundManager.playBell();
-                    onAdminGrantResources({ diamondsDelta: n });
-                    setAdminFeedback(`Добавлено +${formatCompactNumber(n)} самоцветов.`);
-                  }}
-                  className="frost-btn bg-[#0284c7] px-3 py-1 text-xs font-bold text-white cursor-pointer"
-                >
-                  Выдать
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const n = Math.max(0, Math.min(1_000_000_000, Math.floor(Number(adminDiamondInput) || 0)));
                     soundManager.playClick();
-                    onAdminGrantResources({ setDiamonds: n });
-                    setAdminFeedback(`Самоцветы установлены: ${formatCompactNumber(n)}.`);
+                    setActiveTab(tab.id);
                   }}
-                  className="frost-btn bg-[#334155] px-3 py-1 text-xs font-bold text-slate-100 cursor-pointer"
+                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? tab.id === 'admin'
+                        ? 'bg-rose-500 text-white font-semibold'
+                        : 'bg-amber-500 text-[#120c04] font-semibold'
+                      : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
+                  }`}
                 >
-                  Установить
+                  {tab.icon}
+                  <span>{tab.label}</span>
                 </button>
-              </div>
-            </div>
+              );
+            })}
+          </div>
+        </div>
 
-            {/* Rubies Controls */}
-            <div className="flex flex-col gap-1.5 bg-[#0e0914]/80 border border-rose-500/40 p-2.5">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-rose-200">
-                <PixelRuby size={14} />
-                <span>Рубины</span>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {[100, 1000, 5000, 25000].map((amt) => (
-                  <button
-                    key={amt}
-                    type="button"
-                    onClick={() => {
-                      soundManager.playBell();
-                      onAdminGrantResources({ rubiesDelta: amt });
-                      setAdminFeedback(`Выдано +${formatCompactNumber(amt)} рубинов.`);
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-4">
+          {activeTab === 'general' && (
+            <>
+              {/* Audio Card */}
+              <div className="bg-[#141926] border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    {settings.soundEnabled ? (
+                      <Volume2 className="w-4 h-4 text-amber-400 shrink-0" />
+                    ) : (
+                      <VolumeX className="w-4 h-4 text-slate-400 shrink-0" />
+                    )}
+                    <div>
+                      <div className="text-sm font-semibold text-white">Звуковые эффекты</div>
+                      <p className="text-xs text-slate-400 tabular-nums">
+                        {settings.soundEnabled ? `Громкость ${Math.round(settings.sfxVolume * 100)}%` : 'Звук выключен'}
+                      </p>
+                    </div>
+                  </div>
+                  <ToggleSwitch
+                    checked={settings.soundEnabled}
+                    onToggle={() => {
+                      soundManager.playClick();
+                      onChange({ soundEnabled: !settings.soundEnabled });
                     }}
-                    className="frost-btn bg-[#be123c] px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
-                  >
-                    +{formatCompactNumber(amt)}
-                  </button>
-                ))}
-              </div>
-              <div className="flex flex-wrap gap-1.5 mt-0.5">
-                <input
-                  type="number"
-                  min={0}
-                  max={100000000}
-                  value={adminRubyInput}
-                  onChange={(e) => setAdminRubyInput(e.target.value)}
-                  className="flex-1 min-w-[110px] bg-[#07050c] border border-rose-500/50 px-2 py-1 text-xs text-white focus:outline-none focus:border-amber-300 tabular-nums"
-                  aria-label="Количество рубинов"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    const n = Math.max(0, Math.min(100_000_000, Math.floor(Number(adminRubyInput) || 0)));
-                    if (n <= 0) return;
-                    soundManager.playBell();
-                    onAdminGrantResources({ rubiesDelta: n });
-                    setAdminFeedback(`Добавлено +${formatCompactNumber(n)} рубинов.`);
-                  }}
-                  className="frost-btn bg-[#e11d48] px-3 py-1 text-xs font-bold text-white cursor-pointer"
-                >
-                  Выдать
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const n = Math.max(0, Math.min(100_000_000, Math.floor(Number(adminRubyInput) || 0)));
-                    soundManager.playClick();
-                    onAdminGrantResources({ setRubies: n });
-                    setAdminFeedback(`Рубины установлены: ${formatCompactNumber(n)}.`);
-                  }}
-                  className="frost-btn bg-[#334155] px-3 py-1 text-xs font-bold text-slate-100 cursor-pointer"
-                >
-                  Установить
-                </button>
-              </div>
-            </div>
-
-            {adminFeedback && (
-              <div className="text-[11px] font-bold text-emerald-300">
-                {adminFeedback}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Real Minecraft-style Shaders Card */}
-        <div className="bg-[#10131c] border-2 border-[#475569] p-4 flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2 text-sm font-heading font-bold text-white">
-                <PixelOrnament color="gold" size={16} />
-                <span>Шейдеры освещения (Minecraft-стиль)</span>
-              </div>
-              <p className="text-[11px] text-slate-300 mt-0.5">{activePresetMeta.desc}</p>
-            </div>
-            <button
-              onClick={() => {
-                soundManager.playClick();
-                onChange({ shaderEnabled: !settings.shaderEnabled });
-              }}
-              className={`frost-btn px-4 py-2 text-xs font-bold shrink-0 cursor-pointer ${
-                settings.shaderEnabled ? 'bg-[#16a34a] text-white' : 'bg-[#262c3d] text-slate-100'
-              }`}
-            >
-              {settings.shaderEnabled ? 'Шейдеры: ВКЛ' : 'Шейдеры: ВЫКЛ'}
-            </button>
-          </div>
-
-          {settings.shaderEnabled && (
-            <div className="flex flex-col gap-3 pt-2 border-t border-[#323a4a]">
-              <div className="grid grid-cols-3 gap-2">
-                {SHADER_PRESETS.map((preset) => {
-                  const active = settings.shaderPreset === preset.id;
-                  return (
-                    <button
-                      key={preset.id}
-                      onClick={() => {
-                        soundManager.playClick();
-                        onChange({ shaderPreset: preset.id });
-                      }}
-                      className={`frost-btn py-2 px-2 text-xs font-bold cursor-pointer ${
-                        active ? 'bg-[#d97706] text-white' : 'bg-[#1c202e] text-slate-200'
-                      }`}
-                    >
-                      {preset.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <div className="flex items-center justify-between text-[11px] text-sky-100">
-                  <span>Сила объёмного света и тумана</span>
-                  <span className="font-pixel text-[10px] text-amber-300 tabular-nums">
-                    {Math.round(settings.shaderIntensity * 100)}%
-                  </span>
+                    label="Переключить звук"
+                  />
                 </div>
                 <input
                   type="range"
-                  min={20}
+                  min={0}
                   max={100}
-                  value={Math.round(settings.shaderIntensity * 100)}
-                  onChange={(e) => onChange({ shaderIntensity: Number(e.target.value) / 100 })}
+                  value={Math.round(settings.sfxVolume * 100)}
+                  onChange={(e) => {
+                    const vol = Number(e.target.value) / 100;
+                    onChange({ sfxVolume: vol, soundEnabled: vol > 0 });
+                  }}
                   className="w-full accent-amber-400 cursor-pointer"
-                  aria-label="Интенсивность шейдера"
+                  aria-label="Громкость звуковых эффектов"
                 />
               </div>
-            </div>
+
+              {/* Toggles */}
+              <div className="bg-[#141926] border border-slate-800 rounded-xl divide-y divide-slate-800/80">
+                <div className="p-4 flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-sm font-semibold text-white">Тряска экрана</div>
+                    <p className="text-xs text-slate-400">Отдача при критических ударах и атаках боссов</p>
+                  </div>
+                  <ToggleSwitch
+                    checked={settings.screenShake}
+                    onToggle={() => {
+                      soundManager.playClick();
+                      onChange({ screenShake: !settings.screenShake });
+                    }}
+                    label="Тряска экрана"
+                  />
+                </div>
+
+                <div className="p-4 flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-sm font-semibold text-white">Полный экран</div>
+                    <p className="text-xs text-slate-400">Удобнее играть на весь дисплей без рамок браузера</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={toggleFullscreen}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                    <span>{isFullscreen ? 'Свернуть' : 'Развернуть'}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Arena Theme */}
+              <div className="bg-[#141926] border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+                <div className="text-sm font-semibold text-white">Арена сражений</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {ARENA_OPTIONS.map((opt) => {
+                    const active = settings.arenaTheme === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          soundManager.playClick();
+                          onChange({ arenaTheme: opt.id });
+                        }}
+                        className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-amber-500/15 border-amber-400'
+                            : 'bg-[#0c101a] border-slate-800 hover:border-slate-600'
+                        }`}
+                      >
+                        <div className="text-sm font-semibold text-white">{opt.label}</div>
+                        <div className="text-xs text-slate-400 mt-0.5">{opt.desc}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
           )}
-        </div>
 
-        {/* Full Game Save & Cloud Backup Card */}
-        <div className="bg-[#10131c] border-2 border-[#475569] p-4 flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div className="text-sm font-heading font-bold text-white">
-                Сохранение и резервная копия игры
-              </div>
-              <p className="text-[11px] text-slate-300 mt-0.5 tabular-nums">
-                Автосохранение активно · Волна {saveSummary.wave} (рекорд {saveSummary.bestWave}) · Герои {saveSummary.unlockedHeroes}/{saveSummary.totalHeroes}
-              </p>
-            </div>
-            <span className="text-[10px] font-bold text-emerald-300 border border-emerald-500/60 bg-emerald-950/60 px-2 py-0.5">
-              {new Date(saveSummary.lastSavedAt).toLocaleTimeString('ru-RU', {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </span>
-          </div>
-
-          {/* Cloud sync section */}
-          <div className="bg-[#181c28] border border-[#3d4658] p-3 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs text-slate-100">
-              <Cloud className="w-4 h-4 text-amber-300 shrink-0" />
-              <span>
-                {user
-                  ? `Аккаунт: ${user.displayName ?? user.email ?? 'Подключён'}${
-                      !emailVerified ? ' (почта не подтверждена)' : ''
-                    }`
-                  : 'Войдите через Google или почту для облака и таблицы лидеров'}
-              </span>
-            </div>
-            {user ? (
-              emailVerified ? (
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    onClick={handleCloudUpload}
-                    disabled={cloudBusy}
-                    className="frost-btn bg-[#0284c7] px-3 py-1.5 text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                  >
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>Сохранить в облако</span>
-                  </button>
-                  <button
-                    onClick={handleCloudDownload}
-                    disabled={cloudBusy}
-                    className="frost-btn bg-[#252b3b] px-3 py-1.5 text-xs font-bold text-slate-100 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Загрузить из облака</span>
-                  </button>
-                  <button
-                    onClick={onSignOut}
-                    className="frost-btn bg-[#475569] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
-                  >
-                    Выйти
-                  </button>
-                </div>
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    onClick={async () => {
-                      const err = await onResendVerification();
-                      setSaveFeedback(err ?? 'Письмо подтверждения отправлено повторно.');
+          {activeTab === 'graphics' && (
+            <>
+              {/* Shaders Card */}
+              <div className="bg-[#141926] border border-slate-800 rounded-xl p-4 flex flex-col gap-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-sm font-semibold text-white">Шейдеры освещения</div>
+                    <p className="text-xs text-slate-400 mt-0.5">{activePresetMeta.desc}</p>
+                  </div>
+                  <ToggleSwitch
+                    checked={settings.shaderEnabled}
+                    onToggle={() => {
+                      soundManager.playClick();
+                      onChange({ shaderEnabled: !settings.shaderEnabled });
                     }}
-                    className="frost-btn bg-[#b45309] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
-                  >
-                    Отправить письмо
-                  </button>
-                  <button
-                    onClick={async () => {
-                      const ok = await onRefreshAuthUser();
-                      setSaveFeedback(ok ? 'Почта подтверждена!' : 'Почта ещё не подтверждена.');
-                    }}
-                    className="frost-btn bg-[#16a34a] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
-                  >
-                    Обновить статус
-                  </button>
+                    label="Включить шейдеры"
+                  />
                 </div>
-              )
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                <button
-                  onClick={async () => {
-                    const err = await onSignIn();
-                    if (err) setSaveFeedback(err);
-                  }}
-                  className="frost-btn bg-[#0284c7] px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer"
-                >
-                  Войти через Google
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundManager.playClick();
-                    setShowEmailForm((v) => !v);
-                    setSaveFeedback(null);
-                  }}
-                  className="frost-btn bg-[#2c3347] px-3.5 py-1.5 text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Mail className="w-3.5 h-3.5" />
-                  <span>Почта</span>
-                </button>
-              </div>
-            )}
-          </div>
 
-          {!user && showEmailForm && (
-            <form
-              onSubmit={handleEmailSubmit}
-              className="bg-[#141822] border border-[#475569] p-3 flex flex-col gap-2.5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex gap-2">
+                {settings.shaderEnabled && (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      {SHADER_PRESETS.map((preset) => {
+                        const active = settings.shaderPreset === preset.id;
+                        return (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            onClick={() => {
+                              soundManager.playClick();
+                              onChange({ shaderPreset: preset.id });
+                            }}
+                            className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-amber-500/15 border-amber-400'
+                                : 'bg-[#0c101a] border-slate-800 hover:border-slate-600'
+                            }`}
+                          >
+                            <div className="text-xs font-semibold text-white">{preset.label}</div>
+                            <div className="text-[11px] text-slate-400 mt-1 leading-snug">{preset.desc}</div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="flex flex-col gap-1.5 pt-1 border-t border-slate-800/80">
+                      <div className="flex items-center justify-between text-xs text-slate-300">
+                        <span>Интенсивность света</span>
+                        <span className="font-semibold text-amber-300 tabular-nums">
+                          {Math.round(settings.shaderIntensity * 100)}%
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={20}
+                        max={100}
+                        value={Math.round(settings.shaderIntensity * 100)}
+                        onChange={(e) => onChange({ shaderIntensity: Number(e.target.value) / 100 })}
+                        className="w-full accent-amber-400 cursor-pointer"
+                        aria-label="Интенсивность шейдера"
+                      />
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {/* Snowfall Card */}
+              <div className="bg-[#141926] border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+                <div>
+                  <div className="text-sm font-semibold text-white">Плотность снегопада</div>
+                  <p className="text-xs text-slate-400 mt-0.5">Снизьте для максимальной плавности на телефоне</p>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {SNOW_OPTIONS.map((opt) => {
+                    const active = settings.snowDensity === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          soundManager.playClick();
+                          onChange({ snowDensity: opt.id });
+                        }}
+                        className={`py-2 px-3 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-sky-500 border-sky-400 text-[#04101b]'
+                            : 'bg-[#0c101a] border-slate-800 text-slate-200 hover:border-slate-600'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {activeTab === 'account' && (
+            <>
+              {/* Cloud Account Card */}
+              <div className="bg-[#141926] border border-slate-800 rounded-xl p-4 flex flex-col gap-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Cloud className="w-4 h-4 text-sky-400 shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-white truncate">
+                        {user ? (user.displayName ?? user.email ?? 'Аккаунт подключён') : 'Облачное сохранение'}
+                      </div>
+                      <p className="text-xs text-slate-400 truncate">
+                        {user
+                          ? emailVerified
+                            ? `Последнее сохранение: ${new Date(saveSummary.lastSavedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}`
+                            : 'Почта не подтверждена'
+                          : 'Войдите для синхронизации между устройствами и рейтинга'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {user ? (
+                  emailVerified ? (
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={handleCloudUpload}
+                        disabled={cloudBusy}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>Сохранить в облако</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleCloudDownload}
+                        disabled={cloudBusy}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-100 transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>Загрузить</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={onSignOut}
+                        className="px-3.5 py-2 rounded-lg bg-transparent hover:bg-rose-950/60 border border-slate-700 hover:border-rose-500/50 text-xs font-medium text-slate-300 hover:text-rose-200 transition-colors cursor-pointer ml-auto"
+                      >
+                        Выйти
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const err = await onResendVerification();
+                          setSaveFeedback(err ?? 'Письмо подтверждения отправлено повторно.');
+                        }}
+                        className="px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white cursor-pointer"
+                      >
+                        Отправить письмо
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const ok = await onRefreshAuthUser();
+                          setSaveFeedback(ok ? 'Почта подтверждена!' : 'Почта ещё не подтверждена.');
+                        }}
+                        className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white cursor-pointer"
+                      >
+                        Проверить статус
+                      </button>
+                    </div>
+                  )
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const err = await onSignIn();
+                        if (err) setSaveFeedback(err);
+                      }}
+                      className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#120c04] text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      Войти через Google
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundManager.playClick();
+                        setShowEmailForm((v) => !v);
+                        setSaveFeedback(null);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition-colors cursor-pointer"
+                    >
+                      <Mail className="w-3.5 h-3.5" />
+                      <span>Войти по почте</span>
+                    </button>
+                  </div>
+                )}
+
+                {!user && showEmailForm && (
+                  <form
+                    onSubmit={handleEmailSubmit}
+                    className="bg-[#0b0e16] border border-slate-800 rounded-xl p-3.5 flex flex-col gap-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="inline-flex gap-1 p-0.5 bg-slate-900 rounded-lg">
+                        <button
+                          type="button"
+                          onClick={() => setAuthMode('login')}
+                          className={`px-3 py-1 rounded-md text-xs font-medium cursor-pointer ${
+                            authMode === 'login' ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          Вход
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setAuthMode('register')}
+                          className={`px-3 py-1 rounded-md text-xs font-medium cursor-pointer ${
+                            authMode === 'register' ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          Регистрация
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowEmailForm(false)}
+                        className="text-xs text-slate-400 hover:text-white cursor-pointer"
+                      >
+                        Скрыть
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {authMode === 'register' && (
+                        <input
+                          type="text"
+                          maxLength={24}
+                          value={nickDraft}
+                          onChange={(e) => setNickDraft(e.target.value)}
+                          placeholder="Никнейм"
+                          className="rounded-lg bg-[#141926] border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400 sm:col-span-2"
+                        />
+                      )}
+                      <input
+                        type="email"
+                        required
+                        autoComplete="email"
+                        value={emailDraft}
+                        onChange={(e) => setEmailDraft(e.target.value)}
+                        placeholder="Почта (example@mail.ru)"
+                        className="rounded-lg bg-[#141926] border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
+                      />
+                      <input
+                        type="password"
+                        required
+                        minLength={6}
+                        autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
+                        value={passwordDraft}
+                        onChange={(e) => setPasswordDraft(e.target.value)}
+                        placeholder="Пароль (от 6 символов)"
+                        className="rounded-lg bg-[#141926] border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={cloudBusy}
+                      className="self-start px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white cursor-pointer disabled:opacity-60"
+                    >
+                      {cloudBusy ? 'Загрузка…' : authMode === 'login' ? 'Войти' : 'Создать аккаунт'}
+                    </button>
+                  </form>
+                )}
+              </div>
+
+              {/* Backup Code Card */}
+              <div className="bg-[#141926] border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-sm font-semibold text-white">Резервный код</div>
+                    <p className="text-xs text-slate-400 mt-0.5">Перенос прогресса без облака</p>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => setAuthMode('login')}
-                    className={`frost-btn px-2.5 py-1 text-xs font-bold cursor-pointer ${
-                      authMode === 'login' ? 'bg-[#0284c7] text-white' : 'bg-[#232836] text-slate-200'
-                    }`}
+                    onClick={handleExport}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition-colors cursor-pointer"
                   >
-                    Вход по почте
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAuthMode('register')}
-                    className={`frost-btn px-2.5 py-1 text-xs font-bold cursor-pointer ${
-                      authMode === 'register' ? 'bg-[#16a34a] text-white' : 'bg-[#232836] text-slate-200'
-                    }`}
-                  >
-                    Регистрация
+                    {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedCode ? 'Скопировано' : 'Создать код'}</span>
                   </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setShowEmailForm(false)}
-                  className="text-xs font-bold text-slate-300 hover:text-white cursor-pointer"
-                >
-                  Скрыть
-                </button>
-              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                {authMode === 'register' && (
+                {exportedCode && (
                   <input
                     type="text"
-                    maxLength={24}
-                    value={nickDraft}
-                    onChange={(e) => setNickDraft(e.target.value)}
-                    placeholder="Никнейм в рейтинге"
-                    className="bg-[#0e1118] border-2 border-[#475569] px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-300"
+                    readOnly
+                    value={exportedCode}
+                    onFocus={(e) => e.currentTarget.select()}
+                    className="w-full rounded-lg bg-[#0b0e16] border border-slate-700 px-3 py-2 text-[11px] font-mono text-amber-200 select-all"
+                    aria-label="Код сохранения для копирования"
                   />
                 )}
-                <input
-                  type="email"
-                  required
-                  autoComplete="email"
-                  value={emailDraft}
-                  onChange={(e) => setEmailDraft(e.target.value)}
-                  placeholder="Почта (example@mail.ru)"
-                  className="bg-[#0e1118] border-2 border-[#475569] px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-300"
-                />
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
-                  value={passwordDraft}
-                  onChange={(e) => setPasswordDraft(e.target.value)}
-                  placeholder="Пароль (от 6 символов)"
-                  className="bg-[#0e1118] border-2 border-[#475569] px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-300"
-                />
-              </div>
 
-              <button
-                type="submit"
-                disabled={cloudBusy}
-                className="frost-btn self-start bg-[#16a34a] px-4 py-1.5 text-xs font-bold text-white cursor-pointer disabled:opacity-60"
-              >
-                {cloudBusy ? 'Загрузка...' : authMode === 'login' ? 'Войти' : 'Создать аккаунт'}
-              </button>
-            </form>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={importDraft}
+                    onChange={(e) => setImportDraft(e.target.value)}
+                    placeholder="Вставьте код сохранения (PAC1:…)"
+                    className="flex-1 min-w-0 rounded-lg bg-[#0b0e16] border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleImport}
+                    className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white cursor-pointer shrink-0"
+                  >
+                    Восстановить
+                  </button>
+                </div>
+
+                {(saveFeedback || saveSummary.cloudStatus) && (
+                  <div className="text-xs text-amber-200 font-medium">
+                    {saveFeedback ?? saveSummary.cloudStatus}
+                  </div>
+                )}
+              </div>
+            </>
           )}
 
-          {/* Portable Backup Code Export / Import */}
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap gap-2">
-              <button
-                onClick={handleExport}
-                className="frost-btn bg-[#1d4ed8] px-3.5 py-1.5 text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer"
-              >
-                {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedCode ? 'Скопировано!' : 'Создать код сохранения'}</span>
-              </button>
-            </div>
-
-            {exportedCode && (
-              <input
-                type="text"
-                readOnly
-                value={exportedCode}
-                onFocus={(e) => e.currentTarget.select()}
-                className="w-full bg-[#0c0f16] border border-[#475569] px-2.5 py-1.5 text-[11px] font-mono text-amber-200 select-all"
-                aria-label="Код сохранения для копирования"
-              />
-            )}
-
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={importDraft}
-                onChange={(e) => setImportDraft(e.target.value)}
-                placeholder="Вставьте код сохранения (PAC1:...) для восстановления"
-                className="flex-1 bg-[#0c0f16] border-2 border-[#475569] px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-300"
-              />
-              <button
-                onClick={handleImport}
-                className="frost-btn bg-[#16a34a] px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer shrink-0"
-              >
-                Восстановить
-              </button>
-            </div>
-
-            {(saveFeedback || saveSummary.cloudStatus) && (
-              <div className="text-[11px] text-amber-200 font-semibold">
-                {saveFeedback ?? saveSummary.cloudStatus}
+          {activeTab === 'admin' && isAdmin && onAdminGrantResources && (
+            <div className="bg-[#16131c] border border-amber-500/45 rounded-xl p-4 flex flex-col gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-semibold text-amber-200">
+                  <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span>Панель владельца</span>
+                </div>
+                <div className="flex items-center gap-2.5 text-xs font-semibold tabular-nums">
+                  <span className="flex items-center gap-1 text-sky-200">
+                    <PixelDiamond size={12} /> {formatCompactNumber(diamonds)}
+                  </span>
+                  <span className="text-slate-600">/</span>
+                  <span className="flex items-center gap-1 text-rose-200">
+                    <PixelRuby size={12} /> {formatCompactNumber(rubies)}
+                  </span>
+                </div>
               </div>
-            )}
-          </div>
-        </div>
 
-        {/* Snowfall Density */}
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-slate-200">
-            <PixelSnowflake size={15} />
-            <span>Плотность снегопада</span>
-          </div>
-          <div className="grid grid-cols-4 gap-2">
-            {SNOW_OPTIONS.map((opt) => (
-              <button
-                key={opt.id}
-                onClick={() => {
-                  soundManager.playClick();
-                  onChange({ snowDensity: opt.id });
-                }}
-                className={`frost-btn py-2 text-xs font-bold cursor-pointer ${
-                  settings.snowDensity === opt.id
-                    ? 'bg-[#0284c7] text-white'
-                    : 'bg-[#1f2433] text-slate-100'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        </div>
+              {/* Diamonds Controls */}
+              <div className="bg-[#0e1018] border border-slate-800 rounded-xl p-3.5 flex flex-col gap-2.5">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-sky-200">
+                  <PixelDiamond size={14} />
+                  <span>Самоцветы</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {[10000, 100000, 1000000, 10000000].map((amt) => (
+                    <button
+                      key={amt}
+                      type="button"
+                      onClick={() => {
+                        soundManager.playBell();
+                        onAdminGrantResources({ diamondsDelta: amt });
+                        setAdminFeedback(`Выдано +${formatCompactNumber(amt)} самоцветов.`);
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-sky-600/80 hover:bg-sky-500 text-xs font-semibold text-white cursor-pointer"
+                    >
+                      +{formatCompactNumber(amt)}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    type="number"
+                    min={0}
+                    max={1000000000}
+                    value={adminDiamondInput}
+                    onChange={(e) => setAdminDiamondInput(e.target.value)}
+                    className="flex-1 min-w-[120px] rounded-lg bg-[#141926] border border-slate-700 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400 tabular-nums"
+                    aria-label="Количество самоцветов"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const n = Math.max(0, Math.min(1_000_000_000, Math.floor(Number(adminDiamondInput) || 0)));
+                      if (n <= 0) return;
+                      soundManager.playBell();
+                      onAdminGrantResources({ diamondsDelta: n });
+                      setAdminFeedback(`Добавлено +${formatCompactNumber(n)} самоцветов.`);
+                    }}
+                    className="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white cursor-pointer"
+                  >
+                    Выдать
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const n = Math.max(0, Math.min(1_000_000_000, Math.floor(Number(adminDiamondInput) || 0)));
+                      soundManager.playClick();
+                      onAdminGrantResources({ setDiamonds: n });
+                      setAdminFeedback(`Самоцветы установлены: ${formatCompactNumber(n)}.`);
+                    }}
+                    className="px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-slate-100 cursor-pointer"
+                  >
+                    Установить
+                  </button>
+                </div>
+              </div>
 
-        {/* Arena Theme Switcher */}
-        <div className="flex flex-col gap-2">
-          <span className="text-xs font-bold text-slate-200">Арена сражений</span>
-          <div className="grid grid-cols-2 gap-2">
-            {ARENA_OPTIONS.map((opt) => (
-              <button
-                key={opt.id}
-                onClick={() => {
-                  soundManager.playClick();
-                  onChange({ arenaTheme: opt.id });
-                }}
-                className={`frost-btn py-2 text-xs font-bold cursor-pointer ${
-                  settings.arenaTheme === opt.id
-                    ? 'bg-[#16a34a] text-white'
-                    : 'bg-[#1f2433] text-slate-100'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        </div>
+              {/* Rubies Controls */}
+              <div className="bg-[#0e1018] border border-slate-800 rounded-xl p-3.5 flex flex-col gap-2.5">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-rose-200">
+                  <PixelRuby size={14} />
+                  <span>Рубины</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {[100, 1000, 5000, 25000].map((amt) => (
+                    <button
+                      key={amt}
+                      type="button"
+                      onClick={() => {
+                        soundManager.playBell();
+                        onAdminGrantResources({ rubiesDelta: amt });
+                        setAdminFeedback(`Выдано +${formatCompactNumber(amt)} рубинов.`);
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-rose-600/80 hover:bg-rose-500 text-xs font-semibold text-white cursor-pointer"
+                    >
+                      +{formatCompactNumber(amt)}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    type="number"
+                    min={0}
+                    max={100000000}
+                    value={adminRubyInput}
+                    onChange={(e) => setAdminRubyInput(e.target.value)}
+                    className="flex-1 min-w-[120px] rounded-lg bg-[#141926] border border-slate-700 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400 tabular-nums"
+                    aria-label="Количество рубинов"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const n = Math.max(0, Math.min(100_000_000, Math.floor(Number(adminRubyInput) || 0)));
+                      if (n <= 0) return;
+                      soundManager.playBell();
+                      onAdminGrantResources({ rubiesDelta: n });
+                      setAdminFeedback(`Добавлено +${formatCompactNumber(n)} рубинов.`);
+                    }}
+                    className="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white cursor-pointer"
+                  >
+                    Выдать
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const n = Math.max(0, Math.min(100_000_000, Math.floor(Number(adminRubyInput) || 0)));
+                      soundManager.playClick();
+                      onAdminGrantResources({ setRubies: n });
+                      setAdminFeedback(`Рубины установлены: ${formatCompactNumber(n)}.`);
+                    }}
+                    className="px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-slate-100 cursor-pointer"
+                  >
+                    Установить
+                  </button>
+                </div>
+              </div>
 
-        {/* Audio Volume */}
-        <div className="flex flex-col gap-2 bg-[#10131c] border-2 border-[#475569] p-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-200 flex items-center gap-2">
-              {settings.soundEnabled ? (
-                <Volume2 className="w-4 h-4 text-emerald-300" />
-              ) : (
-                <VolumeX className="w-4 h-4 text-rose-300" />
+              {adminFeedback && (
+                <div className="text-xs font-medium text-emerald-300">{adminFeedback}</div>
               )}
-              <span>Громкость эффектов</span>
-            </span>
-            <span className="font-pixel text-[10px] text-amber-300 tabular-nums">
-              {settings.soundEnabled ? `${Math.round(settings.sfxVolume * 100)}%` : 'ВЫКЛ'}
-            </span>
-          </div>
-          <div className="flex items-center gap-3">
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={Math.round(settings.sfxVolume * 100)}
-              onChange={(e) => {
-                const vol = Number(e.target.value) / 100;
-                onChange({ sfxVolume: vol, soundEnabled: vol > 0 });
-              }}
-              className="flex-1 accent-amber-400 cursor-pointer"
-              aria-label="Громкость звуковых эффектов"
-            />
-            <button
-              onClick={() => onChange({ soundEnabled: !settings.soundEnabled })}
-              className="frost-btn bg-[#252b3b] px-3 py-1 text-xs font-bold text-white cursor-pointer"
-            >
-              {settings.soundEnabled ? 'Без звука' : 'Вкл'}
-            </button>
-          </div>
-        </div>
-
-        {/* Toggles Row: Fullscreen & Screen Shake */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <button
-            onClick={toggleFullscreen}
-            className="frost-btn bg-[#262d3d] hover:bg-[#313a4f] py-2.5 px-4 flex items-center justify-center gap-2 font-heading font-bold text-base text-white cursor-pointer"
-          >
-            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-            <span>{isFullscreen ? 'Выйти из полного экрана' : 'Полноэкранный режим'}</span>
-          </button>
-
-          <button
-            onClick={() => {
-              soundManager.playClick();
-              onChange({ screenShake: !settings.screenShake });
-            }}
-            className={`frost-btn py-2.5 px-4 font-heading font-bold text-base cursor-pointer ${
-              settings.screenShake ? 'bg-[#16a34a] text-white' : 'bg-[#262c3d] text-slate-100'
-            }`}
-          >
-            Тряска экрана: {settings.screenShake ? 'Вкл' : 'Выкл'}
-          </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -26,6 +26,7 @@ import { BossIntroOverlay } from './BossIntroOverlay';
 import {
   HeroSprite,
   EnemySprite,
+  GIANT_BOSS_KEYS,
   PixelStar,
   PixelElementIcon,
   PixelGiftBox,
@@ -43,6 +44,52 @@ import {
   PixelBombVfx,
 } from './PixelArt';
 import { Pause, Play, FastForward, Sparkles, Lock, Skull } from 'lucide-react';
+
+const BOSS_THEME: Record<
+  string,
+  { border: string; bar: string; aura: string; glow: string; badge: string; title: string }
+> = {
+  eclipse_overlord: {
+    border: 'border-red-400',
+    bar: 'from-[#7f1d1d] via-[#dc2626] to-[#f87171]',
+    aura: '#ef4444',
+    glow: 'shadow-[0_0_26px_rgba(239,68,68,0.72)]',
+    badge: 'bg-red-700/90 text-red-100',
+    title: 'text-red-100',
+  },
+  frost_titan: {
+    border: 'border-sky-300',
+    bar: 'from-[#0c4a6e] via-[#0284c7] to-[#7dd3fc]',
+    aura: '#38bdf8',
+    glow: 'shadow-[0_0_26px_rgba(56,189,248,0.72)]',
+    badge: 'bg-sky-700/90 text-sky-100',
+    title: 'text-sky-100',
+  },
+  abyss_seraph: {
+    border: 'border-fuchsia-300',
+    bar: 'from-[#4a044e] via-[#a21caf] to-[#f0abfc]',
+    aura: '#e879f9',
+    glow: 'shadow-[0_0_26px_rgba(217,70,239,0.72)]',
+    badge: 'bg-fuchsia-700/90 text-fuchsia-100',
+    title: 'text-fuchsia-100',
+  },
+  inferno_shogun: {
+    border: 'border-amber-300',
+    bar: 'from-[#7c2d12] via-[#ea580c] to-[#fde047]',
+    aura: '#f97316',
+    glow: 'shadow-[0_0_26px_rgba(249,115,22,0.76)]',
+    badge: 'bg-orange-700/90 text-amber-100',
+    title: 'text-amber-100',
+  },
+  void_monarch: {
+    border: 'border-indigo-300',
+    bar: 'from-[#1e1b4b] via-[#6366f1] to-[#c4b5fd]',
+    aura: '#818cf8',
+    glow: 'shadow-[0_0_26px_rgba(129,140,248,0.76)]',
+    badge: 'bg-indigo-700/90 text-indigo-100',
+    title: 'text-indigo-100',
+  },
+};
 
 interface BattleArenaProps {
   heroes: Hero[];
@@ -184,13 +231,13 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
   const [isPaused, setIsPaused] = useState(false);
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined'
-      ? window.innerWidth < 1024 || window.innerHeight < 520
+      ? window.innerHeight < 520 || window.innerWidth < 700
       : false
   );
 
   useEffect(() => {
     const onResize = () =>
-      setIsMobile(window.innerWidth < 1024 || window.innerHeight < 520);
+      setIsMobile(window.innerHeight < 520 || window.innerWidth < 700);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
@@ -217,6 +264,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
   const [shaking, setShaking] = useState(false);
   const [treeBounce, setTreeBounce] = useState(false);
   const [bossIntro, setBossIntro] = useState<{ key: string; wave: number; bossName: string } | null>(null);
+  const [bossTrailPct, setBossTrailPct] = useState(100);
 
   const seenBossWaveRef = useRef<number | null>(null);
   const victoryTriggeredRef = useRef(false);
@@ -626,6 +674,25 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
 
   const isBossWave = enemies.some((e) => e.isBoss);
   const bossEntity = enemyStates.find((e) => e.isBoss) ?? enemies.find((e) => e.isBoss) ?? null;
+  const liveBossHpPct = bossEntity
+    ? Math.max(0, Math.min(100, (bossEntity.hp / Math.max(1, bossEntity.maxHp)) * 100))
+    : 100;
+
+  useEffect(() => {
+    if (!isBossWave || !bossEntity) {
+      setBossTrailPct(100);
+      return;
+    }
+    if (liveBossHpPct >= bossTrailPct) {
+      setBossTrailPct(liveBossHpPct);
+      return;
+    }
+    const id = window.setTimeout(() => {
+      setBossTrailPct(liveBossHpPct);
+    }, 260);
+    return () => window.clearTimeout(id);
+  }, [isBossWave, bossEntity?.id, liveBossHpPct, bossTrailPct]);
+
   const bossIn = getBossDistance(wave);
   const bgSrc = isBossWave
     ? BG_BOSS_CRIMSON_RIFT
@@ -668,6 +735,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
               ? 'Площадь зимнего фестиваля'
               : 'Ночной храм'
           }
+          decoding="async"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover object-center lg:scale-[1.14] lg:origin-[50%_72%] pixelated select-none pointer-events-none transition-opacity duration-500"
         />
@@ -815,31 +883,48 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
             </span>
           </div>
 
-          {/* Dedicated Wide Crimson Boss HP Bar */}
-          {isBossWave && bossEntity && (
-            <div className="w-[240px] sm:w-[320px] lg:w-[460px] bg-[#140507]/95 border-2 border-red-400/90 p-1 lg:p-1.5 shadow-[0_0_24px_rgba(220,38,38,0.62)]">
-              <div className="flex items-center justify-between gap-2 mb-0.5 lg:mb-1 px-0.5 leading-none">
-                <span className="flex items-center gap-1 font-heading font-extrabold text-[10px] lg:text-xs text-red-100 uppercase tracking-wider truncate pixel-text-shadow">
-                  <Skull className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-red-400 shrink-0" />
-                  <span className="truncate">{bossEntity.name}</span>
-                  <span className="text-amber-300 font-pixel text-[7px] lg:text-[9px] shrink-0">
-                    Ур.{bossEntity.level}
+          {/* Dedicated Wide Segmented Elemental Boss HP Bar */}
+          {isBossWave && bossEntity && (() => {
+            const theme = BOSS_THEME[bossEntity.spriteKey] ?? BOSS_THEME.eclipse_overlord;
+            const bossHpPct = Math.max(0, Math.min(100, (bossEntity.hp / Math.max(1, bossEntity.maxHp)) * 100));
+            return (
+              <div className={`w-[252px] sm:w-[360px] lg:w-[520px] bg-[#0b0710]/96 border-2 ${theme.border} p-1.5 lg:p-2 ${theme.glow}`}>
+                <div className="flex items-center justify-between gap-2 mb-1 px-0.5 leading-none">
+                  <span className={`flex items-center gap-1.5 font-heading font-extrabold text-[10px] sm:text-xs lg:text-sm ${theme.title} uppercase tracking-wider truncate pixel-text-shadow`}>
+                    <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[7px] lg:text-[9px] font-pixel ${theme.badge} shrink-0`}>
+                      <Skull className="w-2.5 h-2.5 lg:w-3 lg:h-3 shrink-0" />
+                      БОСС
+                    </span>
+                    <span className="truncate">{bossEntity.name}</span>
+                    <span className="text-amber-300 font-pixel text-[7px] lg:text-[9px] shrink-0">
+                      Ур.{bossEntity.level}
+                    </span>
                   </span>
-                </span>
-                <span className="font-pixel text-[8px] lg:text-[10px] text-rose-100 tabular-nums shrink-0">
-                  {formatCompactNumber(Math.max(0, bossEntity.hp))} / {formatCompactNumber(bossEntity.maxHp)}
-                </span>
+                  <span className="font-pixel text-[8px] sm:text-[9px] lg:text-[10px] text-white tabular-nums shrink-0">
+                    {formatCompactNumber(Math.max(0, bossEntity.hp))} / {formatCompactNumber(bossEntity.maxHp)} ({Math.ceil(bossHpPct)}%)
+                  </span>
+                </div>
+                <div className="relative w-full h-3.5 lg:h-4.5 bg-[#07030a] border border-white/25 overflow-hidden boss-hp-shimmer shadow-inner">
+                  {/* Smooth lagging damage ghost bar */}
+                  <div
+                    className="absolute inset-y-0 left-0 bg-amber-100/80 transition-[width] duration-300 ease-out"
+                    style={{ width: `${Math.max(bossHpPct, bossTrailPct)}%` }}
+                  />
+                  {/* Elemental live HP fill */}
+                  <div
+                    className={`relative h-full bg-gradient-to-r ${theme.bar} transition-[width] duration-100`}
+                    style={{ width: `${bossHpPct}%` }}
+                  />
+                  {/* Crisp 25% HP notch ticks */}
+                  <div className="pointer-events-none absolute inset-0 flex justify-evenly">
+                    <span className="w-[2px] h-full bg-black/55" />
+                    <span className="w-[2px] h-full bg-black/55" />
+                    <span className="w-[2px] h-full bg-black/55" />
+                  </div>
+                </div>
               </div>
-              <div className="relative w-full h-2.5 lg:h-3.5 bg-[#090203] border border-red-950 overflow-hidden boss-hp-shimmer">
-                <div
-                  className="h-full bg-gradient-to-r from-[#7f1d1d] via-[#dc2626] to-[#f87171] transition-all duration-150"
-                  style={{
-                    width: `${Math.max(0, Math.min(100, (bossEntity.hp / Math.max(1, bossEntity.maxHp)) * 100))}%`,
-                  }}
-                />
-              </div>
-            </div>
-          )}
+            );
+          })()}
         </div>
 
         {/* Interactive New Year Decorations */}
@@ -966,19 +1051,20 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           const pos = posList[idx] || posList[0];
           const isHit = hitEnemyId === enemy.id;
           const isEnemyAttacking = activeEnemyAttackerId === enemy.id;
-          const isEclipseBoss = enemy.spriteKey === 'eclipse_overlord';
+          const isGiantBoss = GIANT_BOSS_KEYS.has(enemy.spriteKey);
+          const bossTheme = BOSS_THEME[enemy.spriteKey] ?? BOSS_THEME.eclipse_overlord;
           const hpPct = Math.max(0, Math.min(100, (enemy.hp / enemy.maxHp) * 100));
           const spriteSize = isMobile
-            ? isEclipseBoss
-              ? 152
+            ? isGiantBoss
+              ? 210
               : enemy.isBoss
-              ? 110
-              : 68
-            : isEclipseBoss
-            ? 344
+              ? 156
+              : 74
+            : isGiantBoss
+            ? 470
             : enemy.isBoss
-            ? 290
-            : 210;
+            ? 355
+            : 185;
 
           return (
             <div
@@ -990,7 +1076,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
               }}
               className="absolute flex flex-col items-center select-none pointer-events-none"
             >
-              {/* Boss uses the dramatic top-center crimson HP bar; regular monsters keep compact overhead bars */}
+              {/* Boss uses the dramatic top-center elemental HP scale; regular monsters keep compact overhead bars */}
               {!enemy.isBoss && (
                 <>
                   <div className="flex items-center gap-0.5 lg:gap-1 mb-0.5">
@@ -1030,22 +1116,22 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                   spriteKey={enemy.spriteKey}
                   name={enemy.name}
                   size={spriteSize}
-                  className={isEclipseBoss ? '!w-auto max-h-[152px] lg:max-h-[344px]' : undefined}
+                  className={isGiantBoss ? '!w-auto max-h-[56vh] sm:max-h-[60vh] lg:max-h-[470px]' : undefined}
                 />
               </div>
 
               {enemy.isBoss && (
                 <div
-                  className="w-20 lg:w-44 h-3 lg:h-6 -mt-2.5 lg:-mt-5 rounded-full pointer-events-none animate-pulse-aura"
+                  className="w-24 lg:w-52 h-3 lg:h-6 -mt-2.5 lg:-mt-5 rounded-full pointer-events-none animate-pulse-aura"
                   style={{
-                    border: isEclipseBoss ? '2px solid #ef4444' : '2px solid #38bdf8',
-                    boxShadow: isEclipseBoss ? '0 0 26px rgba(239,68,68,0.85)' : '0 0 20px rgba(56,189,248,0.65)',
+                    border: `2px solid ${bossTheme.aura}`,
+                    boxShadow: `0 0 28px ${bossTheme.aura}`,
                   }}
                 />
               )}
               <div
                 className={`${
-                  enemy.isBoss ? 'w-20 lg:w-40 h-2.5 lg:h-5' : 'w-11 lg:w-22 h-2 lg:h-3.5'
+                  enemy.isBoss ? 'w-24 lg:w-48 h-2.5 lg:h-5' : 'w-11 lg:w-22 h-2 lg:h-3.5'
                 } -mt-2 lg:-mt-4 rounded-full bg-[#040a14]/78`}
               />
             </div>

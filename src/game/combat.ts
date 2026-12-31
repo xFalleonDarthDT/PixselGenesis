@@ -368,20 +368,24 @@ export function getBossDistance(wave: number): number {
  */
 export function buildWaveEnemies(wave: number): Enemy[] {
   const w = Math.max(1, Math.floor(wave));
-  const scale = Math.pow(1.088, w - 1);
+  // Smooth balanced scaling: crisp early waves 1..10, fair killable late waves (wave 240 ~5M instead of 204B!)
+  const scale =
+    w <= 10
+      ? Math.pow(1.088, w - 1)
+      : Math.pow(1.088, 9) * Math.pow(1.038, w - 10);
   const isBossWave = w % 5 === 0;
 
   if (isBossWave) {
-    const bossSlot = (w / 5) % 3;
+    const bossSlot = (w / 5) % 5;
     if (bossSlot === 1) {
       return [
         {
           id: `wave_${wave}_boss`,
           name: 'Повелитель Затмения',
           level: wave + 2,
-          hp: Math.round(410 * scale),
-          maxHp: Math.round(410 * scale),
-          atk: Math.round(33 * scale),
+          hp: Math.round(390 * scale),
+          maxHp: Math.round(390 * scale),
+          atk: Math.round(30 * scale),
           spriteKey: 'eclipse_overlord',
           isBoss: true,
         },
@@ -389,9 +393,9 @@ export function buildWaveEnemies(wave: number): Enemy[] {
           id: `wave_${wave}_guard`,
           name: 'Теневой Призрак',
           level: wave,
-          hp: Math.round(145 * scale),
-          maxHp: Math.round(145 * scale),
-          atk: Math.round(19 * scale),
+          hp: Math.round(115 * scale),
+          maxHp: Math.round(115 * scale),
+          atk: Math.round(16 * scale),
           spriteKey: 'shadow_wraith',
           isBoss: false,
         },
@@ -402,22 +406,72 @@ export function buildWaveEnemies(wave: number): Enemy[] {
       return [
         {
           id: `wave_${wave}_boss`,
-          name: 'Исполин Разлома',
+          name: 'Ледяной Титан',
           level: wave + 2,
-          hp: Math.round(380 * scale),
-          maxHp: Math.round(380 * scale),
-          atk: Math.round(32 * scale),
-          spriteKey: 'rift_behemoth',
+          hp: Math.round(410 * scale),
+          maxHp: Math.round(410 * scale),
+          atk: Math.round(31 * scale),
+          spriteKey: 'frost_titan',
           isBoss: true,
         },
         {
           id: `wave_${wave}_guard`,
           name: 'Кристальный Бес',
           level: wave,
-          hp: Math.round(150 * scale),
-          maxHp: Math.round(150 * scale),
-          atk: Math.round(20 * scale),
+          hp: Math.round(115 * scale),
+          maxHp: Math.round(115 * scale),
+          atk: Math.round(16 * scale),
           spriteKey: 'crystal_fiend',
+          isBoss: false,
+        },
+      ];
+    }
+
+    if (bossSlot === 3) {
+      return [
+        {
+          id: `wave_${wave}_boss`,
+          name: 'Серафим Бездны',
+          level: wave + 2,
+          hp: Math.round(430 * scale),
+          maxHp: Math.round(430 * scale),
+          atk: Math.round(32 * scale),
+          spriteKey: 'abyss_seraph',
+          isBoss: true,
+        },
+        {
+          id: `wave_${wave}_guard`,
+          name: 'Теневой Призрак',
+          level: wave,
+          hp: Math.round(120 * scale),
+          maxHp: Math.round(120 * scale),
+          atk: Math.round(16 * scale),
+          spriteKey: 'shadow_wraith',
+          isBoss: false,
+        },
+      ];
+    }
+
+    if (bossSlot === 4) {
+      return [
+        {
+          id: `wave_${wave}_boss`,
+          name: 'Сёгун Пепла',
+          level: wave + 2,
+          hp: Math.round(440 * scale),
+          maxHp: Math.round(440 * scale),
+          atk: Math.round(33 * scale),
+          spriteKey: 'inferno_shogun',
+          isBoss: true,
+        },
+        {
+          id: `wave_${wave}_guard`,
+          name: 'Адский Гончий',
+          level: wave,
+          hp: Math.round(120 * scale),
+          maxHp: Math.round(120 * scale),
+          atk: Math.round(17 * scale),
+          spriteKey: 'infernal_hound',
           isBoss: false,
         },
       ];
@@ -426,21 +480,21 @@ export function buildWaveEnemies(wave: number): Enemy[] {
     return [
       {
         id: `wave_${wave}_boss`,
-        name: 'Повелитель Метели',
+        name: 'Монарх Пустоты',
         level: wave + 2,
-        hp: Math.round(360 * scale),
-        maxHp: Math.round(360 * scale),
-        atk: Math.round(30 * scale),
-        spriteKey: 'blizzard_lord',
+        hp: Math.round(460 * scale),
+        maxHp: Math.round(460 * scale),
+        atk: Math.round(34 * scale),
+        spriteKey: 'void_monarch',
         isBoss: true,
       },
       {
         id: `wave_${wave}_guard`,
         name: 'Кристальный Бес',
         level: wave,
-        hp: Math.round(145 * scale),
-        maxHp: Math.round(145 * scale),
-        atk: Math.round(19 * scale),
+        hp: Math.round(120 * scale),
+        maxHp: Math.round(120 * scale),
+        atk: Math.round(17 * scale),
         spriteKey: 'crystal_fiend',
         isBoss: false,
       },
@@ -618,15 +672,15 @@ export function computeWaveReward(
 } {
   const w = Math.max(1, Math.floor(wave));
   const isBossWave = w % 5 === 0;
-  const waveScale = Math.pow(1.082, w - 1);
-  const baseGold = 140 * waveScale * (isBossWave ? 2.5 : 1);
-  const baseSnow = isBossWave ? 12 : 3;
-  const baseIce = isBossWave ? 9 : 2;
+  const waveScale = Math.pow(1.098, w - 1);
+  const baseGold = 680 * waveScale * (isBossWave ? 5.0 : 1);
+  const baseSnow = isBossWave ? 18 : 5;
+  const baseIce = isBossWave ? 16 : 4;
   return {
     gold: Math.round(baseGold * (1 + Math.max(0, goldPctBonus) / 100)),
-    xp: isBossWave ? 45 : 18,
-    diamonds: isBossWave ? 18 : 4,
-    rubies: isBossWave && rubyRoll < 0.14 ? 1 : 0,
+    xp: isBossWave ? 75 : 28,
+    diamonds: isBossWave ? 30 : 8,
+    rubies: isBossWave && rubyRoll < 0.25 ? 1 : 0,
     snowflakes: Math.round(baseSnow * (1 + Math.max(0, snowPctBonus) / 100)),
     ice: Math.round(baseIce * (1 + Math.max(0, icePctBonus) / 100)),
   };

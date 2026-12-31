@@ -109,6 +109,8 @@ export const Header: React.FC<HeaderProps> = ({
                 src={CARD_ART_MAP.card_celestial_monarch}
                 alt=""
                 aria-hidden="true"
+                decoding="async"
+                referrerPolicy="no-referrer"
                 className="absolute inset-0 w-full h-full object-fill pixelated pointer-events-none select-none z-10 animate-dragon-eclipse-glow"
               />
 
