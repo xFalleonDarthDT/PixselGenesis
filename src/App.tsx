@@ -16,6 +16,7 @@ import {
   FrameId,
   GameSaveSnapshot,
   GameSettings,
+  GuildBlessings,
   Hero,
   HeroSpriteKey,
   IceTowerState,
@@ -38,6 +39,7 @@ import {
   WINTER_CALENDAR,
 } from './data/heroesData';
 import {
+  ACHIEVEMENTS_POOL,
   GUILD_XP_PER_LEVEL,
   GUILD_XP_PER_PERCENT,
   ascendHero,
@@ -46,13 +48,17 @@ import {
   computeEquipmentBonuses,
   computePetBonuses,
   computeWaveReward,
+  getAchievementProgressValue,
   getBonfireCost,
   getBossDistance,
   getCurrentQuestDayKey,
+  getGuildBlessingCost,
+  getGuildBlessingsTotals,
   getGuildBonusPct,
   getHeroUpgradeCost,
   getIceSummonCost,
   getIceTowerFloorReward,
+  getPlayerXpRequired,
   getRubySummonCost,
   getSummonCost,
   getThermalBarrierCost,
@@ -79,6 +85,7 @@ import {
 import {
   buildSaveSnapshot,
   decodeSaveCode,
+  DEFAULT_GUILD_BLESSINGS,
   DEFAULT_ICE_TOWER,
   DEFAULT_QUEST_PROGRESS,
   DEFAULT_STORE_BUFFS,
@@ -119,7 +126,6 @@ import { RanksModal } from './components/RanksModal';
 import { EventModal } from './components/EventModal';
 import { SettingsModal } from './components/SettingsModal';
 import { ProfileModal } from './components/ProfileModal';
-import { ACHIEVEMENTS_POOL, getAchievementProgressValue } from './game/combat';
 
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -183,6 +189,7 @@ const DEFAULT_SETTINGS: GameSettings = {
   shaderEnabled: true,
   shaderPreset: 'bsl',
   shaderIntensity: 0.78,
+  graphicsQuality: 'high',
   snowDensity: 'medium',
   arenaTheme: 'winter',
   screenShake: true,
@@ -216,6 +223,12 @@ function loadSettings(): GameSettings {
         parsed.shaderIntensity <= 1
           ? parsed.shaderIntensity
           : DEFAULT_SETTINGS.shaderIntensity,
+      graphicsQuality:
+        parsed.graphicsQuality === 'standard' ||
+        parsed.graphicsQuality === 'high' ||
+        parsed.graphicsQuality === 'ultra'
+          ? parsed.graphicsQuality
+          : DEFAULT_SETTINGS.graphicsQuality,
       snowDensity:
         parsed.snowDensity === 'off' ||
         parsed.snowDensity === 'light' ||
@@ -283,6 +296,9 @@ export default function App() {
       ? { level: initialSave.guildLevel, xp: initialSave.guildXp }
       : loadLegacyGuildState()
   );
+  const [guildBlessings, setGuildBlessings] = useState<GuildBlessings>(() =>
+    initialSave?.guildBlessings ? { ...DEFAULT_GUILD_BLESSINGS, ...initialSave.guildBlessings } : { ...DEFAULT_GUILD_BLESSINGS }
+  );
 
   const [pityEpic, setPityEpic] = useState(() => initialSave?.pityEpic ?? 0);
   const [pityLegendary, setPityLegendary] = useState(() => initialSave?.pityLegendary ?? 0);
@@ -340,6 +356,9 @@ export default function App() {
     setBestWave(snap.bestWave);
     setCalendar({ claimedDay: snap.claimedDay, nextClaimAt: snap.nextClaimAt });
     setGuild({ level: snap.guildLevel, xp: snap.guildXp });
+    setGuildBlessings(
+      snap.guildBlessings ? { ...DEFAULT_GUILD_BLESSINGS, ...snap.guildBlessings } : { ...DEFAULT_GUILD_BLESSINGS }
+    );
     setPityEpic(snap.pityEpic);
     setPityLegendary(snap.pityLegendary);
     setSpeed2xUnlocked(snap.speed2xUnlocked);
@@ -360,6 +379,7 @@ export default function App() {
       snap.storeBuffs ? { ...DEFAULT_STORE_BUFFS, ...snap.storeBuffs } : { ...DEFAULT_STORE_BUFFS }
     );
     setQuestsResetDate(snap.questsResetDate ?? getCurrentQuestDayKey());
+    setAchievementsClaimed(snap.achievementsClaimed ?? {});
     setProfile(snap.profile ?? createDefaultProfile());
     saveLocalSave(snap);
     setLastSavedAt(Date.now());
@@ -384,6 +404,7 @@ export default function App() {
         freeGemNextAt,
         guildLevel: guild.level,
         guildXp: guild.xp,
+        guildBlessings,
         claimedDay: calendar.claimedDay,
         nextClaimAt: calendar.nextClaimAt,
         heroes,
@@ -395,6 +416,7 @@ export default function App() {
         iceTower,
         storeBuffs,
         questsResetDate,
+        achievementsClaimed,
       }),
     [
       playerLevel,
@@ -413,6 +435,7 @@ export default function App() {
       freeGemNextAt,
       guild.level,
       guild.xp,
+      guildBlessings,
       calendar.claimedDay,
       calendar.nextClaimAt,
       heroes,
@@ -424,6 +447,7 @@ export default function App() {
       iceTower,
       storeBuffs,
       questsResetDate,
+      achievementsClaimed,
     ]
   );
 
@@ -545,7 +569,8 @@ export default function App() {
       .map((it) => `${it.id}:${it.count}:${it.equipped ? 1 : 0}`)
       .join(',');
     const questsDigest = quests.filter((q) => q.claimed).map((q) => q.id).join(',');
-    const digest = `${wave}|${bestWave}|${diamonds}|${gold}|${rubies}|${snowflakes}|${ice}|${speed2xUnlocked ? 1 : 0}${speed4xUnlocked ? 1 : 0}|${playerLevel}|${playerXp}|${guild.level}:${guild.xp}|${calendar.claimedDay}|${heroPowerDigest}|${petDigest}|${itemDigest}|${questsDigest}|${questsResetDate}|${iceTower.bestFloor}:${iceTower.bonfireLevel}:${iceTower.thermalBarrierLevel}:${iceTower.claimedChests.join(',')}|${storeBuffs.goldBoostOwned ? 1 : 0}${storeBuffs.iceBoostOwned ? 1 : 0}${storeBuffs.atkBoostOwned ? 1 : 0}|${profile.equippedFrameId}|${profile.equippedCardId}|${profile.unlockedFrames.join(',')}|${profile.unlockedCards.join(',')}|${profile.avatarType}|${profile.avatarHeroKey}|${profile.bio}`;
+    const achDigest = Object.keys(achievementsClaimed).filter((k) => achievementsClaimed[k]).sort().join(',');
+    const digest = `${wave}|${bestWave}|${diamonds}|${gold}|${rubies}|${snowflakes}|${ice}|${speed2xUnlocked ? 1 : 0}${speed4xUnlocked ? 1 : 0}|${playerLevel}|${playerXp}|${guild.level}:${guild.xp}|${guildBlessings.atkLv}:${guildBlessings.goldLv}:${guildBlessings.critLv}|${calendar.claimedDay}|${heroPowerDigest}|${petDigest}|${itemDigest}|${questsDigest}|${achDigest}|${questsResetDate}|${iceTower.bestFloor}:${iceTower.bonfireLevel}:${iceTower.thermalBarrierLevel}:${iceTower.claimedChests.join(',')}|${storeBuffs.goldBoostOwned ? 1 : 0}${storeBuffs.iceBoostOwned ? 1 : 0}${storeBuffs.atkBoostOwned ? 1 : 0}|${profile.equippedFrameId}|${profile.equippedCardId}|${profile.unlockedFrames.join(',')}|${profile.unlockedCards.join(',')}|${profile.avatarType}|${profile.avatarHeroKey}|${profile.bio}`;
     if (digest === lastCloudDigestRef.current) return;
 
     const timer = window.setTimeout(() => {
@@ -570,11 +595,13 @@ export default function App() {
     pets,
     items,
     quests,
+    achievementsClaimed,
     questsResetDate,
     iceTower,
     storeBuffs,
     guild.level,
     guild.xp,
+    guildBlessings,
     calendar.claimedDay,
     playerLevel,
     playerXp,
@@ -733,15 +760,44 @@ export default function App() {
   const eqBonus = useMemo(() => computeEquipmentBonuses(items), [items]);
   const petBonus = useMemo(() => computePetBonuses(pets), [pets]);
   const guildAtkPct = getGuildBonusPct(guild.level, guild.xp);
-  const totalGoldPct = petBonus.goldPct + guildAtkPct + (storeBuffs.goldBoostOwned ? 25 : 0);
+  const guildBlessingBonuses = getGuildBlessingsTotals(guildBlessings);
+  const totalGoldPct = petBonus.goldPct + guildAtkPct + guildBlessingBonuses.goldPct + (storeBuffs.goldBoostOwned ? 25 : 0);
   const totalIcePct = storeBuffs.iceBoostOwned ? 30 : 0;
   const permAtkPct = storeBuffs.atkBoostOwned ? 15 : 0;
+  const totalGuildCombatAtkPct = guildAtkPct + guildBlessingBonuses.atkPct;
   const squadPower = useMemo(
-    () => calculateSquadPower(heroes, eqBonus, petBonus, guild.level, guildAtkPct, permAtkPct),
-    [heroes, eqBonus, petBonus, guild.level, guildAtkPct, permAtkPct]
+    () => calculateSquadPower(heroes, eqBonus, petBonus, guild.level, totalGuildCombatAtkPct, permAtkPct),
+    [heroes, eqBonus, petBonus, guild.level, totalGuildCombatAtkPct, permAtkPct]
   );
   const featuredHeroKey = activeSquad[0]?.spriteKey ?? 'aurora_ronin';
   const unlockedHeroesCount = useMemo(() => heroes.filter((h) => h.unlocked).length, [heroes]);
+  const unlockedPetsCount = useMemo(() => pets.filter((p) => p.unlocked).length, [pets]);
+  const achievementStats = useMemo(
+    () => ({
+      bestWave: Math.max(1, bestWave),
+      unlockedHeroes: unlockedHeroesCount,
+      unlockedPets: unlockedPetsCount,
+      bossesCleared: questProgress.bossesCleared,
+      towerBestFloor: iceTower.bestFloor,
+      summonsDone: questProgress.summonsDone,
+      guildLevel: guild.level,
+    }),
+    [bestWave, unlockedHeroesCount, unlockedPetsCount, questProgress.bossesCleared, iceTower.bestFloor, questProgress.summonsDone, guild.level]
+  );
+  const playerXpRequired = getPlayerXpRequired(playerLevel);
+
+  const waveRef = useRef(wave);
+  waveRef.current = wave;
+  const playerLevelRef = useRef(playerLevel);
+  playerLevelRef.current = playerLevel;
+  const playerXpRef = useRef(playerXp);
+  playerXpRef.current = playerXp;
+  const totalGoldPctRef = useRef(totalGoldPct);
+  totalGoldPctRef.current = totalGoldPct;
+  const snowPctRef = useRef(petBonus.snowPct);
+  snowPctRef.current = petBonus.snowPct;
+  const totalIcePctRef = useRef(totalIcePct);
+  totalIcePctRef.current = totalIcePct;
 
   // Automatic silent leaderboard score sync (updates on new best wave, profile changes, or new 2-hour cycle)
   const lastLbSyncKeyRef = useRef<string>('');
@@ -776,38 +832,50 @@ export default function App() {
   const hasUpgradeAlert = heroes.some(
     (h) => h.unlocked && gold >= getHeroUpgradeCost(h.level, h.rarity, h.upgradeMultiplier)
   );
-  const hasQuestAlert = quests.some(
-    (q) => !q.claimed && (questProgress[q.progressKey] ?? 0) >= q.target
-  );
+  const hasQuestAlert =
+    quests.some((q) => !q.claimed && (questProgress[q.progressKey] ?? 0) >= q.target) ||
+    ACHIEVEMENTS_POOL.some(
+      (a) => !achievementsClaimed[a.id] && getAchievementProgressValue(a, achievementStats) >= a.target
+    );
 
-  const handleVictory = () => {
-    const reward = computeWaveReward(wave, totalGoldPct, petBonus.snowPct, Math.random(), totalIcePct);
+  const handleVictory = useCallback(() => {
+    const curWave = waveRef.current;
+    const reward = computeWaveReward(
+      curWave,
+      totalGoldPctRef.current,
+      snowPctRef.current,
+      Math.random(),
+      totalIcePctRef.current
+    );
     setGold((prev) => prev + reward.gold);
     setDiamonds((prev) => prev + reward.diamonds);
     if (reward.rubies > 0) setRubies((prev) => prev + reward.rubies);
     if (reward.snowflakes > 0) setSnowflakes((prev) => prev + reward.snowflakes);
     if (reward.ice > 0) setIce((prev) => prev + reward.ice);
 
-    setPlayerXp((prev) => {
-      const next = prev + reward.xp;
-      if (next >= 100) {
-        setPlayerLevel((lvl) => lvl + 1);
-        return next - 100;
-      }
-      return next;
-    });
+    let nextXp = playerXpRef.current + reward.xp;
+    let nextLvl = playerLevelRef.current;
+    while (nextXp >= getPlayerXpRequired(nextLvl)) {
+      nextXp -= getPlayerXpRequired(nextLvl);
+      nextLvl += 1;
+    }
+    playerXpRef.current = nextXp;
+    playerLevelRef.current = nextLvl;
+    setPlayerXp(nextXp);
+    setPlayerLevel(nextLvl);
 
     setQuestProgress((prev) => ({
       ...prev,
       wavesCleared: prev.wavesCleared + 1,
-      bossesCleared: wave % 5 === 0 ? prev.bossesCleared + 1 : prev.bossesCleared,
+      bossesCleared: curWave % 5 === 0 ? prev.bossesCleared + 1 : prev.bossesCleared,
     }));
 
-    const nextWave = wave + 1;
+    const nextWave = curWave + 1;
+    waveRef.current = nextWave;
     setWave(nextWave);
     setBestWave((prev) => Math.max(prev, nextWave));
     setEnemies(buildWaveEnemies(nextWave));
-  };
+  }, []);
 
   const handleUpgradeHero = (heroId: string): boolean => {
     const target = heroes.find((h) => h.id === heroId);
@@ -1213,6 +1281,22 @@ export default function App() {
     return true;
   };
 
+  const handleUpgradeGuildBlessing = (kind: 'atk' | 'gold' | 'crit'): boolean => {
+    const lv =
+      kind === 'atk' ? guildBlessings.atkLv : kind === 'gold' ? guildBlessings.goldLv : guildBlessings.critLv;
+    const cost = getGuildBlessingCost(lv, kind);
+    if (gold < cost) return false;
+    setGold((prev) => prev - cost);
+    setGuildBlessings((prev) => ({
+      ...prev,
+      atkLv: kind === 'atk' ? prev.atkLv + 1 : prev.atkLv,
+      goldLv: kind === 'gold' ? prev.goldLv + 1 : prev.goldLv,
+      critLv: kind === 'crit' ? prev.critLv + 1 : prev.critLv,
+    }));
+    setQuestProgress((prev) => ({ ...prev, guildDonated: prev.guildDonated + 1 }));
+    return true;
+  };
+
   const handleClaimDailyGift = (): boolean => {
     if (calendar.claimedDay >= WINTER_CALENDAR.length) return false;
     if (Date.now() < calendar.nextClaimAt) return false;
@@ -1265,6 +1349,17 @@ export default function App() {
     setDiamonds((prev) => prev + target.rewardDiamonds);
     setGold((prev) => prev + target.rewardGold);
     setQuests((prev) => prev.map((q) => (q.id === questId ? { ...q, claimed: true } : q)));
+  };
+
+  const handleClaimAchievement = (achId: string) => {
+    if (achievementsClaimed[achId]) return;
+    const def = ACHIEVEMENTS_POOL.find((a) => a.id === achId);
+    if (!def) return;
+    if (getAchievementProgressValue(def, achievementStats) < def.target) return;
+    setDiamonds((prev) => prev + def.rewardDiamonds);
+    if (def.rewardRubies > 0) setRubies((prev) => prev + def.rewardRubies);
+    if (def.rewardGold > 0) setGold((prev) => prev + def.rewardGold);
+    setAchievementsClaimed((prev) => ({ ...prev, [achId]: true }));
   };
 
   const handleTreeClick = () => {
@@ -1371,6 +1466,7 @@ export default function App() {
         playerName={settings.playerName}
         playerLevel={playerLevel}
         playerXp={playerXp}
+        playerXpRequired={playerXpRequired}
         profile={profile}
         diamonds={diamonds}
         rubies={rubies}
@@ -1388,7 +1484,8 @@ export default function App() {
       <div className="flex flex-col flex-1 overflow-hidden min-h-0 relative">
         <div className="flex-1 flex flex-col overflow-hidden min-h-0">
 
-        {activeTab === 'battle' && (
+        {/* Continuous BattleArena mount so battle loop and x2/x4 speed never pause or reset while visiting other tabs */}
+        <div className={activeTab === 'battle' ? 'flex-1 flex flex-col overflow-hidden min-h-0' : 'hidden'}>
           <BattleArena
             heroes={activeSquad}
             enemies={enemies}
@@ -1398,7 +1495,9 @@ export default function App() {
             screenShake={settings.screenShake}
             eqBonus={eqBonus}
             petBonus={petBonus}
-            guildAtkPct={guildAtkPct + permAtkPct}
+            guildAtkPct={totalGuildCombatAtkPct + permAtkPct}
+            guildCritPct={guildBlessingBonuses.critPct}
+            isBattleVisible={activeTab === 'battle'}
             speed2xUnlocked={speed2xUnlocked}
             speed4xUnlocked={speed4xUnlocked}
             profile={profile}
@@ -1413,7 +1512,7 @@ export default function App() {
             onTreeClick={handleTreeClick}
             onOpenProfile={() => setShowProfile(true)}
           />
-        )}
+        </div>
 
         <ErrorBoundary key={activeTab} onReset={() => setActiveTab('battle')}>
           {activeTab === 'heroes' && (
@@ -1443,7 +1542,9 @@ export default function App() {
               gold={gold}
               guildLevel={guild.level}
               guildXp={guild.xp}
+              guildBlessings={guildBlessings}
               onDonate={handleDonate}
+              onUpgradeBlessing={handleUpgradeGuildBlessing}
             />
           )}
 
@@ -1452,6 +1553,9 @@ export default function App() {
               quests={quests}
               progress={questProgress}
               onClaimQuest={handleClaimQuest}
+              achievementsClaimed={achievementsClaimed}
+              onClaimAchievement={handleClaimAchievement}
+              achievementStats={achievementStats}
             />
           )}
 
@@ -1525,11 +1629,12 @@ export default function App() {
         />
       </div>
 
-      {/* Minecraft-style volumetric & atmospheric shader overlay */}
+      {/* Atmospheric shader overlay */}
       <ShaderOverlay
         enabled={settings.shaderEnabled}
         preset={settings.shaderPreset}
         intensity={settings.shaderIntensity}
+        graphicsQuality={settings.graphicsQuality}
       />
 
       {showProfile && (

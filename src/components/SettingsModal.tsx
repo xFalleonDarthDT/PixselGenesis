@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { User } from 'firebase/auth';
-import { GameSettings, SnowDensity, ArenaTheme, ShaderPreset } from '../types';
+import { GameSettings, GraphicsQuality, SnowDensity, ArenaTheme, ShaderPreset } from '../types';
+import { BG_ROYAL_SANCTUARY } from '../assets/sprites';
 import { soundManager } from '../utils/audio';
 import {
   Maximize2,
@@ -18,6 +19,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   UserCheck,
+  Monitor,
 } from 'lucide-react';
 import { PixelDiamond, PixelRuby } from './PixelArt';
 import { formatCompactNumber } from '../utils/formatNumber';
@@ -71,21 +73,43 @@ const ARENA_OPTIONS: Array<{ id: ArenaTheme; label: string; desc: string }> = [
   { id: 'shrine', label: 'Ночной храм', desc: 'Тихий вечер и тёмное небо' },
 ];
 
+const GRAPHICS_QUALITY_OPTIONS: Array<{
+  id: GraphicsQuality;
+  label: string;
+  desc: string;
+}> = [
+  {
+    id: 'standard',
+    label: 'Стандарт',
+    desc: 'Максимум FPS для любых телефонов, лёгкая виньетка без тяжелых эффектов',
+  },
+  {
+    id: 'high',
+    label: 'Высокое',
+    desc: 'Насыщенные цвета, мягкое свечение боя и баланс плавности',
+  },
+  {
+    id: 'ultra',
+    label: 'Ультра',
+    desc: 'Эпическая глубина арены, двойное свечение заклинаний и кинематографичный контраст',
+  },
+];
+
 const SHADER_PRESETS: Array<{ id: ShaderPreset; label: string; desc: string }> = [
   {
     id: 'bsl',
     label: 'BSL Классик',
-    desc: 'Тёплый свет, лучи и мягкий контраст',
+    desc: 'Тёплое свечение огня и контраст арены без засветов сверху',
   },
   {
     id: 'aurora',
     label: 'Ночное сияние',
-    desc: 'Полярные переливы и морозная дымка',
+    desc: 'Полярные переливы, свечение магии и морозная дымка',
   },
   {
     id: 'vanilla',
     label: 'Ультра ванилла',
-    desc: 'Лёгкая цветокоррекция без нагрузки',
+    desc: 'Чистая цветокоррекция без лишних фильтров',
   },
 ];
 
@@ -271,7 +295,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[200] bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4"
+      className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Настройки игры"
@@ -279,14 +303,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-3xl max-h-[94dvh] flex flex-col bg-[#0f131d] border border-slate-700/80 rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.85)] overflow-hidden text-slate-100">
+      <div className="mobile-panel-zoom relative w-full max-w-3xl max-h-[94dvh] flex flex-col bg-[#0c1226] border-2 border-amber-400/75 rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.9),0_0_28px_rgba(56,189,248,0.18)] overflow-hidden text-slate-100">
+        {/* Royal Sanctuary 128px Pixel Backdrop */}
+        <img
+          src={BG_ROYAL_SANCTUARY}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover pixelated opacity-30 pointer-events-none select-none"
+        />
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(10,16,38,0.9) 0%, rgba(12,18,40,0.85) 50%, rgba(8,12,28,0.95) 100%)',
+          }}
+          aria-hidden="true"
+        />
+
         {/* Clean Header */}
-        <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-800/90 bg-[#121723] shrink-0">
+        <div className="relative z-10 flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4 border-b border-amber-400/40 bg-gradient-to-r from-[#131c3c]/95 via-[#1d2952]/95 to-[#131c3c]/95 shrink-0">
           <div className="min-w-0">
-            <h2 className="font-heading font-bold text-base sm:text-xl text-white tracking-tight">
-              Настройки
+            <h2 className="font-heading font-extrabold text-base sm:text-xl text-amber-100 tracking-tight pixel-text-shadow">
+              Настройки игры
             </h2>
-            <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 tabular-nums hidden sm:block">
+            <p className="text-[11px] sm:text-xs text-sky-200/85 mt-0.5 tabular-nums hidden sm:block">
               Автосохранение · Волна {saveSummary.wave} · Герои {saveSummary.unlockedHeroes}/{saveSummary.totalHeroes}
             </p>
           </div>
@@ -297,15 +337,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               onClose();
             }}
             aria-label="Закрыть настройки"
-            className="w-8 h-8 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-300 hover:text-white transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg bg-[#1d284b] hover:bg-[#2a3966] border border-[#6082c4] flex items-center justify-center text-slate-200 hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Clean Segmented Tabs */}
-        <div className="px-4 sm:px-6 py-2.5 border-b border-slate-800/80 bg-[#0f131d] shrink-0 overflow-x-auto">
-          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#161c2a] border border-slate-800">
+        <div className="relative z-10 px-4 sm:px-6 py-2.5 border-b border-[#3a4e82]/70 bg-[#0d142c]/90 shrink-0 overflow-x-auto">
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#070b18]/90 border border-[#4a649c]">
             {tabs.map((tab) => {
               const active = activeTab === tab.id;
               return (
@@ -316,12 +356,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     soundManager.playClick();
                     setActiveTab(tab.id);
                   }}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? tab.id === 'admin'
-                        ? 'bg-rose-500 text-white font-semibold'
-                        : 'bg-amber-500 text-[#120c04] font-semibold'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
+                        ? 'bg-rose-500 text-white'
+                        : 'bg-gradient-to-r from-amber-400 to-yellow-300 text-[#120c04]'
+                      : 'text-sky-100/80 hover:text-white hover:bg-[#1a2548]'
                   }`}
                 >
                   {tab.icon}
@@ -333,11 +373,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-4">
+        <div className="relative z-10 flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-4">
           {activeTab === 'general' && (
             <>
               {/* Audio Card */}
-              <div className="bg-[#141926] border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+              <div className="frost-panel rounded-xl p-4 flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     {settings.soundEnabled ? (
@@ -376,11 +416,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
 
               {/* Toggles */}
-              <div className="bg-[#141926] border border-slate-800 rounded-xl divide-y divide-slate-800/80">
+              <div className="frost-panel rounded-xl divide-y divide-[#3c5084]/60">
                 <div className="p-4 flex items-center justify-between gap-3">
                   <div>
                     <div className="text-sm font-semibold text-white">Тряска экрана</div>
-                    <p className="text-xs text-slate-400">Отдача при критических ударах и атаках боссов</p>
+                    <p className="text-xs text-sky-200/75">Отдача при критических ударах и атаках боссов</p>
                   </div>
                   <ToggleSwitch
                     checked={settings.screenShake}
@@ -395,12 +435,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div className="p-4 flex items-center justify-between gap-3">
                   <div>
                     <div className="text-sm font-semibold text-white">Полный экран</div>
-                    <p className="text-xs text-slate-400">Удобнее играть на весь дисплей без рамок браузера</p>
+                    <p className="text-xs text-sky-200/75">Удобнее играть на весь дисплей без рамок браузера</p>
                   </div>
                   <button
                     type="button"
                     onClick={toggleFullscreen}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1d284b] hover:bg-[#2a3966] border border-[#5b79ba] text-xs font-medium text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
                     <span>{isFullscreen ? 'Свернуть' : 'Развернуть'}</span>
@@ -409,7 +449,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
 
               {/* Arena Theme */}
-              <div className="bg-[#141926] border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+              <div className="frost-panel rounded-xl p-4 flex flex-col gap-3">
                 <div className="text-sm font-semibold text-white">Арена сражений</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {ARENA_OPTIONS.map((opt) => {
@@ -422,14 +462,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           soundManager.playClick();
                           onChange({ arenaTheme: opt.id });
                         }}
-                        className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
+                        className={`text-left p-3 rounded-xl border-2 transition-colors cursor-pointer ${
                           active
-                            ? 'bg-amber-500/15 border-amber-400'
-                            : 'bg-[#0c101a] border-slate-800 hover:border-slate-600'
+                            ? 'bg-amber-500/20 border-amber-400'
+                            : 'bg-[#090f22]/90 border-[#3c5084] hover:border-[#6888c7]'
                         }`}
                       >
                         <div className="text-sm font-semibold text-white">{opt.label}</div>
-                        <div className="text-xs text-slate-400 mt-0.5">{opt.desc}</div>
+                        <div className="text-xs text-sky-200/75 mt-0.5">{opt.desc}</div>
                       </button>
                     );
                   })}
@@ -440,8 +480,49 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {activeTab === 'graphics' && (
             <>
+              {/* Graphics Quality Selector */}
+              <div className="frost-panel-amber rounded-xl p-4 flex flex-col gap-3">
+                <div className="flex items-center gap-2">
+                  <Monitor className="w-4 h-4 text-amber-300 shrink-0" />
+                  <div>
+                    <div className="text-sm font-bold text-white">Качество графики</div>
+                    <p className="text-xs text-amber-100/80 mt-0.5">
+                      Выберите баланс детализации и плавности ({settings.graphicsQuality === 'ultra' ? 'Ультра' : settings.graphicsQuality === 'high' ? 'Высокое' : 'Стандарт'})
+                    </p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {GRAPHICS_QUALITY_OPTIONS.map((q) => {
+                    const active = settings.graphicsQuality === q.id;
+                    return (
+                      <button
+                        key={q.id}
+                        type="button"
+                        onClick={() => {
+                          soundManager.playClick();
+                          onChange({ graphicsQuality: q.id });
+                        }}
+                        className={`text-left p-3 rounded-xl border-2 transition-all cursor-pointer ${
+                          active
+                            ? 'bg-gradient-to-b from-amber-500/30 to-amber-600/15 border-amber-300 shadow-[0_0_14px_rgba(245,158,11,0.3)]'
+                            : 'bg-[#090f22]/90 border-[#3c5084] hover:border-[#6888c7]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-xs sm:text-sm font-bold text-white">{q.label}</span>
+                          {active && (
+                            <span className="text-[9px] font-pixel text-amber-300">ВКЛ</span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-sky-100/75 mt-1 leading-snug">{q.desc}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               {/* Shaders Card */}
-              <div className="bg-[#141926] border border-slate-800 rounded-xl p-4 flex flex-col gap-4">
+              <div className="frost-panel rounded-xl p-4 flex flex-col gap-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <div className="text-sm font-semibold text-white">Шейдеры освещения</div>

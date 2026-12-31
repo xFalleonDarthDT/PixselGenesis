@@ -274,11 +274,11 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
             const affordable = diamonds >= offer.diamondsCost;
             const iconSrc = RELIC_ICON_MAP[offer.id];
             const icon = (
-              <div className="relative w-14 h-14 lg:w-20 lg:h-20 flex items-center justify-center rounded-sm bg-[#09080f]/85 border border-white/15 shadow-inner overflow-hidden">
+              <div className="relative w-16 h-16 lg:w-20 lg:h-20 flex items-center justify-center">
                 <img
                   src={iconSrc}
                   alt={offer.label}
-                  className="w-full h-full object-contain pixelated mix-blend-lighten scale-105"
+                  className="w-full h-full object-contain pixelated drop-shadow-[0_6px_14px_rgba(250,204,21,0.45)]"
                 />
               </div>
             );

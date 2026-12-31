@@ -58,7 +58,17 @@ export type EnemySpriteKey =
   | 'crystal_fiend'
   | 'shadow_wraith'
   | 'infernal_hound'
-  | 'void_stalker';
+  | 'void_stalker'
+  | 'frost_serpent'
+  | 'magma_colossus'
+  | 'plague_alchemist'
+  | 'storm_harpy'
+  | 'iron_berserker'
+  | 'crystal_arachnid'
+  | 'cursed_ronin'
+  | 'void_mage'
+  | 'ice_drake'
+  | 'obsidian_reaper';
 
 export type ItemSpriteKey =
   | 'pine_charm'
@@ -115,12 +125,14 @@ export type AttackStyle =
 export type SnowDensity = 'off' | 'light' | 'medium' | 'blizzard';
 export type ArenaTheme = 'winter' | 'shrine';
 export type ShaderPreset = 'bsl' | 'aurora' | 'vanilla';
+export type GraphicsQuality = 'standard' | 'high' | 'ultra';
 
 export interface GameSettings {
   playerName: string;
   shaderEnabled: boolean;
   shaderPreset: ShaderPreset;
   shaderIntensity: number; // 0.2 to 1
+  graphicsQuality: GraphicsQuality;
   snowDensity: SnowDensity;
   arenaTheme: ArenaTheme;
   screenShake: boolean;
@@ -319,6 +331,12 @@ export interface StoreBuffs {
   atkBoostOwned: boolean;
 }
 
+export interface GuildBlessings {
+  atkLv: number;
+  goldLv: number;
+  critLv: number;
+}
+
 export interface GameSaveSnapshot {
   version: number;
   updatedAt: number;
@@ -335,6 +353,7 @@ export interface GameSaveSnapshot {
   pityLegendary: number;
   guildLevel: number;
   guildXp: number;
+  guildBlessings?: GuildBlessings;
   claimedDay: number;
   nextClaimAt: number;
   speed2xUnlocked: boolean;

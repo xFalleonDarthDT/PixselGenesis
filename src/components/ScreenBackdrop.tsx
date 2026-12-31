@@ -116,7 +116,7 @@ export const ScreenBackdrop: React.FC<ScreenBackdropProps> = ({
       />
 
       {/* Scrollable foreground room content */}
-      <div className={`relative z-10 flex-1 flex flex-col ${className}`}>
+      <div className={`relative z-10 flex-1 flex flex-col mobile-panel-zoom ${className}`}>
         {children}
       </div>
     </div>

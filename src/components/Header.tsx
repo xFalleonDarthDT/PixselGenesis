@@ -17,6 +17,7 @@ interface HeaderProps {
   playerName: string;
   playerLevel: number;
   playerXp: number;
+  playerXpRequired?: number;
   profile: PlayerProfile;
   diamonds: number;
   rubies: number;
@@ -34,6 +35,7 @@ export const Header: React.FC<HeaderProps> = ({
   playerName,
   playerLevel,
   playerXp,
+  playerXpRequired = 100,
   profile,
   diamonds,
   rubies,
@@ -49,9 +51,10 @@ export const Header: React.FC<HeaderProps> = ({
   const isVipCard = profile.equippedCardId === 'card_vip_emperor';
   const isDragonCard = profile.equippedCardId === 'card_celestial_monarch';
   const hasBannerCard = isVipCard || isDragonCard;
+  const xpPct = Math.min(100, Math.max(0, Math.round((playerXp / Math.max(1, playerXpRequired)) * 100)));
 
   return (
-    <header className="bg-gradient-to-r from-[#10131c] via-[#181d2a] to-[#10131c] border-b-2 border-[#4b5873] px-2.5 lg:px-4 h-[52px] lg:h-[64px] flex items-center justify-between gap-2 z-40 relative shrink-0 shadow-[0_4px_16px_rgba(4,6,12,0.55)]">
+    <header className="bg-gradient-to-r from-[#0c1224] via-[#17213e] to-[#0c1224] border-b-2 border-[#647fb8] px-2.5 lg:px-4 h-[52px] lg:h-[64px] flex items-center justify-between gap-2 z-40 relative shrink-0 shadow-[0_4px_20px_rgba(4,8,20,0.68)]">
       {/* Left: Clickable Player Avatar in Frame + Name & Accessories */}
       <div className="flex items-center gap-1.5 shrink-0">
         {isDragonCard ? (
@@ -64,16 +67,6 @@ export const Header: React.FC<HeaderProps> = ({
             aria-label="Открыть профиль игрока"
             className="relative overflow-visible cursor-pointer transition-transform hover:scale-[1.03] text-left shrink-0 flex items-center z-50"
           >
-            {/* Outer Pulsing Crimson-Violet-Gold Aura extending outside the Dragon Card */}
-            <div
-              className="pointer-events-none absolute -inset-x-[4%] -inset-y-[16%] rounded-full animate-dragon-eclipse-aura z-0"
-              style={{
-                background:
-                  'radial-gradient(ellipse at center, rgba(217, 70, 239, 0.52) 0%, rgba(220, 38, 38, 0.36) 46%, rgba(245, 158, 11, 0.14) 72%, transparent 88%)',
-                filter: 'blur(9px)',
-              }}
-              aria-hidden="true"
-            />
 
             {/* Player's REAL Equipped Frame (VIP or none) overlapping the left edge cleanly */}
             <div className="relative z-30 shrink-0 -mr-3 sm:-mr-3.5 overflow-visible">
@@ -153,7 +146,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <div className="flex-1 max-w-[60px] h-1 lg:h-1.5 bg-[#0b0d14] rounded-xs overflow-hidden border border-amber-400/50">
                     <div
                       className="h-full bg-gradient-to-r from-amber-300 to-yellow-200 transition-all duration-300"
-                      style={{ width: `${Math.min(100, playerXp)}%` }}
+                      style={{ width: `${xpPct}%` }}
                     />
                   </div>
                   <span className="text-[7px] lg:text-[8px] font-pixel text-amber-200 tabular-nums shrink-0 leading-none">
@@ -229,7 +222,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <div className="w-14 lg:w-24 h-1.5 lg:h-2 bg-[#0b0d14] rounded-xs overflow-hidden border border-amber-500/40">
                     <div
                       className="h-full bg-gradient-to-r from-amber-300 to-yellow-200 transition-all duration-300"
-                      style={{ width: `${Math.min(100, playerXp)}%` }}
+                      style={{ width: `${xpPct}%` }}
                     />
                   </div>
                   <span className="text-[8px] lg:text-[9px] font-pixel text-amber-200 tabular-nums">
@@ -242,9 +235,9 @@ export const Header: React.FC<HeaderProps> = ({
         )}
       </div>
 
-      {/* Right: Currencies, Sound, Settings — aligned height & spacing */}
+      {/* Right: Currencies, Sound, Settings — royal jewel pill styling */}
       <div className="flex items-center gap-1.5 lg:gap-2 shrink-0">
-        <div className="frost-panel bg-[#191d29] h-[32px] lg:h-[38px] px-2.5 lg:px-3.5 flex items-center gap-2 lg:gap-3 tabular-nums">
+        <div className="frost-panel bg-gradient-to-r from-[#141d38] via-[#1c284b] to-[#141d38] border-[#6082c4] h-[32px] lg:h-[38px] px-2.5 lg:px-3.5 flex items-center gap-2 lg:gap-3 tabular-nums">
           <button
             type="button"
             onClick={() => {
@@ -299,7 +292,7 @@ export const Header: React.FC<HeaderProps> = ({
             soundManager.playClick();
             onToggleSound();
           }}
-          className="frost-btn bg-[#232838] h-[32px] w-[32px] lg:h-[38px] lg:w-[38px] flex items-center justify-center cursor-pointer"
+          className="frost-btn bg-[#1c2747] hover:bg-[#25345e] h-[32px] w-[32px] lg:h-[38px] lg:w-[38px] flex items-center justify-center cursor-pointer"
           aria-label={soundEnabled ? 'Выключить звук' : 'Включить звук'}
           title={soundEnabled ? 'Выключить звук' : 'Включить звук'}
         >
@@ -331,7 +324,7 @@ export const Header: React.FC<HeaderProps> = ({
             soundManager.playClick();
             onOpenSettings();
           }}
-          className="frost-panel frost-btn bg-[#232838] h-[32px] lg:h-[38px] px-2 lg:px-3.5 flex items-center justify-center gap-1.5 text-white text-xs font-bold cursor-pointer"
+          className="frost-panel frost-btn bg-[#1c2747] hover:bg-[#25345e] h-[32px] lg:h-[38px] px-2 lg:px-3.5 flex items-center justify-center gap-1.5 text-white text-xs font-bold cursor-pointer"
           aria-label="Настройки"
         >
           <PixelGear size={15} />

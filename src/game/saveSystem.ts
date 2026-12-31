@@ -2,6 +2,7 @@ import {
   AvatarType,
   FrameId,
   GameSaveSnapshot,
+  GuildBlessings,
   Hero,
   HeroSpriteKey,
   IceTowerState,
@@ -40,6 +41,12 @@ export const DEFAULT_STORE_BUFFS: StoreBuffs = {
   goldBoostOwned: false,
   iceBoostOwned: false,
   atkBoostOwned: false,
+};
+
+export const DEFAULT_GUILD_BLESSINGS: GuildBlessings = {
+  atkLv: 0,
+  goldLv: 0,
+  critLv: 0,
 };
 
 export const SAVE_STORAGE_KEY = 'pac_winter_full_save_v1';
@@ -306,6 +313,16 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
       ? obj.questsResetDate
       : getCurrentQuestDayKey();
 
+  let guildBlessings: GuildBlessings = { ...DEFAULT_GUILD_BLESSINGS };
+  if (obj.guildBlessings && typeof obj.guildBlessings === 'object') {
+    const gb = obj.guildBlessings as Record<string, unknown>;
+    guildBlessings = {
+      atkLv: clampInt(gb.atkLv, 0, 0, 200),
+      goldLv: clampInt(gb.goldLv, 0, 0, 200),
+      critLv: clampInt(gb.critLv, 0, 0, 100),
+    };
+  }
+
   return {
     version: CURRENT_SAVE_VERSION,
     updatedAt: clampInt(obj.updatedAt, Date.now(), 0, 9999999999999),
@@ -322,6 +339,7 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
     pityLegendary: clampInt(obj.pityLegendary, 0, 0, 100),
     guildLevel: clampInt(obj.guildLevel, 1, 1, 1000),
     guildXp: clampInt(obj.guildXp, 0, 0, 100000000),
+    guildBlessings,
     claimedDay: clampInt(obj.claimedDay, 0, 0, WINTER_CALENDAR.length),
     nextClaimAt: clampInt(obj.nextClaimAt, 0, 0, 9999999999999),
     speed2xUnlocked: obj.speed2xUnlocked === true,
@@ -354,6 +372,7 @@ export function buildSaveSnapshot(params: {
   pityLegendary: number;
   guildLevel: number;
   guildXp: number;
+  guildBlessings?: GuildBlessings;
   claimedDay: number;
   nextClaimAt: number;
   speed2xUnlocked?: boolean;
@@ -419,6 +438,7 @@ export function buildSaveSnapshot(params: {
     pityLegendary: params.pityLegendary,
     guildLevel: params.guildLevel,
     guildXp: params.guildXp,
+    guildBlessings: params.guildBlessings ?? { ...DEFAULT_GUILD_BLESSINGS },
     claimedDay: params.claimedDay,
     nextClaimAt: params.nextClaimAt,
     speed2xUnlocked: params.speed2xUnlocked === true,
@@ -665,6 +685,14 @@ export function mergeSaveSnapshots(
     mergedAchievements[id] = Boolean(lAch[id] || cAch[id]);
   }
 
+  const lgb = local.guildBlessings ?? DEFAULT_GUILD_BLESSINGS;
+  const cgb = cloud.guildBlessings ?? DEFAULT_GUILD_BLESSINGS;
+  const mergedGuildBlessings: GuildBlessings = {
+    atkLv: Math.max(lgb.atkLv, cgb.atkLv),
+    goldLv: Math.max(lgb.goldLv, cgb.goldLv),
+    critLv: Math.max(lgb.critLv, cgb.critLv),
+  };
+
   return {
     version: CURRENT_SAVE_VERSION,
     updatedAt: Math.max(local.updatedAt, cloud.updatedAt),
@@ -681,6 +709,7 @@ export function mergeSaveSnapshots(
     pityLegendary: newer.pityLegendary,
     guildLevel: Math.max(local.guildLevel, cloud.guildLevel),
     guildXp: cloud.guildLevel > local.guildLevel ? cloud.guildXp : local.guildLevel > cloud.guildLevel ? local.guildXp : Math.max(local.guildXp, cloud.guildXp),
+    guildBlessings: mergedGuildBlessings,
     claimedDay: Math.max(local.claimedDay, cloud.claimedDay),
     nextClaimAt: Math.max(local.nextClaimAt, cloud.nextClaimAt),
     speed2xUnlocked: local.speed2xUnlocked || cloud.speed2xUnlocked,

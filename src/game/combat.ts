@@ -1,4 +1,4 @@
-import { AchievementDef, ElementalResonance, Enemy, Hero, Item, Pet, Rarity } from '../types';
+import { AchievementDef, ElementalResonance, Enemy, GuildBlessings, Hero, Item, Pet, Rarity } from '../types';
 import { DropTable, RARITY_META, RARITY_ORDER } from './rarity';
 
 export interface DamageResult {
@@ -501,7 +501,7 @@ export function buildWaveEnemies(wave: number): Enemy[] {
     ];
   }
 
-  const tier = (wave - 1) % 4;
+  const tier = (wave - 1) % 8;
   if (tier === 1) {
     return [
       {
@@ -516,12 +516,12 @@ export function buildWaveEnemies(wave: number): Enemy[] {
       },
       {
         id: `wave_${wave}_e2`,
-        name: 'Адский Гончий',
+        name: 'Пепельный Рыцарь',
         level: wave,
-        hp: Math.round(125 * scale),
-        maxHp: Math.round(125 * scale),
-        atk: Math.round(17 * scale),
-        spriteKey: 'infernal_hound',
+        hp: Math.round(130 * scale),
+        maxHp: Math.round(130 * scale),
+        atk: Math.round(18 * scale),
+        spriteKey: 'ash_knight',
         isBoss: false,
       },
       {
@@ -607,6 +607,146 @@ export function buildWaveEnemies(wave: number): Enemy[] {
     ];
   }
 
+  if (tier === 4) {
+    return [
+      {
+        id: `wave_${wave}_e1`,
+        name: 'Ледяной Змей',
+        level: wave,
+        hp: Math.round(138 * scale),
+        maxHp: Math.round(138 * scale),
+        atk: Math.round(19 * scale),
+        spriteKey: 'frost_serpent',
+        isBoss: false,
+      },
+      {
+        id: `wave_${wave}_e2`,
+        name: 'Магмовый Колосс',
+        level: wave,
+        hp: Math.round(150 * scale),
+        maxHp: Math.round(150 * scale),
+        atk: Math.round(20 * scale),
+        spriteKey: 'magma_colossus',
+        isBoss: false,
+      },
+      {
+        id: `wave_${wave}_e3`,
+        name: 'Чумной Алхимик',
+        level: wave + 1,
+        hp: Math.round(126 * scale),
+        maxHp: Math.round(126 * scale),
+        atk: Math.round(18 * scale),
+        spriteKey: 'plague_alchemist',
+        isBoss: false,
+      },
+    ];
+  }
+
+  if (tier === 5) {
+    return [
+      {
+        id: `wave_${wave}_e1`,
+        name: 'Грозовая Гарпия',
+        level: wave,
+        hp: Math.round(128 * scale),
+        maxHp: Math.round(128 * scale),
+        atk: Math.round(19 * scale),
+        spriteKey: 'storm_harpy',
+        isBoss: false,
+      },
+      {
+        id: `wave_${wave}_e2`,
+        name: 'Железный Берсерк',
+        level: wave,
+        hp: Math.round(145 * scale),
+        maxHp: Math.round(145 * scale),
+        atk: Math.round(20 * scale),
+        spriteKey: 'iron_berserker',
+        isBoss: false,
+      },
+      {
+        id: `wave_${wave}_e3`,
+        name: 'Кристальный Арахнид',
+        level: wave + 1,
+        hp: Math.round(134 * scale),
+        maxHp: Math.round(134 * scale),
+        atk: Math.round(18 * scale),
+        spriteKey: 'crystal_arachnid',
+        isBoss: false,
+      },
+    ];
+  }
+
+  if (tier === 6) {
+    return [
+      {
+        id: `wave_${wave}_e1`,
+        name: 'Проклятый Ронин',
+        level: wave,
+        hp: Math.round(140 * scale),
+        maxHp: Math.round(140 * scale),
+        atk: Math.round(19 * scale),
+        spriteKey: 'cursed_ronin',
+        isBoss: false,
+      },
+      {
+        id: `wave_${wave}_e2`,
+        name: 'Маг Пустоты',
+        level: wave,
+        hp: Math.round(132 * scale),
+        maxHp: Math.round(132 * scale),
+        atk: Math.round(20 * scale),
+        spriteKey: 'void_mage',
+        isBoss: false,
+      },
+      {
+        id: `wave_${wave}_e3`,
+        name: 'Ледяной Дрейк',
+        level: wave + 1,
+        hp: Math.round(146 * scale),
+        maxHp: Math.round(146 * scale),
+        atk: Math.round(19 * scale),
+        spriteKey: 'ice_drake',
+        isBoss: false,
+      },
+    ];
+  }
+
+  if (tier === 7) {
+    return [
+      {
+        id: `wave_${wave}_e1`,
+        name: 'Обсидиановый Жнец',
+        level: wave,
+        hp: Math.round(148 * scale),
+        maxHp: Math.round(148 * scale),
+        atk: Math.round(21 * scale),
+        spriteKey: 'obsidian_reaper',
+        isBoss: false,
+      },
+      {
+        id: `wave_${wave}_e2`,
+        name: 'Магмовый Колосс',
+        level: wave,
+        hp: Math.round(152 * scale),
+        maxHp: Math.round(152 * scale),
+        atk: Math.round(20 * scale),
+        spriteKey: 'magma_colossus',
+        isBoss: false,
+      },
+      {
+        id: `wave_${wave}_e3`,
+        name: 'Чумной Алхимик',
+        level: wave + 1,
+        hp: Math.round(130 * scale),
+        maxHp: Math.round(130 * scale),
+        atk: Math.round(19 * scale),
+        spriteKey: 'plague_alchemist',
+        isBoss: false,
+      },
+    ];
+  }
+
   return [
     {
       id: `wave_${wave}_e1`,
@@ -655,7 +795,13 @@ export function getIceSummonCost(count: number): number {
   return count >= 10 ? 950 : 100;
 }
 
-/** Mid-core wave economy: controlled gold curve, rare rubies, steady ice income */
+/** Scaling player account XP curve so profile levels feel earned rather than instant */
+export function getPlayerXpRequired(level: number): number {
+  const lvl = Math.max(1, Math.floor(level));
+  return Math.round(140 * Math.pow(1.16, lvl - 1));
+}
+
+/** Mid-core wave economy: generous gold scaling, rare rubies, steady ice income */
 export function computeWaveReward(
   wave: number,
   goldPctBonus = 0,
@@ -673,12 +819,12 @@ export function computeWaveReward(
   const w = Math.max(1, Math.floor(wave));
   const isBossWave = w % 5 === 0;
   const waveScale = Math.pow(1.098, w - 1);
-  const baseGold = 680 * waveScale * (isBossWave ? 5.0 : 1);
+  const baseGold = 950 * waveScale * (isBossWave ? 5.2 : 1);
   const baseSnow = isBossWave ? 18 : 5;
   const baseIce = isBossWave ? 16 : 4;
   return {
     gold: Math.round(baseGold * (1 + Math.max(0, goldPctBonus) / 100)),
-    xp: isBossWave ? 75 : 28,
+    xp: isBossWave ? 65 : 22,
     diamonds: isBossWave ? 30 : 8,
     rubies: isBossWave && rubyRoll < 0.25 ? 1 : 0,
     snowflakes: Math.round(baseSnow * (1 + Math.max(0, snowPctBonus) / 100)),
@@ -687,7 +833,7 @@ export function computeWaveReward(
 }
 
 /* =====================================================================
-   GUILD ESCALATING PERCENT PROGRESSION (every +1% raises coin cost!)
+   GUILD ESCALATING PERCENT PROGRESSION + HALL BLESSINGS
    ===================================================================== */
 export const GUILD_XP_PER_PERCENT = 1000;
 export const GUILD_XP_PER_LEVEL = 5000;
@@ -702,6 +848,33 @@ export function getGuildDonateCost(guildLevel: number, guildXp: number): number 
   const totalPct = getGuildBonusPct(guildLevel, guildXp);
   const stepsBought = Math.max(0, totalPct - 5);
   return Math.round(1800 + stepsBought * 1400 + stepsBought * stepsBought * 35);
+}
+
+export function getGuildBlessingCost(level: number, kind: 'atk' | 'gold' | 'crit'): number {
+  const lvl = Math.max(0, Math.floor(level));
+  const base = kind === 'atk' ? 4500 : kind === 'gold' ? 3600 : 6200;
+  return Math.round(base * Math.pow(1.42, lvl));
+}
+
+export function getGuildBlessingsTotals(blessings?: GuildBlessings): {
+  atkPct: number;
+  goldPct: number;
+  critPct: number;
+} {
+  const b = blessings ?? { atkLv: 0, goldLv: 0, critLv: 0 };
+  return {
+    atkPct: Math.max(0, Math.floor(b.atkLv)) * 8,
+    goldPct: Math.max(0, Math.floor(b.goldLv)) * 10,
+    critPct: Math.max(0, Math.floor(b.critLv)) * 2,
+  };
+}
+
+export function getGuildRankTitle(guildLevel: number): string {
+  if (guildLevel >= 25) return 'Вечный Легион Авроры';
+  if (guildLevel >= 15) return 'Цитадель Багровой Звезды';
+  if (guildLevel >= 8) return 'Орден Драконьего Пламени';
+  if (guildLevel >= 3) return 'Стражи Северного Рубежа';
+  return 'Братство Первого Снега';
 }
 
 /* =====================================================================
@@ -740,9 +913,11 @@ export function getIceTowerFloorEnemy(floor: number): Enemy {
 
   const spritePool: Array<{ name: string; key: Enemy['spriteKey'] }> = [
     { name: 'Ледяной Голем', key: 'golem' },
-    { name: 'Кристальный Бес', key: 'crystal_fiend' },
+    { name: 'Ледяной Змей', key: 'frost_serpent' },
+    { name: 'Кристальный Арахнид', key: 'crystal_arachnid' },
+    { name: 'Ледяной Дрейк', key: 'ice_drake' },
     { name: 'Вендиго Бездны', key: 'void_wendigo' },
-    { name: 'Теневой Призрак', key: 'shadow_wraith' },
+    { name: 'Грозовая Гарпия', key: 'storm_harpy' },
   ];
   const pick = spritePool[(f - 1) % spritePool.length];
 

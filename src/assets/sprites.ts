@@ -58,6 +58,39 @@ export const STORE_ROYAL_CHEST = new URL(
   './images/store_royal_chest_1798646249251.jpg',
   import.meta.url
 ).href;
+export const BG_ROYAL_SANCTUARY = new URL(
+  './images/bg_royal_sanctuary_1798742512013.jpg',
+  import.meta.url
+).href;
+export const BG_PET_SANCTUM = new URL(
+  './images/bg_pet_sanctum_1798742512799.jpg',
+  import.meta.url
+).href;
+export const BG_RELIC_FORGE = new URL(
+  './images/bg_relic_forge_1798742513340.jpg',
+  import.meta.url
+).href;
+export const TOWER_BONFIRE_SPRITE = new URL(
+  './sprites/tower_bonfire.png',
+  import.meta.url
+).href;
+export const TOWER_BARRIER_SPRITE = new URL(
+  './sprites/tower_thermal_barrier.png',
+  import.meta.url
+).href;
+
+export const VFX_SPRITE_MAP = {
+  slash_fire: new URL('./vfx/vfx_slash_fire.png', import.meta.url).href,
+  slash_frost: new URL('./vfx/vfx_slash_frost.png', import.meta.url).href,
+  frost_beam: new URL('./vfx/vfx_frost_beam.png', import.meta.url).href,
+  shadow_cross: new URL('./vfx/vfx_shadow_cross.png', import.meta.url).href,
+  sakura_heal: new URL('./vfx/vfx_sakura_heal.png', import.meta.url).href,
+  holy_shield: new URL('./vfx/vfx_holy_shield.png', import.meta.url).href,
+  meteor_fireball: new URL('./vfx/vfx_meteor_fireball.png', import.meta.url).href,
+  lightning_bolt: new URL('./vfx/vfx_lightning_bolt.png', import.meta.url).href,
+  eclipse_ult: new URL('./vfx/vfx_eclipse_ult.png', import.meta.url).href,
+  arrow_volley: new URL('./vfx/vfx_arrow_volley.png', import.meta.url).href,
+} as const;
 
 export const LB_HEADER_BANNER = new URL(
   './images/lb_header_alpha.png',
@@ -77,11 +110,11 @@ export const LB_PODIUM_BRONZE = new URL(
 ).href;
 
 export const RELIC_ICON_MAP = {
-  buff_gold: new URL('./images/relic_gold_blessing_1798650271929.jpg', import.meta.url).href,
-  buff_ice: new URL('./images/relic_eternal_frost_1798650272591.jpg', import.meta.url).href,
-  buff_atk: new URL('./images/relic_fury_blade_1798650274277.jpg', import.meta.url).href,
-  bundle_explorer: new URL('./images/bundle_explorer_chest_1798650273061.jpg', import.meta.url).href,
-  bundle_emperor: new URL('./images/bundle_emperor_coffer_1798650273480.jpg', import.meta.url).href,
+  buff_gold: new URL('./sprites/relic_gold_blessing.png', import.meta.url).href,
+  buff_ice: new URL('./sprites/relic_eternal_frost.png', import.meta.url).href,
+  buff_atk: new URL('./sprites/relic_fury_blade.png', import.meta.url).href,
+  bundle_explorer: new URL('./sprites/bundle_explorer_chest.png', import.meta.url).href,
+  bundle_emperor: new URL('./sprites/bundle_emperor_coffer.png', import.meta.url).href,
 } as const;
 
 export const STORE_ICON_MAP = {
@@ -156,6 +189,16 @@ export const ENEMY_SPRITE_MAP = {
   shadow_wraith: new URL('./sprites/enemy_shadow_samurai.png', import.meta.url).href,
   infernal_hound: new URL('./sprites/enemy_crimson_oni.png', import.meta.url).href,
   void_stalker: new URL('./sprites/enemy_void_wendigo.png', import.meta.url).href,
+  frost_serpent: new URL('./sprites/enemy_frost_serpent.png', import.meta.url).href,
+  magma_colossus: new URL('./sprites/enemy_magma_colossus.png', import.meta.url).href,
+  plague_alchemist: new URL('./sprites/enemy_plague_alchemist.png', import.meta.url).href,
+  storm_harpy: new URL('./sprites/enemy_storm_harpy.png', import.meta.url).href,
+  iron_berserker: new URL('./sprites/enemy_iron_berserker.png', import.meta.url).href,
+  crystal_arachnid: new URL('./sprites/enemy_crystal_arachnid.png', import.meta.url).href,
+  cursed_ronin: new URL('./sprites/enemy_cursed_ronin.png', import.meta.url).href,
+  void_mage: new URL('./sprites/enemy_void_mage.png', import.meta.url).href,
+  ice_drake: new URL('./sprites/enemy_ice_drake.png', import.meta.url).href,
+  obsidian_reaper: new URL('./sprites/enemy_obsidian_reaper.png', import.meta.url).href,
 };
 
 export const FRAME_ART_MAP = {
@@ -171,5 +214,5 @@ export const TITLE_ART_MAP = {
 export const CARD_ART_MAP = {
   card_default: new URL('./cosmetics/card_default.jpg', import.meta.url).href,
   card_vip_emperor: new URL('./cosmetics/card_royal_eclipse.jpg', import.meta.url).href,
-  card_celestial_monarch: new URL('./images/dragon_card_alpha.png', import.meta.url).href,
+  card_celestial_monarch: new URL('./images/dragon_card_frameless.png', import.meta.url).href,
 };

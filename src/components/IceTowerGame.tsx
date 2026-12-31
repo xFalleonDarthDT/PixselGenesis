@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Flame, Shield, Snowflake, Swords, Gift, ChevronLeft, ChevronRight, Play, Pause } from 'lucide-react';
+import { Snowflake, Swords, Gift, ChevronLeft, ChevronRight, Play, Pause } from 'lucide-react';
 import { IceTowerState, HeroSpriteKey } from '../types';
-import { BG_ICE_TOWER } from '../assets/sprites';
+import { BG_ICE_TOWER, TOWER_BARRIER_SPRITE, TOWER_BONFIRE_SPRITE } from '../assets/sprites';
 import {
   ICE_TOWER_MAX_FLOORS,
   getBonfireCost,
@@ -264,8 +264,24 @@ export const IceTowerGame: React.FC<IceTowerGameProps> = ({
 
         {/* Center Combat Stage */}
         <div className="relative z-10 flex items-end justify-around px-4 lg:px-14 py-2 lg:py-4 flex-1">
-          {/* Hero */}
-          <div className="flex flex-col items-center">
+          {/* Hero + Active Campfire & Thermal Barrier Aura */}
+          <div className="relative flex flex-col items-center">
+            {towerState.bonfireLevel > 0 && (
+              <img
+                src={TOWER_BONFIRE_SPRITE}
+                alt=""
+                aria-hidden="true"
+                className="absolute -left-9 lg:-left-14 bottom-4 w-10 h-10 lg:w-14 lg:h-14 object-contain pixelated drop-shadow-[0_0_12px_rgba(251,146,60,0.8)] pointer-events-none select-none"
+              />
+            )}
+            {towerState.thermalBarrierLevel > 0 && (
+              <img
+                src={TOWER_BARRIER_SPRITE}
+                alt=""
+                aria-hidden="true"
+                className="absolute -right-8 lg:-right-12 bottom-6 w-9 h-9 lg:w-12 lg:h-12 object-contain pixelated opacity-90 drop-shadow-[0_0_12px_rgba(56,189,248,0.8)] pointer-events-none select-none"
+              />
+            )}
             <div className={`transition-transform duration-150 ${heroAttacking ? 'translate-x-5 scale-105' : 'animate-idle-bob'}`}>
               <HeroSprite
                 spriteKey={featuredHeroKey}
@@ -347,7 +363,7 @@ export const IceTowerGame: React.FC<IceTowerGameProps> = ({
             <span className="flex items-center gap-1 font-bold">
               <PixelIceCrystal size={12} /> +{formatCompactNumber(previewReward.ice)} за победу
             </span>
-            {previewReward.isChestFloor && !chestAlreadyClaimed && (
+            {previewReward.isChestFloor && !chestAlreadyClaimed ? (
               <span className="flex items-center gap-1 font-bold text-amber-200">
                 <Gift className="w-3.5 h-3.5 text-amber-300" />
                 Сундук: +{formatCompactNumber(previewReward.chestIce)} Льда
@@ -356,6 +372,10 @@ export const IceTowerGame: React.FC<IceTowerGameProps> = ({
                     <PixelDiamond size={10} />+{previewReward.diamonds}
                   </span>
                 )}
+              </span>
+            ) : (
+              <span className="text-amber-200/90 font-bold">
+                Сундук через {5 - ((floor - 1) % 5)} эт.
               </span>
             )}
           </div>
@@ -374,11 +394,13 @@ export const IceTowerGame: React.FC<IceTowerGameProps> = ({
       {/* Event-Only Warmth & Barrier Upgrades (for collected Ice!) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 lg:gap-3">
         {/* Bonfire Upgrade */}
-        <div className="frost-panel bg-[#1c1614]/92 border-amber-400/75 p-2.5 lg:p-3.5 flex items-center justify-between gap-2.5">
+        <div className="frost-panel border-amber-400/75 p-2.5 lg:p-3.5 flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 lg:w-12 lg:h-12 bg-[#2d1a0f] border-2 border-amber-400/80 flex items-center justify-center shrink-0">
-              <Flame className="w-5 h-5 lg:w-6 lg:h-6 text-amber-300" />
-            </div>
+            <img
+              src={TOWER_BONFIRE_SPRITE}
+              alt="Костёр"
+              className="w-12 h-12 lg:w-16 lg:h-16 object-contain pixelated shrink-0 drop-shadow-[0_0_12px_rgba(251,146,60,0.6)]"
+            />
             <div className="min-w-0">
               <div className="font-heading font-bold text-sm lg:text-base text-amber-200 truncate">
                 Костёр · Ур.{towerState.bonfireLevel}
@@ -409,11 +431,13 @@ export const IceTowerGame: React.FC<IceTowerGameProps> = ({
         </div>
 
         {/* Thermal Barrier Upgrade */}
-        <div className="frost-panel bg-[#101c2c]/92 border-cyan-400/75 p-2.5 lg:p-3.5 flex items-center justify-between gap-2.5">
+        <div className="frost-panel border-cyan-400/75 p-2.5 lg:p-3.5 flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 lg:w-12 lg:h-12 bg-[#0c2740] border-2 border-cyan-300/80 flex items-center justify-center shrink-0">
-              <Shield className="w-5 h-5 lg:w-6 lg:h-6 text-cyan-200" />
-            </div>
+            <img
+              src={TOWER_BARRIER_SPRITE}
+              alt="Тепловой барьер"
+              className="w-12 h-12 lg:w-16 lg:h-16 object-contain pixelated shrink-0 drop-shadow-[0_0_12px_rgba(56,189,248,0.6)]"
+            />
             <div className="min-w-0">
               <div className="font-heading font-bold text-sm lg:text-base text-cyan-200 truncate">
                 Тепловой барьер · Ур.{towerState.thermalBarrierLevel}

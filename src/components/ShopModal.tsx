@@ -12,7 +12,7 @@ import {
   compareRarity,
 } from '../game/rarity';
 import { getRubySummonCost, getSummonCost } from '../game/combat';
-import { BG_CRIMSON_APOCALYPSE } from '../assets/sprites';
+import { BG_CRIMSON_APOCALYPSE, BG_PET_SANCTUM, BG_RELIC_FORGE } from '../assets/sprites';
 import { soundManager } from '../utils/audio';
 import { formatCompactNumber } from '../utils/formatNumber';
 import {
@@ -410,8 +410,12 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                       <HeroSprite
                         spriteKey={hero.spriteKey}
                         name={hero.name}
-                        size={hero.elevated ? 172 : 146}
-                        className={hero.elevated ? '!w-[86px] !h-[86px] lg:!w-[172px] lg:!h-[172px]' : '!w-[72px] !h-[72px] lg:!w-[146px] lg:!h-[146px]'}
+                        size={hero.elevated ? 216 : 178}
+                        className={
+                          hero.elevated
+                            ? '!w-[104px] !h-[104px] lg:!w-[216px] lg:!h-[216px]'
+                            : '!w-[88px] !h-[88px] lg:!w-[178px] lg:!h-[178px]'
+                        }
                       />
                     </div>
 
@@ -592,9 +596,21 @@ export const ShopModal: React.FC<ShopModalProps> = ({
         <div className="pet-sanctum-card">
           <div className="relative overflow-hidden bg-gradient-to-b from-[#072924] via-[#071f2b] to-[#05111a] p-2 lg:p-4 flex flex-col gap-2.5 lg:gap-3.5">
             {/* Astral Pet Stage */}
-            <div className="relative overflow-hidden border-2 border-emerald-400/70 bg-gradient-to-b from-[#0c3f36] via-[#092935] to-[#061822] min-h-[156px] lg:min-h-[246px] p-2 lg:p-3.5 flex flex-col justify-between">
+            <div className="relative overflow-hidden border-2 border-emerald-400/75 bg-[#061822] min-h-[168px] lg:min-h-[268px] p-2 lg:p-3.5 flex flex-col justify-between">
+              <img
+                src={BG_PET_SANCTUM}
+                alt="Святилище питомцев"
+                className="absolute inset-0 w-full h-full object-cover object-center pixelated animate-bg-storm-drift brightness-115 contrast-110 pointer-events-none select-none"
+              />
+              <div
+                className="absolute inset-x-0 bottom-0 h-[42%] pointer-events-none"
+                style={{
+                  background:
+                    'linear-gradient(to top, rgba(4, 14, 22, 0.8) 0%, rgba(4, 14, 22, 0.25) 60%, transparent 100%)',
+                }}
+              />
               <div className="divine-prism-shimmer opacity-55" />
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[170px] h-[170px] lg:w-[290px] lg:h-[290px] pointer-events-none opacity-40">
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[170px] h-[170px] lg:w-[290px] lg:h-[290px] pointer-events-none opacity-45">
                 <div className="w-full h-full divine-aura rounded-full" />
               </div>
 
@@ -615,7 +631,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               ))}
 
               <div className="relative z-10 flex flex-wrap items-start justify-between gap-2">
-                <div className="bg-[#051e1b]/90 border border-emerald-300/75 px-2.5 lg:px-3.5 py-1 iridescent-sweep">
+                <div className="bg-[#051e1b]/88 border border-emerald-300/75 px-2.5 lg:px-3.5 py-1 iridescent-sweep">
                   <div className="font-heading font-extrabold text-sm lg:text-2xl text-emerald-200 pixel-text-shadow leading-none">
                     СВЯТИЛИЩЕ ПИТОМЦЕВ
                   </div>
@@ -632,7 +648,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               <div className="relative z-10 grid grid-cols-3 items-end gap-1.5 lg:gap-4 pt-2">
                 <div className="flex flex-col items-center text-center">
                   <div className="animate-idle-bob" style={{ filter: 'drop-shadow(0 0 12px rgba(244,63,94,0.65))' }}>
-                    <PetSprite spriteKey="celestial_wolf" name="Алый Волк" size={isMobile ? 56 : 96} />
+                    <PetSprite spriteKey="celestial_wolf" name="Алый Волк" size={isMobile ? 64 : 112} />
                   </div>
                   <div className="mt-1 bg-[#06181c]/92 border border-rose-400/70 px-1.5 lg:px-2.5 py-0.5 max-w-full">
                     <div className="font-pixel text-[6.5px] lg:text-[8px] text-rose-300">МИФИК</div>
@@ -642,7 +658,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
 
                 <div className="flex flex-col items-center text-center -translate-y-1 lg:-translate-y-3">
                   <div className="animate-dragon-soar">
-                    <PetSprite spriteKey="divine_dragon" name="Костяной Дракон" size={isMobile ? 74 : 124} />
+                    <PetSprite spriteKey="divine_dragon" name="Костяной Дракон" size={isMobile ? 84 : 140} />
                   </div>
                   <div className="mt-1 bg-[#050d1d]/95 border border-cyan-300/80 px-2 lg:px-3 py-0.5 max-w-full">
                     <div className="font-pixel text-[6.5px] lg:text-[8px] rgb-rainbow-text">БОЖЕСТВЕННЫЙ</div>
@@ -654,7 +670,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
 
                 <div className="flex flex-col items-center text-center">
                   <div className="animate-idle-bob" style={{ animationDelay: '0.35s', filter: 'drop-shadow(0 0 12px rgba(251,191,36,0.55))' }}>
-                    <PetSprite spriteKey="dragon" name="Снежный Дракончик" size={isMobile ? 56 : 96} />
+                    <PetSprite spriteKey="dragon" name="Снежный Дракончик" size={isMobile ? 64 : 112} />
                   </div>
                   <div className="mt-1 bg-[#06181c]/92 border border-amber-300/70 px-1.5 lg:px-2.5 py-0.5 max-w-full">
                     <div className="font-pixel text-[6.5px] lg:text-[8px] text-amber-300">ЛЕГЕНДА</div>
@@ -707,7 +723,19 @@ export const ShopModal: React.FC<ShopModalProps> = ({
         <div className="accessory-vault-card">
           <div className="relative overflow-hidden bg-gradient-to-b from-[#23103d] via-[#170b2b] to-[#0d051a] p-2 lg:p-4 flex flex-col gap-2.5 lg:gap-3.5">
             {/* Arcane Relic Stage */}
-            <div className="relative overflow-hidden border-2 border-purple-400/75 bg-gradient-to-b from-[#341659] via-[#210f3c] to-[#120724] min-h-[156px] lg:min-h-[246px] p-2 lg:p-3.5 flex flex-col justify-between">
+            <div className="relative overflow-hidden border-2 border-purple-400/75 bg-[#120724] min-h-[168px] lg:min-h-[268px] p-2 lg:p-3.5 flex flex-col justify-between">
+              <img
+                src={BG_RELIC_FORGE}
+                alt="Кузница реликвий"
+                className="absolute inset-0 w-full h-full object-cover object-center pixelated animate-bg-storm-drift brightness-115 contrast-110 pointer-events-none select-none"
+              />
+              <div
+                className="absolute inset-x-0 bottom-0 h-[42%] pointer-events-none"
+                style={{
+                  background:
+                    'linear-gradient(to top, rgba(14, 4, 24, 0.82) 0%, rgba(14, 4, 24, 0.25) 60%, transparent 100%)',
+                }}
+              />
               <div className="mythic-shimmer opacity-80" />
               <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[170px] h-[170px] lg:w-[290px] lg:h-[290px] pointer-events-none opacity-45">
                 <div
@@ -737,7 +765,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               ))}
 
               <div className="relative z-10 flex flex-wrap items-start justify-between gap-2">
-                <div className="bg-[#1b082e]/92 border border-purple-300/75 px-2.5 lg:px-3.5 py-1 iridescent-sweep">
+                <div className="bg-[#1b082e]/88 border border-purple-300/75 px-2.5 lg:px-3.5 py-1 iridescent-sweep">
                   <div className="font-heading font-extrabold text-sm lg:text-2xl text-purple-100 pixel-text-shadow leading-none">
                     КУЗНИЦА РЕЛИКВИЙ
                   </div>
@@ -754,7 +782,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               <div className="relative z-10 grid grid-cols-3 items-end gap-1.5 lg:gap-4 pt-2">
                 <div className="flex flex-col items-center text-center">
                   <div className="animate-idle-bob" style={{ filter: 'drop-shadow(0 0 12px rgba(251,191,36,0.6))' }}>
-                    <ItemSprite spriteKey="aurora_crown" name="Корона Сияния" size={isMobile ? 50 : 84} />
+                    <ItemSprite spriteKey="aurora_crown" name="Корона Сияния" size={isMobile ? 56 : 96} />
                   </div>
                   <div className="mt-1 bg-[#140724]/92 border border-amber-300/70 px-1.5 lg:px-2.5 py-0.5 max-w-full">
                     <div className="font-pixel text-[6.5px] lg:text-[8px] text-amber-300">ЛЕГЕНДА</div>
@@ -764,7 +792,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
 
                 <div className="flex flex-col items-center text-center -translate-y-1 lg:-translate-y-3">
                   <div className="animate-idle-hover" style={{ filter: 'drop-shadow(0 0 18px rgba(244,63,94,0.85))' }}>
-                    <ItemSprite spriteKey="ruby_ring" name="Перстень Затмения" size={isMobile ? 62 : 102} />
+                    <ItemSprite spriteKey="ruby_ring" name="Перстень Затмения" size={isMobile ? 72 : 118} />
                   </div>
                   <div className="mt-1 bg-[#1a0515]/95 border border-rose-400/85 px-2 lg:px-3 py-0.5 max-w-full">
                     <div className="font-pixel text-[6.5px] lg:text-[8px] text-rose-300">МИФИК</div>
@@ -776,7 +804,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
 
                 <div className="flex flex-col items-center text-center">
                   <div className="animate-idle-bob" style={{ animationDelay: '0.35s', filter: 'drop-shadow(0 0 12px rgba(56,189,248,0.65))' }}>
-                    <ItemSprite spriteKey="frost_blade" name="Меч Абсолютного Нуля" size={isMobile ? 50 : 84} />
+                    <ItemSprite spriteKey="frost_blade" name="Меч Абсолютного Нуля" size={isMobile ? 56 : 96} />
                   </div>
                   <div className="mt-1 bg-[#140724]/92 border border-sky-300/70 px-1.5 lg:px-2.5 py-0.5 max-w-full">
                     <div className="font-pixel text-[6.5px] lg:text-[8px] text-amber-300">ЛЕГЕНДА</div>

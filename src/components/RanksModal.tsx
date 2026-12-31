@@ -193,19 +193,6 @@ export const RanksModal: React.FC<RanksModalProps> = ({
               isPodium ? 'justify-center' : isSelf ? 'max-w-[350px] lg:max-w-[430px] mx-auto py-0.5' : 'py-0.5'
             }`}
           >
-            {/* Outer Pulsing Aura extending freely outside the card */}
-            <div
-              className={`pointer-events-none absolute ${
-                options.variant === 'row' ? 'inset-x-0 -inset-y-[14%]' : '-inset-x-[4%] -inset-y-[18%]'
-              } rounded-full animate-dragon-eclipse-aura z-0`}
-              style={{
-                background:
-                  'radial-gradient(ellipse at center, rgba(217, 70, 239, 0.52) 0%, rgba(220, 38, 38, 0.36) 48%, rgba(245, 158, 11, 0.14) 72%, transparent 88%)',
-                filter: isPodium ? 'blur(8px)' : 'blur(10px)',
-              }}
-              aria-hidden="true"
-            />
-
             {/* Equipped Frame (VIP or none) overlapping the left edge cleanly */}
             <div
               className={`relative z-30 shrink-0 overflow-visible ${

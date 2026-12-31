@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  ACHIEVEMENTS_POOL,
   ascendHero,
   buildWaveEnemies,
   calculateAttackDamage,
@@ -9,17 +10,22 @@ import {
   computePetBonuses,
   computeWaveReward,
   evaluateDivineDragonStrike,
+  getAchievementProgressValue,
   getAscendShardCost,
   getBonfireCost,
   getBossDistance,
   getCurrentQuestDayKey,
   getFrostbiteSlowPct,
+  getGuildBlessingCost,
+  getGuildBlessingsTotals,
   getGuildBonusPct,
   getGuildDonateCost,
+  getGuildRankTitle,
   getHeroUpgradeCost,
   getIceSummonCost,
   getIceTowerFloorEnemy,
   getIceTowerFloorReward,
+  getPlayerXpRequired,
   getRubySummonCost,
   getSummonCost,
   getThermalBarrierBonusPct,
@@ -46,6 +52,7 @@ import {
   MYTHIC_CHEST_RATES,
   PET_CHEST_RATES,
   RARITY_ORDER,
+  SPECIAL_STORE_OFFERS,
   SPEED_UNLOCK_COSTS,
   XMAS_CHEST_RATES,
 } from './rarity';
@@ -262,14 +269,14 @@ test('V1.0 start state, rarity stat jumps, gold packs, and winter calendar', () 
   }
 
   assert.equal(GOLD_PACKS[0].diamondsCost, 100);
-  assert.equal(GOLD_PACKS[0].goldAmount, 12000);
+  assert.equal(GOLD_PACKS[0].goldAmount, 15000);
   assert.equal(GOLD_PACKS[GOLD_PACKS.length - 1].diamondsCost, 10000);
   assert.equal(GOLD_PACKS[GOLD_PACKS.length - 1].originalDiamondsCost, 20000);
-  assert.equal(GOLD_PACKS[GOLD_PACKS.length - 1].goldAmount, 2100000);
+  assert.equal(GOLD_PACKS[GOLD_PACKS.length - 1].goldAmount, 2500000);
   assert.equal(GEM_PACKS.length, 4);
   assert.equal(GEM_PACKS[0].rubyCost, 0);
   assert.equal(GEM_PACKS[1].rubyCost, 8);
-  assert.equal(GEM_PACKS[1].gemsAmount, 120);
+  assert.equal(GEM_PACKS[1].gemsAmount, 250);
   assert.ok(SPEED_UNLOCK_COSTS.speed2x > 0 && SPEED_UNLOCK_COSTS.speed4x > SPEED_UNLOCK_COSTS.speed2x);
   assert.equal(WINTER_CALENDAR.length, 7);
   assert.ok(WINTER_CALENDAR.every((d) => d.ice > 0 && d.diamonds >= 350 && d.gold >= 15000));
@@ -733,4 +740,73 @@ test('guild scaling, Ice Tower helpers, daily quest reset, and new save fields r
   assert.equal(snap!.storeBuffs?.atkBoostOwned, true);
   assert.equal(snap!.questsResetDate, todayKey);
 });
+
+test('10 new monsters preserved alongside classics, scaling player XP, guild blessings, store coffers, and achievements', () => {
+  const seenSprites = new Set<string>();
+  for (let w = 1; w <= 25; w++) {
+    for (const enemy of buildWaveEnemies(w)) {
+      seenSprites.add(enemy.spriteKey);
+    }
+  }
+  for (const key of [
+    'golem',
+    'samurai',
+    'oni',
+    'frost_serpent',
+    'magma_colossus',
+    'plague_alchemist',
+    'storm_harpy',
+    'iron_berserker',
+    'crystal_arachnid',
+    'cursed_ronin',
+    'void_mage',
+    'ice_drake',
+    'obsidian_reaper',
+    'eclipse_overlord',
+    'frost_titan',
+    'abyss_seraph',
+    'inferno_shogun',
+    'void_monarch',
+  ]) {
+    assert.ok(seenSprites.has(key), `Missing enemy spriteKey in wave rotation: ${key}`);
+  }
+
+  // Slower, monotonically increasing profile XP thresholds
+  assert.ok(getPlayerXpRequired(1) > 100);
+  assert.ok(getPlayerXpRequired(2) > getPlayerXpRequired(1));
+  assert.ok(getPlayerXpRequired(10) > getPlayerXpRequired(5));
+
+  // Guild blessings & rank titles
+  assert.ok(getGuildBlessingCost(1, 'atk') > getGuildBlessingCost(0, 'atk'));
+  assert.ok(getGuildBlessingCost(1, 'gold') > getGuildBlessingCost(0, 'gold'));
+  assert.ok(getGuildBlessingCost(1, 'crit') > getGuildBlessingCost(0, 'crit'));
+  assert.deepEqual(getGuildBlessingsTotals({ atkLv: 2, goldLv: 3, critLv: 4 }), {
+    atkPct: 16,
+    goldPct: 30,
+    critPct: 8,
+  });
+  assert.notEqual(getGuildRankTitle(1), getGuildRankTitle(25));
+
+  // Buffed store coffers
+  const explorer = SPECIAL_STORE_OFFERS.find((o) => o.id === 'bundle_explorer');
+  const emperor = SPECIAL_STORE_OFFERS.find((o) => o.id === 'bundle_emperor');
+  assert.equal(explorer?.rewards?.ice, 220);
+  assert.equal(emperor?.rewards?.rubies, 15);
+  assert.equal(emperor?.rewards?.gold, 1200000);
+
+  // Achievements pool & progress reader
+  assert.ok(ACHIEVEMENTS_POOL.length >= 8);
+  const firstAch = ACHIEVEMENTS_POOL[0];
+  const progress = getAchievementProgressValue(firstAch, {
+    bestWave: 20,
+    unlockedHeroes: 5,
+    unlockedPets: 1,
+    bossesCleared: 3,
+    towerBestFloor: 4,
+    summonsDone: 10,
+    guildLevel: 2,
+  });
+  assert.equal(progress, 20);
+});
+
 

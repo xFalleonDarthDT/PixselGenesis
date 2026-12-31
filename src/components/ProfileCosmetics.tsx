@@ -223,17 +223,6 @@ export const ProfileCardBanner: React.FC<ProfileCardBannerProps> = ({
             compact ? 'max-w-[430px]' : 'max-w-[680px]'
           }`}
         >
-          {/* Outer Pulsing Crimson-Violet-Gold Eclipse Aura extending freely outside */}
-          <div
-            className="pointer-events-none absolute -inset-x-[4%] -inset-y-[18%] rounded-full animate-dragon-eclipse-aura z-0"
-            style={{
-              background:
-                'radial-gradient(ellipse at center, rgba(217, 70, 239, 0.56) 0%, rgba(220, 38, 38, 0.36) 46%, rgba(245, 158, 11, 0.16) 72%, transparent 88%)',
-              filter: 'blur(16px)',
-            }}
-            aria-hidden="true"
-          />
-
           {/* Player's REAL Equipped Frame (VIP or none) overlapping the left edge seamlessly */}
           <div
             className={`relative z-30 shrink-0 overflow-visible ${
