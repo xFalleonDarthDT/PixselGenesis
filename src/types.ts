@@ -46,6 +46,7 @@ export type EnemySpriteKey =
   | 'boss'
   | 'golem'
   | 'blizzard_lord'
+  | 'eclipse_overlord'
   | 'void_wendigo'
   | 'ash_knight'
   | 'blood_gargoyle'

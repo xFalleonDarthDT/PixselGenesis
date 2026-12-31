@@ -24,15 +24,15 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   const selMeta = selectedItem ? RARITY_META[selectedItem.rarity] : RARITY_META.common;
 
   return (
-    <ScreenBackdrop theme="armory" className="p-1.5 lg:p-5 overflow-y-auto gap-2 lg:gap-4">
-      <div className="frost-panel bg-[#141722]/86 px-2.5 lg:px-4 py-1.5 lg:py-3 flex flex-wrap items-center justify-between gap-2">
+    <ScreenBackdrop theme="armory" className="p-2 lg:p-5 overflow-y-auto gap-2 lg:gap-3.5">
+      <div className="frost-panel bg-[#141722]/90 px-3 lg:px-4 py-2 lg:py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 lg:gap-3">
           <PixelBackpack size={22} />
           <div>
-            <h2 className="font-heading font-bold text-sm lg:text-2xl text-white pixel-text-shadow leading-tight">
+            <h2 className="font-heading font-bold text-sm lg:text-xl text-white pixel-text-shadow leading-tight">
               Сумка и аксессуары
             </h2>
-            <p className="hidden lg:block text-xs text-slate-200">
+            <p className="hidden lg:block text-[11px] text-slate-200">
               Нажмите на любой предмет, чтобы посмотреть бонусы и экипировать его справа.
             </p>
           </div>

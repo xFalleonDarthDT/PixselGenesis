@@ -59,9 +59,9 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({
   ).length;
 
   return (
-    <ScreenBackdrop theme="guild" className="p-1.5 lg:p-4 overflow-y-auto gap-2 lg:gap-3">
-      <div className="frost-panel bg-[#141722]/86 px-2.5 lg:px-3 py-1.5 lg:py-2 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+    <ScreenBackdrop theme="guild" className="p-2 lg:p-5 overflow-y-auto gap-2 lg:gap-3.5">
+      <div className="frost-panel bg-[#141722]/90 px-3 lg:px-4 py-2 lg:py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 lg:gap-3">
           {activeTab === 'daily' ? <PixelScroll size={22} /> : <Trophy className="w-5 h-5 text-amber-400" />}
           <div>
             <h2 className="font-heading font-bold text-sm lg:text-xl text-white pixel-text-shadow leading-tight">

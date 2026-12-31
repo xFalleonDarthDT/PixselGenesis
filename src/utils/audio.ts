@@ -204,6 +204,51 @@ class SoundManager {
       osc.stop(start + 0.23);
     });
   }
+
+  playBossAlert() {
+    if (!this.soundEnabled || this.volume <= 0) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    // Phase 1: Sharp ERROR glitch pulses
+    const glitchFreqs = [740, 190, 920, 260, 1080];
+    glitchFreqs.forEach((freq, i) => {
+      const osc = this.ctx!.createOscillator();
+      const gain = this.ctx!.createGain();
+      const t = now + i * 0.085;
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.setValueAtTime(freq * 0.62, t + 0.04);
+      gain.gain.setValueAtTime(this.gainLevel(0.1), t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+      osc.connect(gain);
+      gain.connect(this.ctx!.destination);
+      osc.start(t);
+      osc.stop(t + 0.085);
+    });
+
+    // Phase 2: Ominous crimson horn chord (sub-bass drop + saw fifth)
+    const hornStart = now + 0.95;
+    [55, 82.41, 110].forEach((freq, i) => {
+      const osc = this.ctx!.createOscillator();
+      const filter = this.ctx!.createBiquadFilter();
+      const gain = this.ctx!.createGain();
+      osc.type = i === 0 ? 'sawtooth' : 'square';
+      osc.frequency.setValueAtTime(freq * 1.15, hornStart);
+      osc.frequency.exponentialRampToValueAtTime(freq, hornStart + 0.18);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(420, hornStart);
+      filter.frequency.exponentialRampToValueAtTime(160, hornStart + 1.0);
+      gain.gain.setValueAtTime(this.gainLevel(i === 0 ? 0.18 : 0.08), hornStart);
+      gain.gain.exponentialRampToValueAtTime(0.001, hornStart + 1.05);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx!.destination);
+      osc.start(hornStart);
+      osc.stop(hornStart + 1.08);
+    });
+  }
 }
 
 export const soundManager = new SoundManager();

@@ -1376,9 +1376,6 @@ export default function App() {
         rubies={rubies}
         gold={gold}
         ice={ice}
-        wave={wave}
-        bestWave={bestWave}
-        bossIn={bossIn}
         soundEnabled={settings.soundEnabled}
         isAdmin={isAdmin}
         onToggleSound={() => handleUpdateSettings({ soundEnabled: !settings.soundEnabled })}

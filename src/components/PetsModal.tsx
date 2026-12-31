@@ -34,10 +34,10 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
   const unlockedCount = pets.filter((p) => p.unlocked).length;
 
   return (
-    <ScreenBackdrop theme="sanctuary" className="p-1.5 lg:p-4 overflow-y-auto gap-2 lg:gap-3">
+    <ScreenBackdrop theme="sanctuary" className="p-2 lg:p-5 overflow-y-auto gap-2 lg:gap-3.5">
       {/* Header */}
-      <div className="frost-panel bg-[#141722]/86 px-2.5 lg:px-3 py-1.5 lg:py-2 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+      <div className="frost-panel bg-[#141722]/90 px-3 lg:px-4 py-2 lg:py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 lg:gap-3">
           <PixelEgg size={22} />
           <div>
             <h2 className="font-heading font-bold text-sm lg:text-xl text-white pixel-text-shadow leading-tight">
@@ -50,7 +50,7 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
         </div>
         <button
           onClick={onOpenShopPets}
-          className="frost-btn bg-emerald-600 px-2.5 lg:px-3 py-1 lg:py-1.5 text-[11px] lg:text-xs font-bold text-white cursor-pointer"
+          className="frost-btn bg-emerald-600 px-3 lg:px-4 py-1.5 text-[11px] lg:text-xs font-bold text-white cursor-pointer"
         >
           Сундук питомцев
         </button>

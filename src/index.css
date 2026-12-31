@@ -1643,4 +1643,257 @@
   animation: dragonSparkFloat 2.1s ease-out infinite;
 }
 
+/* ==================== BOSS INTRO CINEMATIC (WHITE ERROR -> CRIMSON БОСС) ==================== */
+
+@keyframes bossStripeEnter {
+  0% {
+    transform: scaleY(0.04) scaleX(1.08);
+    opacity: 0;
+  }
+  18% {
+    transform: scaleY(1.08) scaleX(1);
+    opacity: 1;
+  }
+  30% {
+    transform: scaleY(1) scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1) scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes bossStripeExit {
+  0% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+}
+
+@keyframes bossErrorJitter {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) skewX(0deg);
+  }
+  10% {
+    transform: translate3d(-4px, 1px, 0) skewX(-4deg);
+  }
+  20% {
+    transform: translate3d(5px, -2px, 0) skewX(3deg);
+  }
+  32% {
+    transform: translate3d(-2px, 2px, 0) skewX(0deg);
+  }
+  45% {
+    transform: translate3d(4px, 0, 0) skewX(-6deg);
+  }
+  60% {
+    transform: translate3d(-6px, -1px, 0) skewX(2deg);
+  }
+  78% {
+    transform: translate3d(3px, 2px, 0) skewX(-2deg);
+  }
+}
+
+@keyframes bossGlitchSliceR {
+  0%, 100% {
+    transform: translate3d(-4px, 0, 0);
+    clip-path: inset(12% 0 60% 0);
+  }
+  25% {
+    transform: translate3d(7px, -2px, 0);
+    clip-path: inset(48% 0 18% 0);
+  }
+  50% {
+    transform: translate3d(-8px, 1px, 0);
+    clip-path: inset(25% 0 42% 0);
+  }
+  75% {
+    transform: translate3d(6px, 2px, 0);
+    clip-path: inset(68% 0 8% 0);
+  }
+}
+
+@keyframes bossGlitchSliceC {
+  0%, 100% {
+    transform: translate3d(5px, 0, 0);
+    clip-path: inset(56% 0 16% 0);
+  }
+  25% {
+    transform: translate3d(-6px, 2px, 0);
+    clip-path: inset(8% 0 62% 0);
+  }
+  50% {
+    transform: translate3d(8px, -1px, 0);
+    clip-path: inset(38% 0 28% 0);
+  }
+  75% {
+    transform: translate3d(-5px, -2px, 0);
+    clip-path: inset(72% 0 6% 0);
+  }
+}
+
+@keyframes bossFlashCut {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes bossSlashSweep {
+  0% {
+    transform: translateX(-120%) skewX(-32deg);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(220%) skewX(-32deg);
+    opacity: 0;
+  }
+}
+
+@keyframes bossHazardScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-48px);
+  }
+}
+
+@keyframes bossTitleSlam {
+  0% {
+    transform: scale(1.85) translateY(-6px);
+    opacity: 0;
+    filter: brightness(2.2);
+  }
+  45% {
+    transform: scale(0.95) translateY(0);
+    opacity: 1;
+    filter: brightness(1.3);
+  }
+  70% {
+    transform: scale(1.04) translateY(0);
+    opacity: 1;
+    filter: brightness(1.1);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+    filter: brightness(1);
+  }
+}
+
+@keyframes bossCrimsonPulse {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+@keyframes bossEmberRise {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(var(--boss-ex, 16px), -140px, 0) scale(0.2);
+    opacity: 0;
+  }
+}
+
+@keyframes bossHpShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.animate-boss-stripe-enter {
+  animation: bossStripeEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-boss-stripe-exit {
+  animation: bossStripeExit 0.34s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.animate-boss-error-jitter {
+  animation: bossErrorJitter 0.22s steps(2, end) infinite;
+}
+
+.animate-boss-glitch-r {
+  animation: bossGlitchSliceR 0.18s steps(2, end) infinite;
+}
+
+.animate-boss-glitch-c {
+  animation: bossGlitchSliceC 0.2s steps(2, end) infinite;
+}
+
+.animate-boss-flash-cut {
+  animation: bossFlashCut 0.24s ease-out forwards;
+}
+
+.animate-boss-slash-sweep {
+  animation: bossSlashSweep 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-boss-hazard-scroll {
+  animation: bossHazardScroll 0.85s linear infinite;
+}
+
+.animate-boss-title-slam {
+  animation: bossTitleSlam 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-boss-crimson-pulse {
+  animation: bossCrimsonPulse 2.4s ease-in-out infinite;
+}
+
+.animate-boss-ember-rise {
+  animation: bossEmberRise 3.2s linear infinite;
+}
+
+.boss-hp-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(254, 202, 202, 0.55), transparent);
+  animation: bossHpShimmer 2.1s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-boss-error-jitter,
+  .animate-boss-glitch-r,
+  .animate-boss-glitch-c,
+  .animate-boss-hazard-scroll,
+  .animate-boss-crimson-pulse,
+  .animate-boss-ember-rise,
+  .boss-hp-shimmer::after {
+    animation: none !important;
+  }
+}
+
 

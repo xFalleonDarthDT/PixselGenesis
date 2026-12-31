@@ -40,20 +40,20 @@ export const GuildModal: React.FC<GuildModalProps> = ({
   };
 
   return (
-    <ScreenBackdrop theme="guild" className="p-1.5 lg:p-6 overflow-y-auto gap-2 lg:gap-4">
-      <div className="frost-panel bg-[#141722]/86 px-2.5 lg:px-4 py-1.5 lg:py-3 flex items-center gap-2 lg:gap-3">
+    <ScreenBackdrop theme="guild" className="p-2 lg:p-5 overflow-y-auto gap-2 lg:gap-3.5">
+      <div className="frost-panel bg-[#141722]/90 px-3 lg:px-4 py-2 lg:py-2.5 flex items-center gap-2.5 lg:gap-3">
         <PixelGuildCastle size={24} />
         <div>
-          <h2 className="font-heading font-bold text-sm lg:text-2xl text-white pixel-text-shadow leading-tight">
+          <h2 className="font-heading font-bold text-sm lg:text-xl text-white pixel-text-shadow leading-tight">
             Гильдия «Северный Клинок»
           </h2>
-          <p className="hidden lg:block text-xs text-slate-200">
+          <p className="hidden lg:block text-[11px] text-slate-200">
             Каждый новый +1% к атаке и золоту усиливает отряд навсегда и повышает цену следующего взноса.
           </p>
         </div>
       </div>
 
-      <div className="frost-panel-amber bg-[#151824]/90 p-3 lg:p-6 flex flex-col gap-2.5 lg:gap-4 max-w-2xl">
+      <div className="frost-panel-amber bg-[#151824]/92 p-3 lg:p-5 flex flex-col gap-2.5 lg:gap-3.5 max-w-2xl w-full mx-auto">
         <div className="flex items-center justify-between gap-3 lg:gap-4">
           <div className="flex items-center gap-2.5 lg:gap-4">
             <div className="w-11 h-11 lg:w-16 lg:h-16 bg-[#0e1118] border-2 border-amber-400/75 flex items-center justify-center shrink-0">

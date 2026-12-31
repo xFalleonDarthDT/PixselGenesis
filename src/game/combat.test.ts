@@ -216,8 +216,10 @@ test('calculateAttackDamage, getBossDistance, buildWaveEnemies, and rewards', ()
   assert.equal(getBossDistance(5), 0);
 
   const w5 = buildWaveEnemies(5);
-  assert.equal(w5[0].spriteKey, 'blizzard_lord');
+  assert.equal(w5[0].spriteKey, 'eclipse_overlord');
   assert.equal(w5[0].isBoss, true);
+  assert.equal(buildWaveEnemies(10)[0].spriteKey, 'rift_behemoth');
+  assert.equal(buildWaveEnemies(15)[0].spriteKey, 'blizzard_lord');
 
   assert.equal(getSummonCost(1), 350);
   assert.equal(getSummonCost(10), 3150);
@@ -460,9 +462,9 @@ test('V7.0 expanded quests, 4 new monsters alongside classic 4, and smoother HP 
   const uniqueQuestIds = new Set(INITIAL_QUESTS.map((q) => q.id));
   assert.equal(uniqueQuestIds.size, INITIAL_QUESTS.length);
 
-  // Verify all 8 monsters (4 classic + 4 new) appear across waves 1..10
+  // Verify all classic + new monsters and all 3 bosses appear across waves 1..15
   const seenKeys = new Set<string>();
-  for (let w = 1; w <= 10; w++) {
+  for (let w = 1; w <= 15; w++) {
     for (const enemy of buildWaveEnemies(w)) {
       seenKeys.add(enemy.spriteKey);
     }
@@ -471,13 +473,14 @@ test('V7.0 expanded quests, 4 new monsters alongside classic 4, and smoother HP 
     'golem',
     'samurai',
     'oni',
+    'eclipse_overlord',
     'blizzard_lord',
     'void_wendigo',
     'crystal_fiend',
     'blood_gargoyle',
     'rift_behemoth',
   ]) {
-    assert.ok(seenKeys.has(expectedKey), `Missing enemy spriteKey in waves 1..10: ${expectedKey}`);
+    assert.ok(seenKeys.has(expectedKey), `Missing enemy spriteKey in waves 1..15: ${expectedKey}`);
   }
 
   // Verify smoother HP scaling on wave 10 and hero upgrade boost

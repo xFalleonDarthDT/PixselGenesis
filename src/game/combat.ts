@@ -372,8 +372,33 @@ export function buildWaveEnemies(wave: number): Enemy[] {
   const isBossWave = w % 5 === 0;
 
   if (isBossWave) {
-    const useRiftBoss = wave % 10 === 0;
-    if (useRiftBoss) {
+    const bossSlot = (w / 5) % 3;
+    if (bossSlot === 1) {
+      return [
+        {
+          id: `wave_${wave}_boss`,
+          name: 'Повелитель Затмения',
+          level: wave + 2,
+          hp: Math.round(410 * scale),
+          maxHp: Math.round(410 * scale),
+          atk: Math.round(33 * scale),
+          spriteKey: 'eclipse_overlord',
+          isBoss: true,
+        },
+        {
+          id: `wave_${wave}_guard`,
+          name: 'Теневой Призрак',
+          level: wave,
+          hp: Math.round(145 * scale),
+          maxHp: Math.round(145 * scale),
+          atk: Math.round(19 * scale),
+          spriteKey: 'shadow_wraith',
+          isBoss: false,
+        },
+      ];
+    }
+
+    if (bossSlot === 2) {
       return [
         {
           id: `wave_${wave}_boss`,
@@ -411,12 +436,12 @@ export function buildWaveEnemies(wave: number): Enemy[] {
       },
       {
         id: `wave_${wave}_guard`,
-        name: 'Теневой Призрак',
+        name: 'Кристальный Бес',
         level: wave,
         hp: Math.round(145 * scale),
         maxHp: Math.round(145 * scale),
         atk: Math.round(19 * scale),
-        spriteKey: 'shadow_wraith',
+        spriteKey: 'crystal_fiend',
         isBoss: false,
       },
     ];

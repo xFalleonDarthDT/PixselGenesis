@@ -6,12 +6,10 @@ import { PlayerProfile, TabType } from '../types';
 import { AvatarWithFrame } from './ProfileCosmetics';
 import { CARD_ART_MAP } from '../assets/sprites';
 import {
-  PixelFlame,
   PixelDiamond,
   PixelCoin,
   PixelRuby,
   PixelGear,
-  PixelSnowflake,
   PixelIceCrystal,
 } from './PixelArt';
 
@@ -24,9 +22,6 @@ interface HeaderProps {
   rubies: number;
   gold: number;
   ice: number;
-  wave: number;
-  bestWave: number;
-  bossIn: number;
   soundEnabled: boolean;
   isAdmin?: boolean;
   onToggleSound: () => void;
@@ -44,9 +39,6 @@ export const Header: React.FC<HeaderProps> = ({
   rubies,
   gold,
   ice,
-  wave,
-  bestWave,
-  bossIn,
   soundEnabled,
   isAdmin = false,
   onToggleSound,
@@ -59,7 +51,7 @@ export const Header: React.FC<HeaderProps> = ({
   const hasBannerCard = isVipCard || isDragonCard;
 
   return (
-    <header className="bg-gradient-to-r from-[#141720] via-[#1c202d] to-[#141720] border-b-2 border-[#475569] px-2 lg:px-3 py-1 lg:py-2 flex items-center justify-between gap-1.5 lg:gap-2 z-40 relative shrink-0 shadow-[0_4px_14px_rgba(4,6,12,0.45)]">
+    <header className="bg-gradient-to-r from-[#10131c] via-[#181d2a] to-[#10131c] border-b-2 border-[#4b5873] px-2.5 lg:px-4 h-[52px] lg:h-[64px] flex items-center justify-between gap-2 z-40 relative shrink-0 shadow-[0_4px_16px_rgba(4,6,12,0.55)]">
       {/* Left: Clickable Player Avatar in Frame + Name & Accessories */}
       <div className="flex items-center gap-1.5 shrink-0">
         {isDragonCard ? (
@@ -248,39 +240,9 @@ export const Header: React.FC<HeaderProps> = ({
         )}
       </div>
 
-      {/* Center: Wave Indicator */}
-      <button
-        onClick={() => {
-          soundManager.playClick();
-          setActiveTab('battle');
-        }}
-        className="frost-panel-amber bg-[#1b1f2c] px-3 lg:px-5 py-0.5 lg:py-1 flex flex-col items-center shrink min-w-0 lg:min-w-[200px] cursor-pointer hover:brightness-110 transition-all"
-      >
-        <div className="flex items-center gap-1.5 lg:gap-2">
-          <span className="hidden sm:inline-flex">
-            <PixelSnowflake size={12} />
-          </span>
-          <span className="font-pixel text-[9px] lg:text-base text-amber-300 pixel-text-shadow tabular-nums whitespace-nowrap">
-            Волна {wave}
-          </span>
-          <span className="hidden sm:inline-flex">
-            <PixelSnowflake size={12} />
-          </span>
-        </div>
-        <div className="flex items-center gap-2 lg:gap-3 text-[9px] lg:text-[11px] font-semibold text-sky-50 tabular-nums whitespace-nowrap leading-tight">
-          <span>
-            Рекорд <span className="text-amber-300">{bestWave}</span>
-          </span>
-          <span className="flex items-center gap-1 text-rose-200">
-            <span>{bossIn === 0 ? 'БОСС!' : `Босс: ${bossIn}`}</span>
-            <PixelFlame size={10} />
-          </span>
-        </div>
-      </button>
-
-      {/* Right: Currencies, Sound, Settings */}
-      <div className="flex items-center gap-1 lg:gap-2 shrink-0">
-        <div className="frost-panel bg-[#191d29] px-2 lg:px-3 py-1 lg:py-1.5 flex items-center gap-1.5 lg:gap-2.5 tabular-nums">
+      {/* Right: Currencies, Sound, Settings — aligned height & spacing */}
+      <div className="flex items-center gap-1.5 lg:gap-2 shrink-0">
+        <div className="frost-panel bg-[#191d29] h-[32px] lg:h-[38px] px-2.5 lg:px-3.5 flex items-center gap-2 lg:gap-3 tabular-nums">
           <button
             type="button"
             onClick={() => {
@@ -335,7 +297,7 @@ export const Header: React.FC<HeaderProps> = ({
             soundManager.playClick();
             onToggleSound();
           }}
-          className="frost-btn bg-[#232838] p-1 lg:p-2 cursor-pointer"
+          className="frost-btn bg-[#232838] h-[32px] w-[32px] lg:h-[38px] lg:w-[38px] flex items-center justify-center cursor-pointer"
           aria-label={soundEnabled ? 'Выключить звук' : 'Включить звук'}
           title={soundEnabled ? 'Выключить звук' : 'Включить звук'}
         >
@@ -353,7 +315,7 @@ export const Header: React.FC<HeaderProps> = ({
               soundManager.playClick();
               onOpenSettings();
             }}
-            className="frost-btn bg-gradient-to-r from-red-700 to-amber-600 border-amber-300 px-2 lg:px-2.5 py-1 lg:py-1.5 flex items-center gap-1 text-white text-[10px] lg:text-xs font-extrabold cursor-pointer shadow-[0_0_10px_rgba(245,158,11,0.5)]"
+            className="frost-btn bg-gradient-to-r from-red-700 to-amber-600 border-amber-300 h-[32px] lg:h-[38px] px-2.5 lg:px-3 flex items-center gap-1 text-white text-[10px] lg:text-xs font-extrabold cursor-pointer shadow-[0_0_10px_rgba(245,158,11,0.45)]"
             title="Админ-панель владельца"
             aria-label="Открыть админ-панель"
           >
@@ -367,7 +329,7 @@ export const Header: React.FC<HeaderProps> = ({
             soundManager.playClick();
             onOpenSettings();
           }}
-          className="frost-panel frost-btn bg-[#232838] p-1 lg:px-3 lg:py-1.5 flex items-center gap-1.5 text-white text-xs font-bold cursor-pointer"
+          className="frost-panel frost-btn bg-[#232838] h-[32px] lg:h-[38px] px-2 lg:px-3.5 flex items-center justify-center gap-1.5 text-white text-xs font-bold cursor-pointer"
           aria-label="Настройки"
         >
           <PixelGear size={15} />

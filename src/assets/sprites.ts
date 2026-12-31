@@ -42,6 +42,10 @@ export const BG_ICE_TOWER = new URL(
   './images/bg_ice_tower_1798646250191.jpg',
   import.meta.url
 ).href;
+export const BG_BOSS_CRIMSON_RIFT = new URL(
+  './images/bg_boss_crimson_rift_1798737645467.jpg',
+  import.meta.url
+).href;
 export const VIP_WINGS_PIXEL = new URL(
   './images/vip_wing_alpha.png',
   import.meta.url
@@ -139,6 +143,7 @@ export const ENEMY_SPRITE_MAP = {
   boss: new URL('./sprites/boss_blizzard_lord.png', import.meta.url).href,
   golem: new URL('./sprites/enemy_frost_golem.png', import.meta.url).href,
   blizzard_lord: new URL('./sprites/boss_blizzard_lord.png', import.meta.url).href,
+  eclipse_overlord: new URL('./sprites/boss_eclipse_overlord.png', import.meta.url).href,
   void_wendigo: new URL('./sprites/enemy_void_wendigo.png', import.meta.url).href,
   ash_knight: new URL('./sprites/enemy_ash_knight.png', import.meta.url).href,
   blood_gargoyle: new URL('./sprites/enemy_blood_gargoyle.png', import.meta.url).href,

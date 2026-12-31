@@ -63,20 +63,25 @@ export const EnemySprite: React.FC<{
   className?: string;
 }> = ({ spriteKey, name, size = 128, className = '' }) => {
   const src = ENEMY_SPRITE_MAP[spriteKey];
-  const filter =
-    spriteKey === 'boss' || spriteKey === 'blizzard_lord'
-      ? 'drop-shadow(0 0 12px rgba(103,232,249,0.5))'
-      : undefined;
+  const isEclipse = spriteKey === 'eclipse_overlord';
+  const width = isEclipse ? Math.round(size * 0.76) : size;
+  const filter = isEclipse
+    ? 'drop-shadow(0 0 18px rgba(220,38,38,0.82)) drop-shadow(0 4px 0 rgba(7,13,24,0.9))'
+    : spriteKey === 'boss' || spriteKey === 'blizzard_lord'
+    ? 'drop-shadow(0 0 12px rgba(103,232,249,0.5))'
+    : spriteKey === 'rift_behemoth'
+    ? 'drop-shadow(0 0 14px rgba(192,132,252,0.55))'
+    : undefined;
 
   return (
     <img
       src={src}
       alt={name}
-      width={size}
+      width={width}
       height={size}
       referrerPolicy="no-referrer"
-      className={`pixelated object-contain select-none pointer-events-none drop-shadow-[0_4px_0_rgba(7,13,24,0.85)] ${className}`}
-      style={{ width: size, height: size, filter }}
+      className={`pixelated object-contain object-bottom select-none pointer-events-none drop-shadow-[0_4px_0_rgba(7,13,24,0.85)] ${className}`}
+      style={{ width, height: size, filter }}
     />
   );
 };
