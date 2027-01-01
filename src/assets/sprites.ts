@@ -62,6 +62,10 @@ export const BG_ROYAL_SANCTUARY = new URL(
   './images/bg_royal_sanctuary_1798742512013.jpg',
   import.meta.url
 ).href;
+export const BG_PROFILE_SANCTUARY = new URL(
+  './images/bg_profile_sanctuary_1798832263655.jpg',
+  import.meta.url
+).href;
 export const BG_PET_SANCTUM = new URL(
   './images/bg_pet_sanctum_1798742512799.jpg',
   import.meta.url
@@ -76,6 +80,22 @@ export const TOWER_BONFIRE_SPRITE = new URL(
 ).href;
 export const TOWER_BARRIER_SPRITE = new URL(
   './sprites/tower_thermal_barrier.png',
+  import.meta.url
+).href;
+export const TOWER_RELIC_FROSTBLADE = new URL(
+  './sprites/tower_relic_frostblade_128.png',
+  import.meta.url
+).href;
+export const TOWER_RELIC_EMBER_HEART = new URL(
+  './sprites/tower_relic_ember_heart_128.png',
+  import.meta.url
+).href;
+export const TOWER_RELIC_ICE_CHALICE = new URL(
+  './sprites/tower_relic_ice_chalice_128.png',
+  import.meta.url
+).href;
+export const TOWER_SHRINE_RUNESTONE = new URL(
+  './sprites/tower_shrine_runestone_128.png',
   import.meta.url
 ).href;
 

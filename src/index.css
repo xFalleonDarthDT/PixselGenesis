@@ -2087,4 +2087,215 @@
   animation: lilyFrostDrift 2.8s ease-out infinite;
 }
 
+/* ==================== SHARP LIGHTNING BOLTS ON BOSS/ERROR STRIPES ==================== */
+@keyframes bossBoltFlashA {
+  0%, 12%, 22%, 44%, 56%, 78%, 100% { opacity: 0.08; filter: brightness(1); }
+  4% { opacity: 1; filter: brightness(2.2); transform: translateX(-6px); }
+  8% { opacity: 0.35; }
+  14% { opacity: 0.96; filter: brightness(2); transform: translateX(5px); }
+  48% { opacity: 1; filter: brightness(2.4); transform: translateX(-3px); }
+  52% { opacity: 0.28; }
+  82% { opacity: 0.94; filter: brightness(2.1); transform: translateX(4px); }
+}
+
+@keyframes bossBoltFlashB {
+  0%, 18%, 34%, 64%, 86%, 100% { opacity: 0.05; }
+  22% { opacity: 1; filter: brightness(2.4); transform: translateX(8px) scaleY(1.04); }
+  26% { opacity: 0.2; }
+  30% { opacity: 0.9; filter: brightness(1.9); }
+  68% { opacity: 1; filter: brightness(2.3); transform: translateX(-7px) scaleY(1.06); }
+  74% { opacity: 0.3; }
+}
+
+@keyframes bossBoltTrace {
+  0% { stroke-dashoffset: 1200; opacity: 0; }
+  10% { opacity: 1; }
+  45% { stroke-dashoffset: 0; opacity: 1; }
+  68% { opacity: 0.22; }
+  80% { opacity: 1; }
+  100% { stroke-dashoffset: -120; opacity: 0; }
+}
+
+.animate-boss-bolt-a {
+  animation: bossBoltFlashA 1.1s steps(2, end) infinite;
+}
+
+.animate-boss-bolt-b {
+  animation: bossBoltFlashB 0.95s steps(2, end) infinite;
+}
+
+.boss-bolt-trace {
+  stroke-dasharray: 1200;
+  animation: bossBoltTrace 0.72s linear infinite;
+}
+
+/* ==================== DRAGON ECLIPSE REALISTIC AVATAR FIRE (4s OFF / 2s ROAR) ==================== */
+@keyframes dragonAvatarFireCycle {
+  0%, 64% {
+    opacity: 0;
+    transform: translateY(16%) scaleY(0.2);
+  }
+  67.5% {
+    opacity: 0.95;
+    transform: translateY(-2%) scaleY(1.06);
+  }
+  74% {
+    opacity: 1;
+    transform: translateY(0%) scaleY(1.14);
+  }
+  81% {
+    opacity: 0.98;
+    transform: translateY(2%) scaleY(1.02);
+  }
+  88% {
+    opacity: 1;
+    transform: translateY(-1%) scaleY(1.16);
+  }
+  94% {
+    opacity: 0.85;
+    transform: translateY(3%) scaleY(0.88);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(18%) scaleY(0.2);
+  }
+}
+
+@keyframes dragonFlameTongueA {
+  0%, 100% { transform: scaleY(0.92) scaleX(0.96) skewX(-3deg); }
+  25% { transform: scaleY(1.18) scaleX(0.88) skewX(4deg); }
+  50% { transform: scaleY(0.84) scaleX(1.08) skewX(-5deg); }
+  75% { transform: scaleY(1.24) scaleX(0.9) skewX(3deg); }
+}
+
+@keyframes dragonFlameTongueB {
+  0%, 100% { transform: scaleY(1.1) scaleX(1.04) skewX(3deg); }
+  30% { transform: scaleY(0.82) scaleX(0.92) skewX(-4deg); }
+  65% { transform: scaleY(1.22) scaleX(0.88) skewX(5deg); }
+}
+
+@keyframes dragonFireEmberRise {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) translateX(0px) scale(0.75);
+  }
+  18% { opacity: 1; }
+  85% { opacity: 0.85; }
+  100% {
+    opacity: 0;
+    transform: translateY(-48px) translateX(var(--df-x, 6px)) scale(0.25);
+  }
+}
+
+.dragon-avatar-fire-shell {
+  animation: dragonAvatarFireCycle 6s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.dragon-flame-tongue-a {
+  transform-origin: bottom center;
+  animation: dragonFlameTongueA 0.28s ease-in-out infinite;
+}
+
+.dragon-flame-tongue-b {
+  transform-origin: bottom center;
+  animation: dragonFlameTongueB 0.34s ease-in-out infinite;
+}
+
+.dragon-fire-ember {
+  animation: dragonFireEmberRise 0.72s ease-out infinite;
+}
+
+/* ==================== PROFILE STARLIGHT PARTICLES ==================== */
+@keyframes profileMoteFloat {
+  0%, 100% { transform: translateY(0px) translateX(0px) scale(0.85); opacity: 0.25; }
+  50% { transform: translateY(-20px) translateX(8px) scale(1.25); opacity: 0.9; }
+}
+
+.profile-star-mote {
+  animation: profileMoteFloat 4.8s ease-in-out infinite;
+}
+
+/* ==================== EPIC BATTLE ARENA VFX & ULTIMATE FLASH ==================== */
+@keyframes tapImpactRing {
+  0% { transform: translate(-50%, -50%) scale(0.25); opacity: 1; border-width: 4px; }
+  100% { transform: translate(-50%, -50%) scale(2.2); opacity: 0; border-width: 1px; }
+}
+
+@keyframes tapCrossSlash {
+  0% { transform: translate(-50%, -50%) rotate(var(--slash-rot, -32deg)) scaleX(0.2); opacity: 1; }
+  40% { transform: translate(-50%, -50%) rotate(var(--slash-rot, -32deg)) scaleX(1.3); opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(var(--slash-rot, -32deg)) scaleX(1.65); opacity: 0; }
+}
+
+@keyframes ultScreenFlash {
+  0% { opacity: 0; }
+  18% { opacity: 0.95; }
+  55% { opacity: 0.45; }
+  100% { opacity: 0; }
+}
+
+@keyframes ultBannerSlash {
+  0% { transform: translateX(-110%) skewX(-18deg); opacity: 0; }
+  20% { transform: translateX(0%) skewX(-12deg); opacity: 1; }
+  76% { transform: translateX(2%) skewX(-12deg); opacity: 1; }
+  100% { transform: translateX(115%) skewX(-18deg); opacity: 0; }
+}
+
+@keyframes skillShockExpand {
+  0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0.98; }
+  60% { opacity: 0.72; }
+  100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+}
+
+@keyframes meteorDropTower {
+  0% { transform: translate(-90px, -150px) scale(0.55) rotate(-35deg); opacity: 0; }
+  20% { opacity: 1; }
+  72% { transform: translate(0px, 0px) scale(1.25) rotate(-35deg); opacity: 1; }
+  100% { transform: translate(8px, 12px) scale(1.75) rotate(-35deg); opacity: 0; }
+}
+
+@keyframes shrineFuryPulse {
+  0%, 100% { box-shadow: inset 0 0 36px rgba(56, 189, 248, 0.45), inset 0 0 18px rgba(251, 191, 36, 0.35); }
+  50% { box-shadow: inset 0 0 64px rgba(56, 189, 248, 0.75), inset 0 0 28px rgba(251, 191, 36, 0.65); }
+}
+
+@keyframes battleZoomPunch {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.032); }
+}
+
+.animate-tap-ring {
+  animation: tapImpactRing 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-tap-slash {
+  animation: tapCrossSlash 0.32s ease-out forwards;
+}
+
+.animate-ult-flash {
+  animation: ultScreenFlash 0.68s ease-out forwards;
+}
+
+.animate-ult-banner {
+  animation: ultBannerSlash 0.85s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+}
+
+.animate-skill-shockwave {
+  animation: skillShockExpand 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-meteor-drop {
+  animation: meteorDropTower 0.48s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+}
+
+.animate-shrine-fury {
+  animation: shrineFuryPulse 1.1s ease-in-out infinite;
+}
+
+.animate-battle-zoom {
+  animation: battleZoomPunch 0.3s cubic-bezier(0.18, 0.9, 0.25, 1);
+}
+
+
 

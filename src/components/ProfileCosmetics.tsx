@@ -12,6 +12,84 @@ import {
 import { HeroSprite } from './PixelArt';
 import { Crown } from 'lucide-react';
 
+/**
+ * Realistic multi-layered animated fire inside the Dragon Eclipse avatar window.
+ * Runs a crisp 6-second cycle: hidden for 4 seconds so the avatar stays spotless,
+ * then erupts into roaring crimson/amber/white flames + rising embers for 2 seconds.
+ */
+export const DragonAvatarFire: React.FC<{ compact?: boolean }> = ({ compact = false }) => (
+  <div
+    className="absolute inset-0 pointer-events-none overflow-hidden z-20 dragon-avatar-fire-shell"
+    aria-hidden="true"
+  >
+    {/* Deep crimson/orange base heat bed */}
+    <div
+      className="absolute inset-x-0 bottom-0 h-[78%]"
+      style={{
+        background:
+          'linear-gradient(0deg, rgba(254,240,138,0.92) 0%, rgba(251,146,60,0.88) 28%, rgba(220,38,38,0.62) 64%, transparent 100%)',
+      }}
+    />
+
+    {/* Multi-layered licking flame tongues */}
+    <svg
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      className="absolute inset-x-[-6%] bottom-[-2%] w-[112%] h-[96%]"
+    >
+      {/* Outer crimson flame body */}
+      <g className="dragon-flame-tongue-a">
+        <path
+          d="M0 100 L0 70 Q12 48 16 28 Q26 48 34 38 Q42 14 50 4 Q58 22 66 36 Q78 20 84 44 Q94 34 100 66 L100 100 Z"
+          fill="#dc2626"
+          opacity="0.92"
+        />
+      </g>
+      {/* Mid blazing orange-amber tongues */}
+      <g className="dragon-flame-tongue-b">
+        <path
+          d="M4 100 Q10 68 20 42 Q28 60 36 46 Q46 18 52 10 Q60 30 68 48 Q78 32 86 58 Q94 68 96 100 Z"
+          fill="#f97316"
+          opacity="0.95"
+        />
+      </g>
+      {/* Hot yellow-white core */}
+      <g className="dragon-flame-tongue-a">
+        <path
+          d="M16 100 Q24 72 34 54 Q42 66 50 32 Q58 58 66 48 Q76 68 84 100 Z"
+          fill="#fde047"
+          opacity="0.92"
+        />
+        <path
+          d="M32 100 Q40 76 50 56 Q60 76 68 100 Z"
+          fill="#fef9c3"
+          opacity="0.96"
+        />
+      </g>
+    </svg>
+
+    {/* Crisp rising embers inside the aperture */}
+    <span
+      className={`dragon-fire-ember absolute bottom-[12%] left-[22%] rounded-full bg-yellow-100 ${
+        compact ? 'w-[2px] h-[2px]' : 'w-1 h-1'
+      }`}
+      style={{ ['--df-x' as string]: '-5px', animationDelay: '0s' }}
+    />
+    <span
+      className={`dragon-fire-ember absolute bottom-[18%] left-[52%] rounded-full bg-amber-200 ${
+        compact ? 'w-[2px] h-[2px]' : 'w-1 h-1'
+      }`}
+      style={{ ['--df-x' as string]: '6px', animationDelay: '0.18s' }}
+    />
+    <span
+      className={`dragon-fire-ember absolute bottom-[14%] right-[20%] rounded-full bg-orange-200 ${
+        compact ? 'w-[2px] h-[2px]' : 'w-1 h-1'
+      }`}
+      style={{ ['--df-x' as string]: '-4px', animationDelay: '0.36s' }}
+    />
+  </div>
+);
+
 interface AvatarWithFrameProps {
   avatarType: AvatarType;
   avatarHeroKey: HeroSpriteKey;
@@ -223,22 +301,18 @@ export const ProfileCardBanner: React.FC<ProfileCardBannerProps> = ({
           }`}
           style={{ aspectRatio: '760 / 255' }}
         >
-          {/* Animated Cosmic Eclipse Aurora Halo directly behind the banner */}
+          {/* Animated Cosmic Eclipse Aurora Halo strictly behind the text channel (NOT behind the avatar aperture) */}
           <div
-            className="absolute inset-x-[4%] inset-y-[12%] -z-0 dragon-aurora-backdrop rounded-sm opacity-90 blur-[10px] pointer-events-none"
+            className="absolute left-[29%] right-[2%] inset-y-[18%] -z-0 dragon-aurora-backdrop rounded-sm opacity-90 blur-[8px] pointer-events-none"
             aria-hidden="true"
           />
           <div
-            className="absolute inset-x-[12%] inset-y-[26%] -z-0 dragon-aurora-backdrop dragon-eclipse-sweep overflow-hidden pointer-events-none"
+            className="absolute left-[30%] right-[12%] inset-y-[26%] -z-0 dragon-aurora-backdrop dragon-eclipse-sweep overflow-hidden pointer-events-none"
             aria-hidden="true"
           />
 
           {/* Floating Embers extending freely outside the Dragon card */}
           <div className="absolute -inset-x-[2%] -inset-y-[12%] z-[25] pointer-events-none overflow-visible" aria-hidden="true">
-            <span
-              className="dragon-spark absolute bottom-[20%] left-[8%] w-1.5 h-1.5 rounded-full bg-fuchsia-300 shadow-[0_0_8px_#e879f9]"
-              style={{ ['--ember-x' as string]: '-10px', animationDelay: '0s' }}
-            />
             <span
               className="dragon-spark absolute bottom-[24%] left-[42%] w-1 h-1 rounded-full bg-amber-200 shadow-[0_0_7px_#fbbf24]"
               style={{ ['--ember-x' as string]: '10px', animationDelay: '0.55s' }}
@@ -251,15 +325,11 @@ export const ProfileCardBanner: React.FC<ProfileCardBannerProps> = ({
               className="dragon-spark absolute bottom-[18%] right-[12%] w-1.5 h-1.5 rounded-full bg-yellow-200 shadow-[0_0_9px_#f59e0b]"
               style={{ ['--ember-x' as string]: '12px', animationDelay: '1.55s' }}
             />
-            <span
-              className="dragon-spark absolute top-[18%] left-[26%] w-1 h-1 rounded-full bg-purple-300 shadow-[0_0_7px_#c084fc]"
-              style={{ ['--ember-x' as string]: '6px', animationDelay: '0.85s' }}
-            />
           </div>
 
-          {/* Player Avatar fitted precisely behind the original winged gold aperture */}
+          {/* Player Avatar fitted precisely behind the original winged gold aperture — ZERO inner glow, 4s-off / 2s-roar fire */}
           <div
-            className="absolute z-[5] bg-[#0e071a] overflow-hidden flex items-center justify-center"
+            className="absolute z-[5] bg-[#0b0712] overflow-hidden flex items-center justify-center"
             style={{
               left: '11.6%',
               top: '29.2%',
@@ -276,25 +346,26 @@ export const ProfileCardBanner: React.FC<ProfileCardBannerProps> = ({
                 src={avatarCustomDataUrl}
                 alt={displayName}
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
+                className="relative z-10 w-full h-full object-cover"
               />
             ) : (
               <HeroSprite
                 spriteKey={avatarHeroKey}
                 name={displayName}
                 size={compact ? 56 : 86}
-                className="w-[90%] h-[90%] object-contain"
+                className="relative z-10 w-[90%] h-[90%] object-contain"
               />
             )}
+            <DragonAvatarFire compact={compact} />
           </div>
 
-          {/* Original Spotless Dragon Eclipse Banner Art */}
+          {/* Original Spotless Dragon Eclipse Banner Art (no brightness/glow filter washing over avatar) */}
           <img
             src={CARD_ART_MAP.card_celestial_monarch}
             alt="Дракон Затмения"
             decoding="async"
             referrerPolicy="no-referrer"
-            className="relative z-10 w-full h-full object-contain pointer-events-none select-none animate-dragon-eclipse-glow"
+            className="relative z-10 w-full h-full object-contain pointer-events-none select-none"
           />
 
           {/* Crisp Player Name, Subtitle & Bio inside the gilded central channel */}

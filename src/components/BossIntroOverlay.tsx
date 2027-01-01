@@ -150,7 +150,80 @@ export const BossIntroOverlay: React.FC<BossIntroOverlayProps> = ({
               />
             ))}
 
-            <div className="relative flex flex-col items-center justify-center leading-none">
+            {/* Sharp jagged lightning streaks across the ERROR stripe */}
+            <svg
+              viewBox="0 0 1200 128"
+              preserveAspectRatio="none"
+              className="absolute inset-0 w-full h-full pointer-events-none z-[8] animate-boss-bolt-a"
+              aria-hidden="true"
+            >
+              <defs>
+                <filter id="errBoltGlow" x="-10%" y="-40%" width="120%" height="180%">
+                  <feGaussianBlur stdDeviation="2.5" result="b" />
+                  <feMerge>
+                    <feMergeNode in="b" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              <g filter="url(#errBoltGlow)" fill="none" strokeLinecap="square" strokeLinejoin="miter">
+                <polyline
+                  points="0,24 115,38 148,14 235,58 292,32 396,82 470,48 548,90 660,36 742,64 818,22 925,74 1018,40 1110,66 1200,30"
+                  stroke="#0284c7"
+                  strokeWidth="6"
+                  opacity="0.7"
+                />
+                <polyline
+                  points="0,24 115,38 148,14 235,58 292,32 396,82 470,48 548,90 660,36 742,64 818,22 925,74 1018,40 1110,66 1200,30"
+                  stroke="#09090b"
+                  strokeWidth="3.2"
+                  className="boss-bolt-trace"
+                />
+                <polyline
+                  points="235,58 268,94 316,108"
+                  stroke="#0891b2"
+                  strokeWidth="2.8"
+                />
+                <polyline
+                  points="818,22 864,46 888,12"
+                  stroke="#09090b"
+                  strokeWidth="2.5"
+                />
+                <polyline
+                  points="0,98 94,84 176,108 258,76 348,104 446,74 512,26 608,18 692,94 786,78 880,104 978,80 1072,100 1200,82"
+                  stroke="#e11d48"
+                  strokeWidth="2.6"
+                  opacity="0.88"
+                />
+              </g>
+            </svg>
+            <svg
+              viewBox="0 0 1200 128"
+              preserveAspectRatio="none"
+              className="absolute inset-0 w-full h-full pointer-events-none z-[9] animate-boss-bolt-b"
+              aria-hidden="true"
+            >
+              <g fill="none" strokeLinecap="square" strokeLinejoin="miter">
+                <polyline
+                  points="14,68 130,52 162,78 278,30 356,64 438,24 532,68 622,42 710,88 796,50 886,76 968,36 1078,60 1188,26"
+                  stroke="#06b6d4"
+                  strokeWidth="4.5"
+                  opacity="0.85"
+                />
+                <polyline
+                  points="14,68 130,52 162,78 278,30 356,64 438,24 532,68 622,42 710,88 796,50 886,76 968,36 1078,60 1188,26"
+                  stroke="#ffffff"
+                  strokeWidth="2"
+                />
+                <polyline
+                  points="622,42 664,12 710,20"
+                  stroke="#09090b"
+                  strokeWidth="2.2"
+                />
+              </g>
+            </svg>
+
+            <div className="relative z-10 flex flex-col items-center justify-center leading-none">
               <span className="font-pixel text-[8px] sm:text-[9px] lg:text-[10px] tracking-[0.25em] text-zinc-900 mb-1 uppercase">
                 // СИСТЕМНЫЙ СБОЙ · ВОЛНА {wave} //
               </span>
@@ -184,6 +257,84 @@ export const BossIntroOverlay: React.FC<BossIntroOverlayProps> = ({
               className="absolute inset-y-[-24px] left-0 w-20 bg-gradient-to-r from-transparent via-amber-200/80 to-transparent animate-boss-slash-sweep"
               style={{ animationDelay: '0.16s' }}
             />
+
+            {/* Razor-sharp blazing lightning bolts slashing across the БОСС stripe */}
+            <svg
+              viewBox="0 0 1200 128"
+              preserveAspectRatio="none"
+              className="absolute inset-0 w-full h-full pointer-events-none z-[8] animate-boss-bolt-a"
+              aria-hidden="true"
+            >
+              <defs>
+                <filter id="bossBoltGlow" x="-10%" y="-40%" width="120%" height="180%">
+                  <feGaussianBlur stdDeviation="3.2" result="b" />
+                  <feMerge>
+                    <feMergeNode in="b" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              <g filter="url(#bossBoltGlow)" fill="none" strokeLinecap="square" strokeLinejoin="miter">
+                <polyline
+                  points="0,30 108,44 152,18 242,64 316,28 408,74 494,38 564,84 668,26 756,66 842,18 938,70 1032,34 1126,68 1200,28"
+                  stroke="#fbbf24"
+                  strokeWidth="7"
+                  opacity="0.72"
+                />
+                <polyline
+                  points="0,30 108,44 152,18 242,64 316,28 408,74 494,38 564,84 668,26 756,66 842,18 938,70 1032,34 1126,68 1200,28"
+                  stroke="#fffef0"
+                  strokeWidth="2.8"
+                  className="boss-bolt-trace"
+                />
+                <polyline
+                  points="316,28 350,58 388,108"
+                  stroke="#fef08a"
+                  strokeWidth="2.6"
+                />
+                <polyline
+                  points="756,66 798,96 846,112"
+                  stroke="#fde047"
+                  strokeWidth="2.5"
+                />
+                <polyline
+                  points="0,98 118,76 196,104 294,72 380,96 472,62 560,104 654,78 738,108 824,72 918,102 1012,76 1110,106 1200,82"
+                  stroke="#ffffff"
+                  strokeWidth="2.4"
+                  opacity="0.92"
+                />
+              </g>
+            </svg>
+            <svg
+              viewBox="0 0 1200 128"
+              preserveAspectRatio="none"
+              className="absolute inset-0 w-full h-full pointer-events-none z-[9] animate-boss-bolt-b"
+              aria-hidden="true"
+            >
+              <g fill="none" strokeLinecap="square" strokeLinejoin="miter">
+                <polyline
+                  points="20,74 128,48 186,88 278,34 366,76 452,22 544,70 634,36 720,82 814,42 908,84 992,28 1096,72 1190,42"
+                  stroke="#fb7185"
+                  strokeWidth="5"
+                  opacity="0.88"
+                />
+                <polyline
+                  points="20,74 128,48 186,88 278,34 366,76 452,22 544,70 634,36 720,82 814,42 908,84 992,28 1096,72 1190,42"
+                  stroke="#ffffff"
+                  strokeWidth="2.2"
+                />
+                <polyline
+                  points="186,88 228,116 266,108"
+                  stroke="#fef08a"
+                  strokeWidth="2"
+                />
+                <polyline
+                  points="992,28 1036,10 1074,18"
+                  stroke="#fef08a"
+                  strokeWidth="2"
+                />
+              </g>
+            </svg>
 
             {/* Floating crimson embers */}
             {RED_SPARKS.map((sp, i) => (

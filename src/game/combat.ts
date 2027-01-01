@@ -1046,6 +1046,39 @@ export function getFrostResonancePct(bestFloor: number): number {
   return Math.floor(Math.max(0, bestFloor) / 25) * 4;
 }
 
+export function getFrostbladeCost(level = 0): number {
+  const lvl = Math.max(0, Math.floor(level));
+  return Math.round(90 * Math.pow(1.52, lvl));
+}
+
+export function getFrostbladeBonus(level = 0): { dmgPct: number; critPct: number } {
+  const lvl = Math.max(0, Math.floor(level));
+  return {
+    dmgPct: lvl * 22,
+    critPct: Math.min(60, lvl * 6),
+  };
+}
+
+export function getEmberHeartCost(level = 0): number {
+  const lvl = Math.max(0, Math.floor(level));
+  return Math.round(135 * Math.pow(1.58, lvl));
+}
+
+export function getEmberHeartMeteorMult(level = 0): number {
+  const lvl = Math.max(0, Math.floor(level));
+  return lvl <= 0 ? 0 : 2.2 + (lvl - 1) * 0.7;
+}
+
+export function getIceChaliceCost(level = 0): number {
+  const lvl = Math.max(0, Math.floor(level));
+  return Math.round(115 * Math.pow(1.56, lvl));
+}
+
+export function getIceChaliceIcePct(level = 0): number {
+  const lvl = Math.max(0, Math.floor(level));
+  return lvl * 18;
+}
+
 export function getIceTowerFloorEnemy(floor: number): Enemy {
   const f = Math.max(1, Math.min(ICE_TOWER_MAX_FLOORS, Math.floor(floor)));
   const isMilestoneBoss = f % 50 === 0;

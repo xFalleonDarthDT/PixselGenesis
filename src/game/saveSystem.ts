@@ -35,6 +35,9 @@ export const DEFAULT_ICE_TOWER: IceTowerState = {
   bonfireLevel: 0,
   thermalBarrierLevel: 0,
   claimedChests: [],
+  frostbladeLevel: 0,
+  emberHeartLevel: 0,
+  iceChaliceLevel: 0,
 };
 
 export const DEFAULT_STORE_BUFFS: StoreBuffs = {
@@ -295,6 +298,9 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
       bonfireLevel: clampInt(it.bonfireLevel, 0, 0, 300),
       thermalBarrierLevel: clampInt(it.thermalBarrierLevel, 0, 0, 300),
       claimedChests,
+      frostbladeLevel: clampInt(it.frostbladeLevel, 0, 0, 150),
+      emberHeartLevel: clampInt(it.emberHeartLevel, 0, 0, 150),
+      iceChaliceLevel: clampInt(it.iceChaliceLevel, 0, 0, 150),
     };
   }
 
@@ -695,6 +701,9 @@ export function mergeSaveSnapshots(
     bonfireLevel: Math.max(lit.bonfireLevel, cit.bonfireLevel),
     thermalBarrierLevel: Math.max(lit.thermalBarrierLevel, cit.thermalBarrierLevel),
     claimedChests: Array.from(new Set([...lit.claimedChests, ...cit.claimedChests])).sort((a, b) => a - b),
+    frostbladeLevel: Math.max(lit.frostbladeLevel ?? 0, cit.frostbladeLevel ?? 0),
+    emberHeartLevel: Math.max(lit.emberHeartLevel ?? 0, cit.emberHeartLevel ?? 0),
+    iceChaliceLevel: Math.max(lit.iceChaliceLevel ?? 0, cit.iceChaliceLevel ?? 0),
   };
 
   const lsb = local.storeBuffs ?? DEFAULT_STORE_BUFFS;

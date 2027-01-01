@@ -3,7 +3,7 @@ import { Volume2, VolumeX, Crown, ShieldCheck } from 'lucide-react';
 import { soundManager } from '../utils/audio';
 import { formatCompactNumber } from '../utils/formatNumber';
 import { PlayerProfile, TabType } from '../types';
-import { AvatarWithFrame } from './ProfileCosmetics';
+import { AvatarWithFrame, DragonAvatarFire } from './ProfileCosmetics';
 import { CARD_ART_MAP } from '../assets/sprites';
 import {
   HeroSprite,
@@ -73,17 +73,13 @@ export const Header: React.FC<HeaderProps> = ({
               className="relative h-[38px] sm:h-[44px] lg:h-[56px] overflow-visible shrink-0"
               style={{ aspectRatio: '760 / 255' }}
             >
-              {/* Animated Cosmic Eclipse Aurora Glow behind the banner */}
+              {/* Animated Cosmic Eclipse Aurora Glow strictly behind text banner side (NOT inside avatar window) */}
               <div
-                className="absolute inset-x-[4%] inset-y-[14%] dragon-aurora-backdrop blur-[6px] opacity-85 pointer-events-none"
+                className="absolute left-[30%] right-[2%] inset-y-[18%] dragon-aurora-backdrop blur-[6px] opacity-85 pointer-events-none"
                 aria-hidden="true"
               />
               {/* Floating Embers around the Dragon Card */}
               <div className="absolute -inset-x-[4%] -inset-y-[18%] z-[25] pointer-events-none overflow-visible" aria-hidden="true">
-                <span
-                  className="dragon-spark absolute bottom-[18%] left-[12%] w-1 h-1 rounded-full bg-fuchsia-300 shadow-[0_0_6px_#e879f9]"
-                  style={{ ['--ember-x' as string]: '-5px', animationDelay: '0s' }}
-                />
                 <span
                   className="dragon-spark absolute bottom-[22%] left-[52%] w-1 h-1 rounded-full bg-amber-200 shadow-[0_0_6px_#fbbf24]"
                   style={{ ['--ember-x' as string]: '5px', animationDelay: '0.7s' }}
@@ -94,9 +90,9 @@ export const Header: React.FC<HeaderProps> = ({
                 />
               </div>
 
-              {/* Player avatar aligned neatly behind the winged gold window */}
+              {/* Player avatar aligned neatly behind the winged gold window — spotless base + 4s-off / 2s-roar fire */}
               <div
-                className="absolute z-[5] bg-[#0e071a] overflow-hidden flex items-center justify-center"
+                className="absolute z-[5] bg-[#0b0712] overflow-hidden flex items-center justify-center"
                 style={{
                   left: '11.6%',
                   top: '29.2%',
@@ -109,16 +105,17 @@ export const Header: React.FC<HeaderProps> = ({
                     src={profile.avatarCustomDataUrl}
                     alt={playerName}
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
+                    className="relative z-10 w-full h-full object-cover"
                   />
                 ) : (
                   <HeroSprite
                     spriteKey={profile.avatarHeroKey}
                     name={playerName}
                     size={28}
-                    className="w-[90%] h-[90%] object-contain"
+                    className="relative z-10 w-[90%] h-[90%] object-contain"
                   />
                 )}
+                <DragonAvatarFire compact />
               </div>
 
               <img
@@ -126,7 +123,7 @@ export const Header: React.FC<HeaderProps> = ({
                 alt="Дракон Затмения"
                 decoding="async"
                 referrerPolicy="no-referrer"
-                className="relative z-10 w-full h-full object-contain pointer-events-none select-none animate-dragon-eclipse-glow"
+                className="relative z-10 w-full h-full object-contain pointer-events-none select-none"
               />
 
               {/* Compact player nameplate inside the gilded central channel */}

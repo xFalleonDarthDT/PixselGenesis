@@ -325,6 +325,9 @@ export interface IceTowerState {
   bonfireLevel: number;
   thermalBarrierLevel: number;
   claimedChests: number[];
+  frostbladeLevel?: number;
+  emberHeartLevel?: number;
+  iceChaliceLevel?: number;
 }
 
 export interface StoreBuffs {

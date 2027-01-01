@@ -12,7 +12,7 @@ import {
   PROFILE_FRAMES,
   sanitizeBio,
 } from '../data/cosmeticsData';
-import { BG_ROYAL_SANCTUARY, UI_CREST_MAP } from '../assets/sprites';
+import { BG_PROFILE_SANCTUARY, UI_CREST_MAP } from '../assets/sprites';
 import { processAndGuardAvatarFile } from '../utils/avatarGuard';
 import { soundManager } from '../utils/audio';
 import { formatCompactNumber } from '../utils/formatNumber';
@@ -112,21 +112,29 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       }}
     >
       <div className="mobile-panel-zoom pixel-rpg-window relative w-full max-w-3xl max-h-[94dvh] flex flex-col bg-[#0a1022] overflow-hidden text-slate-100">
-        {/* Royal Sanctuary 128px Pixel Backdrop */}
+        {/* Vibrant Royal Aurora Starlight Sanctuary Backdrop */}
         <img
-          src={BG_ROYAL_SANCTUARY}
+          src={BG_PROFILE_SANCTUARY}
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover pixelated opacity-35 pointer-events-none select-none"
+          className="absolute inset-0 w-full h-full object-cover opacity-80 pointer-events-none select-none"
         />
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'linear-gradient(180deg, rgba(10,16,38,0.88) 0%, rgba(12,18,40,0.82) 50%, rgba(8,12,28,0.95) 100%)',
+              'linear-gradient(180deg, rgba(14,22,52,0.52) 0%, rgba(16,24,58,0.44) 42%, rgba(8,14,34,0.82) 100%)',
           }}
           aria-hidden="true"
         />
+        {/* Subtle Drifting Starlight & Gold Dust Motes */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+          <span className="profile-star-mote absolute top-[18%] left-[12%] w-1.5 h-1.5 rounded-full bg-cyan-200 shadow-[0_0_8px_#67e8f9]" style={{ animationDelay: '0s' }} />
+          <span className="profile-star-mote absolute top-[28%] left-[44%] w-1 h-1 rounded-full bg-amber-200 shadow-[0_0_8px_#fde68a]" style={{ animationDelay: '1.1s' }} />
+          <span className="profile-star-mote absolute top-[16%] right-[22%] w-1.5 h-1.5 rounded-full bg-fuchsia-200 shadow-[0_0_8px_#e879f9]" style={{ animationDelay: '2s' }} />
+          <span className="profile-star-mote absolute top-[46%] right-[14%] w-1 h-1 rounded-full bg-yellow-200 shadow-[0_0_8px_#fbbf24]" style={{ animationDelay: '0.6s' }} />
+          <span className="profile-star-mote absolute top-[38%] left-[24%] w-1 h-1 rounded-full bg-sky-200 shadow-[0_0_8px_#38bdf8]" style={{ animationDelay: '2.8s' }} />
+        </div>
 
         {/* Crisp Pixel-RPG Header with 128x128 Crest */}
         <div className="relative z-10 flex items-center justify-between gap-3 px-3.5 sm:px-5 py-2.5 sm:py-3.5 border-b-2 border-amber-400/60 bg-gradient-to-r from-[#111a3a] via-[#1c2a57] to-[#111a3a] shrink-0">
@@ -179,7 +187,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
         {/* Live Card Preview Stage */}
         <div
-          className={`relative z-10 px-4 sm:px-6 border-b-2 border-amber-400/35 bg-[#080d1e]/80 shrink-0 overflow-visible ${
+          className={`relative z-10 px-4 sm:px-6 border-b-2 border-amber-400/50 bg-[#0b1330]/48 backdrop-blur-[2px] shrink-0 overflow-visible ${
             profile.equippedCardId === 'card_celestial_monarch' ? 'py-3 sm:py-4' : 'py-2.5 sm:py-4'
           }`}
         >

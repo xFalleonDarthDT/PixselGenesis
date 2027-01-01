@@ -57,12 +57,16 @@ import {
   getBonfireCost,
   getBossDistance,
   getCurrentQuestDayKey,
+  getEmberHeartCost,
   getExpeditionScaledReward,
+  getFrostbladeCost,
   getFrostResonancePct,
   getGuildBlessingCost,
   getGuildBlessingsTotals,
   getGuildBonusPct,
   getHeroUpgradeCost,
+  getIceChaliceCost,
+  getIceChaliceIcePct,
   getIceSummonCost,
   getIceTowerFloorReward,
   getPlayerXpRequired,
@@ -588,7 +592,7 @@ export default function App() {
       .sort()
       .map((k) => `${k}:${guildExpeditions[k]}`)
       .join(',');
-    const digest = `${wave}|${bestWave}|${diamonds}|${gold}|${rubies}|${snowflakes}|${ice}|${speed2xUnlocked ? 1 : 0}${speed4xUnlocked ? 1 : 0}|${playerLevel}|${playerXp}|${guild.level}:${guild.xp}|${guildBlessings.atkLv}:${guildBlessings.goldLv}:${guildBlessings.critLv}|${expDigest}|${calendar.claimedDay}|${heroPowerDigest}|${petDigest}|${itemDigest}|${questsDigest}|${achDigest}|${questsResetDate}|${iceTower.bestFloor}:${iceTower.bonfireLevel}:${iceTower.thermalBarrierLevel}:${iceTower.claimedChests.join(',')}|${storeBuffs.goldBoostOwned ? 1 : 0}${storeBuffs.iceBoostOwned ? 1 : 0}${storeBuffs.atkBoostOwned ? 1 : 0}|${profile.equippedFrameId}|${profile.equippedCardId}|${profile.unlockedFrames.join(',')}|${profile.unlockedCards.join(',')}|${profile.avatarType}|${profile.avatarHeroKey}|${profile.bio}`;
+    const digest = `${wave}|${bestWave}|${diamonds}|${gold}|${rubies}|${snowflakes}|${ice}|${speed2xUnlocked ? 1 : 0}${speed4xUnlocked ? 1 : 0}|${playerLevel}|${playerXp}|${guild.level}:${guild.xp}|${guildBlessings.atkLv}:${guildBlessings.goldLv}:${guildBlessings.critLv}|${expDigest}|${calendar.claimedDay}|${heroPowerDigest}|${petDigest}|${itemDigest}|${questsDigest}|${achDigest}|${questsResetDate}|${iceTower.bestFloor}:${iceTower.bonfireLevel}:${iceTower.thermalBarrierLevel}:${iceTower.frostbladeLevel ?? 0}:${iceTower.emberHeartLevel ?? 0}:${iceTower.iceChaliceLevel ?? 0}:${iceTower.claimedChests.join(',')}|${storeBuffs.goldBoostOwned ? 1 : 0}${storeBuffs.iceBoostOwned ? 1 : 0}${storeBuffs.atkBoostOwned ? 1 : 0}|${profile.equippedFrameId}|${profile.equippedCardId}|${profile.unlockedFrames.join(',')}|${profile.unlockedCards.join(',')}|${profile.avatarType}|${profile.avatarHeroKey}|${profile.bio}`;
     if (digest === lastCloudDigestRef.current) return;
 
     const timer = window.setTimeout(() => {
@@ -1106,6 +1110,34 @@ export default function App() {
     return true;
   }, [ice, iceTower.thermalBarrierLevel]);
 
+  const handleUpgradeTowerRelic = useCallback(
+    (relic: 'frostblade' | 'emberHeart' | 'iceChalice'): boolean => {
+      if (relic === 'frostblade') {
+        const cur = iceTower.frostbladeLevel ?? 0;
+        const cost = getFrostbladeCost(cur);
+        if (ice < cost) return false;
+        setIce((prev) => prev - cost);
+        setIceTower((prev) => ({ ...prev, frostbladeLevel: (prev.frostbladeLevel ?? 0) + 1 }));
+        return true;
+      }
+      if (relic === 'emberHeart') {
+        const cur = iceTower.emberHeartLevel ?? 0;
+        const cost = getEmberHeartCost(cur);
+        if (ice < cost) return false;
+        setIce((prev) => prev - cost);
+        setIceTower((prev) => ({ ...prev, emberHeartLevel: (prev.emberHeartLevel ?? 0) + 1 }));
+        return true;
+      }
+      const cur = iceTower.iceChaliceLevel ?? 0;
+      const cost = getIceChaliceCost(cur);
+      if (ice < cost) return false;
+      setIce((prev) => prev - cost);
+      setIceTower((prev) => ({ ...prev, iceChaliceLevel: (prev.iceChaliceLevel ?? 0) + 1 }));
+      return true;
+    },
+    [ice, iceTower.frostbladeLevel, iceTower.emberHeartLevel, iceTower.iceChaliceLevel]
+  );
+
   const handleSelectTowerFloor = useCallback((floor: number) => {
     setIceTower((prev) => ({
       ...prev,
@@ -1120,7 +1152,8 @@ export default function App() {
     (floor: number) => {
       const clampedFloor = Math.max(1, Math.min(ICE_TOWER_MAX_FLOORS, Math.floor(floor)));
       const alreadyClaimed = iceTower.claimedChests.includes(clampedFloor);
-      const reward = getIceTowerFloorReward(clampedFloor, totalIcePct, alreadyClaimed);
+      const chaliceBonus = getIceChaliceIcePct(iceTower.iceChaliceLevel ?? 0);
+      const reward = getIceTowerFloorReward(clampedFloor, totalIcePct + chaliceBonus, alreadyClaimed);
       const totalIceGain = reward.ice + reward.chestIce;
       if (totalIceGain > 0) setIce((prev) => prev + totalIceGain);
       if (reward.snowflakes > 0) setSnowflakes((prev) => prev + reward.snowflakes);
@@ -1777,6 +1810,7 @@ export default function App() {
               onOpenXmasChest={handleOpenXmasChest}
               onUpgradeBonfire={handleUpgradeBonfire}
               onUpgradeThermalBarrier={handleUpgradeThermalBarrier}
+              onUpgradeTowerRelic={handleUpgradeTowerRelic}
               onSelectTowerFloor={handleSelectTowerFloor}
               onTowerFloorCleared={handleTowerFloorCleared}
             />

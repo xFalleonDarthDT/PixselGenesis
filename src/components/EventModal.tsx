@@ -45,6 +45,7 @@ interface EventModalProps {
   onOpenXmasChest: (count: 1 | 10) => ChestPullResult | null;
   onUpgradeBonfire: () => boolean;
   onUpgradeThermalBarrier: () => boolean;
+  onUpgradeTowerRelic?: (relic: 'frostblade' | 'emberHeart' | 'iceChalice') => boolean;
   onSelectTowerFloor: (floor: number) => void;
   onTowerFloorCleared: (floor: number) => {
     ice: number;
@@ -85,6 +86,7 @@ export const EventModal: React.FC<EventModalProps> = ({
   onOpenXmasChest,
   onUpgradeBonfire,
   onUpgradeThermalBarrier,
+  onUpgradeTowerRelic,
   onSelectTowerFloor,
   onTowerFloorCleared,
 }) => {
@@ -414,6 +416,7 @@ export const EventModal: React.FC<EventModalProps> = ({
           towerState={towerState}
           onUpgradeBonfire={onUpgradeBonfire}
           onUpgradeThermalBarrier={onUpgradeThermalBarrier}
+          onUpgradeRelic={onUpgradeTowerRelic}
           onSelectFloor={onSelectTowerFloor}
           onFloorCleared={onTowerFloorCleared}
         />

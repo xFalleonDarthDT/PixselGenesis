@@ -13,7 +13,6 @@ import { BG_ROYAL_SANCTUARY, UI_CREST_MAP } from '../assets/sprites';
 import { soundManager } from '../utils/audio';
 import { processAndGuardAvatarFile } from '../utils/avatarGuard';
 import {
-  subscribePlayerSupportThread,
   subscribeAllSupportThreads,
   subscribeThreadMessages,
   sendPlayerSupportMessage,
@@ -200,14 +199,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetBusy, setResetBusy] = useState(false);
 
-  // Player support chat state
-  const [playerThread, setPlayerThread] = useState<SupportThread | null>(null);
-  const [playerMessages, setPlayerMessages] = useState<SupportMessage[]>([]);
+  // Player one-way support submission state (no chat history shown to players)
   const [supportDraft, setSupportDraft] = useState('');
   const [supportAttachmentUrl, setSupportAttachmentUrl] = useState<string | null>(null);
   const supportFileInputRef = useRef<HTMLInputElement | null>(null);
   const [supportSending, setSupportSending] = useState(false);
   const [supportError, setSupportError] = useState<string | null>(null);
+  const [supportSentNotice, setSupportSentNotice] = useState<string | null>(null);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
 
   const handleSupportFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -236,27 +234,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     return () => document.removeEventListener('fullscreenchange', onFs);
   }, []);
 
-  // Subscribe to player's support thread when signed in
-  useEffect(() => {
-    if (!user) {
-      setPlayerThread(null);
-      setPlayerMessages([]);
-      return;
-    }
-    return subscribePlayerSupportThread(
-      user.uid,
-      (thread) => setPlayerThread(thread),
-      (msgs) => setPlayerMessages(msgs),
-      () => setSupportError('Не удалось загрузить переписку с поддержкой.')
-    );
-  }, [user]);
-
-  // Mark player messages read when viewing support tab
-  useEffect(() => {
-    if (activeTab === 'support' && user && playerThread?.unreadByPlayer) {
-      void markSupportThreadRead(user.uid, 'player');
-    }
-  }, [activeTab, user, playerThread?.unreadByPlayer]);
+  // Players only send one-way reports; only Admin views the mailbox thread list.
 
   // Admin mailbox thread list subscription
   useEffect(() => {
@@ -386,6 +364,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     if ((!supportDraft.trim() && !supportAttachmentUrl) || supportSending) return;
     setSupportSending(true);
     setSupportError(null);
+    setSupportSentNotice(null);
     try {
       await sendPlayerSupportMessage({
         playerName: settings.playerName,
@@ -394,6 +373,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       });
       setSupportDraft('');
       setSupportAttachmentUrl(null);
+      setSupportSentNotice('Сообщение отправлено разработчику! Спасибо за обратную связь.');
       soundManager.playBell();
     } catch {
       setSupportError('Ошибка отправки. Убедитесь, что почта подтверждена и есть сеть.');
@@ -446,7 +426,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       id: 'support',
       label: 'Поддержка',
       icon: <MessageSquare className="w-3.5 h-3.5" />,
-      badge: Boolean(playerThread?.unreadByPlayer),
     },
     ...(isAdmin && onAdminGrantResources
       ? [
@@ -1029,24 +1008,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           )}
 
           {activeTab === 'support' && (
-            <div className="pixel-rpg-box bg-[#0c142c] border-2 border-cyan-400/75 p-4 flex flex-col gap-3">
-              {/* Polished Support Header */}
+            <div className="pixel-rpg-box bg-[#0c142c] border-2 border-cyan-400/75 p-4 flex flex-col gap-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2.5 border-b-2 border-[#34497a] pb-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-11 h-11 bg-[#080d1e] border-2 border-cyan-400/80 flex items-center justify-center shrink-0">
-                    <MessageSquare className="w-5 h-5 text-cyan-300" />
+                    <Mail className="w-5 h-5 text-cyan-300" />
                   </div>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-heading font-extrabold text-base text-white leading-none">
-                        Служба поддержки
-                      </h3>
-                      <span className="px-1.5 py-0.5 text-[8px] font-pixel bg-emerald-700 text-emerald-100 border border-emerald-300/70">
-                        ПРЯМАЯ СВЯЗЬ
-                      </span>
-                    </div>
+                    <h3 className="font-heading font-extrabold text-base text-white leading-none">
+                      Обращение разработчику
+                    </h3>
                     <p className="text-[11px] text-sky-200/90 mt-1">
-                      Отправьте вопрос или скриншот разработчику — ответ появится прямо в этом чате.
+                      Напишите сообщение или прикрепите скриншот — оно придёт прямо на почту разработчику с вашим ником.
                     </p>
                   </div>
                 </div>
@@ -1060,7 +1033,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {!user ? (
                 <div className="bg-[#080d1e] border-2 border-amber-400/65 p-4 flex flex-col gap-2.5 text-xs text-amber-100">
                   <p className="font-semibold leading-snug">
-                    Войдите в аккаунт во вкладке «Аккаунт», чтобы писать разработчику, прикреплять скриншоты и получать ответы.
+                    Войдите в аккаунт во вкладке «Аккаунт», чтобы отправить сообщение или фото разработчику.
                   </p>
                   <button
                     type="button"
@@ -1071,86 +1044,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </button>
                 </div>
               ) : (
-                <>
-                  {/* Quick topic chips */}
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {['Баг / ошибка:', 'Предложение:', 'Вопрос по аккаунту:'].map((prefix) => (
-                      <button
-                        key={prefix}
-                        type="button"
-                        onClick={() => {
-                          soundManager.playClick();
-                          setSupportDraft((prev) => (prev.startsWith(prefix) ? prev : `${prefix} ${prev}`.trimStart()));
-                        }}
-                        className="px-2.5 py-1 bg-[#0a1126] hover:bg-[#162247] border border-[#456099] text-[10px] font-semibold text-sky-100 cursor-pointer transition-colors"
-                      >
-                        {prefix.replace(':', '')}
-                      </button>
-                    ))}
-                  </div>
+                <form onSubmit={handleSendSupport} className="flex flex-col gap-3">
+                  <textarea
+                    maxLength={1000}
+                    rows={5}
+                    value={supportDraft}
+                    onChange={(e) => {
+                      setSupportDraft(e.target.value);
+                      if (supportSentNotice) setSupportSentNotice(null);
+                    }}
+                    placeholder="Напишите всё, что хотите сообщить разработчику…"
+                    className="w-full bg-[#070b1a] border-2 border-[#4e69a2] p-3 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-400 resize-none leading-relaxed"
+                  />
 
-                  {/* Chat Message Feed */}
-                  <div className="bg-[#070b1a] border-2 border-[#3c5084] p-3 min-h-[210px] max-h-[290px] overflow-y-auto flex flex-col gap-2.5">
-                    {playerMessages.length === 0 ? (
-                      <div className="m-auto text-center py-8 flex flex-col items-center gap-2">
-                        <div className="w-10 h-10 bg-[#0f1936] border border-cyan-400/50 flex items-center justify-center">
-                          <Mail className="w-5 h-5 text-cyan-300/80" />
-                        </div>
-                        <div className="text-xs font-bold text-slate-200">Сообщений пока нет</div>
-                        <p className="text-[11px] text-slate-400 max-w-xs">
-                          Опишите проблему или нажмите «+» слева от поля ввода, чтобы прикрепить фото или скриншот.
-                        </p>
-                      </div>
-                    ) : (
-                      playerMessages.map((msg) => {
-                        const fromAdmin = msg.senderRole === 'admin';
-                        return (
-                          <div
-                            key={msg.id}
-                            className={`max-w-[84%] p-2.5 border-2 text-xs flex flex-col gap-1.5 ${
-                              fromAdmin
-                                ? 'self-start bg-[#261a0a] border-amber-400/85 text-amber-50'
-                                : 'self-end bg-[#0d223d] border-cyan-400/80 text-sky-50'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between gap-4 text-[10px] font-bold">
-                              <span className={fromAdmin ? 'text-amber-300' : 'text-cyan-300'}>
-                                {fromAdmin ? 'Разработчик' : msg.senderName}
-                              </span>
-                              <span className="tabular-nums text-slate-300/80 font-normal">
-                                {new Date(msg.createdAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
-                              </span>
-                            </div>
-                            {msg.attachmentUrl && (
-                              <button
-                                type="button"
-                                onClick={() => setPreviewImageUrl(msg.attachmentUrl!)}
-                                className="block self-start border border-white/30 bg-black/50 overflow-hidden cursor-pointer hover:brightness-110"
-                                title="Нажмите, чтобы увеличить"
-                              >
-                                <img
-                                  src={msg.attachmentUrl}
-                                  alt="Вложение"
-                                  className="max-w-[180px] max-h-[140px] object-contain"
-                                />
-                              </button>
-                            )}
-                            {msg.text && msg.text !== '[Изображение]' && (
-                              <p className="whitespace-pre-wrap break-words leading-snug">{msg.text}</p>
-                            )}
-                          </div>
-                        );
-                      })
-                    )}
-                  </div>
-
-                  {/* Attached Photo Preview Chip */}
                   {supportAttachmentUrl && (
                     <div className="flex items-center gap-2.5 bg-[#080d1e] border-2 border-cyan-400/70 p-2 self-start">
                       <img
                         src={supportAttachmentUrl}
                         alt="Предпросмотр фото"
-                        className="w-12 h-12 object-cover border border-white/30"
+                        className="w-14 h-14 object-cover border border-white/30"
                       />
                       <div className="flex flex-col text-[10px]">
                         <span className="font-bold text-cyan-200 flex items-center gap-1">
@@ -1167,51 +1079,56 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </div>
                   )}
 
-                  {/* AI-style Composer with + photo button */}
-                  <form onSubmit={handleSendSupport} className="flex items-center gap-2">
-                    <input
-                      ref={supportFileInputRef}
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp"
-                      onChange={handleSupportFileChange}
-                      className="hidden"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundManager.playClick();
-                        supportFileInputRef.current?.click();
-                      }}
-                      title="Прикрепить фотографию"
-                      aria-label="Прикрепить фотографию"
-                      className="frost-btn w-9 h-9 bg-[#16244a] hover:bg-[#1e3263] border-2 border-cyan-400/80 text-cyan-200 flex items-center justify-center shrink-0 cursor-pointer"
-                    >
-                      <Plus className="w-5 h-5" />
-                    </button>
-                    <input
-                      type="text"
-                      maxLength={1000}
-                      value={supportDraft}
-                      onChange={(e) => setSupportDraft(e.target.value)}
-                      placeholder="Напишите сообщение разработчику…"
-                      className="flex-1 min-w-0 h-9 bg-[#080d1e] border-2 border-[#4e69a2] px-3 text-xs text-white focus:outline-none focus:border-amber-400"
-                    />
+                  <div className="flex flex-wrap items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-2">
+                      <input
+                        ref={supportFileInputRef}
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={handleSupportFileChange}
+                        className="hidden"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundManager.playClick();
+                          supportFileInputRef.current?.click();
+                        }}
+                        title="Прикрепить фотографию"
+                        aria-label="Прикрепить фотографию"
+                        className="frost-btn h-9 px-3 bg-[#16244a] hover:bg-[#1e3263] border-2 border-cyan-400/80 text-cyan-100 flex items-center gap-1.5 text-xs font-bold shrink-0 cursor-pointer"
+                      >
+                        <Plus className="w-4 h-4" />
+                        <span>Прикрепить фото</span>
+                      </button>
+                      <span className="text-[10px] text-slate-400 tabular-nums">
+                        {supportDraft.length}/1000
+                      </span>
+                    </div>
+
                     <button
                       type="submit"
                       disabled={supportSending || (!supportDraft.trim() && !supportAttachmentUrl)}
-                      className="frost-btn h-9 px-4 bg-gradient-to-r from-amber-500 to-yellow-400 text-[#120c04] text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
+                      className="frost-btn h-9 px-5 bg-gradient-to-r from-amber-500 to-yellow-400 text-[#120c04] text-xs font-extrabold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
                     >
                       <Send className="w-3.5 h-3.5" />
-                      <span>Отправить</span>
+                      <span>{supportSending ? 'Отправка…' : 'Отправить разработчику'}</span>
                     </button>
-                  </form>
+                  </div>
+
+                  {supportSentNotice && (
+                    <div className="flex items-center gap-2 text-xs text-emerald-200 font-semibold bg-emerald-950/80 border-2 border-emerald-400/75 px-3 py-2">
+                      <Check className="w-4 h-4 text-emerald-300 shrink-0" />
+                      <span>{supportSentNotice}</span>
+                    </div>
+                  )}
 
                   {supportError && (
-                    <div className="text-xs text-rose-300 font-medium bg-rose-950/70 border border-rose-500/60 px-2.5 py-1.5">
+                    <div className="text-xs text-rose-200 font-medium bg-rose-950/75 border border-rose-500/70 px-3 py-2">
                       {supportError}
                     </div>
                   )}
-                </>
+                </form>
               )}
             </div>
           )}
@@ -1390,7 +1307,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             }`}
                           >
                             <div className="flex items-center justify-between gap-1">
-                              <span className="text-xs font-extrabold text-amber-200 truncate">{t.playerName}</span>
+                              <span className="text-xs font-extrabold text-amber-200 truncate">
+                                От: {t.playerName || 'Игрок'}
+                              </span>
                               {t.unreadByAdmin && (
                                 <span className="px-1 py-0.5 text-[7px] font-pixel bg-rose-600 text-white shrink-0">NEW</span>
                               )}
@@ -1409,18 +1328,29 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         const activeThread = adminThreads.find((t) => t.uid === selectedThreadUid);
                         if (!activeThread) return null;
                         return (
-                          <div className="bg-[#0d152e] border border-amber-400/50 px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]">
-                            <div className="min-w-0">
-                              <span className="font-bold text-amber-200">Игрок: {activeThread.playerName}</span>
-                              {activeThread.email && (
-                                <span className="ml-2 text-[10px] text-slate-400 truncate">{activeThread.email}</span>
-                              )}
+                          <div className="bg-[#121c3c] border-2 border-amber-400/70 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div className="min-w-0 flex flex-wrap items-center gap-2">
+                              <span className="px-1.5 py-0.5 bg-amber-500/20 border border-amber-400/70 text-[10px] font-bold text-amber-200 uppercase">
+                                От игрока
+                              </span>
+                              <span className="font-extrabold text-white text-sm truncate">
+                                {activeThread.playerName || 'Игрок'}
+                              </span>
                             </div>
+                            {activeThread.email && (
+                              <span className="text-[10px] text-sky-200/80 truncate">{activeThread.email}</span>
+                            )}
                           </div>
                         );
                       })()}
                       <div className="flex-1 min-h-[155px] max-h-[205px] overflow-y-auto border-2 border-[#3c5084] bg-[#060914] p-2.5 flex flex-col gap-2">
-                        {selectedMessages.map((msg) => (
+                        {selectedMessages.map((msg) => {
+                          const activeThread = adminThreads.find((t) => t.uid === selectedThreadUid);
+                          const senderLabel =
+                            msg.senderRole === 'admin'
+                              ? 'Вы (Админ)'
+                              : msg.senderName || activeThread?.playerName || 'Игрок';
+                          return (
                           <div
                             key={msg.id}
                             className={`p-2 border-2 text-[11px] max-w-[88%] flex flex-col gap-1 ${
@@ -1430,8 +1360,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             }`}
                           >
                             <div className="flex items-center justify-between gap-3 text-[10px] font-bold">
-                              <span className={msg.senderRole === 'admin' ? 'text-amber-300' : 'text-cyan-300'}>
-                                {msg.senderName}
+                              <span className={msg.senderRole === 'admin' ? 'text-amber-300' : 'text-cyan-200'}>
+                                {msg.senderRole === 'admin' ? senderLabel : `Ник: ${senderLabel}`}
                               </span>
                               <span className="text-[9px] text-slate-400 font-normal tabular-nums">
                                 {new Date(msg.createdAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
@@ -1455,7 +1385,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               <div className="whitespace-pre-wrap break-words leading-snug">{msg.text}</div>
                             )}
                           </div>
-                        ))}
+                          );
+                        })}
                       </div>
                       <div className="flex flex-wrap gap-1">
                         {['Принято, скоро поправим!', 'Спасибо за идею!', 'Проблема решена!'].map((reply) => (
