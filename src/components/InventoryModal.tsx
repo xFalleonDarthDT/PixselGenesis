@@ -80,8 +80,8 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                   style={item.equipped ? { boxShadow: r.glowShadow } : undefined}
                 >
                   <div className="flex items-center gap-2 lg:gap-3">
-                    <div className={`w-11 h-11 lg:w-16 lg:h-16 bg-[#0e1118] border-2 ${r.borderClass} flex items-center justify-center shrink-0`}>
-                      <ItemSprite spriteKey={item.spriteKey} name={item.name} size={44} className="!w-8 !h-8 lg:!w-12 lg:!h-12" />
+                    <div className="w-12 h-12 lg:w-16 lg:h-16 flex items-center justify-center shrink-0">
+                      <ItemSprite spriteKey={item.spriteKey} name={item.name} size={52} className="!w-10 !h-10 lg:!w-14 lg:!h-14 drop-shadow-[0_4px_8px_rgba(0,0,0,0.75)]" />
                     </div>
                     <div className="min-w-0">
                       <span className={`text-[8px] lg:text-[9px] font-bold border px-1 lg:px-1.5 py-0.5 ${r.badgeClass}`}>
@@ -111,9 +111,9 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                 </span>
               </div>
 
-              <div className={`h-20 lg:h-36 bg-[#0e1118] border-2 ${selMeta.borderClass} flex items-center justify-center`}>
+              <div className="h-20 lg:h-36 flex items-center justify-center">
                 <div className="animate-idle-hover">
-                  <ItemSprite spriteKey={selectedItem.spriteKey} name={selectedItem.name} size={86} className="!w-14 !h-14 lg:!w-[86px] lg:!h-[86px]" />
+                  <ItemSprite spriteKey={selectedItem.spriteKey} name={selectedItem.name} size={96} className="!w-16 !h-16 lg:!w-24 lg:!h-24 drop-shadow-[0_6px_12px_rgba(0,0,0,0.8)]" />
                 </div>
               </div>
 

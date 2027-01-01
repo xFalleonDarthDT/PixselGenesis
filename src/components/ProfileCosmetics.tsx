@@ -23,49 +23,61 @@ export const DragonAvatarFire: React.FC<{ compact?: boolean }> = ({ compact = fa
     className="absolute inset-0 pointer-events-none overflow-hidden z-20 dragon-avatar-fire-shell"
     aria-hidden="true"
   >
-    {/* Deep molten heat glow at base */}
+    {/* Deep molten heat glow anchored at the bottom */}
     <div
-      className="absolute inset-x-0 bottom-0 h-[62%]"
+      className="absolute inset-x-0 bottom-0 h-[50%]"
       style={{
         background:
-          'linear-gradient(0deg, rgba(255,176,56,0.72) 0%, rgba(220,38,38,0.48) 46%, transparent 100%)',
+          'linear-gradient(0deg, rgba(255,186,66,0.74) 0%, rgba(234,88,12,0.46) 44%, transparent 100%)',
       }}
     />
 
-    {/* Photorealistic 256x256 flame layer A (primary inferno roar) */}
-    <img
-      src={VFX_SPRITE_MAP.realistic_fire_256}
-      alt=""
-      aria-hidden="true"
-      className="absolute left-1/2 -translate-x-1/2 bottom-[-10%] w-[150%] h-[120%] max-w-none object-cover object-bottom mix-blend-screen dragon-real-fire-a pointer-events-none select-none"
-    />
+    {/* Wide, low-profile burning flame carpet across full aperture width (never tall or jumping) */}
+    <div
+      className="absolute inset-x-[-10%] bottom-[-6%] h-[58%] pointer-events-none"
+      style={{
+        WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 46%, rgba(0,0,0,0.45) 78%, transparent 100%)',
+        maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 46%, rgba(0,0,0,0.45) 78%, transparent 100%)',
+      }}
+    >
+      <img
+        src={VFX_SPRITE_MAP.realistic_fire_256}
+        alt=""
+        aria-hidden="true"
+        className="absolute left-[-8%] bottom-0 w-[62%] h-full object-cover object-bottom mix-blend-screen dragon-real-fire-a pointer-events-none select-none"
+      />
+      <img
+        src={VFX_SPRITE_MAP.realistic_fire_256}
+        alt=""
+        aria-hidden="true"
+        className="absolute left-[19%] bottom-[-4%] w-[64%] h-[96%] object-cover object-bottom mix-blend-screen dragon-real-fire-b pointer-events-none select-none"
+      />
+      <img
+        src={VFX_SPRITE_MAP.realistic_fire_256}
+        alt=""
+        aria-hidden="true"
+        className="absolute right-[-8%] bottom-0 w-[62%] h-full object-cover object-bottom mix-blend-screen dragon-real-fire-a pointer-events-none select-none"
+      />
+    </div>
 
-    {/* Photorealistic 256x256 flame layer B (counter-swaying bright core) */}
-    <img
-      src={VFX_SPRITE_MAP.realistic_fire_256}
-      alt=""
-      aria-hidden="true"
-      className="absolute left-1/2 -translate-x-1/2 bottom-[-14%] w-[122%] h-[98%] max-w-none object-cover object-bottom mix-blend-screen dragon-real-fire-b pointer-events-none select-none"
-    />
-
-    {/* Crisp glowing embers rising inside the aperture */}
+    {/* Gentle drifting embers */}
     <span
-      className={`dragon-fire-ember absolute bottom-[12%] left-[22%] rounded-full bg-yellow-100 shadow-[0_0_6px_#fbbf24] ${
+      className={`dragon-fire-ember absolute bottom-[10%] left-[20%] rounded-full bg-yellow-100 shadow-[0_0_6px_#fbbf24] ${
         compact ? 'w-[2px] h-[2px]' : 'w-1 h-1'
       }`}
       style={{ ['--df-x' as string]: '-5px', animationDelay: '0s' }}
     />
     <span
-      className={`dragon-fire-ember absolute bottom-[18%] left-[52%] rounded-full bg-amber-200 shadow-[0_0_6px_#f97316] ${
+      className={`dragon-fire-ember absolute bottom-[14%] left-[52%] rounded-full bg-amber-200 shadow-[0_0_6px_#f97316] ${
         compact ? 'w-[2px] h-[2px]' : 'w-1 h-1'
       }`}
-      style={{ ['--df-x' as string]: '6px', animationDelay: '0.18s' }}
+      style={{ ['--df-x' as string]: '6px', animationDelay: '0.24s' }}
     />
     <span
-      className={`dragon-fire-ember absolute bottom-[14%] right-[20%] rounded-full bg-orange-200 shadow-[0_0_6px_#ef4444] ${
+      className={`dragon-fire-ember absolute bottom-[10%] right-[18%] rounded-full bg-orange-200 shadow-[0_0_6px_#ef4444] ${
         compact ? 'w-[2px] h-[2px]' : 'w-1 h-1'
       }`}
-      style={{ ['--df-x' as string]: '-4px', animationDelay: '0.36s' }}
+      style={{ ['--df-x' as string]: '-4px', animationDelay: '0.48s' }}
     />
   </div>
 );
@@ -342,8 +354,10 @@ export const ProfileCardBanner: React.FC<ProfileCardBannerProps> = ({
           {/* Original Spotless Dragon Eclipse Banner Art (no brightness/glow filter washing over avatar) */}
           <img
             src={CARD_ART_MAP.card_celestial_monarch}
-            alt="Дракон Затмения"
-            decoding="async"
+            alt=""
+            aria-hidden="true"
+            loading="eager"
+            decoding="sync"
             referrerPolicy="no-referrer"
             className="relative z-10 w-full h-full object-contain pointer-events-none select-none"
           />

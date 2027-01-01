@@ -63,13 +63,11 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({
     <ScreenBackdrop theme="guild" className="p-2 lg:p-5 overflow-y-auto gap-2.5 lg:gap-4">
       <div className="frost-panel px-3 lg:px-4 py-2 lg:py-3 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5 lg:gap-3">
-          <div className="w-10 h-10 lg:w-12 lg:h-12 aspect-square border-2 border-amber-400/80 bg-[#080d1e] flex items-center justify-center shrink-0">
-            <img
-              src={UI_CREST_MAP.questScroll}
-              alt="Свиток заданий"
-              className="w-8 h-8 lg:w-10 lg:h-10 object-contain pixelated"
-            />
-          </div>
+          <img
+            src={UI_CREST_MAP.questScroll}
+            alt="Свиток заданий"
+            className="w-10 h-10 lg:w-12 lg:h-12 object-contain pixelated shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.75)]"
+          />
           <div>
             <h2 className="font-heading font-extrabold text-sm lg:text-xl text-white pixel-text-shadow leading-tight">
               {activeTab === 'daily' ? `Ежедневные задания (${quests.length})` : `Достижения (${ACHIEVEMENTS_POOL.length})`}
@@ -138,14 +136,12 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({
                 }`}
               >
                 <div className="flex items-start gap-2.5">
-                  <div className="w-10 h-10 aspect-square bg-[#080d1e] border-2 border-[#4d669f] flex items-center justify-center shrink-0">
-                    <img
-                      src={UI_CREST_MAP.questScroll}
-                      alt=""
-                      aria-hidden="true"
-                      className="w-8 h-8 object-contain pixelated"
-                    />
-                  </div>
+                  <img
+                    src={UI_CREST_MAP.questScroll}
+                    alt=""
+                    aria-hidden="true"
+                    className="w-10 h-10 object-contain pixelated shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.75)]"
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1.5">
                       <h3 className="font-heading font-bold text-xs lg:text-base text-white leading-tight truncate">{q.title}</h3>
@@ -221,14 +217,12 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({
                 }`}
               >
                 <div className="flex items-start gap-2.5">
-                  <div className="w-10 h-10 aspect-square bg-[#080d1e] border-2 border-[#4d669f] flex items-center justify-center shrink-0">
-                    <img
-                      src={UI_CREST_MAP.profileCrown}
-                      alt=""
-                      aria-hidden="true"
-                      className="w-8 h-8 object-contain pixelated"
-                    />
-                  </div>
+                  <img
+                    src={UI_CREST_MAP.profileCrown}
+                    alt=""
+                    aria-hidden="true"
+                    className="w-10 h-10 object-contain pixelated shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.75)]"
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1.5">
                       <h3 className="font-heading font-bold text-xs lg:text-base text-amber-200 leading-tight truncate">{ach.title}</h3>

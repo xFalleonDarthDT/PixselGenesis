@@ -1,13 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { User } from 'firebase/auth';
-import { Clock, Crown, Sparkles, Swords, X } from 'lucide-react';
+import { Crown, Sparkles, Swords, X } from 'lucide-react';
 import {
   LeaderboardEntry,
   LEADERBOARD_MAX_RANK,
   getLeaderboardCycleId,
   getLeaderboardSnapshot,
-  getNextLeaderboardResetAt,
   isOwnerAdmin,
   mergeLeaderboardWithBots,
 } from '../services/leaderboard';
@@ -50,14 +49,6 @@ function formatLeaderboardError(err: unknown): string {
   return 'Не удалось загрузить таблицу лидеров. Она обновится автоматически.';
 }
 
-function formatCountdown(ms: number): string {
-  const totalSec = Math.max(0, Math.ceil(ms / 1000));
-  const h = Math.floor(totalSec / 3600);
-  const m = Math.floor((totalSec % 3600) / 60);
-  const s = totalSec % 60;
-  return [h, m, s].map((v) => String(v).padStart(2, '0')).join(':');
-}
-
 export const RanksModal: React.FC<RanksModalProps> = ({
   user,
   playerName,
@@ -70,7 +61,6 @@ export const RanksModal: React.FC<RanksModalProps> = ({
 }) => {
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
-  const [now, setNow] = useState(() => Date.now());
   const [loadedCycleId, setLoadedCycleId] = useState(() => getLeaderboardCycleId(Date.now()));
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [inspectedEntry, setInspectedEntry] = useState<LeaderboardEntry | null>(null);
@@ -95,13 +85,11 @@ export const RanksModal: React.FC<RanksModalProps> = ({
 
   useEffect(() => {
     const id = window.setInterval(() => {
-      const ts = Date.now();
-      setNow(ts);
-      const currentCycle = getLeaderboardCycleId(ts);
+      const currentCycle = getLeaderboardCycleId(Date.now());
       if (currentCycle !== loadedCycleId) {
         loadSnapshot(true);
       }
-    }, 1000);
+    }, 10_000);
     return () => window.clearInterval(id);
   }, [loadedCycleId]);
 
@@ -131,7 +119,6 @@ export const RanksModal: React.FC<RanksModalProps> = ({
     isExcludedOwner ? null : currentPlayerEntry
   );
 
-  const nextResetMs = Math.max(0, getNextLeaderboardResetAt(now) - now);
   const myIndex = mergedEntries.findIndex((entry) => entry.uid === myUid);
   const myRank = myIndex >= 0 ? myIndex + 1 : null;
   const firstEntry = mergedEntries[0] ?? null;
@@ -656,18 +643,8 @@ export const RanksModal: React.FC<RanksModalProps> = ({
     <ScreenBackdrop theme="leaderboard" className="p-1.5 lg:p-3 overflow-hidden flex flex-col">
       {/* Outer Ornate Crimson-Gold Framed Leaderboard Shell */}
       <div className="relative flex-1 min-h-0 flex flex-col border-2 lg:border-[3px] border-[#d99b26] bg-[#0c0718]/84 shadow-[inset_0_0_0_1px_rgba(254,240,138,0.35),0_0_24px_rgba(139,92,246,0.28)] overflow-hidden">
-        {/* Header Bar: Timer on left, Title Banner shifted cleanly to the RIGHT side */}
-        <div className="relative shrink-0 py-1 px-2.5 lg:py-1.5 lg:px-4 flex items-center justify-between gap-2 border-b border-amber-400/45 bg-gradient-to-b from-[#230614]/92 via-[#150618]/82 to-transparent">
-          <div className="flex items-center gap-2 shrink-0 min-w-0">
-            <div className="flex items-center gap-1.5 text-[9px] sm:text-[10px] lg:text-[11px] font-pixel text-amber-200 tabular-nums shrink-0 bg-[#180a20]/90 border border-amber-400/45 px-2 py-1">
-              <Clock className="w-3 h-3 text-amber-300 shrink-0" />
-              <span>{formatCountdown(nextResetMs)}</span>
-            </div>
-            <span className="hidden md:inline-flex items-center text-[10px] font-pixel text-amber-200/90 bg-[#1a0f24]/90 border border-amber-400/50 px-2 py-1 shrink-0">
-              ТОП-{LEADERBOARD_MAX_RANK}
-            </span>
-          </div>
-
+        {/* Header Bar: Clean Title Banner without timer/TOP-300 badges */}
+        <div className="relative shrink-0 py-1 px-2.5 lg:py-1.5 lg:px-4 flex items-center justify-end gap-2 border-b border-amber-400/45 bg-gradient-to-b from-[#230614]/92 via-[#150618]/82 to-transparent">
           {/* Right-aligned Title Banner so phones never cover the heading */}
           <div className="flex items-center justify-end gap-2 ml-auto shrink-0">
             <div
@@ -783,7 +760,10 @@ export const RanksModal: React.FC<RanksModalProps> = ({
                 </span>
               </div>
             ) : (
-              <div className="flex-1 overflow-y-auto overflow-x-hidden px-2 lg:px-3.5 py-2 space-y-1.5 lg:space-y-2 tabular-nums">
+              <div
+                data-testid="leaderboard-scroll-list"
+                className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y px-2 lg:px-3.5 py-2 space-y-1.5 lg:space-y-2 tabular-nums"
+              >
                 {tableEntries.map((entry, idx) => {
                   const rank = idx + 4;
                   const isMe = entry.uid === myUid;
@@ -821,7 +801,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
       {inspectedEntry &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9995] bg-black/88 flex items-center justify-center p-2 lg:p-3"
+            className="fixed inset-0 z-[99995] bg-black/88 flex items-center justify-center p-3 sm:p-5"
             role="dialog"
             aria-modal="true"
             aria-label={`Профиль ${inspectedEntry.displayName}`}
@@ -829,7 +809,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
             if (e.target === e.currentTarget) setInspectedEntry(null);
           }}
         >
-          <div className="frost-panel bg-[#13101f] border-amber-400/80 w-full max-w-lg lg:max-w-2xl p-2.5 lg:p-5 flex flex-col gap-2.5 lg:gap-3.5 text-slate-50">
+          <div className="frost-panel bg-[#13101f] border-amber-400/80 w-full max-w-lg lg:max-w-2xl max-h-[86dvh] overflow-y-auto p-2.5 lg:p-5 flex flex-col gap-2.5 lg:gap-3.5 text-slate-50">
             <div className="flex items-center justify-between border-b border-[#3d3154] pb-1.5 lg:pb-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-amber-300" />

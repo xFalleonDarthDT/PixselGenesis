@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ACHIEVEMENTS_POOL,
+  areWaveEnemiesDefeated,
   ascendHero,
   buildWaveEnemies,
   calculateAttackDamage,
@@ -9,6 +10,8 @@ import {
   computeEquipmentBonuses,
   computePetBonuses,
   computeWaveReward,
+  consumeStrippedElementTurn,
+  crystallizeLilyDamage,
   evaluateDivineDragonStrike,
   getAchievementProgressValue,
   getAscendShardCost,
@@ -31,7 +34,10 @@ import {
   getThermalBarrierBonusPct,
   getThermalBarrierCost,
   rollRarity,
+  shatterLilyCrystals,
+  shouldLilySkipHealing,
   shouldResetDailyQuests,
+  stripEnemyElementOnHit,
   upgradeHeroStats,
 } from './combat';
 import {
@@ -811,5 +817,56 @@ test('10 new monsters preserved alongside classics, scaling player XP, guild ble
   });
   assert.equal(progress, 20);
 });
+
+test('areWaveEnemiesDefeated prevents cross-wave victory race and detects zero-hp wave completion', () => {
+  const wave1Enemies = buildWaveEnemies(1);
+  assert.equal(areWaveEnemiesDefeated(1, []), false);
+  assert.equal(areWaveEnemiesDefeated(1, wave1Enemies), false);
+  const partialDead = wave1Enemies.map((e, i) => (i === 0 ? { ...e, hp: 0 } : e));
+  assert.equal(areWaveEnemiesDefeated(1, partialDead), false);
+  const allDead = wave1Enemies.map((e) => ({ ...e, hp: 0 }));
+  assert.equal(areWaveEnemiesDefeated(1, allDead), true);
+  // Stale wave 1 enemies must never prematurely trigger wave 2 victory
+  assert.equal(areWaveEnemiesDefeated(2, allDead), false);
+});
+
+test('Lily Crimson Ice zero self-heal, crystal cap at 10, shatter knockback/crit, and 2-turn element strip', () => {
+  assert.equal(shouldLilySkipHealing('xmas_crimson_valkyrie'), true);
+  assert.equal(shouldLilySkipHealing('sakura_healer'), false);
+
+  let crystals = 0;
+  for (let i = 0; i < 4; i++) {
+    const res = crystallizeLilyDamage(crystals, 2);
+    crystals = res.nextCrystals;
+    assert.equal(res.triggeredTimeFreeze, false);
+  }
+  assert.equal(crystals, 8);
+  const capRes = crystallizeLilyDamage(crystals, 5);
+  assert.equal(capRes.nextCrystals, 10);
+  assert.equal(capRes.triggeredTimeFreeze, true);
+
+  const emptyShatter = shatterLilyCrystals(0);
+  assert.equal(emptyShatter.fragileApplied, false);
+  assert.equal(emptyShatter.damageMultiplier, 1);
+
+  const fullShatter = shatterLilyCrystals(10);
+  assert.equal(fullShatter.shatteredCount, 10);
+  assert.equal(fullShatter.fragileApplied, true);
+  assert.equal(fullShatter.didFreezeTime, true);
+  assert.ok(fullShatter.damageMultiplier > 2);
+
+  let turns = stripEnemyElementOnHit();
+  assert.equal(turns, 2);
+  const t1 = consumeStrippedElementTurn(turns);
+  assert.equal(t1.remainingTurns, 1);
+  assert.ok(t1.atkMultiplier < 1);
+  const t2 = consumeStrippedElementTurn(t1.remainingTurns);
+  assert.equal(t2.remainingTurns, 0);
+  assert.ok(t2.atkMultiplier < 1);
+  const t3 = consumeStrippedElementTurn(t2.remainingTurns);
+  assert.equal(t3.remainingTurns, 0);
+  assert.equal(t3.atkMultiplier, 1);
+});
+
 
 

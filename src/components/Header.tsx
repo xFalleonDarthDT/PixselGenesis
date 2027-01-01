@@ -120,8 +120,11 @@ export const Header: React.FC<HeaderProps> = ({
 
               <img
                 src={CARD_ART_MAP.card_celestial_monarch}
-                alt="Дракон Затмения"
-                decoding="async"
+                alt=""
+                aria-hidden="true"
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
                 referrerPolicy="no-referrer"
                 className="relative z-10 w-full h-full object-contain pointer-events-none select-none"
               />

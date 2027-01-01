@@ -276,6 +276,7 @@ export interface Projectile {
     | 'fireball'
     | 'lightning'
     | 'scythe_sweep'
+    | 'ricochet_arc'
     | 'sakura_heal'
     | 'shield_bash'
     | 'ult'

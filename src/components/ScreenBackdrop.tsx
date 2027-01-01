@@ -90,7 +90,7 @@ export const ScreenBackdrop: React.FC<ScreenBackdropProps> = ({
   const cfg = THEME_CONFIG[theme];
 
   return (
-    <div className="relative flex-1 overflow-hidden flex flex-col bg-[#11131a]">
+    <div className="relative flex-1 min-h-0 overflow-hidden flex flex-col bg-[#11131a]">
       {/* Bright sunlit pixel-art architectural hall backdrop without blue tint */}
       <img
         src={cfg.image}
@@ -116,7 +116,7 @@ export const ScreenBackdrop: React.FC<ScreenBackdropProps> = ({
       />
 
       {/* Scrollable foreground room content */}
-      <div className={`relative z-10 flex-1 flex flex-col mobile-panel-zoom ${className}`}>
+      <div className={`relative z-10 flex-1 min-h-0 flex flex-col ${className}`}>
         {children}
       </div>
     </div>

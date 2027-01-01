@@ -12,11 +12,16 @@ import {
 } from '../types';
 import { BG_WINTER_FESTIVAL, BATTLE_BG_SHRINE, BG_BOSS_CRIMSON_RIFT, VFX_SPRITE_MAP } from '../assets/sprites';
 import {
+  areWaveEnemiesDefeated,
   calculateAttackDamage,
+  consumeStrippedElementTurn,
+  crystallizeLilyDamage,
   EquipmentBonuses,
   evaluateDivineDragonStrike,
-  getBossDistance,
   PetBonuses,
+  shatterLilyCrystals,
+  shouldLilySkipHealing,
+  stripEnemyElementOnHit,
 } from '../game/combat';
 import { RARITY_META } from '../game/rarity';
 import { soundManager } from '../utils/audio';
@@ -33,7 +38,6 @@ import {
   PixelChristmasTree,
   PixelSnowman,
   PixelSnowflake,
-  PixelFlame,
   PixelOrnament,
 } from './PixelArt';
 import { Pause, Play, FastForward, Sparkles, Lock, Skull } from 'lucide-react';
@@ -211,17 +215,17 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
   guildAtkPct,
   guildCritPct = 0,
   isBattleVisible = true,
-  profile,
-  playerName,
-  playerLevel,
-  squadPower,
-  bestWave,
+  profile: _profile,
+  playerName: _playerName,
+  playerLevel: _playerLevel,
+  squadPower: _squadPower,
+  bestWave: _bestWave,
   onVictory,
   onOpenShop,
   onOpenStore,
   onOpenEvent,
   onTreeClick,
-  onOpenProfile,
+  onOpenProfile: _onOpenProfile,
 }) => {
   const [speed, setSpeed] = useState<1 | 2 | 4>(1);
   const [autoMode, setAutoMode] = useState(true);
@@ -275,6 +279,9 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
 
   const seenBossWaveRef = useRef<number | null>(null);
   const victoryTriggeredRef = useRef(false);
+  const victoryTimerRef = useRef<number | null>(null);
+  const onVictoryRef = useRef(onVictory);
+  onVictoryRef.current = onVictory;
   const turnRef = useRef(0);
   const tapHeroCursorRef = useRef(0);
   const heroHitCountRef = useRef(0);
@@ -282,8 +289,15 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
   const frostRiftUntilRef = useRef(0);
   const frostRiftActiveRef = useRef(false);
   const lilyCrystalsRef = useRef(0);
+  const fragileEnemiesRef = useRef<Record<string, boolean>>({});
+  const strippedEnemiesRef = useRef<Record<string, number>>({});
   const [isFrostRiftActive, setIsFrostRiftActive] = useState(false);
   const [lilyCrystals, setLilyCrystals] = useState(0);
+  const [fragileEnemies, setFragileEnemies] = useState<Record<string, boolean>>({});
+  const [strippedEnemies, setStrippedEnemies] = useState<Record<string, number>>({});
+  const [knockbackIds, setKnockbackIds] = useState<string[]>([]);
+  const [lilyShatterWaveKey, setLilyShatterWaveKey] = useState<number | null>(null);
+  const [isTimeFrozen, setIsTimeFrozen] = useState(false);
   const timeoutIdsRef = useRef<number[]>([]);
 
   // Live refs so the battle tick loop NEVER gets killed/restarted on state updates
@@ -324,6 +338,10 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     return () => {
       timeoutIdsRef.current.forEach((id) => window.clearTimeout(id));
       timeoutIdsRef.current = [];
+      if (victoryTimerRef.current !== null) {
+        window.clearTimeout(victoryTimerRef.current);
+        victoryTimerRef.current = null;
+      }
     };
   }, []);
 
@@ -337,7 +355,16 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     Math.round((h.maxHp + eqRef.current.hp) * (1 + petRef.current.hpPct / 100));
 
   useEffect(() => {
+    // Clear pending animations/ricochets from the previous wave cleanly
+    timeoutIdsRef.current.forEach((id) => window.clearTimeout(id));
+    timeoutIdsRef.current = [];
+    if (victoryTimerRef.current !== null) {
+      window.clearTimeout(victoryTimerRef.current);
+      victoryTimerRef.current = null;
+    }
     victoryTriggeredRef.current = false;
+    fragileEnemiesRef.current = {};
+    strippedEnemiesRef.current = {};
     setEnemyStates(enemies);
     setHeroStates(heroes.map((h) => ({ ...h, hp: getEffMaxHp(h) })));
     setProjectiles([]);
@@ -346,6 +373,11 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     setHitHeroId(null);
     setActiveAttackHero(null);
     setActiveEnemyAttackerId(null);
+    setFragileEnemies({});
+    setStrippedEnemies({});
+    setKnockbackIds([]);
+    setLilyShatterWaveKey(null);
+    setIsTimeFrozen(false);
 
     const bossInWave = enemies.find((e) => e.isBoss);
     if (bossInWave && seenBossWaveRef.current !== wave) {
@@ -361,6 +393,20 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wave, enemies]);
+
+  // Deterministic wave completion watcher (catches direct hits, Lily ricochets, and Divine Dragon reflects)
+  useEffect(() => {
+    if (victoryTriggeredRef.current) return;
+    if (!areWaveEnemiesDefeated(wave, enemyStates)) return;
+
+    victoryTriggeredRef.current = true;
+    soundManager.playVictory();
+    const spd = speedRef.current;
+    victoryTimerRef.current = window.setTimeout(() => {
+      victoryTimerRef.current = null;
+      onVictoryRef.current();
+    }, Math.max(120, Math.round(360 / spd)));
+  }, [enemyStates, wave]);
 
   useEffect(() => {
     setHeroStates((prev) =>
@@ -523,7 +569,9 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
       const healAmt = Math.round(getEffMaxHp(hero) * 0.08);
       setHeroStates((prev) =>
         prev.map((h) =>
-          h.hp > 0 ? { ...h, hp: Math.min(getEffMaxHp(h), h.hp + healAmt) } : h
+          h.hp > 0 && !shouldLilySkipHealing(h.spriteKey)
+            ? { ...h, hp: Math.min(getEffMaxHp(h), h.hp + healAmt) }
+            : h
         )
       );
       addFloat(`+${healAmt}`, fromX, fromY - 6, '#f9a8d4', false);
@@ -554,12 +602,18 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
 
     const totalAtkPct = eq.atkPct + pet.atkPct + guildAtkRef.current;
     const boostedAtk = (hero.atk + eq.atk) * (1 + totalAtkPct / 100) * (dragonProc.isEnraged ? 2 : 1);
-    const baseAtk = isUlt ? boostedAtk * 2.5 : boostedAtk * 1.12;
+    let baseAtk = isUlt ? boostedAtk * 2.5 : boostedAtk * 1.12;
 
     const isLily = hero.spriteKey === 'xmas_crimson_valkyrie';
     let armorIgnore = dragonProc.armorIgnorePct;
     let critChance = Math.min(0.95, (isUlt ? 0.55 : 0.22) + (eq.critPct + pet.critPct + guildCritRef.current) / 100);
+    const targetIsFragile = Boolean(fragileEnemiesRef.current[target.id]);
 
+    if (targetIsFragile && !isLily) {
+      critChance = 1.0;
+    }
+
+    let lilyTriggeredShatter = false;
     if (isLily) {
       frostRiftUntilRef.current = Date.now() + 8000;
       frostRiftActiveRef.current = true;
@@ -567,18 +621,39 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
       // Lily's scythe ignores 100% defense & shields (Тишина Мороза)
       armorIgnore = 1.0;
 
-      // Crimson Ice Resonance charges
-      const charges = lilyCrystalsRef.current;
-      if (charges > 0 || isUlt) {
-        critChance = 1.0; // Guaranteed crit (Хрупкость)
-        if (charges >= 10) {
-          enemyStunnedUntilRef.current = Date.now() + Math.max(1200, Math.round(2400 / spd));
+      const shatter = shatterLilyCrystals(lilyCrystalsRef.current);
+      if (shatter.shatteredCount > 0 || isUlt) {
+        lilyTriggeredShatter = true;
+        critChance = 1.0;
+        baseAtk *= Math.max(1.25, shatter.damageMultiplier);
+        setLilyShatterWaveKey(Date.now());
+        setKnockbackIds(livingEnemies.map((e) => e.id));
+        schedule(() => setKnockbackIds([]), Math.max(180, Math.round(380 / spd)));
+
+        const nextFragile = { ...fragileEnemiesRef.current };
+        livingEnemies.forEach((e) => {
+          nextFragile[e.id] = true;
+        });
+        fragileEnemiesRef.current = nextFragile;
+        setFragileEnemies(nextFragile);
+
+        if (shatter.didFreezeTime) {
+          const freezeMs = Math.max(1300, Math.round(2500 / spd));
+          enemyStunnedUntilRef.current = Date.now() + freezeMs;
+          setIsTimeFrozen(true);
+          schedule(() => setIsTimeFrozen(false), freezeMs);
           addFloat('ВРЕМЯ ЗАМОРОЖЕНО! (10 ЛЬДИНОК)', 50, 18, '#38bdf8', true);
           triggerShake();
         }
         lilyCrystalsRef.current = 0;
         setLilyCrystals(0);
-        addFloat(`РАСКОЛ ${charges > 0 ? charges : 1} ЛЬДИНОК! ШКВАЛ!`, toX, toY - 14, '#f43f5e', true);
+        addFloat(
+          `РАСКОЛ ${shatter.shatteredCount > 0 ? shatter.shatteredCount : 1} ЛЬДИНОК · ХРУПКОСТЬ!`,
+          toX,
+          toY - 14,
+          '#f43f5e',
+          true
+        );
       }
     }
 
@@ -609,35 +684,28 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
       addSparks(toX + 5, toY - 1, '#fef08a');
     }
 
-    const isAoeHit = isUlt || dragonProc.isAoe;
+    const isAoeHit = isUlt || dragonProc.isAoe || lilyTriggeredShatter;
     const affectedIds = isAoeHit ? livingEnemies.map((e) => e.id) : [target.id];
-    if (isUlt && livingEnemies.length > 1) {
+    if ((isUlt || lilyTriggeredShatter) && livingEnemies.length > 1) {
       livingEnemies.forEach((le, leIdx) => {
         const lePosIdx = Math.max(0, curEnemies.findIndex((e) => e.id === le.id));
         const lePos = posList[lePosIdx] || posList[0];
         const lx = 100 - lePos.right - 5;
         const ly = 100 - lePos.bottom - 14;
-        schedule(() => addSparks(lx + 2, ly + 2, sparkColor), leIdx * 55);
+        schedule(() => addSparks(lx + 2, ly + 2, lilyTriggeredShatter ? '#f43f5e' : sparkColor), leIdx * 55);
       });
     }
 
     setHitEnemyId(target.id);
     schedule(() => setHitEnemyId(null), Math.max(90, Math.round(280 / spd)));
 
-    setEnemyStates((prev) => {
-      const updated = prev.map((e) =>
+    setEnemyStates((prev) =>
+      prev.map((e) =>
         affectedIds.includes(e.id) ? { ...e, hp: Math.max(0, e.hp - totalDamage) } : e
-      );
-      const allDead = updated.every((e) => e.hp <= 0);
-      if (allDead && !victoryTriggeredRef.current) {
-        victoryTriggeredRef.current = true;
-        soundManager.playVictory();
-        schedule(() => onVictory(), Math.max(95, Math.round(420 / spd)));
-      }
-      return updated;
-    });
+      )
+    );
 
-    // Lily's Frost Rift ricochet chain to other enemies
+    // Lily's Frost Rift chain ricochet across surviving enemies
     if (isLily && livingEnemies.length > 1) {
       const otherEnemies = livingEnemies.filter((e) => e.id !== target.id);
       otherEnemies.forEach((otherE, oIdx) => {
@@ -645,15 +713,17 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
         const oPos = posList[oPosIdx] || posList[0];
         const oX = 100 - oPos.right - 5;
         const oY = 100 - oPos.bottom - 14;
-        const ricochetDmg = Math.max(1, Math.round(totalDamage * 0.55));
+        const ricochetDmg = Math.max(1, Math.round(totalDamage * 0.58));
         schedule(() => {
+          if (victoryTriggeredRef.current) return;
+          addProjectile({ fromX: toX, fromY: toY, toX: oX, toY: oY, kind: 'ricochet_arc', color: '#f43f5e' });
           addProjectile({ fromX: toX, fromY: toY, toX: oX, toY: oY, kind: 'frost_slash' });
-          addSparks(oX + 2, oY + 2, '#38bdf8');
+          addSparks(oX + 2, oY + 2, '#f43f5e');
           addFloat(`РИКОШЕТ ${formatCompactNumber(ricochetDmg)}`, oX, oY - 8, '#7dd3fc', true);
           setEnemyStates((prev) =>
             prev.map((e) => (e.id === otherE.id ? { ...e, hp: Math.max(0, e.hp - ricochetDmg) } : e))
           );
-        }, Math.max(60, Math.round(140 / spd) * (oIdx + 1)));
+        }, Math.max(55, Math.round(130 / spd) * (oIdx + 1)));
       });
     }
 
@@ -665,6 +735,8 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
       });
     } else if (dragonProc.isThirdStrike) {
       addFloat(`НЕБЕСНАЯ КАРА! ${formatCompactNumber(totalDamage)}`, toX, toY - 8, '#7dd3fc', true);
+    } else if (targetIsFragile && !isLily) {
+      addFloat(`ХРУПКОСТЬ! ${formatCompactNumber(totalDamage)}!`, toX, toY - 8, '#f43f5e', true);
     } else {
       addFloat(
         isCrit ? `${formatCompactNumber(totalDamage)}!` : `${formatCompactNumber(totalDamage)}`,
@@ -746,8 +818,17 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
               setHitHeroId(victim.id);
               schedule(() => setHitHeroId(null), Math.max(90, Math.round(260 / spd)));
 
+              const strippedTurns = strippedEnemiesRef.current[attacker.id] ?? 0;
+              const stripOutcome = consumeStrippedElementTurn(strippedTurns);
+              if (strippedTurns > 0) {
+                const nextStripped = { ...strippedEnemiesRef.current, [attacker.id]: stripOutcome.remainingTurns };
+                if (stripOutcome.remainingTurns <= 0) delete nextStripped[attacker.id];
+                strippedEnemiesRef.current = nextStripped;
+                setStrippedEnemies(nextStripped);
+              }
+
               const { damage } = calculateAttackDamage(
-                attacker.atk * 0.55,
+                attacker.atk * 0.55 * stripOutcome.atkMultiplier,
                 victim.def + eqRef.current.def,
                 0.08,
                 Math.random(),
@@ -779,12 +860,27 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
               });
               addFloat(`-${formatCompactNumber(damage)}`, pos.left + 6, 100 - pos.bottom - 20, '#fda4af', false);
 
-              // Lily absorbs incoming damage into Crimson Ice Crystals + strips attacker element
+              // Lily absorbs incoming damage into Crimson Ice Crystals (up to 10) + strips attacker element for 2 turns
               if (victim.spriteKey === 'xmas_crimson_valkyrie') {
-                lilyCrystalsRef.current = Math.min(10, lilyCrystalsRef.current + 2);
-                setLilyCrystals(lilyCrystalsRef.current);
-                addFloat(`+2 Льдинки (${lilyCrystalsRef.current}/10)`, pos.left + 6, 100 - pos.bottom - 22, '#f43f5e', true);
-                addFloat('Тишина Мороза: Снята стихия!', pos.left + 6, 100 - pos.bottom - 28, '#a5f3fc', false);
+                const crystalOutcome = crystallizeLilyDamage(lilyCrystalsRef.current, 2);
+                lilyCrystalsRef.current = crystalOutcome.nextCrystals;
+                setLilyCrystals(crystalOutcome.nextCrystals);
+                const nextStripped = {
+                  ...strippedEnemiesRef.current,
+                  [attacker.id]: stripEnemyElementOnHit(2),
+                };
+                strippedEnemiesRef.current = nextStripped;
+                setStrippedEnemies(nextStripped);
+                addFloat(
+                  crystalOutcome.triggeredTimeFreeze
+                    ? '10/10 ЛЬДИНОК · СТОП ВРЕМЕНИ ГОТОВ!'
+                    : `+2 Льдинки (${crystalOutcome.nextCrystals}/10)`,
+                  pos.left + 6,
+                  100 - pos.bottom - 22,
+                  '#f43f5e',
+                  true
+                );
+                addFloat('Снята стихия (2х)!', pos.left + 6, 100 - pos.bottom - 28, '#a5f3fc', false);
               }
 
               if (petRef.current.hasDivineDragon) {
@@ -869,7 +965,6 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     return () => window.clearTimeout(id);
   }, [isBossWave, bossEntity?.id, liveBossHpPct, bossTrailPct]);
 
-  const bossIn = getBossDistance(wave);
   const bgSrc = isBossWave
     ? BG_BOSS_CRIMSON_RIFT
     : arenaTheme === 'winter'
@@ -957,20 +1052,52 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
 
         <SnowOverlay density={isBossWave ? 'off' : snowDensity} />
 
-        {/* Frost Rift: Reality Cleave Active Elemental Domain Overlay */}
+        {/* Frost Rift: Reality Cleave Active Elemental Domain + Animated Floor Fissures */}
         {isFrostRiftActive && (
           <>
             <div
               className="absolute inset-0 pointer-events-none z-15 animate-pulse"
               style={{
-                boxShadow: 'inset 0 0 70px rgba(56,189,248,0.5), inset 0 0 20px rgba(14,165,233,0.7)',
-                background: 'radial-gradient(ellipse at 50% 80%, rgba(14,165,233,0.18) 0%, rgba(2,132,199,0.08) 50%, transparent 80%)',
+                boxShadow: 'inset 0 0 70px rgba(56,189,248,0.48), inset 0 0 24px rgba(244,63,94,0.38)',
+                background: 'radial-gradient(ellipse at 50% 80%, rgba(14,165,233,0.18) 0%, rgba(244,63,94,0.08) 50%, transparent 80%)',
               }}
             />
+            {/* Animated Glacial-Crimson Ground Fissure Arena under Combatants */}
+            <svg
+              viewBox="0 0 800 220"
+              preserveAspectRatio="none"
+              className="animate-frost-rift-floor absolute inset-x-[6%] bottom-[1%] h-[42%] w-[88%] pointer-events-none z-15"
+              aria-hidden="true"
+            >
+              <defs>
+                <radialGradient id="frostRiftFloorGlow" cx="50%" cy="55%" r="55%">
+                  <stop offset="0%" stopColor="rgba(56,189,248,0.42)" />
+                  <stop offset="55%" stopColor="rgba(244,63,94,0.22)" />
+                  <stop offset="100%" stopColor="transparent" />
+                </radialGradient>
+              </defs>
+              <ellipse cx="400" cy="135" rx="370" ry="74" fill="url(#frostRiftFloorGlow)" />
+              <ellipse cx="400" cy="135" rx="350" ry="66" fill="none" stroke="rgba(125,211,252,0.55)" strokeWidth="2.5" strokeDasharray="18 10" />
+              <path
+                d="M110 142 L240 120 L315 152 L420 112 L525 148 L630 118 L705 140 M315 152 L290 188 M420 112 L455 76 M525 148 L562 184"
+                fill="none"
+                stroke="#67e8f9"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M240 120 L315 152 L420 112 L525 148"
+                fill="none"
+                stroke="#fb7185"
+                strokeWidth="1.6"
+                strokeDasharray="10 6"
+              />
+            </svg>
             <div className="absolute top-12 left-1/2 -translate-x-1/2 z-35 flex items-center gap-1.5 px-3 py-1 bg-[#061426]/95 border-2 border-cyan-400 shadow-[0_0_24px_rgba(56,189,248,0.7)]">
               <span className="w-2 h-2 bg-cyan-400 rounded-full animate-ping" />
               <span className="font-heading font-extrabold text-[9px] sm:text-xs text-cyan-200 tracking-wider uppercase pixel-text-shadow">
-                ❄️ Ледяной Разлом (Враги скованы · Вода бьёт дважды)
+                ❄️ Ледяной Разлом · Водная синхрония x2
               </span>
               {lilyCrystals > 0 && (
                 <span className="ml-1 px-1.5 py-0.2 bg-rose-600/90 text-[8px] sm:text-[9px] font-pixel text-white border border-rose-300">
@@ -979,6 +1106,32 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
               )}
             </div>
           </>
+        )}
+
+        {/* Lily Crimson Shatter Shockwave across Enemy Ranks */}
+        {lilyShatterWaveKey && (
+          <div
+            key={lilyShatterWaveKey}
+            className="animate-lily-shatter-wave absolute right-[6%] bottom-[10%] w-[46%] h-[58%] rounded-full pointer-events-none z-38"
+            style={{
+              border: '3px solid rgba(244,63,94,0.9)',
+              background: 'radial-gradient(circle, rgba(244,63,94,0.34) 0%, rgba(56,189,248,0.22) 55%, transparent 76%)',
+              boxShadow: '0 0 38px rgba(244,63,94,0.75)',
+            }}
+            aria-hidden="true"
+          />
+        )}
+
+        {/* 10-Crystal Time Freeze Vignette */}
+        {isTimeFrozen && (
+          <div
+            className="absolute inset-0 pointer-events-none z-36 animate-pulse"
+            style={{
+              boxShadow: 'inset 0 0 95px rgba(56,189,248,0.8), inset 0 0 36px rgba(255,255,255,0.45)',
+              background: 'radial-gradient(circle at 72% 55%, rgba(125,211,252,0.22) 0%, transparent 65%)',
+            }}
+            aria-hidden="true"
+          />
         )}
 
         {/* Battle Controls: neatly anchored top-left on both mobile & desktop */}
@@ -1047,44 +1200,28 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           </button>
         </div>
 
-        {/* Relocated Redesigned Wave Crest (centered sharply at top of Battle Stage) */}
+        {/* Clean Stylized Wave Crest (Zero Рекорд or БОСС countdown clutter) */}
         <div className="mobile-dock-zoom absolute top-1.5 left-1/2 -translate-x-1/2 lg:top-3 z-40 flex flex-col items-center gap-1 lg:gap-1.5 pointer-events-none max-w-[92vw]">
           <div
-            className={`flex items-center gap-2 lg:gap-3 px-2.5 lg:px-5 h-[26px] lg:h-[36px] border-2 tabular-nums shadow-[0_4px_14px_rgba(4,6,12,0.75)] whitespace-nowrap ${
+            data-testid="wave-crest"
+            className={`relative flex items-center gap-2 lg:gap-3 px-4 lg:px-7 h-[28px] lg:h-[38px] border-2 tabular-nums whitespace-nowrap ${
               isBossWave
-                ? 'bg-gradient-to-r from-[#2c0609]/95 via-[#5f0b12]/95 to-[#2c0609]/95 border-red-400 shadow-[0_0_20px_rgba(239,68,68,0.65)]'
-                : 'bg-[#10141f]/92 border-[#5a6987]'
+                ? 'bg-gradient-to-r from-[#2c0609]/95 via-[#680e17]/95 to-[#2c0609]/95 border-amber-300 shadow-[0_0_22px_rgba(239,68,68,0.7)]'
+                : 'bg-gradient-to-r from-[#0c1326]/95 via-[#18264a]/95 to-[#0c1326]/95 border-amber-300/80 shadow-[0_4px_18px_rgba(14,165,233,0.32)]'
             }`}
           >
-            <span className="flex items-center gap-1.5 font-pixel text-[9px] lg:text-xs text-white pixel-text-shadow">
+            <span className="w-1.5 h-1.5 rotate-45 bg-amber-300 shadow-[0_0_8px_#fbbf24] shrink-0" />
+            <span className="flex items-center gap-1.5 font-pixel text-[10px] lg:text-xs text-white pixel-text-shadow">
               {isBossWave ? (
-                <Skull className="w-3.5 h-3.5 text-red-300 shrink-0" />
+                <Skull className="w-3.5 h-3.5 text-amber-300 shrink-0" />
               ) : (
                 <PixelSnowflake size={isMobile ? 10 : 12} />
               )}
-              <span className={isBossWave ? 'text-red-200' : 'text-amber-300'}>
+              <span className={isBossWave ? 'text-amber-200' : 'text-amber-300'}>
                 ВОЛНА {wave}
               </span>
             </span>
-
-            {bestWave !== undefined && (
-              <>
-                <span className={`w-[2px] h-3 ${isBossWave ? 'bg-red-500/70' : 'bg-[#475569]'}`} />
-                <span className="hidden sm:inline font-heading font-bold text-[10px] lg:text-xs text-slate-200">
-                  Рекорд <span className="text-amber-300">{bestWave}</span>
-                </span>
-              </>
-            )}
-
-            <span className={`w-[2px] h-3 ${isBossWave ? 'bg-red-500/70' : 'bg-[#475569]'}`} />
-            <span
-              className={`flex items-center gap-1 font-pixel text-[8px] lg:text-[10px] ${
-                isBossWave ? 'text-white' : 'text-rose-200'
-              }`}
-            >
-              {isBossWave ? 'БОСС' : `БОСС: ${bossIn}`}
-              <PixelFlame size={isMobile ? 9 : 11} />
-            </span>
+            <span className="w-1.5 h-1.5 rotate-45 bg-amber-300 shadow-[0_0_8px_#fbbf24] shrink-0" />
           </div>
 
           {/* Dedicated Wide Segmented Elemental Boss HP Bar */}
@@ -1250,8 +1387,25 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 {formatCompactNumber(hero.hp)}
               </span>
               {hero.spriteKey === 'xmas_crimson_valkyrie' && lilyCrystals > 0 && (
-                <span className="mb-0.5 px-1 py-0.2 bg-rose-950/95 border border-rose-400 text-[6px] lg:text-[8px] font-pixel text-rose-200">
-                  {lilyCrystals}/10 Льдинок
+                <div className="mb-0.5 flex flex-col items-center gap-0.5">
+                  <div className="flex items-center gap-0.5">
+                    {Array.from({ length: Math.min(10, lilyCrystals) }).map((_, cIdx) => (
+                      <span
+                        key={cIdx}
+                        className="animate-lily-crystal-float w-1.5 h-1.5 lg:w-2 lg:h-2 bg-gradient-to-br from-rose-300 via-rose-500 to-cyan-300 shadow-[0_0_6px_#f43f5e]"
+                        style={{ animationDelay: `${cIdx * 110}ms` }}
+                      />
+                    ))}
+                  </div>
+                  <span className="px-1 py-0.2 bg-rose-950/95 border border-rose-400 text-[6px] lg:text-[8px] font-pixel text-rose-200">
+                    {lilyCrystals}/10 Льдинок
+                  </span>
+                </div>
+              )}
+
+              {isFrostRiftActive && hero.element === 'water' && (
+                <span className="mb-0.5 px-1 py-0.2 bg-cyan-950/90 border border-cyan-300 text-[6px] lg:text-[8px] font-pixel text-cyan-200 shadow-[0_0_8px_#38bdf8]">
+                  ВОДНАЯ СИНХР. x2
                 </span>
               )}
 
@@ -1270,13 +1424,13 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 <HeroSprite spriteKey={hero.spriteKey} name={hero.name} size={isMobile ? 46 : 206} />
               </div>
 
-              {/* Ground contact shadow + rarity aura ring */}
-              {showAura && (
+              {/* Ground contact shadow + rarity / Water Sync aura ring */}
+              {(showAura || (isFrostRiftActive && hero.element === 'water')) && (
                 <div
                   className="w-12 lg:w-28 h-3 lg:h-6 -mt-2 lg:-mt-5 rounded-full pointer-events-none animate-pulse-aura"
                   style={{
-                    border: `2px solid ${rm.color}`,
-                    boxShadow: `0 0 18px ${rm.color}`,
+                    border: `2px solid ${isFrostRiftActive && hero.element === 'water' ? '#38bdf8' : rm.color}`,
+                    boxShadow: `0 0 18px ${isFrostRiftActive && hero.element === 'water' ? '#38bdf8' : rm.color}`,
                   }}
                 />
               )}
@@ -1290,6 +1444,9 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           if (enemy.hp <= 0) return null;
           const pos = posList[idx] || posList[0];
           const isHit = hitEnemyId === enemy.id;
+          const isKnockedBack = knockbackIds.includes(enemy.id);
+          const isFragile = Boolean(fragileEnemies[enemy.id]);
+          const strippedTurns = strippedEnemies[enemy.id] ?? 0;
           const isEnemyAttacking = activeEnemyAttackerId === enemy.id;
           const isGiantBoss = GIANT_BOSS_KEYS.has(enemy.spriteKey);
           const bossTheme = BOSS_THEME[enemy.spriteKey] ?? BOSS_THEME.eclipse_overlord;
@@ -1314,7 +1471,9 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 bottom: `${pos.bottom}%`,
                 zIndex: isEnemyAttacking ? 35 : 30 - Math.min(20, Math.round(pos.bottom * 0.5)),
               }}
-              className="absolute flex flex-col items-center select-none pointer-events-none"
+              className={`absolute flex flex-col items-center select-none pointer-events-none ${
+                isKnockedBack ? 'animate-enemy-knockback' : ''
+              }`}
             >
               {/* Boss uses the dramatic top-center elemental HP scale; regular monsters keep compact overhead bars */}
               {!enemy.isBoss && (
@@ -1369,16 +1528,39 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                   }}
                 />
               )}
+              {isFrostRiftActive && (
+                <div
+                  className="animate-ice-shackle w-14 lg:w-28 h-2 lg:h-3.5 -mt-1.5 rounded-full border-2 border-cyan-300 bg-cyan-400/20 shadow-[0_0_12px_#38bdf8] pointer-events-none"
+                  aria-hidden="true"
+                />
+              )}
               <div
                 className={`${
                   enemy.isBoss ? 'w-24 lg:w-48 h-2.5 lg:h-5' : 'w-11 lg:w-22 h-2 lg:h-3.5'
                 } -mt-2 lg:-mt-4 rounded-full bg-[#040a14]/78`}
               />
-              {isFrostRiftActive && (
-                <span className="text-[7px] lg:text-[8px] font-pixel text-cyan-200 bg-sky-950/90 border border-cyan-400 px-1 py-0.2 mt-0.5">
-                  ❄️ Скован льдом
-                </span>
-              )}
+              <div className="flex flex-wrap items-center justify-center gap-0.5 mt-0.5">
+                {isTimeFrozen && (
+                  <span className="text-[7px] lg:text-[8px] font-pixel text-white bg-sky-600/95 border border-cyan-200 px-1 py-0.2 shadow-[0_0_10px_#38bdf8]">
+                    ЗАМОРОЖЕН
+                  </span>
+                )}
+                {isFrostRiftActive && (
+                  <span className="text-[7px] lg:text-[8px] font-pixel text-cyan-200 bg-sky-950/90 border border-cyan-400 px-1 py-0.2">
+                    ❄️ Скован
+                  </span>
+                )}
+                {isFragile && (
+                  <span className="text-[7px] lg:text-[8px] font-pixel text-rose-100 bg-rose-700/90 border border-rose-300 px-1 py-0.2">
+                    ХРУПКОСТЬ
+                  </span>
+                )}
+                {strippedTurns > 0 && (
+                  <span className="text-[7px] lg:text-[8px] font-pixel text-slate-200 bg-slate-800/95 border border-slate-400 px-1 py-0.2">
+                    Нейтрал ({strippedTurns}х)
+                  </span>
+                )}
+              </div>
             </div>
           );
         })}
@@ -1388,6 +1570,27 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           const dxPx = `${Math.round((p.toX - p.fromX) * (isMobile ? 3.2 : 9))}px`;
           const dyPx = `${Math.round((p.toY - p.fromY) * (isMobile ? 2.5 : 4))}px`;
           const distPct = Math.max(16, Math.abs(p.toX - p.fromX));
+
+          if (p.kind === 'ricochet_arc') {
+            const dx = p.toX - p.fromX;
+            const dy = p.toY - p.fromY;
+            const lenPct = Math.max(6, Math.hypot(dx, dy));
+            const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
+            return (
+              <div
+                key={p.id}
+                style={{
+                  left: `${p.fromX}%`,
+                  top: `${p.fromY}%`,
+                  width: `${lenPct}%`,
+                  transform: `rotate(${angleDeg}deg)`,
+                  background: 'linear-gradient(90deg, #f43f5e, #ffffff, #38bdf8)',
+                  boxShadow: '0 0 14px #f43f5e, 0 0 22px #38bdf8',
+                }}
+                className="absolute h-[3px] lg:h-[4px] origin-left animate-ricochet-arc pointer-events-none z-38"
+              />
+            );
+          }
 
           if (p.kind === 'wind_arrow') {
             return (

@@ -140,15 +140,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         {/* Crisp Pixel-RPG Header with 128x128 Crest */}
         <div className="relative z-10 flex items-center justify-between gap-3 px-3.5 sm:px-5 py-2.5 sm:py-3.5 border-b-2 border-amber-400/60 bg-gradient-to-r from-[#111a3a] via-[#1c2a57] to-[#111a3a] shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-11 h-11 sm:w-14 sm:h-14 aspect-square border-2 border-amber-300 bg-[#080d1e] flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(245,158,11,0.35)]">
-              <img
-                src={UI_CREST_MAP.profileCrown}
-                alt="Эмблема профиля"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className="w-10 h-10 sm:w-12 sm:h-12 object-contain pixelated"
-              />
-            </div>
+            <img
+              src={UI_CREST_MAP.profileCrown}
+              alt="Эмблема профиля"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="w-11 h-11 sm:w-14 sm:h-14 object-contain pixelated shrink-0 drop-shadow-[0_0_12px_rgba(245,158,11,0.45)]"
+            />
             <div className="min-w-0">
               <h2 className="font-heading font-extrabold text-base sm:text-xl text-amber-100 tracking-tight truncate pixel-text-shadow">
                 Профиль Хранителя

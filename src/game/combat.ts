@@ -1298,3 +1298,70 @@ export function getAchievementProgressValue(
   return Math.max(0, stats[def.metric] ?? 0);
 }
 
+/* =====================================================================
+   WAVE VICTORY & LILY CRIMSON ICE PURE COMBAT HELPERS
+   ===================================================================== */
+export function areWaveEnemiesDefeated(wave: number, enemies: Enemy[]): boolean {
+  if (!Array.isArray(enemies) || enemies.length === 0) return false;
+  const prefix = `wave_${wave}_`;
+  return enemies.every((e) => e.id.startsWith(prefix) && e.hp <= 0);
+}
+
+export function shouldLilySkipHealing(spriteKey: string): boolean {
+  return spriteKey === 'xmas_crimson_valkyrie';
+}
+
+export function crystallizeLilyDamage(
+  currentCrystals: number,
+  gain = 2
+): { nextCrystals: number; triggeredTimeFreeze: boolean } {
+  const cur = Math.max(0, Math.min(10, Math.floor(currentCrystals)));
+  const nextCrystals = Math.min(10, cur + Math.max(0, Math.floor(gain)));
+  return {
+    nextCrystals,
+    triggeredTimeFreeze: nextCrystals >= 10,
+  };
+}
+
+export function shatterLilyCrystals(currentCrystals: number): {
+  shatteredCount: number;
+  didFreezeTime: boolean;
+  fragileApplied: boolean;
+  damageMultiplier: number;
+} {
+  const shatteredCount = Math.max(0, Math.min(10, Math.floor(currentCrystals)));
+  if (shatteredCount <= 0) {
+    return {
+      shatteredCount: 0,
+      didFreezeTime: false,
+      fragileApplied: false,
+      damageMultiplier: 1,
+    };
+  }
+  return {
+    shatteredCount,
+    didFreezeTime: shatteredCount >= 10,
+    fragileApplied: true,
+    damageMultiplier: 1 + shatteredCount * 0.14,
+  };
+}
+
+export function stripEnemyElementOnHit(turns = 2): number {
+  return Math.max(1, Math.floor(turns));
+}
+
+export function consumeStrippedElementTurn(turns: number): {
+  remainingTurns: number;
+  atkMultiplier: number;
+} {
+  const active = Math.max(0, Math.floor(turns));
+  if (active <= 0) {
+    return { remainingTurns: 0, atkMultiplier: 1 };
+  }
+  return {
+    remainingTurns: active - 1,
+    atkMultiplier: 0.78,
+  };
+}
+
+

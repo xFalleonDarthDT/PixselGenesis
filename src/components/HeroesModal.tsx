@@ -161,18 +161,16 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
                   } p-1.5 lg:p-3.5 flex items-center gap-1.5 lg:gap-3 text-left cursor-pointer transition-all hover:brightness-110`}
                   style={hero.inSquad ? { boxShadow: meta.glowShadow } : undefined}
                 >
-                  <div
-                    className={`w-11 h-11 lg:w-20 lg:h-20 border-2 ${meta.borderClass} flex items-center justify-center shrink-0 relative overflow-hidden`}
-                  >
+                  <div className="w-12 h-12 lg:w-20 lg:h-20 flex items-center justify-center shrink-0 relative overflow-hidden">
                     <HeroCardBackdrop spriteKey={hero.spriteKey} rarity={hero.rarity} compact />
                     <HeroSprite
                       spriteKey={hero.spriteKey}
                       name={hero.name}
-                      size={64}
-                      className={`relative z-10 !w-10 !h-10 lg:!w-16 lg:!h-16 ${hero.unlocked ? '' : 'brightness-90'}`}
+                      size={68}
+                      className={`relative z-10 !w-11 !h-11 lg:!w-[68px] lg:!h-[68px] drop-shadow-[0_4px_8px_rgba(0,0,0,0.75)] ${hero.unlocked ? '' : 'brightness-90'}`}
                     />
                     {!hero.unlocked && (
-                      <div className="absolute top-0.5 right-0.5 z-20 bg-[#0a192e]/90 border border-white/30 p-0.5">
+                      <div className="absolute top-0.5 right-0.5 z-20 bg-[#0a192e]/90 p-0.5">
                         <Lock className="w-2.5 h-2.5 lg:w-3 lg:h-3 text-slate-100" />
                       </div>
                     )}
@@ -238,17 +236,14 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
 
             {/* Animated Hero Showcase with Unique Character Backdrop + Stats Side-by-Side */}
             <div className="grid grid-cols-12 gap-1.5 lg:gap-3 items-stretch">
-              <div
-                className={`col-span-5 border-2 ${selMeta.borderClass} flex flex-col items-center justify-center p-1 lg:p-2 relative overflow-hidden min-h-[96px] lg:min-h-[142px]`}
-                style={selectedHero.unlocked ? { boxShadow: selMeta.glowShadow } : undefined}
-              >
+              <div className="col-span-5 flex flex-col items-center justify-center p-1 lg:p-2 relative overflow-hidden min-h-[96px] lg:min-h-[142px]">
                 <HeroCardBackdrop spriteKey={selectedHero.spriteKey} rarity={selectedHero.rarity} />
                 <div className="relative z-10 animate-idle-bob">
                   <HeroSprite
                     spriteKey={selectedHero.spriteKey}
                     name={selectedHero.name}
-                    size={98}
-                    className={`max-w-[72px] max-h-[72px] lg:max-w-[104px] lg:max-h-[104px] ${selectedHero.unlocked ? '' : 'brightness-90'}`}
+                    size={104}
+                    className={`max-w-[76px] max-h-[76px] lg:max-w-[108px] lg:max-h-[108px] drop-shadow-[0_6px_12px_rgba(0,0,0,0.8)] ${selectedHero.unlocked ? '' : 'brightness-90'}`}
                   />
                 </div>
                 <div className="relative z-10 flex items-center gap-0.5 mt-0.5 lg:mt-1">
@@ -409,7 +404,7 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
       {showLilyDossier &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9995] bg-black/88 flex items-center justify-center p-2 sm:p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[99995] bg-black/88 flex items-center justify-center p-3 sm:p-5 backdrop-blur-sm"
             role="dialog"
             aria-modal="true"
             aria-label="Досье героини Лилия Багрового Льда"
@@ -420,21 +415,19 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
             }
           }}
         >
-          <div className="pixel-rpg-window relative w-full max-w-2xl max-h-[92dvh] flex flex-col bg-[#0b1226] text-white border-2 border-rose-400 overflow-hidden shadow-[0_0_35px_rgba(244,63,94,0.5)]">
+          <div className="pixel-rpg-window relative w-full max-w-2xl max-h-[84dvh] flex flex-col bg-[#0b1226] text-white border-2 border-rose-400 overflow-hidden shadow-[0_0_35px_rgba(244,63,94,0.5)]">
             {/* Header */}
-            <div className="relative z-10 flex items-center justify-between gap-3 px-4 py-3 border-b-2 border-rose-500/70 bg-gradient-to-r from-[#2a0b18] via-[#1a1738] to-[#0c152a] shrink-0">
+            <div className="relative z-10 flex items-center justify-between gap-3 px-4 py-2.5 border-b-2 border-rose-500/70 bg-gradient-to-r from-[#2a0b18] via-[#1a1738] to-[#0c152a] shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 aspect-square border-2 border-amber-300 bg-[#120718] flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(244,63,94,0.6)]">
-                  <HeroSprite
-                    spriteKey="xmas_crimson_valkyrie"
-                    name="Лилия Багрового Льда"
-                    size={38}
-                    className="object-contain pixelated"
-                  />
-                </div>
+                <HeroSprite
+                  spriteKey="xmas_crimson_valkyrie"
+                  name="Лилия Багрового Льда"
+                  size={44}
+                  className="!w-10 !h-10 object-contain pixelated shrink-0 drop-shadow-[0_0_10px_rgba(244,63,94,0.7)]"
+                />
                 <div>
                   <h3 className="font-heading font-extrabold text-base sm:text-xl text-rose-100 pixel-text-shadow">
-                    ❄️ ЛИЛИЯ БАГРОВОГО ЛЬДА
+                    ЛИЛИЯ БАГРОВОГО ЛЬДА
                   </h3>
                   <p className="text-[10px] sm:text-xs text-cyan-200/90 font-semibold">
                     Мифик · Валькирия Ледяного Затмения · Стихия Воды · Воин
@@ -456,10 +449,10 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
             </div>
 
             {/* Content Body */}
-            <div className="relative z-10 flex-1 overflow-y-auto p-3.5 sm:p-5 flex flex-col gap-3.5 text-xs">
+            <div className="relative z-10 flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-5 flex flex-col gap-3.5 text-xs">
               {/* Top Showcase: Animated Portrait + Stats */}
               <div className="grid grid-cols-12 gap-3 items-stretch bg-[#080d1e] border-2 border-rose-500/40 p-3">
-                <div className="col-span-12 sm:col-span-4 relative border-2 border-cyan-300/90 overflow-hidden flex flex-col items-center justify-center bg-[#0d0618] min-h-[164px] lily-shimmer-sweep shadow-[0_0_24px_rgba(244,63,94,0.52),0_0_16px_rgba(56,189,248,0.35)]">
+                <div className="col-span-12 sm:col-span-4 relative overflow-hidden flex flex-col items-center justify-center min-h-[164px] lily-shimmer-sweep">
                   <HeroCardBackdrop spriteKey="xmas_crimson_valkyrie" rarity="mythic" />
                   <div className="absolute inset-2 rounded-full border border-dashed border-cyan-300/60 animate-spin pointer-events-none" style={{ animationDuration: '12s' }} aria-hidden="true" />
                   <span className="lily-frost-shard absolute bottom-2 left-4 w-1.5 h-1.5 rotate-45 bg-cyan-200 shadow-[0_0_7px_#38bdf8] pointer-events-none" style={{ ['--shard-x' as string]: '10px', animationDelay: '0s' }} />
@@ -472,7 +465,7 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
                       className="!w-28 !h-28 lg:!w-36 lg:!h-36 drop-shadow-[0_0_16px_rgba(244,63,94,0.92)]"
                     />
                   </div>
-                  <span className="absolute bottom-1 px-2 py-0.5 text-[8px] font-pixel bg-gradient-to-r from-rose-600 to-amber-500 text-white border border-amber-200">
+                  <span className="relative z-10 mt-1 px-2 py-0.5 text-[8px] font-pixel bg-gradient-to-r from-rose-600 to-amber-500 text-white border border-amber-200">
                     МИФИК · ВОДА
                   </span>
                 </div>

@@ -275,13 +275,11 @@ export const IceTowerGame: React.FC<IceTowerGameProps> = ({
       {/* Tower Resonance + 500-Floor Milestones Strip */}
       <div className="pixel-rpg-window p-2 lg:p-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="pixel-rpg-box p-1 shrink-0 bg-[#0c1d34]">
-            <img
-              src={UI_CREST_MAP.iceTower}
-              alt="Герб Ледяной Башни"
-              className="w-10 h-10 lg:w-14 lg:h-14 object-contain pixelated"
-            />
-          </div>
+          <img
+            src={UI_CREST_MAP.iceTower}
+            alt="Герб Ледяной Башни"
+            className="w-11 h-11 lg:w-14 lg:h-14 object-contain pixelated shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.75)]"
+          />
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-heading font-bold text-xs lg:text-base text-sky-100">
@@ -589,15 +587,15 @@ export const IceTowerGame: React.FC<IceTowerGameProps> = ({
       {/* Interactive Runestone Shrine Banner (128x128 Pixel Model) */}
       <div className="pixel-rpg-window border-cyan-300/85 bg-gradient-to-r from-[#0a1d38] via-[#102d52] to-[#0a1d38] p-2.5 lg:p-3 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-3 min-w-0 flex-1">
-          <div className={`w-14 h-14 lg:w-16 lg:h-16 bg-[#061224] border-2 flex items-center justify-center shrink-0 ${
-            isShrineActive ? 'border-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.75)]' : 'border-cyan-400/75'
-          }`}>
-            <img
-              src={TOWER_SHRINE_RUNESTONE}
-              alt="Морозный Алтарь"
-              className="w-12 h-12 lg:w-14 lg:h-14 object-contain pixelated"
-            />
-          </div>
+          <img
+            src={TOWER_SHRINE_RUNESTONE}
+            alt="Морозный Алтарь"
+            className={`w-14 h-14 lg:w-16 lg:h-16 object-contain pixelated shrink-0 ${
+              isShrineActive
+                ? 'drop-shadow-[0_0_16px_rgba(251,191,36,0.85)]'
+                : 'drop-shadow-[0_0_10px_rgba(56,189,248,0.5)]'
+            }`}
+          />
           <div className="min-w-0">
             <div className="font-heading font-extrabold text-sm lg:text-base text-cyan-100 leading-tight">
               Морозный Алтарь Руны
@@ -719,13 +717,11 @@ export const IceTowerGame: React.FC<IceTowerGameProps> = ({
           {/* Frostblade Relic */}
           <div className="pixel-rpg-box bg-[#0c1a34] border-sky-400/75 p-2.5 flex flex-col justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="w-14 h-14 bg-[#060f22] border border-sky-300/70 flex items-center justify-center shrink-0">
-                <img
-                  src={TOWER_RELIC_FROSTBLADE}
-                  alt="Ледяной Клинок"
-                  className="w-12 h-12 object-contain pixelated"
-                />
-              </div>
+              <img
+                src={TOWER_RELIC_FROSTBLADE}
+                alt="Ледяной Клинок"
+                className="w-14 h-14 object-contain pixelated shrink-0 drop-shadow-[0_0_10px_rgba(56,189,248,0.55)]"
+              />
               <div className="min-w-0">
                 <div className="font-heading font-bold text-sm text-sky-100 truncate">
                   Ледяной Клинок · Ур.{frostbladeLv}
@@ -756,13 +752,11 @@ export const IceTowerGame: React.FC<IceTowerGameProps> = ({
           {/* Ember Heart Relic */}
           <div className="pixel-rpg-box bg-[#201218] border-orange-400/75 p-2.5 flex flex-col justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="w-14 h-14 bg-[#12080c] border border-orange-300/70 flex items-center justify-center shrink-0">
-                <img
-                  src={TOWER_RELIC_EMBER_HEART}
-                  alt="Сердце Пепла"
-                  className="w-12 h-12 object-contain pixelated"
-                />
-              </div>
+              <img
+                src={TOWER_RELIC_EMBER_HEART}
+                alt="Сердце Пепла"
+                className="w-14 h-14 object-contain pixelated shrink-0 drop-shadow-[0_0_10px_rgba(251,146,60,0.55)]"
+              />
               <div className="min-w-0">
                 <div className="font-heading font-bold text-sm text-orange-100 truncate">
                   Сердце Пепла · Ур.{emberHeartLv}
@@ -795,13 +789,11 @@ export const IceTowerGame: React.FC<IceTowerGameProps> = ({
           {/* Ice Chalice Relic */}
           <div className="pixel-rpg-box bg-[#101c34] border-amber-300/75 p-2.5 flex flex-col justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="w-14 h-14 bg-[#070f20] border border-amber-300/70 flex items-center justify-center shrink-0">
-                <img
-                  src={TOWER_RELIC_ICE_CHALICE}
-                  alt="Чаша Льда"
-                  className="w-12 h-12 object-contain pixelated"
-                />
-              </div>
+              <img
+                src={TOWER_RELIC_ICE_CHALICE}
+                alt="Чаша Льда"
+                className="w-14 h-14 object-contain pixelated shrink-0 drop-shadow-[0_0_10px_rgba(251,191,36,0.5)]"
+              />
               <div className="min-w-0">
                 <div className="font-heading font-bold text-sm text-amber-100 truncate">
                   Чаша Льда · Ур.{iceChaliceLv}

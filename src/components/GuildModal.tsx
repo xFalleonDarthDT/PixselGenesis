@@ -137,13 +137,11 @@ export const GuildModal: React.FC<GuildModalProps> = ({
     <ScreenBackdrop theme="guild" className="p-2 lg:p-5 overflow-y-auto gap-2.5 lg:gap-4">
       <div className="frost-panel px-3 lg:px-4 py-2 lg:py-2.5 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5 lg:gap-3">
-          <div className="w-10 h-10 lg:w-12 lg:h-12 aspect-square border-2 border-amber-400/80 bg-[#091024] flex items-center justify-center shrink-0">
-            <img
-              src={UI_CREST_MAP.guildCrest}
-              alt="Герб гильдии"
-              className="w-8 h-8 lg:w-10 lg:h-10 object-contain pixelated"
-            />
-          </div>
+          <img
+            src={UI_CREST_MAP.guildCrest}
+            alt="Герб гильдии"
+            className="w-10 h-10 lg:w-12 lg:h-12 object-contain pixelated shrink-0 drop-shadow-[0_0_8px_rgba(245,158,11,0.45)]"
+          />
           <div>
             <h2 className="font-heading font-extrabold text-sm lg:text-xl text-white pixel-text-shadow leading-tight">
               Гильдия «Северный Клинок»
@@ -163,13 +161,13 @@ export const GuildModal: React.FC<GuildModalProps> = ({
       <div className="frost-panel-amber p-3 lg:p-5 flex flex-col gap-3 max-w-5xl w-full mx-auto">
         <div className="flex items-center justify-between gap-3 lg:gap-4">
           <div className="flex items-center gap-3 lg:gap-4 min-w-0">
-            <div className="relative w-16 h-16 lg:w-24 lg:h-24 aspect-square bg-[#0b1024] border-2 border-amber-400/90 flex items-center justify-center shrink-0 overflow-hidden shadow-[0_0_18px_rgba(245,158,11,0.35)]">
+            <div className="relative w-16 h-16 lg:w-24 lg:h-24 flex items-center justify-center shrink-0">
               <img
                 src={UI_CREST_MAP.guildCrest}
                 alt="Эмблема Ордена"
-                className="w-14 h-14 lg:w-20 lg:h-20 object-contain pixelated drop-shadow-[0_0_10px_rgba(245,158,11,0.45)]"
+                className="w-16 h-16 lg:w-22 lg:h-22 object-contain pixelated drop-shadow-[0_0_12px_rgba(245,158,11,0.5)]"
               />
-              <div className="absolute bottom-0 right-0 bg-[#090e1f]/95 border-t border-l border-amber-400 px-1.5 py-0.5 text-[8px] font-pixel text-amber-200">
+              <div className="absolute -bottom-0.5 right-0 bg-[#090e1f]/95 border border-amber-400 px-1.5 py-0.5 text-[8px] font-pixel text-amber-200">
                 Ур.{guildLevel}
               </div>
             </div>
@@ -246,13 +244,11 @@ export const GuildModal: React.FC<GuildModalProps> = ({
                 className={`pixel-rpg-box bg-[#0c1328]/95 border-2 ${b.accentBorder} p-3 flex flex-col justify-between gap-2.5`}
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-14 h-14 aspect-square bg-[#080e1f] border-2 border-[#5673ad] flex items-center justify-center shrink-0">
-                    <img
-                      src={b.artSrc}
-                      alt={b.title}
-                      className="w-12 h-12 object-contain pixelated"
-                    />
-                  </div>
+                  <img
+                    src={b.artSrc}
+                    alt={b.title}
+                    className="w-14 h-14 object-contain pixelated shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.75)]"
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1">
                       <div className="font-heading font-bold text-sm lg:text-base text-white truncate">
@@ -321,13 +317,11 @@ export const GuildModal: React.FC<GuildModalProps> = ({
                 }`}
               >
                 <div className="flex items-start gap-2.5">
-                  <div className="w-12 h-12 aspect-square bg-[#080d1e] border-2 border-[#5673ad] flex items-center justify-center shrink-0">
-                    <img
-                      src={artSrc}
-                      alt={exp.title}
-                      className="w-10 h-10 object-contain pixelated"
-                    />
-                  </div>
+                  <img
+                    src={artSrc}
+                    alt={exp.title}
+                    className="w-12 h-12 object-contain pixelated shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.75)]"
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="font-heading font-bold text-xs lg:text-sm text-white leading-tight">
                       {exp.title}

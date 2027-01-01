@@ -77,6 +77,9 @@ export function getCriticalAssetUrls(): string[] {
   return Array.from(
     new Set([
       BG_WINTER_FESTIVAL,
+      BATTLE_BG_SHRINE,
+      CARD_ART_MAP.card_celestial_monarch,
+      CARD_ART_MAP.card_vip_emperor,
       HERO_SPRITE_MAP.storm_archer,
       HERO_SPRITE_MAP.sniper,
       HERO_SPRITE_MAP.alchemist,
@@ -90,11 +93,20 @@ function getPriorityBackgroundUrls(): string[] {
   return Array.from(
     new Set([
       BG_SUMMON_PORTAL_EPIC,
+      BG_LILY_CRIMSON_ICE,
+      BG_CRYSTAL_CITADEL,
+      BG_LEADERBOARD_HALL,
+      BG_PROFILE_SANCTUARY,
+      BG_ICE_TOWER,
+      BG_BRIGHT_STORE,
+      BG_GOLDEN_GUILDHALL,
       VFX_SPRITE_MAP.crimson_ice_scythe_256,
       VFX_SPRITE_MAP.golden_gauntlet_256,
       VFX_SPRITE_MAP.arcane_plasma_beam_256,
-      CARD_ART_MAP.card_celestial_monarch,
-      BG_LILY_CRIMSON_ICE,
+      LB_PODIUM_GOLD,
+      LB_PODIUM_SILVER,
+      LB_PODIUM_BRONZE,
+      HERO_SPRITE_MAP.xmas_crimson_valkyrie,
     ])
   );
 }
@@ -109,21 +121,24 @@ export function warmUrlsInBackground(urls?: string[]): void {
   if (backgroundWarmStarted) return;
   backgroundWarmStarted = true;
 
-  // Only warm a lightweight priority subset — never queue all 140+ images on startup
-  const ordered = urls && urls.length > 0 ? urls.slice(0, 12) : getPriorityBackgroundUrls();
+  // Warm key backgrounds, podiums, and 256px VFX quickly in small non-blocking batches
+  const ordered =
+    urls && urls.length > 0
+      ? urls.slice(0, 20)
+      : Array.from(new Set([...getPriorityBackgroundUrls(), ...getAllAssetUrls().slice(0, 28)]));
   let idx = 0;
 
   const scheduleNext = (cb: () => void) => {
     const win = window as IdleWindow;
     if (typeof win.requestIdleCallback === 'function') {
-      win.requestIdleCallback(cb, { timeout: 1500 });
+      win.requestIdleCallback(cb, { timeout: 600 });
     } else {
-      window.setTimeout(cb, 320);
+      window.setTimeout(cb, 140);
     }
   };
 
   const loadBatch = () => {
-    const end = Math.min(idx + 2, ordered.length);
+    const end = Math.min(idx + 4, ordered.length);
     for (; idx < end; idx++) {
       const img = new Image();
       img.decoding = 'async';
@@ -146,6 +161,6 @@ export function preloadAllGameAssets(onProgress?: (loaded: number, total: number
     img.decoding = 'async';
     img.src = url;
   }
-  window.setTimeout(() => warmUrlsInBackground(), 600);
+  window.setTimeout(() => warmUrlsInBackground(), 180);
   return Promise.resolve();
 }

@@ -91,7 +91,7 @@ export const SummonRevealStage: React.FC<SummonRevealStageProps> = ({
     <div
       data-testid="summon-fullscreen-stage"
       data-phase={phase}
-      className="fixed inset-0 z-[9999] w-screen h-dvh overflow-hidden select-none bg-[#030510] flex flex-col"
+      className="fixed inset-0 z-[99999] w-screen h-dvh max-h-dvh overflow-hidden select-none bg-[#030510] flex flex-col"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -145,7 +145,7 @@ export const SummonRevealStage: React.FC<SummonRevealStageProps> = ({
         data-testid="summon-close-btn"
         onClick={phase === 'opening' ? onSkip : onClose}
         aria-label={phase === 'opening' ? 'Пропустить анимацию' : 'Закрыть'}
-        className="fixed top-4 right-4 z-[10000] w-11 h-11 bg-[#0b1022]/90 hover:bg-rose-600 border-2 border-white text-white flex items-center justify-center cursor-pointer shadow-[0_4px_20px_rgba(0,0,0,0.85)] transition-colors"
+        className="fixed top-3 right-3 sm:top-5 sm:right-5 z-[100000] w-11 h-11 bg-[#0b1022]/95 hover:bg-rose-600 border-2 border-white text-white flex items-center justify-center cursor-pointer shadow-[0_4px_20px_rgba(0,0,0,0.9)] transition-colors"
       >
         <X className="w-6 h-6 stroke-[2.5]" />
       </button>
@@ -293,7 +293,7 @@ export const SummonRevealStage: React.FC<SummonRevealStageProps> = ({
         </button>
       ) : (
         /* ---------- PHASE 2: FULLSCREEN HERO / ITEM MATERIALIZATION OVER COSMIC ALTAR ---------- */
-        <div className="relative z-10 flex-1 w-full flex flex-col justify-between px-4 sm:px-10 py-5 sm:py-7 overflow-hidden">
+        <div className="relative z-10 flex-1 min-h-0 w-full flex flex-col justify-between px-3 sm:px-10 py-3 sm:py-6 overflow-hidden">
           {/* Brief Burst Flash as Portal Opens */}
           <div
             className="animate-summon-reveal-flash fixed inset-0 pointer-events-none z-40"

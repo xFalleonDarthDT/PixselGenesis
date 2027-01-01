@@ -260,10 +260,10 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
                   )}
                 </div>
 
-                <div className={`w-14 h-14 lg:w-20 lg:h-20 bg-[#0e1118] border-2 ${rm.borderClass} flex items-center justify-center relative`}>
-                  <PetSprite spriteKey={pet.spriteKey} name={pet.name} size={64} className="!w-12 !h-12 lg:!w-16 lg:!h-16" />
+                <div className="w-16 h-16 lg:w-24 lg:h-24 flex items-center justify-center relative">
+                  <PetSprite spriteKey={pet.spriteKey} name={pet.name} size={76} className="!w-14 !h-14 lg:!w-[76px] lg:!h-[76px] drop-shadow-[0_4px_8px_rgba(0,0,0,0.75)]" />
                   {!pet.unlocked && (
-                    <div className="absolute top-0.5 right-0.5 bg-[#0a0c12]/90 border border-white/25 p-0.5">
+                    <div className="absolute top-0 right-0 bg-[#0a0c12]/90 p-0.5">
                       <Lock className="w-2.5 h-2.5 text-slate-100" />
                     </div>
                   )}
@@ -288,10 +288,7 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
               </span>
             </div>
 
-            <div
-              className={`relative h-24 lg:h-44 bg-[#0e1118] border-2 ${selectedMeta.borderClass} flex items-center justify-center overflow-hidden`}
-              style={selectedPet.rarity === 'divine' ? { boxShadow: selectedMeta.glowShadow } : undefined}
-            >
+            <div className="relative h-24 lg:h-44 flex items-center justify-center overflow-hidden">
               {selectedPet.rarity === 'divine' && (
                 <>
                   <img
@@ -308,12 +305,12 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
                 <PetSprite
                   spriteKey={selectedPet.spriteKey}
                   name={selectedPet.name}
-                  size={selectedPet.rarity === 'divine' ? 148 : 112}
-                  className={selectedPet.rarity === 'divine' ? '!w-24 !h-24 lg:!w-36 lg:!h-36' : '!w-20 !h-20 lg:!w-28 lg:!h-28'}
+                  size={selectedPet.rarity === 'divine' ? 148 : 116}
+                  className={selectedPet.rarity === 'divine' ? '!w-24 !h-24 lg:!w-36 lg:!h-36' : '!w-20 !h-20 lg:!w-28 lg:!h-28 drop-shadow-[0_6px_12px_rgba(0,0,0,0.8)]'}
                 />
               </div>
               {!selectedPet.unlocked && (
-                <div className="absolute top-1.5 right-1.5 bg-[#0a192e]/90 border border-white/25 px-1.5 py-0.5 text-[9px] lg:text-[10px] font-bold text-slate-100 flex items-center gap-1">
+                <div className="absolute top-1.5 right-1.5 bg-[#0a192e]/90 px-1.5 py-0.5 text-[9px] lg:text-[10px] font-bold text-slate-100 flex items-center gap-1">
                   <Lock className="w-2.5 h-2.5 lg:w-3 lg:h-3" />
                   <span>Закрыт</span>
                 </div>

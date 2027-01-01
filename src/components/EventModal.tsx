@@ -166,13 +166,11 @@ export const EventModal: React.FC<EventModalProps> = ({
       {/* Header */}
       <div className="pixel-rpg-window px-2.5 lg:px-4 py-1.5 lg:py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2.5">
-          <div className="pixel-rpg-box p-1 shrink-0 bg-[#0d192c]">
-            <img
-              src={UI_CREST_MAP.iceTower}
-              alt="Ледяной Фестиваль"
-              className="w-8 h-8 lg:w-12 lg:h-12 object-contain pixelated"
-            />
-          </div>
+          <img
+            src={UI_CREST_MAP.iceTower}
+            alt="Ледяной Фестиваль"
+            className="w-10 h-10 lg:w-14 lg:h-14 object-contain pixelated shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.75)]"
+          />
           <div>
             <h2 className="font-heading font-bold text-sm lg:text-2xl text-white pixel-text-shadow leading-tight">
               Новогоднее событие: Ледяной Фестиваль
@@ -523,13 +521,11 @@ export const EventModal: React.FC<EventModalProps> = ({
           {/* Shopkeeper Header */}
           <div className="pixel-rpg-window p-2.5 lg:p-4 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="pixel-rpg-box p-1 shrink-0 bg-[#140e24]">
-                <img
-                  src={UI_CREST_MAP.eventShopkeeper}
-                  alt="Хранитель Лавки События"
-                  className="w-12 h-12 lg:w-16 lg:h-16 object-contain pixelated"
-                />
-              </div>
+              <img
+                src={UI_CREST_MAP.eventShopkeeper}
+                alt="Хранитель Лавки События"
+                className="w-14 h-14 lg:w-20 lg:h-20 object-contain pixelated shrink-0 drop-shadow-[0_4px_10px_rgba(0,0,0,0.75)]"
+              />
               <div className="min-w-0">
                 <h3 className="font-heading font-bold text-base lg:text-2xl text-amber-200 pixel-text-shadow">
                   Зимняя Лавка События
@@ -579,11 +575,9 @@ export const EventModal: React.FC<EventModalProps> = ({
                     soundManager.playBell();
                     setShowLilyDossier(true);
                   }}
-                  className="relative w-32 h-32 lg:w-44 lg:h-44 shrink-0 border-2 border-cyan-300/90 overflow-hidden flex items-center justify-center bg-[#0c0616] group cursor-pointer transition-transform hover:scale-105"
-                  style={{ boxShadow: '0 0 28px rgba(244,63,94,0.6), 0 0 18px rgba(56,189,248,0.45), inset 0 0 22px rgba(244,63,94,0.28)' }}
+                  className="relative w-32 h-36 lg:w-44 lg:h-48 shrink-0 overflow-visible flex flex-col items-center justify-center group cursor-pointer transition-transform hover:scale-105"
                   aria-label="Открыть характеристики Лилии Багрового Льда"
                 >
-                  <HeroCardBackdrop spriteKey="xmas_crimson_valkyrie" rarity="mythic" />
                   {/* Rotating crystalline rune ring behind Lily */}
                   <div
                     className="absolute inset-2 rounded-full border border-dashed border-cyan-300/60 animate-spin pointer-events-none"
@@ -599,14 +593,11 @@ export const EventModal: React.FC<EventModalProps> = ({
                     <HeroSprite
                       spriteKey="xmas_crimson_valkyrie"
                       name="Лилия Багрового Льда"
-                      size={160}
+                      size={168}
                       className="!w-28 !h-28 lg:!w-40 lg:!h-40 drop-shadow-[0_0_16px_rgba(244,63,94,0.85)]"
                     />
                   </div>
-                  <span className="absolute top-1.5 left-1.5 z-20 px-1.5 py-0.5 text-[7px] lg:text-[9px] font-pixel bg-gradient-to-r from-rose-600 to-amber-500 text-white border border-amber-200/90 shadow-md">
-                    МИФИК
-                  </span>
-                  <span className="absolute bottom-1 inset-x-1 z-20 px-1.5 py-0.5 text-[8px] font-bold text-center bg-[#060b1a]/88 text-cyan-200 border border-cyan-300/55 uppercase tracking-wide group-hover:text-amber-200 transition-colors">
+                  <span className="relative z-20 mt-1 px-2 py-0.5 text-[8px] font-bold text-center bg-[#060b1a]/88 text-cyan-200 border border-cyan-300/55 uppercase tracking-wide group-hover:text-amber-200 transition-colors">
                     Подробнее
                   </span>
                 </button>
@@ -861,7 +852,7 @@ export const EventModal: React.FC<EventModalProps> = ({
       {showLilyDossier &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9995] bg-black/88 flex items-center justify-center p-2 sm:p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[99995] bg-black/88 flex items-center justify-center p-3 sm:p-5 backdrop-blur-sm"
             role="dialog"
             aria-modal="true"
             aria-label="Досье героини Лилия Багрового Льда"
@@ -872,21 +863,19 @@ export const EventModal: React.FC<EventModalProps> = ({
             }
           }}
         >
-          <div className="pixel-rpg-window relative w-full max-w-2xl max-h-[92dvh] flex flex-col bg-[#0b1226] text-white border-2 border-rose-400 overflow-hidden shadow-[0_0_35px_rgba(244,63,94,0.5)]">
+          <div className="pixel-rpg-window relative w-full max-w-2xl max-h-[84dvh] flex flex-col bg-[#0b1226] text-white border-2 border-rose-400 overflow-hidden shadow-[0_0_35px_rgba(244,63,94,0.5)]">
             {/* Header */}
-            <div className="relative z-10 flex items-center justify-between gap-3 px-4 py-3 border-b-2 border-rose-500/70 bg-gradient-to-r from-[#2a0b18] via-[#1a1738] to-[#0c152a] shrink-0">
+            <div className="relative z-10 flex items-center justify-between gap-3 px-4 py-2.5 border-b-2 border-rose-500/70 bg-gradient-to-r from-[#2a0b18] via-[#1a1738] to-[#0c152a] shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 aspect-square border-2 border-amber-300 bg-[#120718] flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(244,63,94,0.6)]">
-                  <HeroSprite
-                    spriteKey="xmas_crimson_valkyrie"
-                    name="Лилия Багрового Льда"
-                    size={38}
-                    className="object-contain pixelated"
-                  />
-                </div>
+                <HeroSprite
+                  spriteKey="xmas_crimson_valkyrie"
+                  name="Лилия Багрового Льда"
+                  size={44}
+                  className="!w-10 !h-10 object-contain pixelated shrink-0 drop-shadow-[0_0_10px_rgba(244,63,94,0.7)]"
+                />
                 <div>
                   <h3 className="font-heading font-extrabold text-base sm:text-xl text-rose-100 pixel-text-shadow">
-                    ❄️ ЛИЛИЯ БАГРОВОГО ЛЬДА
+                    ЛИЛИЯ БАГРОВОГО ЛЬДА
                   </h3>
                   <p className="text-[10px] sm:text-xs text-cyan-200/90 font-semibold">
                     Мифик · Валькирия Ледяного Затмения · Стихия Воды · Воин
@@ -908,20 +897,20 @@ export const EventModal: React.FC<EventModalProps> = ({
             </div>
 
             {/* Content Body */}
-            <div className="relative z-10 flex-1 overflow-y-auto p-3.5 sm:p-5 flex flex-col gap-3.5 text-xs">
+            <div className="relative z-10 flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-5 flex flex-col gap-3.5 text-xs">
               {/* Top Showcase: Animated Portrait + Stats */}
               <div className="grid grid-cols-12 gap-3 items-stretch bg-[#080d1e] border-2 border-rose-500/40 p-3">
-                <div className="col-span-12 sm:col-span-4 relative border-2 border-rose-400 overflow-hidden flex flex-col items-center justify-center bg-[#140618] min-h-[140px] shadow-[0_0_18px_rgba(244,63,94,0.4)]">
+                <div className="col-span-12 sm:col-span-4 relative overflow-hidden flex flex-col items-center justify-center min-h-[148px]">
                   <HeroCardBackdrop spriteKey="xmas_crimson_valkyrie" rarity="mythic" />
-                  <div className="relative z-10 animate-idle-hover">
+                  <div className="relative z-10 lily-float-grace">
                     <HeroSprite
                       spriteKey="xmas_crimson_valkyrie"
                       name="Лилия Багрового Льда"
-                      size={128}
+                      size={136}
                       className="!w-24 !h-24 lg:!w-32 lg:!h-32 drop-shadow-[0_0_14px_rgba(244,63,94,0.9)]"
                     />
                   </div>
-                  <span className="absolute bottom-1 px-2 py-0.5 text-[8px] font-pixel bg-gradient-to-r from-rose-600 to-amber-500 text-white border border-amber-200">
+                  <span className="relative z-10 mt-1 px-2 py-0.5 text-[8px] font-pixel bg-gradient-to-r from-rose-600 to-amber-500 text-white border border-amber-200">
                     МИФИК · ВОДА
                   </span>
                 </div>
