@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ChestPullResult, HeroSpriteKey, Rarity, ShopCategory } from '../types';
+import React, { useEffect, useState } from 'react';
+import { ChestPullResult, HeroSpriteKey, ShopCategory } from '../types';
 import {
   ACCESSORY_CHEST_RATES,
   BASE_RARITY_ORDER,
@@ -9,7 +9,6 @@ import {
   PET_CHEST_RATES,
   RARITY_META,
   RARITY_ORDER,
-  compareRarity,
 } from '../game/rarity';
 import { getRubySummonCost, getSummonCost } from '../game/combat';
 import { BG_CRIMSON_APOCALYPSE, BG_PET_SANCTUM, BG_RELIC_FORGE } from '../assets/sprites';
@@ -19,13 +18,13 @@ import {
   HeroSprite,
   ItemSprite,
   PetSprite,
-  PixelChest,
   PixelDiamond,
   PixelRuby,
   PixelShopStall,
   PixelStar,
 } from './PixelArt';
 import { ScreenBackdrop } from './ScreenBackdrop';
+import { SummonRevealStage } from './SummonRevealStage';
 
 interface ShopModalProps {
   diamonds: number;
@@ -132,7 +131,6 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   const [showRatesDrawer, setShowRatesDrawer] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [chestResult, setChestResult] = useState<ChestPullResult | null>(null);
-  const [chestVariant, setChestVariant] = useState<'hero' | 'mythic' | 'pet' | 'accessory'>('hero');
   const [openingPhase, setOpeningPhase] = useState<'closed' | 'revealed'>('closed');
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 640 : false
@@ -156,12 +154,12 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     const id = window.setTimeout(() => {
       setOpeningPhase('revealed');
       soundManager.playSummon();
-    }, 620);
+    }, 1850);
     return () => window.clearTimeout(id);
   }, [chestResult, skipAnimation]);
 
   const triggerChest = (
-    variant: 'hero' | 'mythic' | 'pet' | 'accessory',
+    _variant: 'hero' | 'mythic' | 'pet' | 'accessory',
     fn: () => ChestPullResult | null,
     errText: string,
     btnId?: string
@@ -176,57 +174,9 @@ export const ShopModal: React.FC<ShopModalProps> = ({
       return;
     }
     setNotice(null);
-    setChestVariant(variant);
     soundManager.playBell();
     setChestResult(res);
   };
-
-  const highestMeta = chestResult ? RARITY_META[chestResult.highestRarity] : null;
-
-  // Summarize & aggregate multi-pulls cleanly (especially crisp for x100 summons)
-  const { rarityCounts, displayPulls, isGrouped } = useMemo(() => {
-    if (!chestResult) {
-      return {
-        rarityCounts: {} as Partial<Record<Rarity, number>>,
-        displayPulls: [] as Array<ChestPullResult['items'][number] & { pullCount: number }>,
-        isGrouped: false,
-      };
-    }
-
-    const counts: Partial<Record<Rarity, number>> = {};
-    for (const item of chestResult.items) {
-      counts[item.rarity] = (counts[item.rarity] ?? 0) + 1;
-    }
-
-    if (chestResult.items.length <= 15) {
-      return {
-        rarityCounts: counts,
-        displayPulls: chestResult.items.map((it) => ({ ...it, pullCount: 1 })),
-        isGrouped: false,
-      };
-    }
-
-    const groupedMap = new Map<
-      string,
-      ChestPullResult['items'][number] & { pullCount: number }
-    >();
-    for (const item of chestResult.items) {
-      const existing = groupedMap.get(item.id);
-      if (existing) {
-        existing.pullCount += 1;
-        existing.isNew = existing.isNew || item.isNew;
-        existing.shardsGained = (existing.shardsGained ?? 0) + (item.shardsGained ?? 0);
-      } else {
-        groupedMap.set(item.id, { ...item, pullCount: 1 });
-      }
-    }
-
-    const sorted = Array.from(groupedMap.values()).sort(
-      (a, b) => compareRarity(b.rarity, a.rarity) || b.pullCount - a.pullCount
-    );
-
-    return { rarityCounts: counts, displayPulls: sorted, isGrouped: true };
-  }, [chestResult]);
 
   const costX1 = getSummonCost(1);
   const costX10 = getSummonCost(10);
@@ -852,156 +802,15 @@ export const ShopModal: React.FC<ShopModalProps> = ({
         </div>
       )}
 
-      {/* ---------------- ANIMATED SUMMON / CHEST OPENING MODAL (z-[200]) ---------------- */}
-      {chestResult && highestMeta && (
-        <div
-          className="fixed inset-0 z-[200] bg-[#060c18]/90 flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Результат призыва"
-        >
-          <div
-            className={`bg-[#101c2d] border-2 ${highestMeta.borderClass} max-w-4xl w-full p-5 sm:p-6 flex flex-col items-center gap-4 max-h-[92vh] overflow-y-auto`}
-            style={{ boxShadow: highestMeta.glowShadow }}
-          >
-            {openingPhase === 'closed' ? (
-              <div className="py-10 flex flex-col items-center gap-4">
-                <div className="animate-chest-shake">
-                  <PixelChest variant={chestVariant} open={false} size={152} />
-                </div>
-                <span className={`font-heading font-bold text-2xl ${highestMeta.textClass}`}>
-                  Открываем призыв ({chestResult.items.length}x)...
-                </span>
-                <button
-                  onClick={() => setOpeningPhase('revealed')}
-                  className="frost-btn bg-[#243854] px-4 py-1 text-xs font-bold text-sky-100 cursor-pointer"
-                >
-                  Пропустить
-                </button>
-              </div>
-            ) : (
-              <>
-                <div className="flex items-center gap-3">
-                  <PixelChest variant={chestVariant} open size={58} />
-                  <div>
-                    <h3 className={`font-heading font-bold text-2xl ${highestMeta.textClass} pixel-text-shadow`}>
-                      Призыв завершён! ({highestMeta.label})
-                    </h3>
-                    <p className="text-xs text-sky-200/80 tabular-nums">
-                      Всего получено слотов: {chestResult.items.length}
-                      {isGrouped ? ` (сгруппировано: ${displayPulls.length} уник.)` : ''}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Summary Strip by Rarity */}
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  {[...RARITY_ORDER].reverse().map((r) => {
-                    const cnt = rarityCounts[r] ?? 0;
-                    if (cnt <= 0) return null;
-                    const rm = RARITY_META[r];
-                    return (
-                      <div
-                        key={r}
-                        className={`border ${rm.borderClass} bg-[#091220] px-2.5 py-1 text-[11px] font-bold ${rm.textClass} tabular-nums`}
-                      >
-                        {rm.label}: {cnt}
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div
-                  className={`grid gap-2.5 w-full ${
-                    displayPulls.length === 1
-                      ? 'grid-cols-1 max-w-[220px]'
-                      : displayPulls.length <= 5
-                      ? 'grid-cols-2 sm:grid-cols-5'
-                      : 'grid-cols-2 sm:grid-cols-4 md:grid-cols-5'
-                  }`}
-                >
-                  {displayPulls.map((entry, idx) => {
-                    const rm = RARITY_META[entry.rarity];
-                    const isDivine = entry.rarity === 'divine';
-                    const cardContent = (
-                      <>
-                        {isDivine && <div className="divine-shine" />}
-                        <div className="relative z-10 w-full flex items-center justify-between gap-1">
-                          <span className={`text-[9px] font-bold border px-1.5 py-0.5 ${rm.badgeClass}`}>
-                            {rm.shortLabel}
-                          </span>
-                          {entry.pullCount > 1 && (
-                            <span className="font-pixel text-[9px] bg-[#070d1d] border border-amber-300/70 text-amber-200 px-1.5 py-0.5 tabular-nums">
-                              x{entry.pullCount}
-                            </span>
-                          )}
-                        </div>
-                        <div className="relative z-10 w-16 h-16 flex items-center justify-center">
-                          {entry.heroSpriteKey && (
-                            <HeroSprite spriteKey={entry.heroSpriteKey} name={entry.name} size={62} />
-                          )}
-                          {entry.petSpriteKey && (
-                            <PetSprite spriteKey={entry.petSpriteKey} name={entry.name} size={isDivine ? 60 : 52} />
-                          )}
-                          {entry.itemSpriteKey && (
-                            <ItemSprite spriteKey={entry.itemSpriteKey} name={entry.name} size={48} />
-                          )}
-                        </div>
-                        <span className="relative z-10 font-heading font-bold text-xs text-white leading-tight">
-                          {entry.name}
-                        </span>
-                        {entry.isNew && (
-                          <span className="relative z-10 text-[9px] font-pixel text-amber-300">НОВОЕ!</span>
-                        )}
-                        {entry.shardsGained ? (
-                          <span className="relative z-10 text-[9px] font-pixel text-cyan-200 tabular-nums">
-                            +{entry.shardsGained} ОСК.
-                          </span>
-                        ) : entry.subtitle ? (
-                          <span className="relative z-10 text-[10px] text-sky-200/80">{entry.subtitle}</span>
-                        ) : null}
-                      </>
-                    );
-
-                    if (isDivine) {
-                      return (
-                        <div
-                          key={`${entry.id}_${idx}`}
-                          className="divine-card animate-card-pop"
-                          style={{ animationDelay: `${Math.min(idx, 12) * 35}ms` }}
-                        >
-                          <div className="divine-card-inner p-2.5 flex flex-col items-center gap-1.5 text-center h-full">
-                            {cardContent}
-                          </div>
-                        </div>
-                      );
-                    }
-
-                    return (
-                      <div
-                        key={`${entry.id}_${idx}`}
-                        className={`${rm.bgCardClass} border-2 ${rm.borderClass} p-2.5 flex flex-col items-center gap-1.5 text-center animate-card-pop`}
-                        style={{
-                          boxShadow: rm.glowShadow,
-                          animationDelay: `${Math.min(idx, 12) * 35}ms`,
-                        }}
-                      >
-                        {cardContent}
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <button
-                  onClick={() => setChestResult(null)}
-                  className="frost-btn bg-[#e5a93c] text-[#09111e] font-heading font-bold text-lg px-10 py-2 cursor-pointer"
-                >
-                  Забрать награду
-                </button>
-              </>
-            )}
-          </div>
-        </div>
+      {/* ---------------- FRAMELESS FULL-SCREEN EPIC 256x256 SUMMON REVEAL ---------------- */}
+      {chestResult && (
+        <SummonRevealStage
+          result={chestResult}
+          phase={openingPhase === 'closed' ? 'opening' : 'revealed'}
+          title="ПРИЗЫВ ЗАВЕРШЁН"
+          onSkip={() => setOpeningPhase('revealed')}
+          onClose={() => setChestResult(null)}
+        />
       )}
     </ScreenBackdrop>
   );

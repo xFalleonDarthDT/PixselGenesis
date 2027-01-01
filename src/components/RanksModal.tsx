@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { User } from 'firebase/auth';
 import { Clock, Crown, Sparkles, Swords, X } from 'lucide-react';
 import {
@@ -484,43 +485,100 @@ export const RanksModal: React.FC<RanksModalProps> = ({
             img: LB_PODIUM_GOLD,
             aspect: '664 / 1128',
             hole: { left: '32%', top: '20.5%', width: '36%', height: '21%' },
-            pedestalWidthCls: 'w-[74%] max-w-[104px] sm:max-w-[126px] lg:max-w-[186px] xl:max-w-[208px]',
-            glow: 'drop-shadow(0 0 18px rgba(251, 191, 36, 0.72))',
+            pedestalWidthCls: 'w-[78%] max-w-[112px] sm:max-w-[136px] lg:max-w-[198px] xl:max-w-[222px]',
+            containerLiftCls: '-translate-y-2 lg:-translate-y-4',
+            glow: 'drop-shadow(0 0 24px rgba(251, 191, 36, 0.85)) drop-shadow(0 0 10px rgba(254, 240, 138, 0.55))',
             textCls: 'text-amber-200',
-            badgeBorder: 'border-amber-400/75',
-            badgeBg: 'bg-[#1f1308]/95',
-            spriteSize: 102,
+            badgeBorder: 'border-2 border-amber-300',
+            badgeBg: 'bg-gradient-to-b from-[#3c2408]/95 to-[#1a0f04]/95 rank1-shimmer',
+            rankLabel: '№1 ЧЕМПИОН',
+            rankLabelCls: 'text-amber-300',
+            spriteSize: 108,
           }
         : rank === 2
         ? {
             img: LB_PODIUM_SILVER,
             aspect: '689 / 1186',
             hole: { left: '23%', top: '14.5%', width: '54%', height: '31%' },
-            pedestalWidthCls: 'w-[68%] max-w-[90px] sm:max-w-[110px] lg:max-w-[162px] xl:max-w-[180px]',
-            glow: 'drop-shadow(0 0 14px rgba(147, 197, 253, 0.58))',
+            pedestalWidthCls: 'w-[68%] max-w-[92px] sm:max-w-[112px] lg:max-w-[164px] xl:max-w-[184px]',
+            containerLiftCls: 'translate-y-0',
+            glow: 'drop-shadow(0 0 18px rgba(125, 211, 252, 0.72)) drop-shadow(0 0 6px rgba(224, 242, 254, 0.45))',
             textCls: 'text-sky-200',
-            badgeBorder: 'border-sky-300/65',
-            badgeBg: 'bg-[#0b1526]/95',
-            spriteSize: 82,
+            badgeBorder: 'border-2 border-sky-300/90',
+            badgeBg: 'bg-gradient-to-b from-[#0b2747]/95 to-[#061324]/95',
+            rankLabel: '№2 СЕРЕБРО',
+            rankLabelCls: 'text-sky-300',
+            spriteSize: 84,
           }
         : {
             img: LB_PODIUM_BRONZE,
             aspect: '632 / 1174',
             hole: { left: '24%', top: '14.5%', width: '52%', height: '28%' },
-            pedestalWidthCls: 'w-[64%] max-w-[84px] sm:max-w-[102px] lg:max-w-[152px] xl:max-w-[170px]',
-            glow: 'drop-shadow(0 0 14px rgba(251, 146, 60, 0.52))',
+            pedestalWidthCls: 'w-[63%] max-w-[84px] sm:max-w-[102px] lg:max-w-[150px] xl:max-w-[168px]',
+            containerLiftCls: 'translate-y-1 lg:translate-y-2',
+            glow: 'drop-shadow(0 0 18px rgba(249, 115, 22, 0.68)) drop-shadow(0 0 8px rgba(220, 38, 38, 0.45))',
             textCls: 'text-orange-200',
-            badgeBorder: 'border-orange-300/65',
-            badgeBg: 'bg-[#1f100a]/95',
+            badgeBorder: 'border-2 border-orange-400/90',
+            badgeBg: 'bg-gradient-to-b from-[#3b150b]/95 to-[#1c0806]/95',
+            rankLabel: '№3 БРОНЗА',
+            rankLabelCls: 'text-orange-300',
             spriteSize: 78,
           };
 
     const inner = (
-      <div className="flex flex-col items-center w-full min-w-0">
+      <div className={`relative flex flex-col items-center w-full min-w-0 ${cfg.containerLiftCls}`} data-rank-tier={rank}>
+        {/* Rank-specific atmospheric backdrop halo & floating particles */}
+        {rank === 1 && (
+          <>
+            <div
+              className="absolute left-1/2 top-[34%] w-[148%] aspect-square rounded-full rank1-sunburst pointer-events-none z-0 opacity-70"
+              aria-hidden="true"
+            />
+            <div className="absolute inset-0 pointer-events-none z-[15] overflow-visible" aria-hidden="true">
+              <span className="rank1-ember absolute bottom-[36%] left-[18%] w-1.5 h-1.5 rounded-full bg-yellow-200 shadow-[0_0_8px_#fbbf24]" style={{ ['--r-dx' as string]: '-8px', animationDelay: '0s' }} />
+              <span className="rank1-ember absolute bottom-[44%] right-[16%] w-1.5 h-1.5 rounded-full bg-amber-300 shadow-[0_0_8px_#f59e0b]" style={{ ['--r-dx' as string]: '10px', animationDelay: '0.8s' }} />
+              <span className="rank1-ember absolute bottom-[28%] left-[48%] w-2 h-2 rounded-full bg-yellow-100 shadow-[0_0_10px_#fef08a]" style={{ ['--r-dx' as string]: '4px', animationDelay: '1.5s' }} />
+            </div>
+          </>
+        )}
+        {rank === 2 && (
+          <>
+            <div
+              className="absolute left-1/2 top-[38%] w-[134%] aspect-square rounded-full rank2-frost-aura pointer-events-none z-0"
+              aria-hidden="true"
+            />
+            <div className="absolute inset-0 pointer-events-none z-[15] overflow-visible" aria-hidden="true">
+              <span className="rank2-shard absolute top-[6%] left-[20%] w-2 h-2 rotate-45 bg-cyan-200 shadow-[0_0_8px_#7dd3fc]" style={{ animationDelay: '0s' }} />
+              <span className="rank2-shard absolute top-[12%] right-[18%] w-1.5 h-1.5 rotate-45 bg-sky-100 shadow-[0_0_7px_#38bdf8]" style={{ animationDelay: '1.1s' }} />
+              <span className="rank2-shard absolute top-[4%] left-[52%] w-1.5 h-1.5 rotate-45 bg-white shadow-[0_0_8px_#bae6fd]" style={{ animationDelay: '2.0s' }} />
+            </div>
+          </>
+        )}
+        {rank === 3 && (
+          <>
+            <div
+              className="absolute left-1/2 top-[40%] w-[128%] aspect-square rounded-full rank3-ember-aura pointer-events-none z-0"
+              aria-hidden="true"
+            />
+            <div className="absolute inset-0 pointer-events-none z-[15] overflow-visible" aria-hidden="true">
+              <span className="rank3-spark absolute bottom-[30%] left-[22%] w-1.5 h-1.5 rounded-full bg-orange-300 shadow-[0_0_7px_#f97316]" style={{ ['--r-dx' as string]: '-10px', animationDelay: '0.2s' }} />
+              <span className="rank3-spark absolute bottom-[36%] right-[20%] w-1.5 h-1.5 rounded-full bg-rose-400 shadow-[0_0_7px_#ef4444]" style={{ ['--r-dx' as string]: '9px', animationDelay: '0.9s' }} />
+            </div>
+          </>
+        )}
+
         <div
-          className={`relative ${cfg.pedestalWidthCls} mx-auto transition-transform ${entry ? 'group-hover:scale-[1.03]' : 'opacity-70'}`}
+          className={`relative ${cfg.pedestalWidthCls} mx-auto transition-transform z-10 ${entry ? 'group-hover:scale-[1.04]' : 'opacity-70'}`}
           style={{ aspectRatio: cfg.aspect, filter: cfg.glow }}
         >
+          {/* Floating crown emblem strictly on #1 Champion */}
+          {rank === 1 && (
+            <Crown
+              className="absolute -top-4 lg:-top-6 left-1/2 -translate-x-1/2 w-6 h-6 lg:w-9 lg:h-9 text-amber-300 fill-amber-400/35 drop-shadow-[0_0_12px_#fbbf24] z-20 animate-bounce"
+              style={{ animationDuration: '2.4s' }}
+            />
+          )}
+
           {/* Hollow Frame Avatar Slot aligned mathematically behind pixel-art pedestal */}
           <div
             className="absolute z-[2] bg-[#0b0718] border border-white/10 overflow-hidden flex items-center justify-center"
@@ -543,13 +601,23 @@ export const RanksModal: React.FC<RanksModalProps> = ({
           />
         </div>
 
-        {/* Strictly bounded nameplate inside column so #2, #1, #3 NEVER collide */}
+        {/* Distinct bounded nameplate per rank tier */}
         {entry ? (
           <div
-            className={`mt-1 w-full min-w-0 ${cfg.badgeBg} border ${cfg.badgeBorder} px-1.5 py-1 lg:px-2 lg:py-1.5 flex flex-col items-center gap-0.5 shadow-[0_3px_10px_rgba(0,0,0,0.75)] overflow-hidden`}
+            className={`relative z-20 mt-1 w-full min-w-0 ${cfg.badgeBg} ${cfg.badgeBorder} px-1.5 py-1 lg:px-2.5 lg:py-1.5 flex flex-col items-center gap-0.5 shadow-[0_4px_14px_rgba(0,0,0,0.8)] overflow-hidden`}
+            style={{
+              clipPath:
+                rank === 1
+                  ? 'polygon(0 0, 100% 0, 96% 100%, 4% 100%)'
+                  : rank === 2
+                  ? 'polygon(6% 0, 94% 0, 100% 50%, 94% 100%, 6% 100%, 0 50%)'
+                  : undefined,
+            }}
           >
+            <span className={`font-pixel text-[6px] sm:text-[7px] lg:text-[8px] tracking-wide leading-none ${cfg.rankLabelCls}`}>
+              {cfg.rankLabel}
+            </span>
             <div className="w-full flex items-center justify-center gap-1 min-w-0">
-              {rank === 1 && <Crown className="w-2.5 h-2.5 lg:w-3.5 lg:h-3.5 text-amber-300 shrink-0" />}
               <span className="font-heading font-extrabold text-[10px] sm:text-[11px] lg:text-sm text-white truncate leading-tight">
                 {entry.displayName}
               </span>
@@ -560,7 +628,7 @@ export const RanksModal: React.FC<RanksModalProps> = ({
             </div>
           </div>
         ) : (
-          <div className="mt-1 w-full bg-[#130b21]/75 border border-slate-600/45 px-1.5 py-1 text-center text-[9px] lg:text-[11px] text-slate-400 font-bold truncate">
+          <div className="relative z-20 mt-1 w-full bg-[#130b21]/75 border border-slate-600/45 px-1.5 py-1 text-center text-[9px] lg:text-[11px] text-slate-400 font-bold truncate">
             Свободно
           </div>
         )}
@@ -750,12 +818,13 @@ export const RanksModal: React.FC<RanksModalProps> = ({
       </div>
 
       {/* Player Profile Inspect Modal */}
-      {inspectedEntry && (
-        <div
-          className="fixed inset-0 z-[210] bg-black/85 flex items-center justify-center p-2 lg:p-3"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Профиль ${inspectedEntry.displayName}`}
+      {inspectedEntry &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[9995] bg-black/88 flex items-center justify-center p-2 lg:p-3"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Профиль ${inspectedEntry.displayName}`}
           onClick={(e) => {
             if (e.target === e.currentTarget) setInspectedEntry(null);
           }}
@@ -843,8 +912,9 @@ export const RanksModal: React.FC<RanksModalProps> = ({
               </div>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </ScreenBackdrop>
   );
 };

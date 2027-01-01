@@ -280,6 +280,9 @@ export interface Projectile {
     | 'shield_bash'
     | 'ult'
     | 'heal';
+  heroSpriteKey?: HeroSpriteKey;
+  style?: AttackStyle;
+  color?: string;
 }
 
 export type ShopCategory = 'heroes' | 'pets' | 'accessories';

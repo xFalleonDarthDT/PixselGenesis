@@ -266,9 +266,6 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
   const [tapRipples, setTapRipples] = useState<
     Array<{ id: string; x: number; y: number; color: string; rot: number }>
   >([]);
-  const [shockwaves, setShockwaves] = useState<
-    Array<{ id: string; x: number; y: number; color: string; size: 'sm' | 'md' | 'lg' }>
-  >([]);
   const [ultBanner, setUltBanner] = useState<{
     id: string;
     heroName: string;
@@ -397,12 +394,6 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     schedule(() => setSparks((prev) => prev.filter((s) => s.id !== id)), Math.max(120, Math.round(380 / spd)));
   };
 
-  const addShockwave = (x: number, y: number, color: string, size: 'sm' | 'md' | 'lg' = 'sm') => {
-    const id = `${Date.now()}_${Math.random()}`;
-    setShockwaves((prev) => [...prev.slice(-12), { id, x, y, color, size }]);
-    schedule(() => setShockwaves((prev) => prev.filter((w) => w.id !== id)), 490);
-  };
-
   const addTapRipple = (x: number, y: number, color: string) => {
     const id = `${Date.now()}_${Math.random()}`;
     const rot = -38 + Math.round(Math.random() * 26);
@@ -470,68 +461,65 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
 
     let sparkColor = '#fde047';
 
-    // Distinct animated weapon projectile & sound per hero
+    // Distinct animated weapon projectile & sound per hero (unique VFX per style/hero)
     if (isUlt) {
       soundManager.playSummon();
       triggerShake();
       triggerZoomPunch();
       sparkColor = RARITY_META[hero.rarity].color;
       triggerUltBanner(hero.name, hero.skillName, sparkColor);
-      addProjectile({ fromX, fromY, toX, toY, kind: 'ult' });
-      addShockwave(toX + 2, toY + 2, sparkColor, 'lg');
-      schedule(() => addShockwave(toX + 2, toY + 2, '#fef08a', 'md'), 110);
+      addProjectile({ fromX, fromY, toX, toY, kind: 'ult', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
       addSparks(toX + 2, toY + 2, '#fef08a');
     } else if (hero.attackStyle === 'frost_beam') {
       soundManager.playFrost();
-      addProjectile({ fromX, fromY, toX, toY, kind: 'frost_beam' });
       sparkColor = '#7dd3fc';
-      addShockwave(toX + 2, toY + 2, '#38bdf8', 'sm');
+      addProjectile({ fromX, fromY, toX, toY, kind: 'frost_beam', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
     } else if (hero.attackStyle === 'frost_slash') {
       soundManager.playFrost();
-      addProjectile({ fromX, fromY, toX, toY, kind: 'frost_slash' });
       sparkColor = '#38bdf8';
+      addProjectile({ fromX, fromY, toX, toY, kind: 'frost_slash', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
     } else if (hero.attackStyle === 'wind_arrow') {
       soundManager.playSlash();
-      addProjectile({ fromX, fromY: fromY - 2, toX, toY: toY - 2, kind: 'wind_arrow' });
-      addProjectile({ fromX, fromY: fromY + 3, toX, toY: toY + 2, kind: 'wind_arrow' });
       sparkColor = '#4ade80';
+      addProjectile({ fromX, fromY: fromY - 2, toX, toY: toY - 2, kind: 'wind_arrow', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
+      addProjectile({ fromX, fromY: fromY + 3, toX, toY: toY + 2, kind: 'wind_arrow', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
     } else if (hero.attackStyle === 'fireball') {
       soundManager.playPunch();
       triggerShake();
-      addProjectile({ fromX, fromY, toX, toY, kind: 'fireball' });
       sparkColor = '#fb923c';
+      addProjectile({ fromX, fromY, toX, toY, kind: 'fireball', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
     } else if (hero.attackStyle === 'lightning') {
       soundManager.playFrost();
       triggerShake();
-      addProjectile({ fromX, fromY, toX, toY, kind: 'lightning' });
       sparkColor = '#facc15';
+      addProjectile({ fromX, fromY, toX, toY, kind: 'lightning', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
     } else if (hero.attackStyle === 'scythe_sweep') {
       soundManager.playSlash();
       triggerShake();
-      addProjectile({ fromX, fromY, toX, toY, kind: 'scythe_sweep' });
       sparkColor = '#ef4444';
+      addProjectile({ fromX, fromY, toX, toY, kind: 'scythe_sweep', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
     } else if (hero.attackStyle === 'gauntlet') {
       soundManager.playPunch();
       triggerShake();
-      addProjectile({ fromX, fromY, toX, toY, kind: 'gauntlet' });
       sparkColor = '#f59e0b';
+      addProjectile({ fromX, fromY, toX, toY, kind: 'gauntlet', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
     } else if (hero.attackStyle === 'bullet_volley') {
       soundManager.playSlash();
-      addProjectile({ fromX, fromY: fromY - 2, toX, toY: toY - 3, kind: 'beam' });
-      addProjectile({ fromX, fromY: fromY + 1, toX, toY: toY + 1, kind: 'beam' });
-      addProjectile({ fromX, fromY: fromY + 4, toX, toY: toY + 4, kind: 'beam' });
-      sparkColor = '#fde047';
+      sparkColor = '#38bdf8';
+      addProjectile({ fromX, fromY: fromY - 2, toX, toY: toY - 2, kind: 'beam', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
+      addProjectile({ fromX, fromY: fromY + 3, toX, toY: toY + 3, kind: 'beam', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: '#c084fc' });
     } else if (hero.attackStyle === 'bomb') {
       soundManager.playPunch();
-      addProjectile({ fromX, fromY, toX, toY, kind: 'bomb' });
       sparkColor = '#fb923c';
+      addProjectile({ fromX, fromY, toX, toY, kind: 'bomb', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
     } else if (hero.attackStyle === 'shadow_dash') {
       soundManager.playSlash();
-      addProjectile({ fromX, fromY, toX, toY, kind: 'shadow_dash' });
       sparkColor = '#c084fc';
+      addProjectile({ fromX, fromY, toX, toY, kind: 'shadow_dash', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
     } else if (hero.attackStyle === 'sakura_heal' || hero.attackStyle === 'shield_bash') {
       soundManager.playBell();
-      addProjectile({ fromX, fromY, toX, toY, kind: hero.attackStyle });
+      sparkColor = hero.attackStyle === 'shield_bash' ? '#38bdf8' : '#f9a8d4';
+      addProjectile({ fromX, fromY, toX, toY, kind: hero.attackStyle, heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
       const healAmt = Math.round(getEffMaxHp(hero) * 0.08);
       setHeroStates((prev) =>
         prev.map((h) =>
@@ -539,19 +527,15 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
         )
       );
       addFloat(`+${healAmt}`, fromX, fromY - 6, '#f9a8d4', false);
-      addProjectile({ fromX: fromX - 2, fromY, toX: fromX + 2, toY: fromY, kind: 'heal' });
-      sparkColor = '#f9a8d4';
+      addProjectile({ fromX: fromX - 2, fromY, toX: fromX + 2, toY: fromY, kind: 'heal', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: '#f9a8d4' });
     } else {
       soundManager.playSlash();
-      addProjectile({ fromX, fromY, toX, toY, kind: 'slash' });
       sparkColor = '#fb923c';
+      addProjectile({ fromX, fromY, toX, toY, kind: 'slash', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
     }
 
-    // Impact sparks + elemental shockwave burst at enemy!
+    // Crisp elemental impact sparks (zero generic circle rings!)
     addSparks(toX + 2, toY + 2, sparkColor);
-    if (!isUlt) {
-      addShockwave(toX + 2, toY + 2, sparkColor, 'sm');
-    }
 
     const lowestHpRatio = curHeroes.reduce((minRatio, h) => {
       if (h.hp <= 0) return minRatio;
@@ -622,7 +606,6 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     if (isCrit && !isUlt) {
       triggerShake();
       triggerZoomPunch();
-      addShockwave(toX + 2, toY + 2, '#fde047', 'md');
       addSparks(toX + 5, toY - 1, '#fef08a');
     }
 
@@ -634,7 +617,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
         const lePos = posList[lePosIdx] || posList[0];
         const lx = 100 - lePos.right - 5;
         const ly = 100 - lePos.bottom - 14;
-        schedule(() => addShockwave(lx + 2, ly + 2, sparkColor, 'md'), leIdx * 55);
+        schedule(() => addSparks(lx + 2, ly + 2, sparkColor), leIdx * 55);
       });
     }
 
@@ -932,6 +915,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
               : 'Ночной храм'
           }
           decoding="async"
+          fetchPriority="high"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover object-center lg:scale-[1.14] lg:origin-[50%_72%] pixelated select-none pointer-events-none transition-opacity duration-500"
         />
@@ -1399,7 +1383,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           );
         })}
 
-        {/* Animated 128x128 Epic Pixel Skill & Ult VFX with Luminous Elemental Halos */}
+        {/* Unique Realistic 256x256 & 128x128 Hero Skill & Ult VFX (Zero Duplicate Circles!) */}
         {projectiles.map((p) => {
           const dxPx = `${Math.round((p.toX - p.fromX) * (isMobile ? 3.2 : 9))}px`;
           const dyPx = `${Math.round((p.toY - p.fromY) * (isMobile ? 2.5 : 4))}px`;
@@ -1417,35 +1401,55 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 }}
                 className="absolute animate-fly-weapon pointer-events-none z-30 drop-shadow-[0_0_20px_#4ade80]"
               >
-                <div
-                  className="absolute inset-[-25%] rounded-full pointer-events-none"
-                  style={{ background: 'radial-gradient(circle, rgba(74,222,128,0.52) 0%, transparent 68%)' }}
-                />
                 <img
                   src={VFX_SPRITE_MAP.arrow_volley}
                   alt=""
                   aria-hidden="true"
-                  className="relative w-24 h-24 lg:w-32 lg:h-32 object-contain pixelated brightness-110"
+                  className="relative w-24 h-24 lg:w-36 lg:h-36 object-contain pixelated brightness-115"
                 />
               </div>
             );
           }
 
-          if (p.kind === 'fireball' || p.kind === 'bomb') {
+          if (p.kind === 'bomb') {
             return (
               <div
                 key={p.id}
                 style={{
                   left: `${p.fromX}%`,
-                  top: `${p.fromY - 5}%`,
+                  top: `${p.fromY - 6}%`,
                   ['--fly-dx' as string]: dxPx,
                   ['--fly-dy' as string]: dyPx,
                 }}
-                className={`absolute ${p.kind === 'bomb' ? 'animate-bomb-arc' : 'animate-fly-weapon'} pointer-events-none z-30 drop-shadow-[0_0_26px_#f97316]`}
+                className="absolute animate-bomb-arc pointer-events-none z-35 drop-shadow-[0_0_32px_#ef4444]"
               >
-                <div
-                  className="absolute inset-[-35%] rounded-full pointer-events-none"
-                  style={{ background: 'radial-gradient(circle, rgba(251,146,60,0.72) 0%, rgba(239,68,68,0.34) 45%, transparent 72%)' }}
+                <img
+                  src={VFX_SPRITE_MAP.realistic_fire_256}
+                  alt=""
+                  aria-hidden="true"
+                  className="relative w-28 h-28 lg:w-44 lg:h-44 object-contain mix-blend-screen brightness-125"
+                />
+              </div>
+            );
+          }
+
+          if (p.kind === 'fireball') {
+            return (
+              <div
+                key={p.id}
+                style={{
+                  left: `${p.fromX}%`,
+                  top: `${p.fromY - 6}%`,
+                  ['--fly-dx' as string]: dxPx,
+                  ['--fly-dy' as string]: dyPx,
+                }}
+                className="absolute animate-fly-weapon pointer-events-none z-35 drop-shadow-[0_0_30px_#f97316]"
+              >
+                <img
+                  src={VFX_SPRITE_MAP.realistic_fire_256}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute -left-6 -top-6 w-28 h-28 lg:w-44 lg:h-44 object-contain mix-blend-screen opacity-90 -rotate-90"
                 />
                 <img
                   src={VFX_SPRITE_MAP.meteor_fireball}
@@ -1463,21 +1467,17 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 key={p.id}
                 style={{
                   left: `${p.fromX}%`,
-                  top: `${p.fromY - 5}%`,
+                  top: `${p.fromY - 7}%`,
                   ['--fly-dx' as string]: dxPx,
                   ['--fly-dy' as string]: dyPx,
                 }}
-                className="absolute animate-fly-weapon pointer-events-none z-30 drop-shadow-[0_0_24px_#f59e0b]"
+                className="absolute animate-fly-weapon pointer-events-none z-35 drop-shadow-[0_0_30px_#fbbf24]"
               >
-                <div
-                  className="absolute inset-[-30%] rounded-full pointer-events-none"
-                  style={{ background: 'radial-gradient(circle, rgba(251,191,36,0.68) 0%, rgba(234,88,12,0.32) 48%, transparent 72%)' }}
-                />
                 <img
-                  src={VFX_SPRITE_MAP.slash_fire}
+                  src={VFX_SPRITE_MAP.golden_gauntlet_256}
                   alt=""
                   aria-hidden="true"
-                  className="relative w-28 h-28 lg:w-40 lg:h-40 object-contain pixelated brightness-110"
+                  className="relative w-32 h-32 lg:w-48 lg:h-48 object-contain mix-blend-screen brightness-120"
                 />
               </div>
             );
@@ -1487,18 +1487,14 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
             return (
               <div
                 key={p.id}
-                style={{ left: `${p.toX - 6}%`, top: `${p.toY - 8}%` }}
-                className="absolute animate-scythe-sweep pointer-events-none z-35 drop-shadow-[0_0_28px_#f43f5e]"
+                style={{ left: `${p.toX - 8}%`, top: `${p.toY - 12}%` }}
+                className="absolute animate-scythe-sweep pointer-events-none z-35 drop-shadow-[0_0_34px_#f43f5e]"
               >
-                <div
-                  className="absolute inset-[-30%] rounded-full pointer-events-none"
-                  style={{ background: 'radial-gradient(circle, rgba(244,63,94,0.6) 0%, rgba(56,189,248,0.28) 48%, transparent 74%)' }}
-                />
                 <img
-                  src={VFX_SPRITE_MAP.shadow_cross}
+                  src={VFX_SPRITE_MAP.crimson_ice_scythe_256}
                   alt=""
                   aria-hidden="true"
-                  className="relative w-28 h-28 lg:w-44 lg:h-44 object-contain pixelated hue-rotate-[65deg] saturate-150 brightness-125"
+                  className="relative w-36 h-36 lg:w-56 lg:h-56 object-contain mix-blend-screen brightness-125"
                 />
               </div>
             );
@@ -1508,18 +1504,20 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
             return (
               <div
                 key={p.id}
-                style={{ left: `${p.toX - 6}%`, top: `${Math.max(0, p.toY - 30)}%` }}
-                className="absolute animate-lightning-strike pointer-events-none z-35 drop-shadow-[0_0_30px_#facc15]"
+                style={{ left: `${p.toX - 7}%`, top: `${Math.max(0, p.toY - 30)}%` }}
+                className="absolute animate-lightning-strike pointer-events-none z-35 drop-shadow-[0_0_32px_#38bdf8]"
               >
-                <div
-                  className="absolute inset-y-[-10%] left-[20%] right-[20%] pointer-events-none"
-                  style={{ background: 'linear-gradient(90deg, transparent, rgba(254,240,138,0.55), rgba(56,189,248,0.35), transparent)' }}
-                />
                 <img
                   src={VFX_SPRITE_MAP.lightning_bolt}
                   alt=""
                   aria-hidden="true"
                   className="relative w-28 h-44 lg:w-40 lg:h-56 object-contain pixelated brightness-125"
+                />
+                <img
+                  src={VFX_SPRITE_MAP.arcane_plasma_beam_256}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute bottom-[-16%] left-[-35%] w-40 h-20 lg:w-56 lg:h-28 object-contain mix-blend-screen brightness-130"
                 />
               </div>
             );
@@ -1532,10 +1530,6 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 style={{ left: `${p.fromX}%`, top: `${p.fromY - 7}%`, width: `${distPct}%` }}
                 className="absolute h-20 lg:h-28 animate-beam-shoot pointer-events-none z-35 drop-shadow-[0_0_26px_#38bdf8]"
               >
-                <div
-                  className="absolute inset-y-[18%] inset-x-0 pointer-events-none"
-                  style={{ background: 'linear-gradient(180deg, transparent, rgba(125,211,252,0.55), rgba(255,255,255,0.85), rgba(125,211,252,0.55), transparent)' }}
-                />
                 <img
                   src={VFX_SPRITE_MAP.frost_beam}
                   alt=""
@@ -1550,18 +1544,14 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
             return (
               <div
                 key={p.id}
-                style={{ left: `${p.fromX}%`, top: `${p.fromY - 4}%`, width: `${distPct}%` }}
-                className="absolute h-16 lg:h-24 animate-beam-shoot pointer-events-none z-30 drop-shadow-[0_0_22px_#facc15]"
+                style={{ left: `${p.fromX}%`, top: `${p.fromY - 7}%`, width: `${distPct}%` }}
+                className="absolute h-20 lg:h-28 animate-beam-shoot pointer-events-none z-35 drop-shadow-[0_0_28px_#a855f7]"
               >
-                <div
-                  className="absolute inset-y-[26%] inset-x-0 pointer-events-none"
-                  style={{ background: 'linear-gradient(180deg, transparent, rgba(250,204,21,0.48), transparent)' }}
-                />
                 <img
-                  src={VFX_SPRITE_MAP.arrow_volley}
+                  src={VFX_SPRITE_MAP.arcane_plasma_beam_256}
                   alt=""
                   aria-hidden="true"
-                  className="relative w-full h-full object-fill pixelated saturate-150 brightness-120"
+                  className="relative w-full h-full object-fill mix-blend-screen brightness-125"
                 />
               </div>
             );
@@ -1572,12 +1562,8 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
               <div
                 key={p.id}
                 style={{ left: `${p.toX - 5}%`, top: `${p.toY - 7}%` }}
-                className="absolute animate-slash-flash pointer-events-none z-35 drop-shadow-[0_0_24px_#38bdf8]"
+                className="absolute animate-slash-flash pointer-events-none z-35 drop-shadow-[0_0_26px_#38bdf8]"
               >
-                <div
-                  className="absolute inset-[-25%] rounded-full pointer-events-none"
-                  style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.58) 0%, transparent 68%)' }}
-                />
                 <img
                   src={VFX_SPRITE_MAP.slash_frost}
                   alt=""
@@ -1595,10 +1581,6 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 style={{ left: `${p.toX - 5}%`, top: `${p.toY - 7}%` }}
                 className="absolute animate-slash-flash pointer-events-none z-35 drop-shadow-[0_0_26px_#c084fc]"
               >
-                <div
-                  className="absolute inset-[-28%] rounded-full pointer-events-none"
-                  style={{ background: 'radial-gradient(circle, rgba(192,132,252,0.58) 0%, rgba(88,28,135,0.28) 52%, transparent 74%)' }}
-                />
                 <img
                   src={VFX_SPRITE_MAP.shadow_cross}
                   alt=""
@@ -1616,10 +1598,6 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 style={{ left: `${p.fromX - 5}%`, top: `${p.fromY - 7}%` }}
                 className="absolute animate-shock-ring pointer-events-none z-30 drop-shadow-[0_0_24px_#f472b6]"
               >
-                <div
-                  className="absolute inset-[-26%] rounded-full pointer-events-none"
-                  style={{ background: 'radial-gradient(circle, rgba(244,114,182,0.52) 0%, transparent 70%)' }}
-                />
                 <img
                   src={VFX_SPRITE_MAP.sakura_heal}
                   alt=""
@@ -1637,10 +1615,6 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 style={{ left: `${p.toX - 5}%`, top: `${p.toY - 7}%` }}
                 className="absolute animate-shock-ring pointer-events-none z-30 drop-shadow-[0_0_24px_#38bdf8]"
               >
-                <div
-                  className="absolute inset-[-26%] rounded-full pointer-events-none"
-                  style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.55) 0%, rgba(250,204,21,0.22) 55%, transparent 74%)' }}
-                />
                 <img
                   src={VFX_SPRITE_MAP.holy_shield}
                   alt=""
@@ -1658,10 +1632,6 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 style={{ left: `${p.toX - 5}%`, top: `${p.toY - 7}%` }}
                 className="absolute animate-slash-flash pointer-events-none z-30 drop-shadow-[0_0_22px_#fb923c]"
               >
-                <div
-                  className="absolute inset-[-22%] rounded-full pointer-events-none"
-                  style={{ background: 'radial-gradient(circle, rgba(251,146,60,0.48) 0%, transparent 70%)' }}
-                />
                 <img
                   src={VFX_SPRITE_MAP.slash_fire}
                   alt=""
@@ -1672,50 +1642,34 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
             );
           }
 
-          // Ultimate 128x128 Eclipse Storm Burst
+          // Hero-Style-Matched Epic 256x256 Ultimate Burst!
+          const ultSprite =
+            p.heroSpriteKey === 'xmas_crimson_valkyrie' || p.style === 'scythe_sweep'
+              ? VFX_SPRITE_MAP.crimson_ice_scythe_256
+              : p.style === 'gauntlet' || p.style === 'shield_bash'
+              ? VFX_SPRITE_MAP.golden_gauntlet_256
+              : p.style === 'lightning' || p.style === 'frost_beam' || p.style === 'bullet_volley'
+              ? VFX_SPRITE_MAP.arcane_plasma_beam_256
+              : VFX_SPRITE_MAP.realistic_fire_256;
+
           return (
             <div
               key={p.id}
-              style={{ left: `${p.toX - 10}%`, top: `${p.toY - 15}%` }}
-              className="absolute animate-vfx-eclipse-burst pointer-events-none z-40 drop-shadow-[0_0_38px_#f59e0b]"
+              style={{ left: `${p.toX - 11}%`, top: `${p.toY - 16}%` }}
+              className="absolute animate-vfx-eclipse-burst pointer-events-none z-40"
             >
-              <div
-                className="absolute inset-[-38%] rounded-full pointer-events-none"
-                style={{ background: 'radial-gradient(circle, rgba(254,240,138,0.82) 0%, rgba(245,158,11,0.46) 36%, rgba(220,38,38,0.28) 58%, transparent 76%)' }}
-              />
               <img
-                src={VFX_SPRITE_MAP.eclipse_ult}
+                src={ultSprite}
                 alt=""
                 aria-hidden="true"
-                className="relative w-44 h-44 lg:w-64 lg:h-64 object-contain pixelated brightness-125"
+                className="relative w-48 h-48 lg:w-72 lg:h-72 object-contain mix-blend-screen brightness-125"
+                style={{ filter: `drop-shadow(0 0 36px ${p.color || '#f59e0b'})` }}
               />
             </div>
           );
         })}
 
-        {/* Expanding Elemental Impact Shockwave Rings */}
-        {shockwaves.map((w) => {
-          const sizeClass =
-            w.size === 'lg'
-              ? 'w-28 h-28 lg:w-44 lg:h-44 border-4'
-              : w.size === 'md'
-              ? 'w-20 h-20 lg:w-32 lg:h-32 border-[3px]'
-              : 'w-14 h-14 lg:w-20 lg:h-20 border-2';
-          return (
-            <div
-              key={w.id}
-              style={{
-                left: `${w.x}%`,
-                top: `${w.y}%`,
-                borderColor: w.color,
-                boxShadow: `0 0 22px ${w.color}, inset 0 0 12px ${w.color}`,
-              }}
-              className={`absolute rounded-full pointer-events-none z-35 animate-skill-shockwave ${sizeClass}`}
-            />
-          );
-        })}
-
-        {/* Manual Tap-Anywhere Ring & Cross-Slash VFX */}
+        {/* Manual Tap-Anywhere Sharp Cross-Flare Star Slash (Zero Generic Circles!) */}
         {tapRipples.map((r) => (
           <div
             key={r.id}
@@ -1724,18 +1678,19 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           >
             <div
               style={{
-                borderColor: r.color,
-                boxShadow: `0 0 14px ${r.color}`,
+                background: `linear-gradient(90deg, transparent, #ffffff, ${r.color}, transparent)`,
+                boxShadow: `0 0 12px ${r.color}`,
+                ['--slash-rot' as string]: `${r.rot}deg`,
               }}
-              className="w-10 h-10 lg:w-12 lg:h-12 rounded-full border-2 animate-tap-ring"
+              className="w-16 lg:w-24 h-[3px] animate-tap-slash"
             />
             <div
               style={{
-                background: `linear-gradient(90deg, transparent, #ffffff, ${r.color}, transparent)`,
-                boxShadow: `0 0 10px ${r.color}`,
-                ['--slash-rot' as string]: `${r.rot}deg`,
+                background: `linear-gradient(90deg, transparent, #fef9c3, ${r.color}, transparent)`,
+                boxShadow: `0 0 12px ${r.color}`,
+                ['--slash-rot' as string]: `${r.rot + 78}deg`,
               }}
-              className="w-14 lg:w-20 h-[3px] animate-tap-slash"
+              className="w-12 lg:w-18 h-[2.5px] animate-tap-slash"
             />
           </div>
         ))}

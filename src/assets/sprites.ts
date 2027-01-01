@@ -74,6 +74,14 @@ export const BG_RELIC_FORGE = new URL(
   './images/bg_relic_forge_1798742513340.jpg',
   import.meta.url
 ).href;
+export const BG_LILY_CRIMSON_ICE = new URL(
+  './images/bg_lily_crimson_ice.jpg',
+  import.meta.url
+).href;
+export const BG_SUMMON_PORTAL_EPIC = new URL(
+  './images/bg_summon_portal_epic.jpg',
+  import.meta.url
+).href;
 export const TOWER_BONFIRE_SPRITE = new URL(
   './sprites/tower_bonfire.png',
   import.meta.url
@@ -110,6 +118,10 @@ export const VFX_SPRITE_MAP = {
   lightning_bolt: new URL('./vfx/vfx_lightning_bolt.png', import.meta.url).href,
   eclipse_ult: new URL('./vfx/vfx_eclipse_ult.png', import.meta.url).href,
   arrow_volley: new URL('./vfx/vfx_arrow_volley.png', import.meta.url).href,
+  realistic_fire_256: new URL('./vfx/vfx_realistic_fire_256.png', import.meta.url).href,
+  crimson_ice_scythe_256: new URL('./vfx/vfx_crimson_ice_scythe_256.png', import.meta.url).href,
+  golden_gauntlet_256: new URL('./vfx/vfx_golden_gauntlet_impact_256.png', import.meta.url).href,
+  arcane_plasma_beam_256: new URL('./vfx/vfx_arcane_plasma_beam_256.png', import.meta.url).href,
 } as const;
 
 export const LB_HEADER_BANNER = new URL(
@@ -182,7 +194,7 @@ export const HERO_SPRITE_MAP = {
 };
 
 export const UI_CREST_MAP = {
-  dragonEclipse256: new URL('./sprites/dragon_eclipse_orig_256.png', import.meta.url).href,
+  dragonEclipse256: new URL('./sprites/card_dragon_eclipse_256.png', import.meta.url).href,
   guildCrest: new URL('./sprites/guild_crest_128.png', import.meta.url).href,
   eventShopkeeper: new URL('./sprites/event_shopkeeper_128.png', import.meta.url).href,
   profileCrown: new URL('./sprites/ui_profile_crown_128.png', import.meta.url).href,
@@ -249,5 +261,5 @@ export const TITLE_ART_MAP = {
 export const CARD_ART_MAP = {
   card_default: new URL('./cosmetics/card_default.jpg', import.meta.url).href,
   card_vip_emperor: new URL('./cosmetics/card_royal_eclipse.jpg', import.meta.url).href,
-  card_celestial_monarch: new URL('./sprites/dragon_eclipse_full_orig.png', import.meta.url).href,
+  card_celestial_monarch: new URL('./images/dragon_card_alpha.png', import.meta.url).href,
 };

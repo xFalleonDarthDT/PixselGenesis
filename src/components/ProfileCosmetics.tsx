@@ -8,12 +8,13 @@ import {
 import {
   CARD_ART_MAP,
   FRAME_ART_MAP,
+  VFX_SPRITE_MAP,
 } from '../assets/sprites';
 import { HeroSprite } from './PixelArt';
 import { Crown } from 'lucide-react';
 
 /**
- * Realistic multi-layered animated fire inside the Dragon Eclipse avatar window.
+ * Photorealistic 256x256 layered animated fire inside the Dragon Eclipse avatar window.
  * Runs a crisp 6-second cycle: hidden for 4 seconds so the avatar stays spotless,
  * then erupts into roaring crimson/amber/white flames + rising embers for 2 seconds.
  */
@@ -22,67 +23,46 @@ export const DragonAvatarFire: React.FC<{ compact?: boolean }> = ({ compact = fa
     className="absolute inset-0 pointer-events-none overflow-hidden z-20 dragon-avatar-fire-shell"
     aria-hidden="true"
   >
-    {/* Deep crimson/orange base heat bed */}
+    {/* Deep molten heat glow at base */}
     <div
-      className="absolute inset-x-0 bottom-0 h-[78%]"
+      className="absolute inset-x-0 bottom-0 h-[62%]"
       style={{
         background:
-          'linear-gradient(0deg, rgba(254,240,138,0.92) 0%, rgba(251,146,60,0.88) 28%, rgba(220,38,38,0.62) 64%, transparent 100%)',
+          'linear-gradient(0deg, rgba(255,176,56,0.72) 0%, rgba(220,38,38,0.48) 46%, transparent 100%)',
       }}
     />
 
-    {/* Multi-layered licking flame tongues */}
-    <svg
-      viewBox="0 0 100 100"
-      preserveAspectRatio="none"
-      className="absolute inset-x-[-6%] bottom-[-2%] w-[112%] h-[96%]"
-    >
-      {/* Outer crimson flame body */}
-      <g className="dragon-flame-tongue-a">
-        <path
-          d="M0 100 L0 70 Q12 48 16 28 Q26 48 34 38 Q42 14 50 4 Q58 22 66 36 Q78 20 84 44 Q94 34 100 66 L100 100 Z"
-          fill="#dc2626"
-          opacity="0.92"
-        />
-      </g>
-      {/* Mid blazing orange-amber tongues */}
-      <g className="dragon-flame-tongue-b">
-        <path
-          d="M4 100 Q10 68 20 42 Q28 60 36 46 Q46 18 52 10 Q60 30 68 48 Q78 32 86 58 Q94 68 96 100 Z"
-          fill="#f97316"
-          opacity="0.95"
-        />
-      </g>
-      {/* Hot yellow-white core */}
-      <g className="dragon-flame-tongue-a">
-        <path
-          d="M16 100 Q24 72 34 54 Q42 66 50 32 Q58 58 66 48 Q76 68 84 100 Z"
-          fill="#fde047"
-          opacity="0.92"
-        />
-        <path
-          d="M32 100 Q40 76 50 56 Q60 76 68 100 Z"
-          fill="#fef9c3"
-          opacity="0.96"
-        />
-      </g>
-    </svg>
+    {/* Photorealistic 256x256 flame layer A (primary inferno roar) */}
+    <img
+      src={VFX_SPRITE_MAP.realistic_fire_256}
+      alt=""
+      aria-hidden="true"
+      className="absolute left-1/2 -translate-x-1/2 bottom-[-10%] w-[150%] h-[120%] max-w-none object-cover object-bottom mix-blend-screen dragon-real-fire-a pointer-events-none select-none"
+    />
 
-    {/* Crisp rising embers inside the aperture */}
+    {/* Photorealistic 256x256 flame layer B (counter-swaying bright core) */}
+    <img
+      src={VFX_SPRITE_MAP.realistic_fire_256}
+      alt=""
+      aria-hidden="true"
+      className="absolute left-1/2 -translate-x-1/2 bottom-[-14%] w-[122%] h-[98%] max-w-none object-cover object-bottom mix-blend-screen dragon-real-fire-b pointer-events-none select-none"
+    />
+
+    {/* Crisp glowing embers rising inside the aperture */}
     <span
-      className={`dragon-fire-ember absolute bottom-[12%] left-[22%] rounded-full bg-yellow-100 ${
+      className={`dragon-fire-ember absolute bottom-[12%] left-[22%] rounded-full bg-yellow-100 shadow-[0_0_6px_#fbbf24] ${
         compact ? 'w-[2px] h-[2px]' : 'w-1 h-1'
       }`}
       style={{ ['--df-x' as string]: '-5px', animationDelay: '0s' }}
     />
     <span
-      className={`dragon-fire-ember absolute bottom-[18%] left-[52%] rounded-full bg-amber-200 ${
+      className={`dragon-fire-ember absolute bottom-[18%] left-[52%] rounded-full bg-amber-200 shadow-[0_0_6px_#f97316] ${
         compact ? 'w-[2px] h-[2px]' : 'w-1 h-1'
       }`}
       style={{ ['--df-x' as string]: '6px', animationDelay: '0.18s' }}
     />
     <span
-      className={`dragon-fire-ember absolute bottom-[14%] right-[20%] rounded-full bg-orange-200 ${
+      className={`dragon-fire-ember absolute bottom-[14%] right-[20%] rounded-full bg-orange-200 shadow-[0_0_6px_#ef4444] ${
         compact ? 'w-[2px] h-[2px]' : 'w-1 h-1'
       }`}
       style={{ ['--df-x' as string]: '-4px', animationDelay: '0.36s' }}

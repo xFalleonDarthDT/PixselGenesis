@@ -11,6 +11,10 @@ import {
   BG_LEADERBOARD_HALL,
   BG_ICE_TOWER,
   BG_BOSS_CRIMSON_RIFT,
+  BG_PROFILE_SANCTUARY,
+  BG_LILY_CRIMSON_ICE,
+  BG_SUMMON_PORTAL_EPIC,
+  VFX_SPRITE_MAP,
   VIP_WINGS_PIXEL,
   VIP_FIRE_PIXEL,
   STORE_ROYAL_CHEST,
@@ -43,6 +47,9 @@ export function getAllAssetUrls(): string[] {
     BG_LEADERBOARD_HALL,
     BG_ICE_TOWER,
     BG_BOSS_CRIMSON_RIFT,
+    BG_PROFILE_SANCTUARY,
+    BG_LILY_CRIMSON_ICE,
+    BG_SUMMON_PORTAL_EPIC,
     VIP_WINGS_PIXEL,
     VIP_FIRE_PIXEL,
     STORE_ROYAL_CHEST,
@@ -52,6 +59,7 @@ export function getAllAssetUrls(): string[] {
     LB_PODIUM_BRONZE,
   ];
 
+  for (const v of Object.values(VFX_SPRITE_MAP)) urls.push(v);
   for (const v of Object.values(UI_CREST_MAP)) urls.push(v);
   for (const v of Object.values(RELIC_ICON_MAP)) urls.push(v);
   for (const v of Object.values(STORE_ICON_MAP)) urls.push(v);
@@ -69,13 +77,11 @@ export function getCriticalAssetUrls(): string[] {
   return Array.from(
     new Set([
       BG_WINTER_FESTIVAL,
-      ENEMY_SPRITE_MAP.golem,
-      ENEMY_SPRITE_MAP.samurai,
-      ENEMY_SPRITE_MAP.oni,
       HERO_SPRITE_MAP.storm_archer,
       HERO_SPRITE_MAP.sniper,
       HERO_SPRITE_MAP.alchemist,
-      CARD_ART_MAP.card_celestial_monarch,
+      ENEMY_SPRITE_MAP.golem,
+      VFX_SPRITE_MAP.realistic_fire_256,
     ])
   );
 }
@@ -83,81 +89,63 @@ export function getCriticalAssetUrls(): string[] {
 function getPriorityBackgroundUrls(): string[] {
   return Array.from(
     new Set([
-      BG_BOSS_CRIMSON_RIFT,
-      BG_LEADERBOARD_HALL,
-      LB_PODIUM_GOLD,
-      LB_PODIUM_SILVER,
-      LB_PODIUM_BRONZE,
-      UI_CREST_MAP.profileCrown,
-      UI_CREST_MAP.settingsGear,
-      UI_CREST_MAP.guildCrest,
-      UI_CREST_MAP.eventShopkeeper,
-      UI_CREST_MAP.iceTower,
-      UI_CREST_MAP.questScroll,
-      ENEMY_SPRITE_MAP.eclipse_overlord,
-      ENEMY_SPRITE_MAP.frost_titan,
-      ENEMY_SPRITE_MAP.abyss_seraph,
-      ENEMY_SPRITE_MAP.inferno_shogun,
-      ENEMY_SPRITE_MAP.void_monarch,
+      BG_SUMMON_PORTAL_EPIC,
+      VFX_SPRITE_MAP.crimson_ice_scythe_256,
+      VFX_SPRITE_MAP.golden_gauntlet_256,
+      VFX_SPRITE_MAP.arcane_plasma_beam_256,
+      CARD_ART_MAP.card_celestial_monarch,
+      BG_LILY_CRIMSON_ICE,
     ])
   );
 }
 
-function warmUrlsInBackground(urls: string[]): void {
-  const priority = getPriorityBackgroundUrls().filter((u) => urls.includes(u));
-  const rest = urls.filter((u) => !priority.includes(u));
-  const ordered = [...priority, ...rest];
+type IdleWindow = Window & {
+  requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+};
+
+let backgroundWarmStarted = false;
+
+export function warmUrlsInBackground(urls?: string[]): void {
+  if (backgroundWarmStarted) return;
+  backgroundWarmStarted = true;
+
+  // Only warm a lightweight priority subset — never queue all 140+ images on startup
+  const ordered = urls && urls.length > 0 ? urls.slice(0, 12) : getPriorityBackgroundUrls();
   let idx = 0;
+
+  const scheduleNext = (cb: () => void) => {
+    const win = window as IdleWindow;
+    if (typeof win.requestIdleCallback === 'function') {
+      win.requestIdleCallback(cb, { timeout: 1500 });
+    } else {
+      window.setTimeout(cb, 320);
+    }
+  };
+
   const loadBatch = () => {
-    const end = Math.min(idx + 8, ordered.length);
+    const end = Math.min(idx + 2, ordered.length);
     for (; idx < end; idx++) {
       const img = new Image();
       img.decoding = 'async';
       img.src = ordered[idx];
     }
     if (idx < ordered.length) {
-      window.setTimeout(loadBatch, 60);
+      scheduleNext(loadBatch);
     }
   };
-  window.setTimeout(loadBatch, 80);
+
+  scheduleNext(loadBatch);
 }
 
 export function preloadAllGameAssets(onProgress?: (loaded: number, total: number) => void): Promise<void> {
   const critical = getCriticalAssetUrls();
-  const all = getAllAssetUrls();
-  const background = all.filter((u) => !critical.includes(u));
   const total = critical.length;
-  if (total === 0) return Promise.resolve();
-
-  let loaded = 0;
-  let settled = false;
-
-  return new Promise((resolve) => {
-    const finish = () => {
-      if (settled) return;
-      settled = true;
-      onProgress?.(total, total);
-      warmUrlsInBackground(background);
-      resolve();
-    };
-
-    const timer = window.setTimeout(finish, 450);
-
-    const checkDone = () => {
-      loaded++;
-      onProgress?.(Math.min(loaded, total), total);
-      if (loaded >= total) {
-        window.clearTimeout(timer);
-        finish();
-      }
-    };
-
-    for (const url of critical) {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = url;
-      img.onload = checkDone;
-      img.onerror = checkDone;
-    }
-  });
+  onProgress?.(total, total);
+  for (const url of critical) {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+  }
+  window.setTimeout(() => warmUrlsInBackground(), 600);
+  return Promise.resolve();
 }

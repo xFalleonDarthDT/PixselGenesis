@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { User } from 'firebase/auth';
 import {
   GameSettings,
@@ -207,6 +208,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [supportError, setSupportError] = useState<string | null>(null);
   const [supportSentNotice, setSupportSentNotice] = useState<string | null>(null);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!previewImageUrl) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setPreviewImageUrl(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [previewImageUrl]);
 
   const handleSupportFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -442,9 +454,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const activePresetMeta =
     SHADER_PRESETS.find((p) => p.id === settings.shaderPreset) ?? SHADER_PRESETS[0];
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[200] bg-black/82 flex items-center justify-center p-2 sm:p-4"
+      className="fixed inset-0 z-[9990] bg-black/85 flex items-center justify-center p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Настройки игры"
@@ -1474,32 +1486,38 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
       </div>
 
-      {/* Fullscreen attachment lightbox preview */}
-      {previewImageUrl && (
-        <div
-          className="fixed inset-0 z-[260] bg-black/92 flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Просмотр фотографии"
-          onClick={() => setPreviewImageUrl(null)}
-        >
-          <div className="relative max-w-[92vw] max-h-[88vh] border-2 border-amber-400 bg-[#080d1e] p-2">
+      {/* True Fullscreen Attachment Lightbox */}
+      {previewImageUrl &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[9999] bg-black/98 flex items-center justify-center p-2 sm:p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Просмотр фотографии во весь экран"
+            onClick={() => setPreviewImageUrl(null)}
+          >
             <button
               type="button"
-              onClick={() => setPreviewImageUrl(null)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setPreviewImageUrl(null);
+              }}
               aria-label="Закрыть просмотр фото"
-              className="frost-btn absolute -top-3 -right-3 w-8 h-8 bg-rose-600 text-white flex items-center justify-center cursor-pointer"
+              data-testid="lightbox-close-btn"
+              className="fixed top-4 right-4 z-[10000] w-12 h-12 bg-rose-600 hover:bg-rose-500 border-2 border-white text-white flex items-center justify-center cursor-pointer shadow-[0_6px_24px_rgba(0,0,0,0.85)] transition-transform hover:scale-105"
             >
-              <X className="w-4 h-4" />
+              <X className="w-7 h-7 stroke-[2.5]" />
             </button>
             <img
               src={previewImageUrl}
               alt="Увеличенное вложение"
-              className="max-w-[88vw] max-h-[82vh] object-contain"
+              onClick={(e) => e.stopPropagation()}
+              className="w-screen h-screen max-w-full max-h-full object-contain select-none"
             />
-          </div>
-        </div>
-      )}
-    </div>
+          </div>,
+          document.body
+        )}
+    </div>,
+    document.body
   );
 };

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
@@ -127,17 +127,17 @@ import { ShaderOverlay } from './components/ShaderOverlay';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LandscapeGate } from './components/LandscapeGate';
 import { PixelPreloader } from './components/PixelPreloader';
-import { HeroesModal } from './components/HeroesModal';
-import { InventoryModal } from './components/InventoryModal';
-import { PetsModal } from './components/PetsModal';
-import { GuildModal } from './components/GuildModal';
-import { QuestsModal } from './components/QuestsModal';
-import { ShopModal } from './components/ShopModal';
-import { GemStoreModal } from './components/GemStoreModal';
-import { RanksModal } from './components/RanksModal';
-import { EventModal } from './components/EventModal';
-import { SettingsModal } from './components/SettingsModal';
-import { ProfileModal } from './components/ProfileModal';
+const HeroesModal = lazy(() => import('./components/HeroesModal').then((m) => ({ default: m.HeroesModal })));
+const InventoryModal = lazy(() => import('./components/InventoryModal').then((m) => ({ default: m.InventoryModal })));
+const PetsModal = lazy(() => import('./components/PetsModal').then((m) => ({ default: m.PetsModal })));
+const GuildModal = lazy(() => import('./components/GuildModal').then((m) => ({ default: m.GuildModal })));
+const QuestsModal = lazy(() => import('./components/QuestsModal').then((m) => ({ default: m.QuestsModal })));
+const ShopModal = lazy(() => import('./components/ShopModal').then((m) => ({ default: m.ShopModal })));
+const GemStoreModal = lazy(() => import('./components/GemStoreModal').then((m) => ({ default: m.GemStoreModal })));
+const RanksModal = lazy(() => import('./components/RanksModal').then((m) => ({ default: m.RanksModal })));
+const EventModal = lazy(() => import('./components/EventModal').then((m) => ({ default: m.EventModal })));
+const SettingsModal = lazy(() => import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal })));
+const ProfileModal = lazy(() => import('./components/ProfileModal').then((m) => ({ default: m.ProfileModal })));
 
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -1705,6 +1705,7 @@ export default function App() {
 
         <div className={activeTab === 'battle' ? 'hidden' : 'mobile-tab-zoom flex-1 flex flex-col overflow-hidden min-h-0'}>
         <ErrorBoundary key={activeTab} onReset={() => setActiveTab('battle')}>
+          <Suspense fallback={<div className="flex-1 bg-[#0b1020]" />}>
           {activeTab === 'heroes' && (
             <HeroesModal
               heroes={heroes}
@@ -1815,6 +1816,7 @@ export default function App() {
               onTowerFloorCleared={handleTowerFloorCleared}
             />
           )}
+          </Suspense>
         </ErrorBoundary>
         </div>
         </div>
@@ -1836,6 +1838,7 @@ export default function App() {
 
       {showProfile && (
         <ErrorBoundary onReset={() => setShowProfile(false)}>
+          <Suspense fallback={null}>
           <ProfileModal
             playerName={settings.playerName}
             playerLevel={playerLevel}
@@ -1853,11 +1856,13 @@ export default function App() {
             onUnlockOrEquipCard={handleUnlockOrEquipCard}
             onClose={() => setShowProfile(false)}
           />
+          </Suspense>
         </ErrorBoundary>
       )}
 
       {showSettings && (
         <ErrorBoundary onReset={() => setShowSettings(false)}>
+          <Suspense fallback={null}>
           <SettingsModal
             settings={settings}
             user={user}
@@ -1888,6 +1893,7 @@ export default function App() {
             onAdminResetProgress={handleAdminResetProgress}
             onClose={() => setShowSettings(false)}
           />
+          </Suspense>
         </ErrorBoundary>
       )}
     </div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Hero, Rarity } from '../types';
 import { calculateSquadPower, getAscendShardCost, getHeroUpgradeCost } from '../game/combat';
 import { BASE_RARITY_ORDER, RARITY_META } from '../game/rarity';
@@ -405,12 +406,13 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
       </div>
 
       {/* Full Dossier & Mechanics Modal for Лилия Багрового Льда */}
-      {showLilyDossier && (
-        <div
-          className="fixed inset-0 z-[200] bg-black/85 flex items-center justify-center p-2 sm:p-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Досье героини Лилия Багрового Льда"
+      {showLilyDossier &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[9995] bg-black/88 flex items-center justify-center p-2 sm:p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Досье героини Лилия Багрового Льда"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               soundManager.playClick();
@@ -588,8 +590,9 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </ScreenBackdrop>
   );
 };

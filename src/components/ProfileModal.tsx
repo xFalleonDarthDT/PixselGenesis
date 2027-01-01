@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Upload, Check, Lock, Sparkles, User as UserIcon, Frame, CreditCard, Swords, Shield, Star } from 'lucide-react';
 import {
   FrameId,
@@ -101,9 +102,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     { id: 'cards', label: 'Карточки', icon: <CreditCard className="w-3.5 h-3.5" /> },
   ];
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[200] bg-black/82 flex items-center justify-center p-2 sm:p-4"
+      className="fixed inset-0 z-[9990] bg-black/85 flex items-center justify-center p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Профиль игрока"
@@ -576,6 +577,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

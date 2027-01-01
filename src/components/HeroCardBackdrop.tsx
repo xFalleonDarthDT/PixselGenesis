@@ -1,5 +1,6 @@
 import React from 'react';
 import { HeroSpriteKey, Rarity } from '../types';
+import { BG_LILY_CRIMSON_ICE } from '../assets/sprites';
 
 interface HeroCardBackdropProps {
   spriteKey: HeroSpriteKey;
@@ -268,8 +269,28 @@ export const HeroCardBackdrop: React.FC<HeroCardBackdropProps> = ({
       className="absolute inset-0 pointer-events-none overflow-hidden"
       style={{ background: spec.bg }}
     >
+      {/* Full-bleed scenic cathedral backdrop for Lily of Crimson Ice */}
+      {spriteKey === 'xmas_crimson_valkyrie' && (
+        <>
+          <img
+            src={BG_LILY_CRIMSON_ICE}
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+            className="absolute inset-0 w-full h-full object-cover object-center scale-105"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at 50% 45%, rgba(8,14,32,0.08) 0%, rgba(16,6,22,0.42) 100%)',
+            }}
+          />
+        </>
+      )}
+
       {/* Subtle diagonal gleam for Rare+ */}
-      {rarity !== 'common' && (
+      {rarity !== 'common' && spriteKey !== 'xmas_crimson_valkyrie' && (
         <div
           className="absolute inset-0 opacity-25"
           style={{

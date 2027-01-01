@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { WINTER_CALENDAR } from '../data/heroesData';
-import { BG_XMAS_EVENT_BANNER, UI_CREST_MAP } from '../assets/sprites';
+import { BG_LILY_CRIMSON_ICE, BG_XMAS_EVENT_BANNER, UI_CREST_MAP } from '../assets/sprites';
 import {
   EVENT_SHOP_OFFERS,
   EVENT_SHOP_VALKYRIE_COST,
@@ -26,6 +27,7 @@ import {
 import { ScreenBackdrop } from './ScreenBackdrop';
 import { HeroCardBackdrop } from './HeroCardBackdrop';
 import { IceTowerGame } from './IceTowerGame';
+import { SummonRevealStage } from './SummonRevealStage';
 import { CheckCircle2, Clock, Lock, Sparkles, Castle, Calendar, Store, Info, X, Sword, Shield, Heart, Zap } from 'lucide-react';
 
 interface EventModalProps {
@@ -144,12 +146,12 @@ export const EventModal: React.FC<EventModalProps> = ({
       return;
     }
     soundManager.playSummon();
+    setPullResult(res);
     setRevealing(true);
     window.setTimeout(() => {
       setRevealing(false);
       soundManager.playVictory();
-      setPullResult(res);
-    }, 620);
+    }, 1850);
   };
 
   const subTabs: Array<{ id: EventSubTab; label: string; icon: React.ReactNode }> = [
@@ -542,9 +544,25 @@ export const EventModal: React.FC<EventModalProps> = ({
           {/* Exclusive Mythic Hero Banner: Лилия Багрового Льда */}
           <div className="lily-mythic-card">
             <div className="lily-mythic-card-inner lily-shimmer-sweep p-3 lg:p-5">
+              {/* Full-bleed scenic cathedral backdrop */}
+              <img
+                src={BG_LILY_CRIMSON_ICE}
+                alt=""
+                aria-hidden="true"
+                decoding="async"
+                className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
+              />
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    'linear-gradient(90deg, rgba(14,4,16,0.28) 0%, rgba(10,12,28,0.68) 42%, rgba(6,10,24,0.86) 100%)',
+                }}
+                aria-hidden="true"
+              />
               {/* Ambient drifting frost shards & crimson embers */}
               <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-                <span className="lily-aura-orb absolute -left-8 top-1/2 -translate-y-1/2 w-52 h-52 rounded-full bg-gradient-to-tr from-rose-600/45 via-cyan-400/25 to-amber-300/20" />
+                <span className="lily-aura-orb absolute -left-8 top-1/2 -translate-y-1/2 w-52 h-52 rounded-full bg-gradient-to-tr from-rose-600/35 via-cyan-400/20 to-amber-300/15" />
                 <span className="lily-aura-orb absolute right-4 -bottom-10 w-44 h-44 rounded-full bg-sky-500/20" style={{ animationDelay: '1.2s' }} />
                 <span className="lily-frost-shard absolute bottom-3 left-[10%] w-2 h-2 rotate-45 bg-cyan-200 shadow-[0_0_8px_#38bdf8]" style={{ ['--shard-x' as string]: '18px', animationDelay: '0s' }} />
                 <span className="lily-frost-shard absolute bottom-6 left-[24%] w-1.5 h-1.5 rotate-45 bg-rose-400 shadow-[0_0_8px_#f43f5e]" style={{ ['--shard-x' as string]: '-14px', animationDelay: '0.7s' }} />
@@ -826,107 +844,27 @@ export const EventModal: React.FC<EventModalProps> = ({
         </div>
       )}
 
-      {/* Summon Reveal Loading Overlay */}
-      {revealing && (
-        <div className="fixed inset-0 z-50 bg-black/85 flex flex-col items-center justify-center gap-4">
-          <div className="animate-bounce">
-            <PixelIceCrystal size={64} />
-          </div>
-          <span className="font-heading font-bold text-2xl text-sky-200 pixel-text-shadow">
-            Рождественский призыв...
-          </span>
-        </div>
-      )}
-
-      {/* Summon Pull Results Modal */}
+      {/* Frameless Full-Screen Epic 256x256 Summon Reveal Stage */}
       {pullResult && (
-        <div className="fixed inset-0 z-50 bg-black/88 flex items-center justify-center p-3">
-          <div className="frost-panel bg-[#141722] max-w-4xl w-full max-h-[90dvh] flex flex-col p-3 lg:p-5 gap-3">
-            <div className="flex items-center justify-between gap-2 border-b border-sky-400/40 pb-2">
-              <div>
-                <h3 className="font-heading font-bold text-xl lg:text-2xl text-amber-300 pixel-text-shadow">
-                  Награды рождественского призыва ({pullResult.items.length})
-                </h3>
-                <span className={`text-xs font-bold ${RARITY_META[pullResult.highestRarity].textClass}`}>
-                  Лучшая редкость: {RARITY_META[pullResult.highestRarity].label}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPullResult(null)}
-                className="frost-btn bg-rose-600 text-white p-1.5 cursor-pointer"
-                aria-label="Закрыть"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 overflow-y-auto pr-1">
-              {pullResult.items.map((item, idx) => {
-                const rm = RARITY_META[item.rarity];
-                return (
-                  <div
-                    key={`${item.id}_${idx}`}
-                    style={{ animationDelay: `${idx * 45}ms`, boxShadow: rm.glowShadow }}
-                    className={`animate-card-pop border-2 ${rm.borderClass} bg-[#0e213f] p-2 flex flex-col items-center gap-1 text-center relative overflow-hidden`}
-                  >
-                    <div className={`w-full aspect-square max-h-[104px] border ${rm.borderClass} relative overflow-hidden flex items-center justify-center`}>
-                      {item.heroSpriteKey && (
-                        <>
-                          <HeroCardBackdrop spriteKey={item.heroSpriteKey} rarity={item.rarity} compact />
-                          <HeroSprite
-                            spriteKey={item.heroSpriteKey}
-                            name={item.name}
-                            size={82}
-                            className="relative z-10 max-w-full max-h-full"
-                          />
-                        </>
-                      )}
-                      {item.isNew ? (
-                        <span className="absolute top-0.5 left-0.5 z-20 bg-emerald-500 text-white text-[8px] font-pixel px-1 py-0.5">
-                          НОВ!
-                        </span>
-                      ) : (
-                        <span className="absolute top-0.5 left-0.5 z-20 bg-purple-600 text-white text-[8px] font-pixel px-1 py-0.5">
-                          +{item.shardsGained ?? 0}
-                        </span>
-                      )}
-                    </div>
-                    <span className={`text-[8px] font-bold border px-1 py-0.5 ${rm.badgeClass}`}>
-                      {rm.shortLabel}
-                    </span>
-                    <span className="font-heading font-bold text-xs text-white truncate w-full">
-                      {item.name}
-                    </span>
-                    <div className="flex items-center gap-0.5">
-                      {Array.from({ length: rm.order }).map((_, s) => (
-                        <PixelStar key={s} size={8} filled />
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="flex justify-end gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => setPullResult(null)}
-                className="xmas-btn-ice px-5 py-2 font-heading font-bold text-sm cursor-pointer"
-              >
-                Отлично!
-              </button>
-            </div>
-          </div>
-        </div>
+        <SummonRevealStage
+          result={pullResult}
+          phase={revealing ? 'opening' : 'revealed'}
+          title="РОЖДЕСТВЕНСКИЙ ПРИЗЫВ"
+          onSkip={() => setRevealing(false)}
+          onClose={() => {
+            setRevealing(false);
+            setPullResult(null);
+          }}
+        />
       )}
       {/* Full Dossier & Mechanics Modal for Лилия Багрового Льда */}
-      {showLilyDossier && (
-        <div
-          className="fixed inset-0 z-[200] bg-black/85 flex items-center justify-center p-2 sm:p-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Досье героини Лилия Багрового Льда"
+      {showLilyDossier &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[9995] bg-black/88 flex items-center justify-center p-2 sm:p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Досье героини Лилия Багрового Льда"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               soundManager.playClick();
@@ -1101,8 +1039,9 @@ export const EventModal: React.FC<EventModalProps> = ({
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </ScreenBackdrop>
   );
 };
