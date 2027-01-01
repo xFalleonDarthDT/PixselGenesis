@@ -75,7 +75,7 @@ export const PROFILE_CARDS: ProfileCardMeta[] = [
   {
     id: 'card_celestial_monarch',
     name: 'Дракон Затмения',
-    subtitle: 'Багрово-золотая пиксель-карта 128×128 с крылатой оправой, пламенем и драконом.',
+    subtitle: 'Багрово-золотая карта с крылатой оправой, анимированным фоном и драконом.',
     theme: 'royal',
     starter: false,
     unlockWave: 1,

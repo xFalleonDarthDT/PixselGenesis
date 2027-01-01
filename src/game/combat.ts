@@ -64,7 +64,7 @@ export function evaluateDivineDragonStrike(params: {
   };
 }
 
-/** Controlled mid-core exponential upgrade curve (~1.135x/level) */
+/** Balanced RPG exponential upgrade curve: BaseCost * 1.155^(level-1) * heroMultiplier */
 export function getHeroUpgradeCost(
   level: number,
   rarity: Rarity = 'common',
@@ -72,8 +72,8 @@ export function getHeroUpgradeCost(
 ): number {
   const lvl = Math.max(1, Math.floor(level));
   const base = RARITY_META[rarity].upgradeBaseCost;
-  const scaling = Math.pow(1.135, lvl - 1);
-  return Math.max(40, Math.round(base * scaling * multiplier));
+  const scaling = Math.pow(1.155, lvl - 1);
+  return Math.max(50, Math.round(base * scaling * multiplier));
 }
 
 export function getAscendShardCost(currentStars: number): number {
@@ -801,7 +801,7 @@ export function getPlayerXpRequired(level: number): number {
   return Math.round(140 * Math.pow(1.16, lvl - 1));
 }
 
-/** Mid-core wave economy: generous gold scaling, rare rubies, steady ice income */
+/** Tighter mid-core wave economy: controlled gold income so upgrades stay rewarding */
 export function computeWaveReward(
   wave: number,
   goldPctBonus = 0,
@@ -818,8 +818,11 @@ export function computeWaveReward(
 } {
   const w = Math.max(1, Math.floor(wave));
   const isBossWave = w % 5 === 0;
-  const waveScale = Math.pow(1.098, w - 1);
-  const baseGold = 950 * waveScale * (isBossWave ? 5.2 : 1);
+  const waveScale =
+    w <= 10
+      ? Math.pow(1.075, w - 1)
+      : Math.pow(1.075, 9) * Math.pow(1.035, w - 10);
+  const baseGold = 240 * waveScale * (isBossWave ? 3.4 : 1);
   const baseSnow = isBossWave ? 18 : 5;
   const baseIce = isBossWave ? 16 : 4;
   return {
@@ -878,15 +881,151 @@ export function getGuildRankTitle(guildLevel: number): string {
 }
 
 /* =====================================================================
-   ICE TOWER («ЛЕДЯНАЯ БАШНЯ») EVENT HELPERS (50 FLOORS)
+   GUILD EXPEDITIONS («ЭКСПЕДИЦИИ ОРДЕНА»)
    ===================================================================== */
-export const ICE_TOWER_MAX_FLOORS = 50;
+export interface GuildExpeditionDef {
+  id: string;
+  title: string;
+  subtitle: string;
+  minGuildLevel: number;
+  cooldownMs: number;
+  goldReward: number;
+  diamondsReward: number;
+  iceReward: number;
+  guildXpReward: number;
+  iconKey: 'expeditionMap' | 'guildWarBanners' | 'guildTreasury' | 'guildDragonEye';
+}
+
+export const GUILD_EXPEDITIONS: GuildExpeditionDef[] = [
+  {
+    id: 'exp_frost_patrol',
+    title: 'Дозор Ледяного Тракта',
+    subtitle: 'Разведка северных дорог и расчистка застав от разбойников.',
+    minGuildLevel: 1,
+    cooldownMs: 30 * 60 * 1000,
+    goldReward: 2800,
+    diamondsReward: 95,
+    iceReward: 120,
+    guildXpReward: 500,
+    iconKey: 'expeditionMap',
+  },
+  {
+    id: 'exp_caravan_guard',
+    title: 'Конвой Казначейства',
+    subtitle: 'Сопровождение зимнего обоза с сундуками и золотом Ордена.',
+    minGuildLevel: 2,
+    cooldownMs: 60 * 60 * 1000,
+    goldReward: 7200,
+    diamondsReward: 180,
+    iceReward: 320,
+    guildXpReward: 900,
+    iconKey: 'guildTreasury',
+  },
+  {
+    id: 'exp_rift_vanguard',
+    title: 'Штурм Разлома',
+    subtitle: 'Боевой рейд знаменосцев на аванпосты монстров бездны.',
+    minGuildLevel: 4,
+    cooldownMs: 2 * 60 * 60 * 1000,
+    goldReward: 16500,
+    diamondsReward: 340,
+    iceReward: 850,
+    guildXpReward: 1600,
+    iconKey: 'guildWarBanners',
+  },
+  {
+    id: 'exp_eclipse_hunt',
+    title: 'Охота Ока Затмения',
+    subtitle: 'Элитная экспедиция гильдии за редким льдом и алмазами.',
+    minGuildLevel: 6,
+    cooldownMs: 4 * 60 * 60 * 1000,
+    goldReward: 36000,
+    diamondsReward: 680,
+    iceReward: 2400,
+    guildXpReward: 2800,
+    iconKey: 'guildDragonEye',
+  },
+];
+
+export function getExpeditionScaledReward(
+  exp: GuildExpeditionDef,
+  guildLevel: number
+): { gold: number; diamonds: number; ice: number; guildXp: number } {
+  const mult = 1 + Math.max(0, guildLevel - 1) * 0.14;
+  return {
+    gold: Math.round(exp.goldReward * mult),
+    diamonds: Math.round(exp.diamondsReward * (1 + Math.max(0, guildLevel - 1) * 0.08)),
+    ice: Math.round(exp.iceReward * mult),
+    guildXp: exp.guildXpReward,
+  };
+}
+
+/* =====================================================================
+   ICE TOWER («ЛЕДЯНАЯ БАШНЯ») EVENT HELPERS (500 FLOORS) & EVENT SHOP
+   ===================================================================== */
+export const ICE_TOWER_MAX_FLOORS = 500;
+export const ICE_TOWER_MILESTONE_FLOORS = [50, 100, 200, 300, 400, 500] as const;
+
+export const EVENT_SHOP_VALKYRIE_COST = {
+  ice: 500_000,
+  snowflakes: 100_000,
+} as const;
+
+export interface EventShopOffer {
+  id: 'ev_frost_chest' | 'ev_snow_elixir' | 'ev_cryo_shards' | 'ev_hero_shard_pack';
+  title: string;
+  subtitle: string;
+  iceCost: number;
+  snowCost: number;
+  diamondsGain?: number;
+  goldGain?: number;
+  rubiesGain?: number;
+  bonfireLevels?: number;
+  barrierLevels?: number;
+}
+
+export const EVENT_SHOP_OFFERS: EventShopOffer[] = [
+  {
+    id: 'ev_snow_elixir',
+    title: 'Костёр Вечного Пламени +2',
+    subtitle: 'Мгновенно повышает уровень Костра Башни на +2 для штурма этажей.',
+    iceCost: 1400,
+    snowCost: 450,
+    bonfireLevels: 2,
+  },
+  {
+    id: 'ev_cryo_shards',
+    title: 'Тепловой Барьер +2',
+    subtitle: 'Укрепляет защиту отряда в Башне на +2 уровня (+36% АТК в Башне).',
+    iceCost: 1900,
+    snowCost: 600,
+    barrierLevels: 2,
+  },
+  {
+    id: 'ev_frost_chest',
+    title: 'Зимний Ларь События',
+    subtitle: 'Дарит +420 алмазов и +28 000 золота из казны ледяной ярмарки.',
+    iceCost: 2400,
+    snowCost: 850,
+    diamondsGain: 420,
+    goldGain: 28000,
+  },
+  {
+    id: 'ev_hero_shard_pack',
+    title: 'Кристальный Алтарь Башни',
+    subtitle: 'Дарит +3 рубина и +1 100 алмазов за ресурсы зимнего ивента.',
+    iceCost: 6500,
+    snowCost: 2200,
+    rubiesGain: 3,
+    diamondsGain: 1100,
+  },
+];
 
 export function getFrostbiteSlowPct(floor: number, bonfireLevel: number): number {
   const f = Math.max(1, Math.min(ICE_TOWER_MAX_FLOORS, Math.floor(floor)));
-  const rawCold = 12 + (f - 1) * 1.15;
+  const rawCold = 12 + Math.min(49, f - 1) * 1.1 + Math.max(0, f - 50) * 0.08;
   const warmth = Math.max(0, Math.floor(bonfireLevel)) * 6;
-  return Math.round(Math.max(0, Math.min(68, rawCold - warmth)));
+  return Math.round(Math.max(0, Math.min(78, rawCold - warmth)));
 }
 
 export function getBonfireCost(bonfireLevel: number): number {
@@ -903,13 +1042,21 @@ export function getThermalBarrierBonusPct(barrierLevel: number): number {
   return Math.max(0, Math.floor(barrierLevel)) * 18;
 }
 
+export function getFrostResonancePct(bestFloor: number): number {
+  return Math.floor(Math.max(0, bestFloor) / 25) * 4;
+}
+
 export function getIceTowerFloorEnemy(floor: number): Enemy {
   const f = Math.max(1, Math.min(ICE_TOWER_MAX_FLOORS, Math.floor(floor)));
+  const isMilestoneBoss = f % 50 === 0;
   const isGrandBoss = f % 10 === 0;
   const isMiniBoss = f % 5 === 0 && !isGrandBoss;
-  const scale = Math.pow(1.11, f - 1);
-  const baseHp = isGrandBoss ? 680 : isMiniBoss ? 440 : 195;
-  const baseAtk = isGrandBoss ? 34 : isMiniBoss ? 24 : 14;
+  const scale =
+    f <= 50
+      ? Math.pow(1.11, f - 1)
+      : Math.pow(1.11, 49) * Math.pow(1.012, f - 50);
+  const baseHp = isMilestoneBoss ? 920 : isGrandBoss ? 680 : isMiniBoss ? 440 : 195;
+  const baseAtk = isMilestoneBoss ? 40 : isGrandBoss ? 34 : isMiniBoss ? 24 : 14;
 
   const spritePool: Array<{ name: string; key: Enemy['spriteKey'] }> = [
     { name: 'Ледяной Голем', key: 'golem' },
@@ -921,9 +1068,19 @@ export function getIceTowerFloorEnemy(floor: number): Enemy {
   ];
   const pick = spritePool[(f - 1) % spritePool.length];
 
+  const bossKey: Enemy['spriteKey'] = isMilestoneBoss
+    ? 'void_monarch'
+    : isGrandBoss
+    ? f > 150
+      ? 'frost_titan'
+      : 'rift_behemoth'
+    : 'blizzard_lord';
+
   return {
     id: `tower_floor_${f}`,
-    name: isGrandBoss
+    name: isMilestoneBoss
+      ? `Архивладыка Престола (${f} эт.)`
+      : isGrandBoss
       ? `Страж Вечной Мерзлоты (${f} эт.)`
       : isMiniBoss
       ? `Повелитель Метели (${f} эт.)`
@@ -932,8 +1089,8 @@ export function getIceTowerFloorEnemy(floor: number): Enemy {
     hp: Math.round(baseHp * scale),
     maxHp: Math.round(baseHp * scale),
     atk: Math.round(baseAtk * scale),
-    spriteKey: isGrandBoss ? 'rift_behemoth' : isMiniBoss ? 'blizzard_lord' : pick.key,
-    isBoss: isMiniBoss || isGrandBoss,
+    spriteKey: isMilestoneBoss || isGrandBoss || isMiniBoss ? bossKey : pick.key,
+    isBoss: isMiniBoss || isGrandBoss || isMilestoneBoss,
   };
 }
 
@@ -948,23 +1105,40 @@ export function getIceTowerFloorReward(
   diamonds: number;
   isChestFloor: boolean;
   isGrandChest: boolean;
+  isMilestoneChest: boolean;
 } {
   const f = Math.max(1, Math.min(ICE_TOWER_MAX_FLOORS, Math.floor(floor)));
+  const isMilestoneChest = f % 50 === 0;
   const isGrandChest = f % 10 === 0;
   const isChestFloor = f % 5 === 0;
   const mult = 1 + Math.max(0, icePctBonus) / 100;
-  const killIce = Math.round((4 + f * 0.65) * mult);
+  const killIce = Math.round((8 + f * 3.8 + Math.floor(f / 50) * 65) * mult);
   const chestIce =
     isChestFloor && !chestAlreadyClaimed
-      ? Math.round((isGrandChest ? 95 + f * 6.5 : 35 + f * 2.8) * mult)
+      ? Math.round((isMilestoneChest ? 2200 + f * 35 : isGrandChest ? 140 + f * 12 : 55 + f * 4.5) * mult)
       : 0;
   return {
     ice: killIce,
     chestIce,
-    snowflakes: isChestFloor && !chestAlreadyClaimed ? (isGrandChest ? 40 : 15) : 2,
-    diamonds: isGrandChest && !chestAlreadyClaimed ? 35 : isChestFloor && !chestAlreadyClaimed ? 12 : 0,
+    snowflakes:
+      isChestFloor && !chestAlreadyClaimed
+        ? isMilestoneChest
+          ? 850 + f * 4
+          : isGrandChest
+          ? 65 + Math.floor(f * 0.4)
+          : 22 + Math.floor(f * 0.2)
+        : 4 + Math.floor(f * 0.35),
+    diamonds:
+      isMilestoneChest && !chestAlreadyClaimed
+        ? 180
+        : isGrandChest && !chestAlreadyClaimed
+        ? 35
+        : isChestFloor && !chestAlreadyClaimed
+        ? 12
+        : 0,
     isChestFloor,
     isGrandChest,
+    isMilestoneChest,
   };
 }
 

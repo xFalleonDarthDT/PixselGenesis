@@ -138,7 +138,7 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
         <div className="inline-flex self-start items-center gap-1.5 lg:gap-2 bg-[#141822]/90 border-2 border-amber-300/80 px-2.5 lg:px-3 py-0.5 lg:py-1 shadow-[0_4px_10px_rgba(8,10,16,0.35)]">
           <Zap className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-amber-300" />
           <h3 className="font-heading font-bold text-xs lg:text-lg text-amber-200 tracking-wide">
-            Ускорение боя навсегда
+            Ускорение боя
           </h3>
         </div>
 
@@ -161,10 +161,10 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
                   </span>
                 </div>
                 <p className="hidden lg:block text-xs text-sky-50/90 mt-0.5">
-                  Реально ускоряет атаки, снаряды, анимации и волны в 2 раза навсегда.
+                  Реально ускоряет атаки, снаряды, анимации и волны в 2 раза.
                 </p>
                 <p className="lg:hidden text-[9px] text-sky-50/90 mt-0.5 leading-tight">
-                  Ускоряет бои и волны в 2 раза навсегда.
+                  Ускоряет бои и волны в 2 раза.
                 </p>
               </div>
             </div>
@@ -186,7 +186,7 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
                     if (onBuySpeedUnlock('2x')) {
                       soundManager.playCoinBurst();
                       spawnBurst(e, ['#38bdf8', '#7dd3fc', '#fde047']);
-                      setNotice('Скорость боя x2 разблокирована навсегда!');
+                      setNotice('Скорость боя x2 разблокирована!');
                     } else {
                       setNotice(`Нужно ${formatCompactNumber(SPEED_UNLOCK_COSTS.speed2x)} кристаллов.`);
                     }
@@ -243,7 +243,7 @@ export const GemStoreModal: React.FC<GemStoreModalProps> = ({
                     if (onBuySpeedUnlock('4x')) {
                       soundManager.playCoinBurst();
                       spawnBurst(e, ['#fbbf24', '#f43f5e', '#fde047', '#ffffff']);
-                      setNotice('Гипер-скорость боя x4 разблокирована навсегда!');
+                      setNotice('Гипер-скорость боя x4 разблокирована!');
                     } else {
                       setNotice(`Нужно ${formatCompactNumber(SPEED_UNLOCK_COSTS.speed4x)} кристаллов.`);
                     }

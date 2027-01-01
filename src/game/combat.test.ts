@@ -82,14 +82,17 @@ import { Hero, Item } from '../types';
 
 const sampleHero: Hero = INITIAL_HEROES[0];
 
-test('INITIAL_HEROES has 26 heroes (18 regular + 8 Christmas event) covering all 5 base rarities', () => {
-  assert.equal(INITIAL_HEROES.length, 26);
-  assert.equal(INITIAL_HEROES.filter((h) => h.eventOnly === 'xmas').length, 8);
+test('INITIAL_HEROES has 27 heroes (18 regular + 9 Christmas event) covering all 5 base rarities', () => {
+  assert.equal(INITIAL_HEROES.length, 27);
+  assert.equal(INITIAL_HEROES.filter((h) => h.eventOnly === 'xmas').length, 9);
   assert.equal(INITIAL_HEROES.filter((h) => !h.eventOnly).length, 18);
   const vixen = INITIAL_HEROES.find((h) => h.id === 'hero_xmas_snow_vixen');
   assert.ok(vixen, 'Missing xmas mythic hero');
   assert.equal(vixen.rarity, 'mythic');
   assert.equal(vixen.eventOnly, 'xmas');
+  const valkyrie = INITIAL_HEROES.find((h) => h.id === 'hero_xmas_crimson_valkyrie');
+  assert.ok(valkyrie, 'Missing crimson valkyrie');
+  assert.equal(valkyrie.shopExclusive, true);
   for (const r of BASE_RARITY_ORDER) {
     assert.ok(INITIAL_HEROES.some((h) => h.rarity === r), `Missing rarity: ${r}`);
   }
@@ -269,10 +272,10 @@ test('V1.0 start state, rarity stat jumps, gold packs, and winter calendar', () 
   }
 
   assert.equal(GOLD_PACKS[0].diamondsCost, 100);
-  assert.equal(GOLD_PACKS[0].goldAmount, 15000);
+  assert.equal(GOLD_PACKS[0].goldAmount, 8000);
   assert.equal(GOLD_PACKS[GOLD_PACKS.length - 1].diamondsCost, 10000);
   assert.equal(GOLD_PACKS[GOLD_PACKS.length - 1].originalDiamondsCost, 20000);
-  assert.equal(GOLD_PACKS[GOLD_PACKS.length - 1].goldAmount, 2500000);
+  assert.equal(GOLD_PACKS[GOLD_PACKS.length - 1].goldAmount, 1200000);
   assert.equal(GEM_PACKS.length, 4);
   assert.equal(GEM_PACKS[0].rubyCost, 0);
   assert.equal(GEM_PACKS[1].rubyCost, 8);
@@ -286,7 +289,7 @@ test('V1.0 start state, rarity stat jumps, gold packs, and winter calendar', () 
 
 test('V1.2 unique models, Divine Dragon pet bonuses, and elite Mythic heroes', () => {
   const heroSprites = new Set(INITIAL_HEROES.map((h) => h.spriteKey));
-  assert.equal(heroSprites.size, 26, 'Every hero must have a unique spriteKey');
+  assert.equal(heroSprites.size, 27, 'Every hero must have a unique spriteKey');
 
   const petSprites = new Set(INITIAL_PETS.map((p) => p.spriteKey));
   assert.equal(petSprites.size, 7, 'Every pet must have a unique spriteKey');

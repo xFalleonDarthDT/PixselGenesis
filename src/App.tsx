@@ -40,8 +40,13 @@ import {
 } from './data/heroesData';
 import {
   ACHIEVEMENTS_POOL,
+  EVENT_SHOP_OFFERS,
+  EVENT_SHOP_VALKYRIE_COST,
+  EventShopOffer,
+  GUILD_EXPEDITIONS,
   GUILD_XP_PER_LEVEL,
   GUILD_XP_PER_PERCENT,
+  ICE_TOWER_MAX_FLOORS,
   ascendHero,
   buildWaveEnemies,
   calculateSquadPower,
@@ -52,6 +57,8 @@ import {
   getBonfireCost,
   getBossDistance,
   getCurrentQuestDayKey,
+  getExpeditionScaledReward,
+  getFrostResonancePct,
   getGuildBlessingCost,
   getGuildBlessingsTotals,
   getGuildBonusPct,
@@ -84,6 +91,7 @@ import {
 } from './game/rarity';
 import {
   buildSaveSnapshot,
+  clearAllLocalSaves,
   decodeSaveCode,
   DEFAULT_GUILD_BLESSINGS,
   DEFAULT_ICE_TOWER,
@@ -104,7 +112,7 @@ import {
   getFrameMeta,
   sanitizeBio,
 } from './data/cosmeticsData';
-import { loadCloudSave, saveCloudSave } from './services/cloudSave';
+import { deleteCloudSave, loadCloudSave, saveCloudSave } from './services/cloudSave';
 import { deleteLeaderboardEntry, getLeaderboardCycleId, publishPlayerScore } from './services/leaderboard';
 import { soundManager } from './utils/audio';
 import { formatCompactNumber } from './utils/formatNumber';
@@ -343,6 +351,9 @@ export default function App() {
   const [achievementsClaimed, setAchievementsClaimed] = useState<Record<string, boolean>>(
     () => initialSave?.achievementsClaimed ?? {}
   );
+  const [guildExpeditions, setGuildExpeditions] = useState<Record<string, number>>(
+    () => initialSave?.guildExpeditions ?? {}
+  );
 
   const applySaveSnapshot = useCallback((snap: GameSaveSnapshot) => {
     setPlayerLevel(snap.playerLevel);
@@ -359,6 +370,7 @@ export default function App() {
     setGuildBlessings(
       snap.guildBlessings ? { ...DEFAULT_GUILD_BLESSINGS, ...snap.guildBlessings } : { ...DEFAULT_GUILD_BLESSINGS }
     );
+    setGuildExpeditions(snap.guildExpeditions ?? {});
     setPityEpic(snap.pityEpic);
     setPityLegendary(snap.pityLegendary);
     setSpeed2xUnlocked(snap.speed2xUnlocked);
@@ -405,6 +417,7 @@ export default function App() {
         guildLevel: guild.level,
         guildXp: guild.xp,
         guildBlessings,
+        guildExpeditions,
         claimedDay: calendar.claimedDay,
         nextClaimAt: calendar.nextClaimAt,
         heroes,
@@ -436,6 +449,7 @@ export default function App() {
       guild.level,
       guild.xp,
       guildBlessings,
+      guildExpeditions,
       calendar.claimedDay,
       calendar.nextClaimAt,
       heroes,
@@ -570,7 +584,11 @@ export default function App() {
       .join(',');
     const questsDigest = quests.filter((q) => q.claimed).map((q) => q.id).join(',');
     const achDigest = Object.keys(achievementsClaimed).filter((k) => achievementsClaimed[k]).sort().join(',');
-    const digest = `${wave}|${bestWave}|${diamonds}|${gold}|${rubies}|${snowflakes}|${ice}|${speed2xUnlocked ? 1 : 0}${speed4xUnlocked ? 1 : 0}|${playerLevel}|${playerXp}|${guild.level}:${guild.xp}|${guildBlessings.atkLv}:${guildBlessings.goldLv}:${guildBlessings.critLv}|${calendar.claimedDay}|${heroPowerDigest}|${petDigest}|${itemDigest}|${questsDigest}|${achDigest}|${questsResetDate}|${iceTower.bestFloor}:${iceTower.bonfireLevel}:${iceTower.thermalBarrierLevel}:${iceTower.claimedChests.join(',')}|${storeBuffs.goldBoostOwned ? 1 : 0}${storeBuffs.iceBoostOwned ? 1 : 0}${storeBuffs.atkBoostOwned ? 1 : 0}|${profile.equippedFrameId}|${profile.equippedCardId}|${profile.unlockedFrames.join(',')}|${profile.unlockedCards.join(',')}|${profile.avatarType}|${profile.avatarHeroKey}|${profile.bio}`;
+    const expDigest = Object.keys(guildExpeditions)
+      .sort()
+      .map((k) => `${k}:${guildExpeditions[k]}`)
+      .join(',');
+    const digest = `${wave}|${bestWave}|${diamonds}|${gold}|${rubies}|${snowflakes}|${ice}|${speed2xUnlocked ? 1 : 0}${speed4xUnlocked ? 1 : 0}|${playerLevel}|${playerXp}|${guild.level}:${guild.xp}|${guildBlessings.atkLv}:${guildBlessings.goldLv}:${guildBlessings.critLv}|${expDigest}|${calendar.claimedDay}|${heroPowerDigest}|${petDigest}|${itemDigest}|${questsDigest}|${achDigest}|${questsResetDate}|${iceTower.bestFloor}:${iceTower.bonfireLevel}:${iceTower.thermalBarrierLevel}:${iceTower.claimedChests.join(',')}|${storeBuffs.goldBoostOwned ? 1 : 0}${storeBuffs.iceBoostOwned ? 1 : 0}${storeBuffs.atkBoostOwned ? 1 : 0}|${profile.equippedFrameId}|${profile.equippedCardId}|${profile.unlockedFrames.join(',')}|${profile.unlockedCards.join(',')}|${profile.avatarType}|${profile.avatarHeroKey}|${profile.bio}`;
     if (digest === lastCloudDigestRef.current) return;
 
     const timer = window.setTimeout(() => {
@@ -602,6 +620,7 @@ export default function App() {
     guild.level,
     guild.xp,
     guildBlessings,
+    guildExpeditions,
     calendar.claimedDay,
     playerLevel,
     playerXp,
@@ -764,12 +783,25 @@ export default function App() {
   const totalGoldPct = petBonus.goldPct + guildAtkPct + guildBlessingBonuses.goldPct + (storeBuffs.goldBoostOwned ? 25 : 0);
   const totalIcePct = storeBuffs.iceBoostOwned ? 30 : 0;
   const permAtkPct = storeBuffs.atkBoostOwned ? 15 : 0;
+  const frostResonanceAtkPct = getFrostResonancePct(iceTower.bestFloor);
   const totalGuildCombatAtkPct = guildAtkPct + guildBlessingBonuses.atkPct;
   const squadPower = useMemo(
-    () => calculateSquadPower(heroes, eqBonus, petBonus, guild.level, totalGuildCombatAtkPct, permAtkPct),
-    [heroes, eqBonus, petBonus, guild.level, totalGuildCombatAtkPct, permAtkPct]
+    () =>
+      calculateSquadPower(
+        heroes,
+        eqBonus,
+        petBonus,
+        guild.level,
+        totalGuildCombatAtkPct,
+        permAtkPct + frostResonanceAtkPct
+      ),
+    [heroes, eqBonus, petBonus, guild.level, totalGuildCombatAtkPct, permAtkPct, frostResonanceAtkPct]
   );
   const featuredHeroKey = activeSquad[0]?.spriteKey ?? 'aurora_ronin';
+  const valkyrieUnlocked = useMemo(
+    () => heroes.some((h) => h.id === 'hero_xmas_crimson_valkyrie' && h.unlocked),
+    [heroes]
+  );
   const unlockedHeroesCount = useMemo(() => heroes.filter((h) => h.unlocked).length, [heroes]);
   const unlockedPetsCount = useMemo(() => pets.filter((p) => p.unlocked).length, [pets]);
   const achievementStats = useMemo(
@@ -1002,7 +1034,7 @@ export default function App() {
   const handleOpenXmasChest = (count: 1 | 10): ChestPullResult | null => {
     const cost = getIceSummonCost(count);
     if (ice < cost) return null;
-    const xmasPool = heroes.filter((h) => h.eventOnly === 'xmas');
+    const xmasPool = heroes.filter((h) => h.eventOnly === 'xmas' && !h.shopExclusive);
     if (xmasPool.length === 0) return null;
     setIce((prev) => prev - cost);
 
@@ -1077,13 +1109,16 @@ export default function App() {
   const handleSelectTowerFloor = useCallback((floor: number) => {
     setIceTower((prev) => ({
       ...prev,
-      currentFloor: Math.max(1, Math.min(50, Math.min(prev.bestFloor, Math.floor(floor)))),
+      currentFloor: Math.max(
+        1,
+        Math.min(ICE_TOWER_MAX_FLOORS, Math.min(prev.bestFloor, Math.floor(floor)))
+      ),
     }));
   }, []);
 
   const handleTowerFloorCleared = useCallback(
     (floor: number) => {
-      const clampedFloor = Math.max(1, Math.min(50, Math.floor(floor)));
+      const clampedFloor = Math.max(1, Math.min(ICE_TOWER_MAX_FLOORS, Math.floor(floor)));
       const alreadyClaimed = iceTower.claimedChests.includes(clampedFloor);
       const reward = getIceTowerFloorReward(clampedFloor, totalIcePct, alreadyClaimed);
       const totalIceGain = reward.ice + reward.chestIce;
@@ -1092,7 +1127,7 @@ export default function App() {
       if (reward.diamonds > 0) setDiamonds((prev) => prev + reward.diamonds);
       setIceTower((prev) => ({
         ...prev,
-        bestFloor: Math.max(prev.bestFloor, Math.min(50, clampedFloor + 1)),
+        bestFloor: Math.max(prev.bestFloor, Math.min(ICE_TOWER_MAX_FLOORS, clampedFloor + 1)),
         claimedChests:
           reward.isChestFloor && !prev.claimedChests.includes(clampedFloor)
             ? [...prev.claimedChests, clampedFloor]
@@ -1339,7 +1374,76 @@ export default function App() {
       setRubies((prev) => prev + 1);
       return true;
     }
-    return false;
+    return true;
+  };
+
+  const handleClaimExpedition = (
+    expId: string
+  ): { gold: number; diamonds: number; ice: number; guildXp: number } | null => {
+    const exp = GUILD_EXPEDITIONS.find((e) => e.id === expId);
+    if (!exp || guild.level < exp.minGuildLevel) return null;
+    const now = Date.now();
+    const nextReady = guildExpeditions[expId] ?? 0;
+    if (nextReady > now) return null;
+    const reward = getExpeditionScaledReward(exp, guild.level);
+    setGold((prev) => prev + reward.gold);
+    setDiamonds((prev) => prev + reward.diamonds);
+    setIce((prev) => prev + reward.ice);
+    setGuild((prev) => {
+      let nextLv = prev.level;
+      let nextXp = prev.xp + reward.guildXp;
+      while (nextXp >= GUILD_XP_PER_LEVEL) {
+        nextXp -= GUILD_XP_PER_LEVEL;
+        nextLv += 1;
+      }
+      return { level: nextLv, xp: nextXp };
+    });
+    setGuildExpeditions((prev) => ({ ...prev, [expId]: now + exp.cooldownMs }));
+    setQuestProgress((prev) => ({ ...prev, guildDonated: prev.guildDonated + 1 }));
+    return reward;
+  };
+
+  const handleBuyCrimsonValkyrie = (): { ok: boolean; error?: string } => {
+    if (valkyrieUnlocked) {
+      return { ok: false, error: 'Лилия Багрового Льда уже открыта.' };
+    }
+    if (ice < EVENT_SHOP_VALKYRIE_COST.ice || snowflakes < EVENT_SHOP_VALKYRIE_COST.snowflakes) {
+      return { ok: false, error: 'Нужно 500K Льда и 100K Снежинок.' };
+    }
+    setIce((prev) => prev - EVENT_SHOP_VALKYRIE_COST.ice);
+    setSnowflakes((prev) => prev - EVENT_SHOP_VALKYRIE_COST.snowflakes);
+    setHeroes((prev) =>
+      prev.map((h) => (h.id === 'hero_xmas_crimson_valkyrie' ? { ...h, unlocked: true } : h))
+    );
+    return { ok: true };
+  };
+
+  const handleBuyEventShopOffer = (
+    offerId: EventShopOffer['id']
+  ): { ok: boolean; error?: string } => {
+    const offer = EVENT_SHOP_OFFERS.find((o) => o.id === offerId);
+    if (!offer) return { ok: false, error: 'Предложение не найдено.' };
+    if (ice < offer.iceCost || snowflakes < offer.snowCost) {
+      return { ok: false, error: 'Недостаточно Льда или Снежинок.' };
+    }
+    setIce((prev) => prev - offer.iceCost);
+    setSnowflakes((prev) => prev - offer.snowCost);
+    if (offer.bonfireLevels) {
+      setIceTower((prev) => ({
+        ...prev,
+        bonfireLevel: prev.bonfireLevel + offer.bonfireLevels!,
+      }));
+    }
+    if (offer.barrierLevels) {
+      setIceTower((prev) => ({
+        ...prev,
+        thermalBarrierLevel: prev.thermalBarrierLevel + offer.barrierLevels!,
+      }));
+    }
+    if (offer.diamondsGain) setDiamonds((prev) => prev + offer.diamondsGain!);
+    if (offer.goldGain) setGold((prev) => prev + offer.goldGain!);
+    if (offer.rubiesGain) setRubies((prev) => prev + offer.rubiesGain!);
+    return { ok: true };
   };
 
   const handleClaimQuest = (questId: string) => {
@@ -1458,8 +1562,60 @@ export default function App() {
     }
   };
 
+  const handleAdminResetProgress = async () => {
+    if (!isAdmin) return;
+    clearAllLocalSaves();
+    const freshSnap = buildSaveSnapshot({
+      playerLevel: 1,
+      playerXp: 0,
+      rubies: 0,
+      diamonds: 0,
+      gold: 0,
+      snowflakes: 0,
+      ice: 0,
+      wave: 1,
+      bestWave: 0,
+      pityEpic: 0,
+      pityLegendary: 0,
+      speed2xUnlocked: false,
+      speed4xUnlocked: false,
+      freeGemNextAt: 0,
+      guildLevel: 1,
+      guildXp: 0,
+      guildBlessings: { ...DEFAULT_GUILD_BLESSINGS },
+      guildExpeditions: {},
+      claimedDay: 0,
+      nextClaimAt: 0,
+      heroes: INITIAL_HEROES,
+      pets: INITIAL_PETS,
+      items: INITIAL_ITEMS,
+      quests: INITIAL_QUESTS.map((q) => ({ ...q, claimed: false })),
+      questProgress: { ...DEFAULT_QUEST_PROGRESS },
+      profile: createDefaultProfile(),
+      iceTower: { ...DEFAULT_ICE_TOWER, claimedChests: [] },
+      storeBuffs: { ...DEFAULT_STORE_BUFFS },
+      questsResetDate: getCurrentQuestDayKey(),
+      achievementsClaimed: {},
+    });
+    applyingExternalSaveRef.current = true;
+    applySaveSnapshot(freshSnap);
+    localEditedInSessionRef.current = false;
+    lastCloudDigestRef.current = '';
+    waveRef.current = 1;
+    playerLevelRef.current = 1;
+    playerXpRef.current = 0;
+    if (user && user.emailVerified) {
+      await Promise.allSettled([
+        deleteCloudSave(user.uid),
+        deleteLeaderboardEntry(user.uid),
+      ]);
+      setCloudStatus('Прогресс полностью сброшен.');
+    }
+  };
+
   return (
     <div className="flex flex-col h-dvh w-screen overflow-hidden bg-[#11131a] text-slate-100">
+      {!isPreloaded && <PixelPreloader onLoaded={() => setIsPreloaded(true)} />}
       <LandscapeGate />
 
       <Header
@@ -1495,7 +1651,7 @@ export default function App() {
             screenShake={settings.screenShake}
             eqBonus={eqBonus}
             petBonus={petBonus}
-            guildAtkPct={totalGuildCombatAtkPct + permAtkPct}
+            guildAtkPct={totalGuildCombatAtkPct + permAtkPct + frostResonanceAtkPct}
             guildCritPct={guildBlessingBonuses.critPct}
             isBattleVisible={activeTab === 'battle'}
             speed2xUnlocked={speed2xUnlocked}
@@ -1514,6 +1670,7 @@ export default function App() {
           />
         </div>
 
+        <div className={activeTab === 'battle' ? 'hidden' : 'mobile-tab-zoom flex-1 flex flex-col overflow-hidden min-h-0'}>
         <ErrorBoundary key={activeTab} onReset={() => setActiveTab('battle')}>
           {activeTab === 'heroes' && (
             <HeroesModal
@@ -1543,8 +1700,10 @@ export default function App() {
               guildLevel={guild.level}
               guildXp={guild.xp}
               guildBlessings={guildBlessings}
+              guildExpeditions={guildExpeditions}
               onDonate={handleDonate}
               onUpgradeBlessing={handleUpgradeGuildBlessing}
+              onClaimExpedition={handleClaimExpedition}
             />
           )}
 
@@ -1610,8 +1769,11 @@ export default function App() {
               icePctBonus={totalIcePct}
               featuredHeroKey={featuredHeroKey}
               towerState={iceTower}
+              valkyrieUnlocked={valkyrieUnlocked}
               onClaimDailyGift={handleClaimDailyGift}
               onBuySnowflakeOffer={handleBuySnowflakeOffer}
+              onBuyCrimsonValkyrie={handleBuyCrimsonValkyrie}
+              onBuyEventShopOffer={handleBuyEventShopOffer}
               onOpenXmasChest={handleOpenXmasChest}
               onUpgradeBonfire={handleUpgradeBonfire}
               onUpgradeThermalBarrier={handleUpgradeThermalBarrier}
@@ -1620,6 +1782,7 @@ export default function App() {
             />
           )}
         </ErrorBoundary>
+        </div>
         </div>
         <BottomDock
           activeTab={activeTab}
@@ -1688,6 +1851,7 @@ export default function App() {
             diamonds={diamonds}
             rubies={rubies}
             onAdminGrantResources={handleAdminGrantResources}
+            onAdminResetProgress={handleAdminResetProgress}
             onClose={() => setShowSettings(false)}
           />
         </ErrorBoundary>

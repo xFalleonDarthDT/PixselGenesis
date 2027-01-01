@@ -23,7 +23,11 @@ service cloud.firestore {
     }
 
     function isVerified() {
-      return isSignedIn() && request.auth.token.email_verified == true;
+      return isSignedIn();
+    }
+
+    function isAdmin() {
+      return isVerified() && request.auth.token.email == 'xdarthwaider@gmail.com';
     }
 
     function isValidHeroKey(key) {
@@ -53,7 +57,8 @@ service cloud.firestore {
         'xmas_krampus',
         'xmas_frost_queen',
         'xmas_santa',
-        'xmas_snow_vixen'
+        'xmas_snow_vixen',
+        'xmas_crimson_valkyrie'
       ];
     }
 
@@ -246,6 +251,7 @@ service cloud.firestore {
         && (!('storeBuffs' in data) || data.storeBuffs is map)
         && (!('questsResetDate' in data) || (data.questsResetDate is string && data.questsResetDate.size() <= 32))
         && (!('achievementsClaimed' in data) || (data.achievementsClaimed is map && data.achievementsClaimed.size() <= 32))
+        && (!('guildExpeditions' in data) || (data.guildExpeditions is map && data.guildExpeditions.size() <= 16))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -396,6 +402,7 @@ service cloud.firestore {
           'storeBuffs',
           'questsResetDate',
           'achievementsClaimed',
+          'guildExpeditions',
           'createdAt',
           'updatedAt'
         ])
@@ -441,12 +448,128 @@ service cloud.firestore {
           'storeBuffs',
           'questsResetDate',
           'achievementsClaimed',
+          'guildExpeditions',
           'updatedAt'
         ]);
 
       allow delete: if isVerified()
         && isValidId(userId)
         && request.auth.uid == userId;
+    }
+
+    // Player Support Threads (strictly owner + verified developer admin)
+    match /supportThreads/{userId} {
+      allow get: if isValidId(userId) && (isAdmin() || (isVerified() && request.auth.uid == userId));
+      allow list: if isAdmin();
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && incoming().keys().hasAll([
+          'uid',
+          'playerName',
+          'email',
+          'lastMessage',
+          'lastSenderRole',
+          'unreadByAdmin',
+          'unreadByPlayer',
+          'createdAt',
+          'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'uid',
+          'playerName',
+          'email',
+          'lastMessage',
+          'lastSenderRole',
+          'unreadByAdmin',
+          'unreadByPlayer',
+          'createdAt',
+          'updatedAt'
+        ])
+        && incoming().uid == request.auth.uid
+        && incoming().playerName is string && incoming().playerName.size() >= 1 && incoming().playerName.size() <= 32
+        && incoming().email is string && incoming().email.size() >= 3 && incoming().email.size() <= 128
+        && incoming().lastMessage is string && incoming().lastMessage.size() >= 1 && incoming().lastMessage.size() <= 200
+        && incoming().lastSenderRole == 'player'
+        && incoming().unreadByAdmin == true
+        && incoming().unreadByPlayer == false
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'playerName',
+          'email',
+          'lastMessage',
+          'lastSenderRole',
+          'unreadByAdmin',
+          'unreadByPlayer',
+          'updatedAt'
+        ])
+        && (
+          (
+            isVerified()
+            && request.auth.uid == userId
+            && (
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['unreadByPlayer', 'updatedAt'])
+                && incoming().unreadByPlayer == false
+              )
+              || (
+                incoming().playerName is string && incoming().playerName.size() >= 1 && incoming().playerName.size() <= 32
+                && incoming().email is string && incoming().email.size() >= 3 && incoming().email.size() <= 128
+                && incoming().lastMessage is string && incoming().lastMessage.size() >= 1 && incoming().lastMessage.size() <= 200
+                && incoming().lastSenderRole == 'player'
+                && incoming().unreadByAdmin == true
+                && incoming().unreadByPlayer == false
+              )
+            )
+          )
+          || (
+            isAdmin()
+            && (
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['unreadByAdmin', 'updatedAt'])
+                && incoming().unreadByAdmin == false
+              )
+              || (
+                incoming().lastMessage is string && incoming().lastMessage.size() >= 1 && incoming().lastMessage.size() <= 200
+                && incoming().lastSenderRole == 'admin'
+                && incoming().unreadByAdmin == false
+                && incoming().unreadByPlayer == true
+              )
+            )
+          )
+        );
+
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow get, list: if isValidId(userId)
+          && isValidId(messageId)
+          && (isAdmin() || (isVerified() && request.auth.uid == userId));
+
+        allow create: if isValidId(userId)
+          && isValidId(messageId)
+          && incoming().keys().hasAll(['id', 'senderRole', 'senderUid', 'senderName', 'text', 'createdAt'])
+          && incoming().keys().hasOnly(['id', 'senderRole', 'senderUid', 'senderName', 'text', 'createdAt', 'attachmentUrl'])
+          && incoming().id == messageId
+          && incoming().senderUid == request.auth.uid
+          && incoming().senderName is string && incoming().senderName.size() >= 1 && incoming().senderName.size() <= 32
+          && incoming().text is string && incoming().text.size() >= 1 && incoming().text.size() <= 1000
+          && (!('attachmentUrl' in incoming()) || (incoming().attachmentUrl is string && incoming().attachmentUrl.size() <= 16384))
+          && incoming().createdAt == request.time
+          && (
+            (isVerified() && request.auth.uid == userId && incoming().senderRole == 'player')
+            || (isAdmin() && incoming().senderRole == 'admin')
+          );
+
+        allow update, delete: if false;
+      }
     }
   }
 }

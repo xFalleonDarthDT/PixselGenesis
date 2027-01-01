@@ -12,7 +12,7 @@ import {
   PROFILE_FRAMES,
   sanitizeBio,
 } from '../data/cosmeticsData';
-import { BG_ROYAL_SANCTUARY } from '../assets/sprites';
+import { BG_ROYAL_SANCTUARY, UI_CREST_MAP } from '../assets/sprites';
 import { processAndGuardAvatarFile } from '../utils/avatarGuard';
 import { soundManager } from '../utils/audio';
 import { formatCompactNumber } from '../utils/formatNumber';
@@ -103,7 +103,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4"
+      className="fixed inset-0 z-[200] bg-black/82 flex items-center justify-center p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Профиль игрока"
@@ -111,7 +111,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="mobile-panel-zoom relative w-full max-w-3xl max-h-[94dvh] flex flex-col bg-[#0c1226] border-2 border-amber-400/75 rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.9),0_0_28px_rgba(245,158,11,0.22)] overflow-hidden text-slate-100">
+      <div className="mobile-panel-zoom pixel-rpg-window relative w-full max-w-3xl max-h-[94dvh] flex flex-col bg-[#0a1022] overflow-hidden text-slate-100">
         {/* Royal Sanctuary 128px Pixel Backdrop */}
         <img
           src={BG_ROYAL_SANCTUARY}
@@ -123,24 +123,35 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'linear-gradient(180deg, rgba(10,16,38,0.88) 0%, rgba(12,18,40,0.82) 50%, rgba(8,12,28,0.94) 100%)',
+              'linear-gradient(180deg, rgba(10,16,38,0.88) 0%, rgba(12,18,40,0.82) 50%, rgba(8,12,28,0.95) 100%)',
           }}
           aria-hidden="true"
         />
 
-        {/* Royal Obsidian-Gold Header */}
-        <div className="relative z-10 flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4 border-b border-amber-400/40 bg-gradient-to-r from-[#131c3c]/95 via-[#1d2952]/95 to-[#131c3c]/95 shrink-0">
-          <div className="min-w-0">
-            <h2 className="font-heading font-extrabold text-base sm:text-xl text-amber-100 tracking-tight truncate pixel-text-shadow">
-              Профиль Хранителя
-            </h2>
-            <p className="text-[11px] sm:text-xs text-sky-200/85 tabular-nums mt-0.5 hidden sm:block">
-              Настройте облик, рамку и карточку для Зала Славы
-            </p>
+        {/* Crisp Pixel-RPG Header with 128x128 Crest */}
+        <div className="relative z-10 flex items-center justify-between gap-3 px-3.5 sm:px-5 py-2.5 sm:py-3.5 border-b-2 border-amber-400/60 bg-gradient-to-r from-[#111a3a] via-[#1c2a57] to-[#111a3a] shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-11 h-11 sm:w-14 sm:h-14 aspect-square border-2 border-amber-300 bg-[#080d1e] flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(245,158,11,0.35)]">
+              <img
+                src={UI_CREST_MAP.profileCrown}
+                alt="Эмблема профиля"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="w-10 h-10 sm:w-12 sm:h-12 object-contain pixelated"
+              />
+            </div>
+            <div className="min-w-0">
+              <h2 className="font-heading font-extrabold text-base sm:text-xl text-amber-100 tracking-tight truncate pixel-text-shadow">
+                Профиль Хранителя
+              </h2>
+              <p className="text-[10px] sm:text-xs text-sky-200/85 tabular-nums mt-0.5 hidden sm:block">
+                Паспорт воина · рамки и карточки Зала Славы
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-            <div className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#090f22]/90 border border-[#5673ad] text-xs font-semibold tabular-nums text-slate-100">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <div className="pixel-rpg-box flex items-center gap-2 px-2.5 py-1 bg-[#090f22] text-xs font-semibold tabular-nums text-slate-100">
               <span className="flex items-center gap-1 text-rose-200">
                 <PixelRuby size={12} />
                 {formatCompactNumber(rubies)}
@@ -159,7 +170,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 onClose();
               }}
               aria-label="Закрыть профиль"
-              className="w-8 h-8 rounded-lg bg-[#1d284b] hover:bg-[#2a3966] border border-[#6082c4] flex items-center justify-center text-slate-200 hover:text-white transition-colors cursor-pointer"
+              className="frost-btn w-8 h-8 bg-[#1d284b] hover:bg-[#2a3966] border-2 border-[#6082c4] flex items-center justify-center text-slate-200 hover:text-white cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -168,8 +179,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
         {/* Live Card Preview Stage */}
         <div
-          className={`relative z-10 px-4 sm:px-6 border-b border-amber-400/25 bg-[#080d1e]/75 shrink-0 overflow-visible ${
-            profile.equippedCardId === 'card_celestial_monarch' ? 'py-3 sm:py-5' : 'py-2.5 sm:py-4'
+          className={`relative z-10 px-4 sm:px-6 border-b-2 border-amber-400/35 bg-[#080d1e]/80 shrink-0 overflow-visible ${
+            profile.equippedCardId === 'card_celestial_monarch' ? 'py-3 sm:py-4' : 'py-2.5 sm:py-4'
           }`}
         >
           <div className="sm:hidden">
@@ -200,10 +211,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
           {feedback && (
             <div
-              className={`mt-2.5 px-3 py-1.5 rounded-lg text-xs font-semibold border ${
+              className={`mt-2.5 px-3 py-1.5 text-xs font-semibold border-2 ${
                 feedback.tone === 'ok'
-                  ? 'bg-emerald-950/80 border-emerald-400/60 text-emerald-200'
-                  : 'bg-amber-950/80 border-amber-400/60 text-amber-200'
+                  ? 'bg-emerald-950/90 border-emerald-400/75 text-emerald-200'
+                  : 'bg-amber-950/90 border-amber-400/75 text-amber-200'
               }`}
             >
               {feedback.text}
@@ -211,9 +222,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           )}
         </div>
 
-        {/* Clean Segmented Tab Navigation */}
-        <div className="relative z-10 px-4 sm:px-6 py-2.5 border-b border-[#3a4e82]/70 bg-[#0d142c]/90 shrink-0 flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#070b18]/90 border border-[#4a649c]">
+        {/* Pixel Tab Navigation */}
+        <div className="relative z-10 px-4 sm:px-6 py-2 border-b-2 border-[#3a4e82]/80 bg-[#0d142c]/95 shrink-0 flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-1 p-1 bg-[#070b18] border-2 border-[#4a649c]">
             {tabs.map((tab) => {
               const active = section === tab.id;
               return (
@@ -225,9 +236,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     setSection(tab.id);
                     setFeedback(null);
                   }}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-[#120c04] shadow-sm'
+                      ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-[#120c04]'
                       : 'text-sky-100/80 hover:text-white hover:bg-[#1a2548]'
                   }`}
                 >
@@ -238,17 +249,17 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             })}
           </div>
 
-          {/* Stat Pills */}
-          <div className="flex items-center gap-2 text-[11px] font-bold tabular-nums">
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#162144]/90 border border-[#5673ad] text-amber-200">
+          {/* Pixel Stat Boxes */}
+          <div className="flex items-center gap-1.5 text-[11px] font-bold tabular-nums">
+            <span className="pixel-rpg-box inline-flex items-center gap-1 px-2.5 py-1 bg-[#162144] text-amber-200">
               <Star className="w-3 h-3 text-amber-300" />
               Ур.{playerLevel}
             </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#162144]/90 border border-[#5673ad] text-cyan-200">
+            <span className="pixel-rpg-box inline-flex items-center gap-1 px-2.5 py-1 bg-[#162144] text-cyan-200">
               <Shield className="w-3 h-3 text-cyan-300" />
               Волна {Math.max(1, bestWave)}
             </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#162144]/90 border border-[#5673ad] text-rose-200">
+            <span className="pixel-rpg-box inline-flex items-center gap-1 px-2.5 py-1 bg-[#162144] text-rose-200">
               <Swords className="w-3 h-3 text-rose-300" />
               {formatCompactNumber(squadPower)}
             </span>
@@ -256,9 +267,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
 
         {/* Scrollable Body */}
-        <div className="relative z-10 flex-1 overflow-y-auto p-4 sm:p-6">
+        <div className="relative z-10 flex-1 overflow-y-auto p-4 sm:p-5">
           {section === 'general' && (
-            <div className="max-w-xl mx-auto flex flex-col gap-4 frost-panel rounded-xl p-4 sm:p-5">
+            <div className="max-w-xl mx-auto flex flex-col gap-4 pixel-rpg-box bg-[#0f1733]/95 p-4 sm:p-5">
               {/* Avatar Photo Upload */}
               <div className="flex items-center gap-4">
                 <div className="shrink-0">
@@ -288,7 +299,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     type="button"
                     disabled={busyUpload}
                     onClick={() => fileInputRef.current?.click()}
-                    className="self-start inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1f2e59] hover:bg-[#293d75] border border-[#6482c4] text-xs font-semibold text-white transition-colors cursor-pointer disabled:opacity-60"
+                    className="self-start frost-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#1f2e59] hover:bg-[#293d75] border-2 border-[#6482c4] text-xs font-semibold text-white cursor-pointer disabled:opacity-60"
                   >
                     <Upload className="w-3.5 h-3.5 text-cyan-300" />
                     <span>{busyUpload ? 'Загрузка…' : 'Выбрать фото'}</span>
@@ -296,7 +307,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 </div>
               </div>
 
-              <div className="h-px bg-[#40558c]/65" />
+              <div className="h-[2px] bg-[#40558c]/65" />
 
               <div className="grid grid-cols-1 gap-3">
                 <div className="flex flex-col gap-1.5">
@@ -309,7 +320,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     maxLength={24}
                     value={nameDraft}
                     onChange={(e) => setNameDraft(e.target.value)}
-                    className="w-full rounded-lg bg-[#080d1f] border border-[#5673ad] px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
+                    className="w-full bg-[#080d1f] border-2 border-[#5673ad] px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
                     placeholder="От 2 до 24 символов"
                   />
                 </div>
@@ -325,7 +336,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     maxLength={120}
                     value={bioDraft}
                     onChange={(e) => setBioDraft(e.target.value)}
-                    className="w-full rounded-lg bg-[#080d1f] border border-[#5673ad] px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-colors resize-none"
+                    className="w-full bg-[#080d1f] border-2 border-[#5673ad] px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-colors resize-none"
                     placeholder="Коротко о себе или вашем отряде…"
                   />
                 </div>
@@ -334,7 +345,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               <button
                 type="button"
                 onClick={handleSaveIdentity}
-                className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 text-[#120c04] font-bold text-sm transition-all cursor-pointer shadow-[0_4px_14px_rgba(245,158,11,0.3)]"
+                className="frost-btn w-full py-2.5 px-4 bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 text-[#120c04] font-bold text-sm cursor-pointer"
               >
                 Сохранить профиль
               </button>
@@ -353,10 +364,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 return (
                   <div
                     key={frame.id}
-                    className={`rounded-xl border-2 p-4 flex flex-col justify-between gap-4 transition-colors ${
+                    className={`border-2 p-4 flex flex-col justify-between gap-4 transition-colors ${
                       frame.id === 'frame_user_vip'
                         ? 'frost-panel-amber'
-                        : 'frost-panel'
+                        : 'pixel-rpg-box bg-[#0f1733]/95'
                     }`}
                   >
                     <div className="flex items-center gap-4">
@@ -397,7 +408,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                       <button
                         type="button"
                         disabled
-                        className="w-full py-2 px-4 rounded-lg bg-emerald-600/30 border border-emerald-400/50 text-emerald-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-default"
+                        className="w-full py-2 px-4 bg-emerald-600/30 border-2 border-emerald-400/70 text-emerald-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-default"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Используется</span>
@@ -413,7 +424,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                             soundManager.playBell();
                           }
                         }}
-                        className="w-full py-2 px-4 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition-colors cursor-pointer"
+                        className="frost-btn w-full py-2 px-4 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold cursor-pointer"
                       >
                         Надеть
                       </button>
@@ -429,7 +440,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                           }
                         }}
                         disabled={!canAfford}
-                        className={`w-full py-2 px-4 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                        className={`frost-btn w-full py-2 px-4 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
                           canAfford
                             ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-[#120c04]'
                             : 'bg-[#1a223e]/80 text-slate-400 border border-[#425482] cursor-not-allowed'
@@ -461,12 +472,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 return (
                   <div
                     key={card.id}
-                    className={`rounded-xl border-2 p-4 flex flex-col gap-3 overflow-visible ${
+                    className={`border-2 p-4 flex flex-col gap-3 overflow-visible ${
                       card.id === 'card_celestial_monarch'
-                        ? 'bg-gradient-to-b from-[#23163b]/95 to-[#130d24]/95 border-fuchsia-400/60'
+                        ? 'bg-gradient-to-b from-[#23163b]/95 to-[#130d24]/95 border-fuchsia-400/75'
                         : card.id === 'card_vip_emperor'
                         ? 'frost-panel-amber'
-                        : 'frost-panel'
+                        : 'pixel-rpg-box bg-[#0f1733]/95'
                     }`}
                   >
                     <div className="py-1 overflow-visible">
@@ -507,7 +518,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                         <button
                           type="button"
                           disabled
-                          className="shrink-0 py-2 px-4 rounded-lg bg-emerald-600/30 border border-emerald-400/50 text-emerald-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-default"
+                          className="shrink-0 py-2 px-4 bg-emerald-600/30 border-2 border-emerald-400/70 text-emerald-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-default"
                         >
                           <Check className="w-3.5 h-3.5" />
                           <span>Выбрана</span>
@@ -523,7 +534,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                               soundManager.playBell();
                             }
                           }}
-                          className="shrink-0 py-2 px-5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition-colors cursor-pointer"
+                          className="frost-btn shrink-0 py-2 px-5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold cursor-pointer"
                         >
                           Выбрать
                         </button>
@@ -539,7 +550,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                             }
                           }}
                           disabled={!canBuy}
-                          className={`shrink-0 py-2 px-4 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                          className={`frost-btn shrink-0 py-2 px-4 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
                             canBuy
                               ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-[#120c04]'
                               : 'bg-[#1a223e]/80 text-slate-400 border border-[#425482] cursor-not-allowed'

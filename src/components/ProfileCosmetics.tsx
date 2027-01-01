@@ -207,9 +207,8 @@ export const ProfileCardBanner: React.FC<ProfileCardBannerProps> = ({
     );
   }
 
-  // Frameless 128x128 Dragon Chamber Card + Equipped Avatar Frame fused cleanly on the left (zero double frame!)
+  // Original Dragon Eclipse Banner Card (exact unstretched 760:255 proportions) with animated aurora backdrop
   if (isCelestialCard) {
-    const avatarSize: 'xs' | 'sm' | 'md' | 'lg' = compact ? 'sm' : 'md';
     return (
       <ContainerTag
         type={onClick ? 'button' : undefined}
@@ -219,120 +218,135 @@ export const ProfileCardBanner: React.FC<ProfileCardBannerProps> = ({
         } ${className}`}
       >
         <div
-          className={`relative flex items-center justify-center w-full mx-auto overflow-visible ${
-            compact ? 'max-w-[430px]' : 'max-w-[680px]'
+          className={`relative w-full mx-auto overflow-visible ${
+            compact ? 'max-w-[440px]' : 'max-w-[660px]'
           }`}
+          style={{ aspectRatio: '760 / 255' }}
         >
-          {/* Player's REAL Equipped Frame (VIP or none) overlapping the left edge seamlessly */}
+          {/* Animated Cosmic Eclipse Aurora Halo directly behind the banner */}
           <div
-            className={`relative z-30 shrink-0 overflow-visible ${
-              compact ? '-mr-3 sm:-mr-4' : '-mr-4 sm:-mr-6 lg:-mr-7'
-            }`}
-          >
-            <AvatarWithFrame
-              avatarType={avatarType}
-              avatarHeroKey={avatarHeroKey}
-              avatarCustomDataUrl={avatarCustomDataUrl}
-              frameId={frameId}
-              name={displayName}
-              size={avatarSize}
+            className="absolute inset-x-[4%] inset-y-[12%] -z-0 dragon-aurora-backdrop rounded-sm opacity-90 blur-[10px] pointer-events-none"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute inset-x-[12%] inset-y-[26%] -z-0 dragon-aurora-backdrop dragon-eclipse-sweep overflow-hidden pointer-events-none"
+            aria-hidden="true"
+          />
+
+          {/* Floating Embers extending freely outside the Dragon card */}
+          <div className="absolute -inset-x-[2%] -inset-y-[12%] z-[25] pointer-events-none overflow-visible" aria-hidden="true">
+            <span
+              className="dragon-spark absolute bottom-[20%] left-[8%] w-1.5 h-1.5 rounded-full bg-fuchsia-300 shadow-[0_0_8px_#e879f9]"
+              style={{ ['--ember-x' as string]: '-10px', animationDelay: '0s' }}
+            />
+            <span
+              className="dragon-spark absolute bottom-[24%] left-[42%] w-1 h-1 rounded-full bg-amber-200 shadow-[0_0_7px_#fbbf24]"
+              style={{ ['--ember-x' as string]: '10px', animationDelay: '0.55s' }}
+            />
+            <span
+              className="dragon-spark absolute bottom-[22%] left-[68%] w-1.5 h-1.5 rounded-full bg-rose-400 shadow-[0_0_8px_#ef4444]"
+              style={{ ['--ember-x' as string]: '-8px', animationDelay: '1.1s' }}
+            />
+            <span
+              className="dragon-spark absolute bottom-[18%] right-[12%] w-1.5 h-1.5 rounded-full bg-yellow-200 shadow-[0_0_9px_#f59e0b]"
+              style={{ ['--ember-x' as string]: '12px', animationDelay: '1.55s' }}
+            />
+            <span
+              className="dragon-spark absolute top-[18%] left-[26%] w-1 h-1 rounded-full bg-purple-300 shadow-[0_0_7px_#c084fc]"
+              style={{ ['--ember-x' as string]: '6px', animationDelay: '0.85s' }}
             />
           </div>
 
-          {/* Frameless Dragon Chamber Banner (true alpha PNG, dragon + flames + shimmer sweep + sparks) */}
+          {/* Player Avatar fitted precisely behind the original winged gold aperture */}
           <div
-            className={`relative flex-1 min-w-0 overflow-visible animate-dragon-eclipse-glow ${
-              compact ? 'h-[62px] sm:h-[78px]' : 'h-[82px] sm:h-[112px] lg:h-[138px]'
-            }`}
+            className="absolute z-[5] bg-[#0e071a] overflow-hidden flex items-center justify-center"
+            style={{
+              left: '11.6%',
+              top: '29.2%',
+              width: '15.6%',
+              height: '45.2%',
+            }}
           >
-            {/* Obsidian-Violet Chamber Backing + Shimmer Sweep */}
-            <div
-              className="absolute z-[2] overflow-hidden pointer-events-none dragon-eclipse-sweep"
-              style={{
-                left: '1%',
-                right: '9%',
-                top: '34%',
-                bottom: '28%',
-                background:
-                  'linear-gradient(135deg, rgba(22,7,32,0.95) 0%, rgba(40,10,36,0.9) 50%, rgba(20,5,24,0.95) 100%)',
-              }}
-              aria-hidden="true"
-            />
-
-            {/* Frameless Dragon Banner Artwork */}
-            <img
-              src={CARD_ART_MAP.card_celestial_monarch}
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-fill pixelated pointer-events-none select-none z-10"
-            />
-
-            {/* Floating Embers extending freely outside the card edges */}
-            <div className="absolute -inset-x-[4%] -inset-y-[18%] z-[18] pointer-events-none overflow-visible" aria-hidden="true">
-              <span
-                className="dragon-spark absolute bottom-[22%] left-[12%] w-1.5 h-1.5 rounded-full bg-fuchsia-300 shadow-[0_0_8px_#e879f9]"
-                style={{ ['--ember-x' as string]: '-10px', animationDelay: '0s' }}
-              />
-              <span
-                className="dragon-spark absolute bottom-[24%] left-[42%] w-1 h-1 rounded-full bg-amber-200 shadow-[0_0_7px_#fbbf24]"
-                style={{ ['--ember-x' as string]: '10px', animationDelay: '0.55s' }}
-              />
-              <span
-                className="dragon-spark absolute bottom-[26%] left-[64%] w-1.5 h-1.5 rounded-full bg-rose-400 shadow-[0_0_8px_#ef4444]"
-                style={{ ['--ember-x' as string]: '-8px', animationDelay: '1.1s' }}
-              />
-              <span
-                className="dragon-spark absolute bottom-[20%] right-[16%] w-1.5 h-1.5 rounded-full bg-yellow-200 shadow-[0_0_9px_#f59e0b]"
-                style={{ ['--ember-x' as string]: '12px', animationDelay: '1.55s' }}
-              />
-              <span
-                className="dragon-spark absolute top-[24%] left-[26%] w-1 h-1 rounded-full bg-purple-300 shadow-[0_0_7px_#c084fc]"
-                style={{ ['--ember-x' as string]: '6px', animationDelay: '0.85s' }}
-              />
-            </div>
-
-            {/* Player Name, Level/Stats & Bio centered strictly inside the obsidian-violet chamber */}
-            <div
-              className={`absolute z-20 flex items-center justify-between gap-2 min-w-0 ${
-                compact ? 'pl-5 sm:pl-6 pr-2' : 'pl-6 sm:pl-8 lg:pl-10 pr-3'
-              }`}
-              style={{
-                left: '2%',
-                right: '13%',
-                top: '36%',
-                bottom: '29%',
-              }}
-            >
-              <div className="min-w-0 flex-1 flex flex-col justify-center leading-tight">
-                <div className="flex items-center gap-1 lg:gap-1.5 min-w-0">
-                  <Crown className="w-3 h-3 lg:w-4 lg:h-4 text-amber-300 drop-shadow-[0_0_6px_#f59e0b] shrink-0" />
-                  <span
-                    className={`font-heading font-extrabold text-white truncate leading-none ${
-                      compact ? 'text-[11px] sm:text-xs' : 'text-sm sm:text-lg lg:text-2xl'
-                    }`}
-                    style={{ textShadow: '0 1px 2px #000, 0 0 5px rgba(0,0,0,0.98)' }}
-                  >
-                    {displayName}
-                  </span>
-                </div>
-                {subtitle && (
-                  <div
-                    className={`text-amber-100/95 font-bold tabular-nums truncate pixel-text-shadow mt-0.5 ${
-                      compact ? 'text-[7px] sm:text-[8.5px]' : 'text-[9px] sm:text-[11px] lg:text-xs'
-                    }`}
-                  >
-                    {subtitle}
-                  </div>
-                )}
-                {bio && !compact && (
-                  <p className="hidden sm:block text-[9px] lg:text-xs text-fuchsia-200/95 italic truncate pixel-text-shadow mt-0.5">
-                    «{bio}»
-                  </p>
-                )}
+            {avatarType === 'blocked' ? (
+              <div className="w-full h-full bg-white flex items-center justify-center" aria-label={displayName}>
+                <span className="font-heading font-black text-slate-950 text-lg leading-none">!</span>
               </div>
-              {rightSlot && <div className="shrink-0 relative z-30">{rightSlot}</div>}
-            </div>
+            ) : avatarType === 'custom' && avatarCustomDataUrl ? (
+              <img
+                src={avatarCustomDataUrl}
+                alt={displayName}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <HeroSprite
+                spriteKey={avatarHeroKey}
+                name={displayName}
+                size={compact ? 56 : 86}
+                className="w-[90%] h-[90%] object-contain"
+              />
+            )}
           </div>
+
+          {/* Original Spotless Dragon Eclipse Banner Art */}
+          <img
+            src={CARD_ART_MAP.card_celestial_monarch}
+            alt="Дракон Затмения"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="relative z-10 w-full h-full object-contain pointer-events-none select-none animate-dragon-eclipse-glow"
+          />
+
+          {/* Crisp Player Name, Subtitle & Bio inside the gilded central channel */}
+          <div
+            className="absolute z-20 flex flex-col justify-center leading-tight min-w-0 pointer-events-none"
+            style={{
+              left: '31%',
+              right: '24%',
+              top: '35%',
+              bottom: '24%',
+            }}
+          >
+            <div className="flex items-center gap-1 min-w-0">
+              <Crown
+                className={`text-amber-300 drop-shadow-[0_0_6px_#f59e0b] shrink-0 ${
+                  compact ? 'w-3 h-3' : 'w-3.5 h-3.5 sm:w-4 sm:h-4'
+                }`}
+              />
+              <span
+                className={`font-heading font-extrabold text-white truncate leading-none ${
+                  compact ? 'text-[11px] sm:text-sm' : 'text-xs sm:text-lg lg:text-2xl'
+                }`}
+                style={{ textShadow: '0 2px 3px #000, 0 0 8px rgba(0,0,0,0.98)' }}
+              >
+                {displayName}
+              </span>
+            </div>
+            {subtitle && (
+              <div
+                className={`text-amber-100/95 font-bold tabular-nums truncate mt-0.5 ${
+                  compact ? 'text-[8px] sm:text-[10px]' : 'text-[8.5px] sm:text-xs'
+                }`}
+                style={{ textShadow: '0 1px 3px #000, 0 0 6px rgba(0,0,0,0.95)' }}
+              >
+                {subtitle}
+              </div>
+            )}
+            {bio && !compact && (
+              <p
+                className="hidden sm:block text-[10px] lg:text-xs text-fuchsia-200/95 italic truncate mt-0.5"
+                style={{ textShadow: '0 1px 3px #000' }}
+              >
+                «{bio}»
+              </p>
+            )}
+          </div>
+
+          {rightSlot && (
+            <div className="absolute right-[2%] bottom-[6%] z-30">
+              {rightSlot}
+            </div>
+          )}
         </div>
       </ContainerTag>
     );

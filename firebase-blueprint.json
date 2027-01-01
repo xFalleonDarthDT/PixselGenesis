@@ -59,7 +59,8 @@
             "xmas_krampus",
             "xmas_frost_queen",
             "xmas_santa",
-            "xmas_snow_vixen"
+            "xmas_snow_vixen",
+            "xmas_crimson_valkyrie"
           ]
         },
         "bio": {
@@ -253,6 +254,10 @@
           "type": "object",
           "description": "Map of permanent achievement ID to claimed boolean."
         },
+        "guildExpeditions": {
+          "type": "object",
+          "description": "Map of guild expedition ID to next available epoch timestamp."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
@@ -294,6 +299,37 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "SupportThread": {
+      "title": "SupportThread",
+      "description": "Player-to-developer support ticket thread keyed by player UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "playerName": { "type": "string" },
+        "email": { "type": "string" },
+        "lastMessage": { "type": "string" },
+        "lastSenderRole": { "type": "string", "enum": ["player", "admin"] },
+        "unreadByAdmin": { "type": "boolean" },
+        "unreadByPlayer": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "playerName", "email", "lastMessage", "lastSenderRole", "unreadByAdmin", "unreadByPlayer", "createdAt", "updatedAt"]
+    },
+    "SupportMessage": {
+      "title": "SupportMessage",
+      "description": "Immutable support message inside a player support thread.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "senderRole": { "type": "string", "enum": ["player", "admin"] },
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "senderRole", "senderUid", "senderName", "text", "createdAt"]
     }
   },
   "firestore": {
@@ -308,6 +344,18 @@
         "$ref": "#/entities/PlayerSave"
       },
       "description": "Owner-only full game save snapshots keyed by Firebase Auth UID."
+    },
+    "/supportThreads/{userId}": {
+      "schema": {
+        "$ref": "#/entities/SupportThread"
+      },
+      "description": "Owner-and-admin private support thread metadata."
+    },
+    "/supportThreads/{userId}/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/SupportMessage"
+      },
+      "description": "Messages belonging to a player support thread."
     }
   }
 }

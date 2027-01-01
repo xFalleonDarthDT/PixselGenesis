@@ -38,7 +38,8 @@ export type HeroSpriteKey =
   | 'xmas_krampus'
   | 'xmas_frost_queen'
   | 'xmas_santa'
-  | 'xmas_snow_vixen';
+  | 'xmas_snow_vixen'
+  | 'xmas_crimson_valkyrie';
 
 export type EnemySpriteKey =
   | 'samurai'
@@ -166,6 +167,7 @@ export interface Hero {
   shards: number;
   role: 'warrior' | 'mage' | 'sniper' | 'support' | 'tank';
   eventOnly?: 'xmas';
+  shopExclusive?: boolean;
 }
 
 export interface Enemy {
@@ -369,6 +371,29 @@ export interface GameSaveSnapshot {
   storeBuffs?: StoreBuffs;
   questsResetDate?: string;
   achievementsClaimed?: Record<string, boolean>;
+  guildExpeditions?: Record<string, number>;
+}
+
+export interface SupportMessage {
+  id: string;
+  senderRole: 'player' | 'admin';
+  senderUid: string;
+  senderName: string;
+  text: string;
+  createdAt: number;
+  attachmentUrl?: string;
+}
+
+export interface SupportThread {
+  uid: string;
+  playerName: string;
+  email: string;
+  lastMessage: string;
+  lastSenderRole: 'player' | 'admin';
+  unreadByAdmin: boolean;
+  unreadByPlayer: boolean;
+  updatedAt: number;
+  createdAt: number;
 }
 
 export interface ElementalResonance {

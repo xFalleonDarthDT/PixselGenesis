@@ -49,9 +49,27 @@
     0 6px 20px rgba(8, 6, 16, 0.55);
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 767px), (max-width: 960px) and (max-height: 540px) {
   .mobile-panel-zoom {
-    zoom: 0.84;
+    zoom: 0.62;
+  }
+  .mobile-dock-zoom {
+    zoom: 0.72;
+  }
+  .mobile-tab-zoom {
+    zoom: 0.68;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 541px) {
+  .mobile-panel-zoom {
+    zoom: 0.74;
+  }
+  .mobile-dock-zoom {
+    zoom: 0.86;
+  }
+  .mobile-tab-zoom {
+    zoom: 0.8;
   }
 }
 
@@ -1909,9 +1927,164 @@
   .animate-boss-hazard-scroll,
   .animate-boss-crimson-pulse,
   .animate-boss-ember-rise,
-  .boss-hp-shimmer::after {
+  .boss-hp-shimmer::after,
+  .dragon-aurora-backdrop {
     animation: none !important;
   }
+}
+
+/* Crisp 128x128 Pixel RPG Frame Windows */
+.pixel-rpg-window {
+  border-radius: 0 !important;
+  border: 3px solid #f59e0b;
+  background-color: #0b1226 !important;
+  box-shadow:
+    inset 0 0 0 2px #0a0f1f,
+    inset 0 0 0 4px #475569,
+    0 0 0 2px #060913,
+    0 20px 55px rgba(0, 0, 0, 0.95),
+    0 0 26px rgba(245, 158, 11, 0.24);
+  image-rendering: pixelated;
+}
+
+.pixel-rpg-box {
+  border-radius: 0 !important;
+  border: 2px solid #4e69a2;
+  background-color: #0e1834 !important;
+  box-shadow:
+    inset 0 0 0 1px #0a1024,
+    0 3px 0 rgba(5, 8, 18, 0.9);
+}
+
+/* Animated Cosmic Eclipse Aurora Backdrop beside Dragon Eclipse Card */
+@keyframes dragonAuroraFlow {
+  0% {
+    background-position: 0% 50%;
+    filter: saturate(1.12) brightness(1);
+  }
+  50% {
+    background-position: 100% 50%;
+    filter: saturate(1.32) brightness(1.14);
+  }
+  100% {
+    background-position: 0% 50%;
+    filter: saturate(1.12) brightness(1);
+  }
+}
+
+.dragon-aurora-backdrop {
+  background: linear-gradient(
+    115deg,
+    #14061f 0%,
+    #3b0d3e 22%,
+    #7f1d1d 44%,
+    #4c1d95 68%,
+    #92400e 86%,
+    #14061f 100%
+  );
+  background-size: 260% 260%;
+  animation: dragonAuroraFlow 5.5s ease-in-out infinite;
+}
+
+/* ==================== LILY OF CRIMSON ICE — ANIMATED MYTHIC CARD ==================== */
+@keyframes lilyBorderFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes lilyFrostDrift {
+  0% {
+    transform: translate3d(0, 12px, 0) rotate(0deg) scale(0.75);
+    opacity: 0;
+  }
+  20% { opacity: 0.95; }
+  80% { opacity: 0.85; }
+  100% {
+    transform: translate3d(var(--shard-x, 14px), -76px, 0) rotate(140deg) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes lilyAuraPulse {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.62;
+    filter: blur(14px);
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.95;
+    filter: blur(18px);
+  }
+}
+
+@keyframes lilyFloatGrace {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-6px) scale(1.03); }
+}
+
+@keyframes lilySweep {
+  0% { transform: translateX(-160%) skewX(-24deg); opacity: 0; }
+  20% { opacity: 0.65; }
+  52% { transform: translateX(260%) skewX(-24deg); opacity: 0; }
+  100% { transform: translateX(260%) skewX(-24deg); opacity: 0; }
+}
+
+.lily-mythic-card {
+  position: relative;
+  padding: 3px;
+  background: linear-gradient(
+    120deg,
+    #38bdf8,
+    #e11d48,
+    #fbbf24,
+    #7f1d1d,
+    #0284c7,
+    #f43f5e,
+    #38bdf8
+  );
+  background-size: 260% 260%;
+  animation: lilyBorderFlow 4.2s ease-in-out infinite;
+  box-shadow:
+    0 0 28px rgba(244, 63, 94, 0.52),
+    0 0 18px rgba(56, 189, 248, 0.38),
+    0 12px 32px rgba(0, 0, 0, 0.72);
+}
+
+.lily-mythic-card-inner {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 18% 45%, rgba(190, 18, 60, 0.34) 0%, rgba(14, 18, 42, 0.96) 52%, rgba(6, 22, 42, 0.98) 100%);
+}
+
+.lily-shimmer-sweep::after {
+  content: '';
+  position: absolute;
+  inset: -15% auto -15% 0;
+  width: 38%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(125, 211, 252, 0.2) 25%,
+    rgba(255, 255, 255, 0.42) 50%,
+    rgba(244, 63, 94, 0.24) 75%,
+    transparent 100%
+  );
+  animation: lilySweep 4.4s ease-in-out infinite;
+}
+
+.lily-aura-orb {
+  animation: lilyAuraPulse 3.1s ease-in-out infinite;
+}
+
+.lily-float-grace {
+  animation: lilyFloatGrace 2.8s ease-in-out infinite;
+}
+
+.lily-frost-shard {
+  animation: lilyFrostDrift 2.8s ease-out infinite;
 }
 
 

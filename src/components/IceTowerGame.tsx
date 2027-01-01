@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Snowflake, Swords, Gift, ChevronLeft, ChevronRight, Play, Pause } from 'lucide-react';
 import { IceTowerState, HeroSpriteKey } from '../types';
-import { BG_ICE_TOWER, TOWER_BARRIER_SPRITE, TOWER_BONFIRE_SPRITE } from '../assets/sprites';
+import { BG_ICE_TOWER, TOWER_BARRIER_SPRITE, TOWER_BONFIRE_SPRITE, UI_CREST_MAP } from '../assets/sprites';
 import {
   ICE_TOWER_MAX_FLOORS,
+  ICE_TOWER_MILESTONE_FLOORS,
   getBonfireCost,
+  getFrostResonancePct,
   getFrostbiteSlowPct,
   getIceTowerFloorEnemy,
   getIceTowerFloorReward,
@@ -147,7 +149,7 @@ export const IceTowerGame: React.FC<IceTowerGameProps> = ({
           setNotice(
             `${reward.isGrandChest ? 'ВЕЛИКИЙ СУНДУК' : 'СУНДУК МИНИ-БОССА'} (${floor} эт.): +${formatCompactNumber(
               reward.ice + reward.chestIce
-            )} Льда, +${reward.snowflakes} снеж.${reward.diamonds > 0 ? `, +${reward.diamonds} 💎` : ''}!`
+            )} Льда, +${reward.snowflakes} снеж.${reward.diamonds > 0 ? `, +${reward.diamonds} алм.` : ''}!`
           );
         } else {
           soundManager.playCoinBurst();
@@ -184,9 +186,57 @@ export const IceTowerGame: React.FC<IceTowerGameProps> = ({
   const hpPct = Math.max(0, Math.min(100, (enemyHp / enemy.maxHp) * 100));
   const isBoss = enemy.isBoss;
   const maxSelectableFloor = Math.min(ICE_TOWER_MAX_FLOORS, Math.max(1, towerState.bestFloor));
+  const resonancePct = getFrostResonancePct(towerState.bestFloor);
 
   return (
     <div className="flex flex-col gap-2 lg:gap-3 w-full">
+      {/* Tower Resonance + 500-Floor Milestones Strip */}
+      <div className="pixel-rpg-window p-2 lg:p-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="pixel-rpg-box p-1 shrink-0 bg-[#0c1d34]">
+            <img
+              src={UI_CREST_MAP.iceTower}
+              alt="Герб Ледяной Башни"
+              className="w-10 h-10 lg:w-14 lg:h-14 object-contain pixelated"
+            />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-heading font-bold text-xs lg:text-base text-sky-100">
+                Морозный резонанс: +{resonancePct}% к АТК отряда
+              </span>
+              <span className="pixel-rpg-box px-1.5 py-0.5 font-pixel text-[8px] lg:text-[9px] text-cyan-200 tabular-nums">
+                +4% / 25 эт.
+              </span>
+            </div>
+            <div className="text-[10px] lg:text-xs text-slate-300 mt-0.5">
+              Рекорд: {towerState.bestFloor}/{ICE_TOWER_MAX_FLOORS} эт. · Каждый 50-й этаж — Архивладыка и Великий сундук
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1 lg:gap-1.5">
+          {ICE_TOWER_MILESTONE_FLOORS.map((m) => {
+            const reached = towerState.bestFloor >= m;
+            return (
+              <button
+                key={m}
+                type="button"
+                disabled={!reached}
+                onClick={() => reached && onSelectFloor(m)}
+                className={`px-1.5 lg:px-2 py-0.5 border text-[8px] lg:text-[10px] font-pixel tabular-nums transition-colors ${
+                  reached
+                    ? 'bg-cyan-700/90 border-cyan-300 text-white cursor-pointer hover:bg-cyan-600'
+                    : 'bg-[#0b1322] border-slate-700 text-slate-500 cursor-default'
+                }`}
+              >
+                {m} эт.
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Main Interactive Ice Tower Stage */}
       <div className="frost-panel border-sky-300/85 relative overflow-hidden bg-[#0a1830] min-h-[210px] lg:min-h-[290px] flex flex-col justify-between">
         <img
@@ -206,7 +256,16 @@ export const IceTowerGame: React.FC<IceTowerGameProps> = ({
 
         {/* Top HUD: Floor Selector + Frostbite Status + Auto toggle */}
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-1.5 px-2.5 lg:px-4 pt-2 lg:pt-3">
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1">
+            <button
+              type="button"
+              disabled={floor <= 1}
+              onClick={() => onSelectFloor(Math.max(1, floor - 10))}
+              className="frost-btn bg-[#0f294a]/90 px-1.5 py-1 text-[9px] lg:text-[10px] font-pixel text-sky-100 disabled:opacity-40 cursor-pointer"
+              aria-label="На 10 этажей назад"
+            >
+              -10
+            </button>
             <button
               type="button"
               disabled={floor <= 1}
@@ -232,6 +291,24 @@ export const IceTowerGame: React.FC<IceTowerGameProps> = ({
               aria-label="Следующий этаж"
             >
               <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              disabled={floor >= maxSelectableFloor}
+              onClick={() => onSelectFloor(Math.min(maxSelectableFloor, floor + 10))}
+              className="frost-btn bg-[#0f294a]/90 px-1.5 py-1 text-[9px] lg:text-[10px] font-pixel text-sky-100 disabled:opacity-40 cursor-pointer"
+              aria-label="На 10 этажей вперёд"
+            >
+              +10
+            </button>
+            <button
+              type="button"
+              disabled={floor >= maxSelectableFloor}
+              onClick={() => onSelectFloor(maxSelectableFloor)}
+              className="frost-btn bg-[#133a68]/95 px-1.5 py-1 text-[9px] lg:text-[10px] font-bold text-cyan-200 disabled:opacity-40 cursor-pointer"
+              aria-label="Максимальный открытый этаж"
+            >
+              Макс
             </button>
           </div>
 

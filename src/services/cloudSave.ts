@@ -1,4 +1,4 @@
-import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import { deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from '../firebase';
 import { FrameId, GameSaveSnapshot, PlayerProfile, ProfileCardId } from '../types';
 import {
@@ -111,6 +111,7 @@ function toFirestoreSavePayload(uid: string, snapshot: GameSaveSnapshot) {
     storeBuffs: safe.storeBuffs ?? { ...DEFAULT_STORE_BUFFS },
     questsResetDate: (safe.questsResetDate ?? getCurrentQuestDayKey()).slice(0, 32),
     achievementsClaimed: sliceRecord(safe.achievementsClaimed, 32),
+    guildExpeditions: sliceRecord(safe.guildExpeditions, 16),
   };
 }
 
@@ -155,5 +156,20 @@ export async function saveCloudSave(uid: string, snapshot: GameSaveSnapshot): Pr
     }
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, docPath);
+  }
+}
+
+export async function deleteCloudSave(uid: string): Promise<void> {
+  const user = auth.currentUser;
+  if (!user || !user.emailVerified || user.uid !== uid) return;
+  const docPath = `${SAVES_COLLECTION}/${uid}`;
+  const docRef = doc(db, SAVES_COLLECTION, uid);
+  try {
+    const existing = await getDoc(docRef);
+    if (existing.exists()) {
+      await deleteDoc(docRef);
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, docPath);
   }
 }

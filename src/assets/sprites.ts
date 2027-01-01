@@ -158,7 +158,22 @@ export const HERO_SPRITE_MAP = {
   xmas_frost_queen: new URL('./sprites/hero_xmas_frost_queen.png', import.meta.url).href,
   xmas_santa: new URL('./sprites/hero_xmas_santa.png', import.meta.url).href,
   xmas_snow_vixen: new URL('./sprites/hero_xmas_snow_vixen.png', import.meta.url).href,
+  xmas_crimson_valkyrie: new URL('./sprites/hero_xmas_valkyrie.png', import.meta.url).href,
 };
+
+export const UI_CREST_MAP = {
+  dragonEclipse256: new URL('./sprites/dragon_eclipse_orig_256.png', import.meta.url).href,
+  guildCrest: new URL('./sprites/guild_crest_128.png', import.meta.url).href,
+  eventShopkeeper: new URL('./sprites/event_shopkeeper_128.png', import.meta.url).href,
+  profileCrown: new URL('./sprites/ui_profile_crown_128.png', import.meta.url).href,
+  settingsGear: new URL('./sprites/ui_settings_gear_128.png', import.meta.url).href,
+  iceTower: new URL('./sprites/ui_ice_tower_128.png', import.meta.url).href,
+  expeditionMap: new URL('./sprites/ui_expedition_map_128.png', import.meta.url).href,
+  guildWarBanners: new URL('./sprites/guild_war_banners_128.png', import.meta.url).href,
+  guildTreasury: new URL('./sprites/guild_treasury_128.png', import.meta.url).href,
+  guildDragonEye: new URL('./sprites/guild_dragon_eye_128.png', import.meta.url).href,
+  questScroll: new URL('./sprites/quest_scroll_128.png', import.meta.url).href,
+} as const;
 
 export const PET_IMAGE_MAP = {
   forest_spirit: new URL('./sprites/pet_forest_spirit.png', import.meta.url).href,
@@ -214,5 +229,5 @@ export const TITLE_ART_MAP = {
 export const CARD_ART_MAP = {
   card_default: new URL('./cosmetics/card_default.jpg', import.meta.url).href,
   card_vip_emperor: new URL('./cosmetics/card_royal_eclipse.jpg', import.meta.url).href,
-  card_celestial_monarch: new URL('./images/dragon_card_frameless.png', import.meta.url).href,
+  card_celestial_monarch: new URL('./sprites/dragon_eclipse_full_orig.png', import.meta.url).href,
 };

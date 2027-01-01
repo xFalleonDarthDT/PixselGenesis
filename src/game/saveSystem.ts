@@ -27,7 +27,7 @@ import {
   isValidCustomAvatarDataUrl,
   sanitizeBio,
 } from '../data/cosmeticsData';
-import { ascendHero, getCurrentQuestDayKey, upgradeHeroStats } from './combat';
+import { ICE_TOWER_MAX_FLOORS, ascendHero, getCurrentQuestDayKey, upgradeHeroStats } from './combat';
 
 export const DEFAULT_ICE_TOWER: IceTowerState = {
   currentFloor: 1,
@@ -282,18 +282,18 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
       ? Array.from(
           new Set(
             it.claimedChests
-              .map((v) => clampInt(v, 0, 1, 50))
+              .map((v) => clampInt(v, 0, 1, ICE_TOWER_MAX_FLOORS))
               .filter((v) => v >= 5 && v % 5 === 0)
           )
         )
       : [];
-    const currentFloor = clampInt(it.currentFloor, 1, 1, 50);
-    const bestFloor = Math.max(currentFloor, clampInt(it.bestFloor, 1, 1, 50));
+    const currentFloor = clampInt(it.currentFloor, 1, 1, ICE_TOWER_MAX_FLOORS);
+    const bestFloor = Math.max(currentFloor, clampInt(it.bestFloor, 1, 1, ICE_TOWER_MAX_FLOORS));
     iceTower = {
       currentFloor,
       bestFloor,
-      bonfireLevel: clampInt(it.bonfireLevel, 0, 0, 100),
-      thermalBarrierLevel: clampInt(it.thermalBarrierLevel, 0, 0, 100),
+      bonfireLevel: clampInt(it.bonfireLevel, 0, 0, 300),
+      thermalBarrierLevel: clampInt(it.thermalBarrierLevel, 0, 0, 300),
       claimedChests,
     };
   }
@@ -311,7 +311,7 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
   const questsResetDate =
     typeof obj.questsResetDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(obj.questsResetDate)
       ? obj.questsResetDate
-      : getCurrentQuestDayKey();
+      : undefined;
 
   let guildBlessings: GuildBlessings = { ...DEFAULT_GUILD_BLESSINGS };
   if (obj.guildBlessings && typeof obj.guildBlessings === 'object') {
@@ -321,6 +321,15 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
       goldLv: clampInt(gb.goldLv, 0, 0, 200),
       critLv: clampInt(gb.critLv, 0, 0, 100),
     };
+  }
+
+  const guildExpeditions: Record<string, number> = {};
+  if (obj.guildExpeditions && typeof obj.guildExpeditions === 'object') {
+    for (const [id, v] of Object.entries(obj.guildExpeditions as Record<string, unknown>)) {
+      if (typeof id === 'string' && id.length <= 48) {
+        guildExpeditions[id] = clampInt(v, 0, 0, 9999999999999);
+      }
+    }
   }
 
   return {
@@ -355,6 +364,7 @@ export function sanitizeSnapshot(raw: unknown): GameSaveSnapshot | null {
     storeBuffs,
     questsResetDate,
     achievementsClaimed,
+    guildExpeditions,
   };
 }
 
@@ -388,6 +398,7 @@ export function buildSaveSnapshot(params: {
   storeBuffs?: StoreBuffs;
   questsResetDate?: string;
   achievementsClaimed?: Record<string, boolean>;
+  guildExpeditions?: Record<string, number>;
 }): GameSaveSnapshot {
   const heroes: GameSaveSnapshot['heroes'] = {};
   for (const h of params.heroes) {
@@ -431,7 +442,7 @@ export function buildSaveSnapshot(params: {
     diamonds: params.diamonds,
     gold: params.gold,
     snowflakes: params.snowflakes,
-    ice: clampInt(params.ice ?? 0, 0, 0, 100000000),
+    ice: clampInt(params.ice ?? 0, 0, 0, 10000000000),
     wave: params.wave,
     bestWave: params.bestWave,
     pityEpic: params.pityEpic,
@@ -454,6 +465,7 @@ export function buildSaveSnapshot(params: {
     storeBuffs: params.storeBuffs ?? { ...DEFAULT_STORE_BUFFS },
     questsResetDate: params.questsResetDate ?? getCurrentQuestDayKey(),
     achievementsClaimed: { ...(params.achievementsClaimed ?? {}) },
+    guildExpeditions: { ...(params.guildExpeditions ?? {}) },
   };
 }
 
@@ -481,6 +493,26 @@ export function saveLocalSave(snapshot: GameSaveSnapshot): void {
     window.localStorage.setItem(SAVE_BACKUP_KEY, serialized);
   } catch {
     // Ignore storage quota errors
+  }
+}
+
+export function clearAllLocalSaves(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(SAVE_STORAGE_KEY);
+    window.localStorage.removeItem(SAVE_BACKUP_KEY);
+    const toRemove: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const k = window.localStorage.key(i);
+      if (k && k.startsWith('pac_winter_')) {
+        toRemove.push(k);
+      }
+    }
+    for (const k of toRemove) {
+      window.localStorage.removeItem(k);
+    }
+  } catch {
+    // Ignore storage access errors
   }
 }
 
@@ -673,9 +705,10 @@ export function mergeSaveSnapshots(
     atkBoostOwned: lsb.atkBoostOwned || csb.atkBoostOwned,
   };
 
-  const lDate = local.questsResetDate ?? getCurrentQuestDayKey();
-  const cDate = cloud.questsResetDate ?? getCurrentQuestDayKey();
-  const newestDate = lDate >= cDate ? lDate : cDate;
+  const todayKey = getCurrentQuestDayKey();
+  const lDate = local.questsResetDate ?? '1970-01-01';
+  const cDate = cloud.questsResetDate ?? '1970-01-01';
+  const newestDate = lDate >= cDate ? (local.questsResetDate ?? todayKey) : (cloud.questsResetDate ?? todayKey);
 
   const lAch = local.achievementsClaimed ?? {};
   const cAch = cloud.achievementsClaimed ?? {};
@@ -692,6 +725,14 @@ export function mergeSaveSnapshots(
     goldLv: Math.max(lgb.goldLv, cgb.goldLv),
     critLv: Math.max(lgb.critLv, cgb.critLv),
   };
+
+  const lExp = local.guildExpeditions ?? {};
+  const cExp = cloud.guildExpeditions ?? {};
+  const expIds = new Set([...Object.keys(lExp), ...Object.keys(cExp)]);
+  const mergedExpeditions: Record<string, number> = {};
+  for (const id of expIds) {
+    mergedExpeditions[id] = Math.max(lExp[id] ?? 0, cExp[id] ?? 0);
+  }
 
   return {
     version: CURRENT_SAVE_VERSION,
@@ -725,6 +766,7 @@ export function mergeSaveSnapshots(
     storeBuffs: mergedStoreBuffs,
     questsResetDate: newestDate,
     achievementsClaimed: mergedAchievements,
+    guildExpeditions: mergedExpeditions,
   };
 }
 

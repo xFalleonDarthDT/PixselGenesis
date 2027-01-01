@@ -65,6 +65,24 @@ export const GIANT_BOSS_KEYS = new Set<EnemySpriteKey>([
   'void_monarch',
 ]);
 
+export const RIGHT_FACING_ENEMY_KEYS = new Set<EnemySpriteKey>([
+  'frost_serpent',
+  'magma_colossus',
+  'plague_alchemist',
+  'storm_harpy',
+  'iron_berserker',
+  'crystal_arachnid',
+  'cursed_ronin',
+  'void_mage',
+  'ice_drake',
+  'obsidian_reaper',
+  'void_wendigo',
+  'ash_knight',
+  'blood_gargoyle',
+  'rift_behemoth',
+  'void_stalker',
+]);
+
 export const EnemySprite: React.FC<{
   spriteKey: EnemySpriteKey;
   name: string;
@@ -73,6 +91,7 @@ export const EnemySprite: React.FC<{
 }> = ({ spriteKey, name, size = 128, className = '' }) => {
   const src = ENEMY_SPRITE_MAP[spriteKey];
   const isGiantBoss = GIANT_BOSS_KEYS.has(spriteKey);
+  const flipLeft = RIGHT_FACING_ENEMY_KEYS.has(spriteKey);
   const width =
     spriteKey === 'abyss_seraph'
       ? Math.round(size * 0.84)
@@ -104,7 +123,9 @@ export const EnemySprite: React.FC<{
       height={size}
       decoding="async"
       referrerPolicy="no-referrer"
-      className={`pixelated object-contain object-bottom select-none pointer-events-none drop-shadow-[0_4px_0_rgba(7,13,24,0.85)] ${className}`}
+      className={`pixelated object-contain object-bottom select-none pointer-events-none drop-shadow-[0_4px_0_rgba(7,13,24,0.85)] ${
+        flipLeft ? '-scale-x-100' : ''
+      } ${className}`}
       style={{ width, height: size, filter }}
     />
   );

@@ -245,7 +245,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               Призыв героев и сундуки
             </h2>
             <p className="hidden lg:block text-[11px] text-slate-200">
-              Все 18 героев, питомцы и аксессуары. Золото и скорость теперь в разделе «Магазин».
+              Все 18 героев, петы и аксессуары. Золото и скорость теперь в разделе «Магазин».
             </p>
           </div>
         </div>
@@ -266,7 +266,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
         {(
           [
             { id: 'heroes', label: 'Призыв героев' },
-            { id: 'pets', label: 'Питомцы' },
+            { id: 'pets', label: 'Петы' },
             { id: 'accessories', label: 'Аксессуары' },
           ] as Array<{ id: ShopCategory; label: string }>
         ).map((tab) => {
@@ -633,10 +633,10 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               <div className="relative z-10 flex flex-wrap items-start justify-between gap-2">
                 <div className="bg-[#051e1b]/88 border border-emerald-300/75 px-2.5 lg:px-3.5 py-1 iridescent-sweep">
                   <div className="font-heading font-extrabold text-sm lg:text-2xl text-emerald-200 pixel-text-shadow leading-none">
-                    СВЯТИЛИЩЕ ПИТОМЦЕВ
+                    СВЯТИЛИЩЕ ПЕТОВ
                   </div>
                   <div className="text-[9px] lg:text-xs text-cyan-100/90 mt-0.5">
-                    Верные звери отряда · Шанс Божественного Дракона 0.1%
+                    Верные петы отряда · Шанс Божественного Дракона 0.1%
                   </div>
                 </div>
                 <span className="bg-[#06241f]/90 border border-cyan-300/70 px-2 py-0.5 font-pixel text-[8px] lg:text-[9px] text-cyan-200">

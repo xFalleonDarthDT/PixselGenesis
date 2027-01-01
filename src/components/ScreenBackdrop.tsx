@@ -33,52 +33,52 @@ const THEME_CONFIG: Record<
 > = {
   citadel: {
     image: BG_CRYSTAL_CITADEL,
-    imgFilter: 'brightness(1.16) saturate(1.08)',
+    imgFilter: 'brightness(0.9) saturate(1.05)',
     overlayGradient:
-      'linear-gradient(180deg, rgba(10, 12, 18, 0.08) 0%, rgba(10, 12, 18, 0.14) 55%, rgba(8, 10, 15, 0.24) 100%)',
-    topAccent: 'radial-gradient(ellipse at 20% 0%, rgba(254, 240, 138, 0.18), transparent 62%)',
+      'linear-gradient(180deg, rgba(8, 12, 22, 0.78) 0%, rgba(9, 14, 26, 0.85) 55%, rgba(6, 9, 18, 0.92) 100%)',
+    topAccent: 'radial-gradient(ellipse at 20% 0%, rgba(254, 240, 138, 0.12), transparent 62%)',
   },
   sanctuary: {
     image: BG_CRYSTAL_CITADEL,
-    imgFilter: 'brightness(1.16) saturate(1.1) hue-rotate(-14deg)',
+    imgFilter: 'brightness(0.9) saturate(1.05) hue-rotate(-14deg)',
     overlayGradient:
-      'linear-gradient(180deg, rgba(10, 14, 16, 0.08) 0%, rgba(10, 14, 16, 0.14) 55%, rgba(8, 12, 14, 0.24) 100%)',
-    topAccent: 'radial-gradient(ellipse at 50% 0%, rgba(110, 231, 183, 0.18), transparent 64%)',
+      'linear-gradient(180deg, rgba(8, 12, 22, 0.78) 0%, rgba(9, 14, 26, 0.85) 55%, rgba(6, 9, 18, 0.92) 100%)',
+    topAccent: 'radial-gradient(ellipse at 50% 0%, rgba(110, 231, 183, 0.12), transparent 64%)',
   },
   guild: {
     image: BG_GOLDEN_GUILDHALL,
-    imgFilter: 'brightness(1.18) saturate(1.1)',
+    imgFilter: 'brightness(0.9) saturate(1.05)',
     overlayGradient:
-      'linear-gradient(180deg, rgba(14, 12, 10, 0.08) 0%, rgba(12, 10, 9, 0.14) 55%, rgba(10, 8, 7, 0.24) 100%)',
-    topAccent: 'radial-gradient(ellipse at 18% 0%, rgba(253, 224, 71, 0.22), transparent 60%)',
+      'linear-gradient(180deg, rgba(14, 11, 10, 0.78) 0%, rgba(12, 10, 14, 0.85) 55%, rgba(8, 7, 10, 0.92) 100%)',
+    topAccent: 'radial-gradient(ellipse at 18% 0%, rgba(253, 224, 71, 0.14), transparent 60%)',
   },
   armory: {
     image: BG_GOLDEN_GUILDHALL,
-    imgFilter: 'brightness(1.16) saturate(1.12)',
+    imgFilter: 'brightness(0.9) saturate(1.05)',
     overlayGradient:
-      'linear-gradient(180deg, rgba(14, 11, 12, 0.08) 0%, rgba(12, 10, 12, 0.14) 55%, rgba(10, 8, 10, 0.24) 100%)',
-    topAccent: 'radial-gradient(ellipse at 82% 0%, rgba(251, 191, 36, 0.2), transparent 60%)',
+      'linear-gradient(180deg, rgba(14, 11, 14, 0.78) 0%, rgba(12, 10, 16, 0.85) 55%, rgba(8, 7, 12, 0.92) 100%)',
+    topAccent: 'radial-gradient(ellipse at 82% 0%, rgba(251, 191, 36, 0.14), transparent 60%)',
   },
   winter: {
     image: BG_WINTER_FESTIVAL,
-    imgFilter: 'brightness(1.18) saturate(1.08)',
+    imgFilter: 'brightness(0.9) saturate(1.05)',
     overlayGradient:
-      'linear-gradient(180deg, rgba(12, 14, 18, 0.08) 0%, rgba(10, 12, 16, 0.14) 55%, rgba(8, 10, 14, 0.24) 100%)',
-    topAccent: 'radial-gradient(ellipse at 50% 0%, rgba(255, 251, 235, 0.2), transparent 64%)',
+      'linear-gradient(180deg, rgba(10, 14, 24, 0.78) 0%, rgba(9, 13, 24, 0.85) 55%, rgba(6, 9, 18, 0.92) 100%)',
+    topAccent: 'radial-gradient(ellipse at 50% 0%, rgba(255, 251, 235, 0.14), transparent 64%)',
   },
   store: {
     image: BG_BRIGHT_STORE,
-    imgFilter: 'brightness(1.15) saturate(1.1)',
+    imgFilter: 'brightness(0.9) saturate(1.05)',
     overlayGradient:
-      'linear-gradient(180deg, rgba(12, 12, 16, 0.08) 0%, rgba(12, 12, 16, 0.14) 55%, rgba(10, 10, 14, 0.22) 100%)',
-    topAccent: 'radial-gradient(ellipse at 50% 0%, rgba(254, 240, 138, 0.24), transparent 62%)',
+      'linear-gradient(180deg, rgba(10, 12, 22, 0.78) 0%, rgba(9, 12, 22, 0.85) 55%, rgba(6, 8, 16, 0.92) 100%)',
+    topAccent: 'radial-gradient(ellipse at 50% 0%, rgba(254, 240, 138, 0.14), transparent 62%)',
   },
   leaderboard: {
     image: BG_LEADERBOARD_HALL,
-    imgFilter: 'brightness(1.16) saturate(1.12)',
+    imgFilter: 'brightness(0.9) saturate(1.05)',
     overlayGradient:
-      'linear-gradient(180deg, rgba(12, 11, 10, 0.06) 0%, rgba(10, 10, 12, 0.14) 55%, rgba(8, 9, 12, 0.24) 100%)',
-    topAccent: 'radial-gradient(ellipse at 50% 0%, rgba(253, 224, 71, 0.25), transparent 64%)',
+      'linear-gradient(180deg, rgba(10, 11, 20, 0.78) 0%, rgba(9, 11, 20, 0.85) 55%, rgba(6, 7, 15, 0.92) 100%)',
+    topAccent: 'radial-gradient(ellipse at 50% 0%, rgba(253, 224, 71, 0.15), transparent 64%)',
   },
 };
 

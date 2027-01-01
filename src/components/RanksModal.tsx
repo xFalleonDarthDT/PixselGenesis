@@ -18,6 +18,7 @@ import {
   LB_PODIUM_BRONZE,
   LB_PODIUM_GOLD,
   LB_PODIUM_SILVER,
+  UI_CREST_MAP,
 } from '../assets/sprites';
 import { AvatarWithFrame, ProfileCardBanner } from './ProfileCosmetics';
 import { PixelSnowflake, HeroSprite } from './PixelArt';
@@ -189,128 +190,106 @@ export const RanksModal: React.FC<RanksModalProps> = ({
       return (
         <div className="relative w-full overflow-visible flex flex-col items-center">
           <div
-            className={`relative w-full overflow-visible flex items-center ${
-              isPodium ? 'justify-center' : isSelf ? 'max-w-[350px] lg:max-w-[430px] mx-auto py-0.5' : 'py-0.5'
+            className={`relative w-full overflow-visible flex items-center justify-between gap-1.5 border-2 border-amber-400/90 dragon-aurora-backdrop dragon-eclipse-sweep shadow-[0_0_16px_rgba(220,38,38,0.45),0_0_10px_rgba(245,158,11,0.35)] ${
+              isPodium
+                ? 'px-1.5 py-1 lg:px-2 lg:py-1.5'
+                : isSelf
+                ? 'max-w-[380px] lg:max-w-[460px] mx-auto px-2 py-1 lg:px-3 lg:py-1.5'
+                : 'px-2 py-1 lg:px-2.5 lg:py-1.5'
             }`}
           >
-            {/* Equipped Frame (VIP or none) overlapping the left edge cleanly */}
-            <div
-              className={`relative z-30 shrink-0 overflow-visible ${
-                isPodium
-                  ? '-mr-3 sm:-mr-3.5 lg:-mr-3.5 scale-[0.68] sm:scale-[0.72] lg:scale-[0.98] -my-2'
-                  : '-mr-3 sm:-mr-3.5'
-              }`}
-            >
-              <AvatarWithFrame
-                avatarType={aType}
-                avatarHeroKey={aHero}
-                avatarCustomDataUrl={aCustom}
-                frameId={entryFrameId}
-                name={entry.displayName}
-                size={isSelf ? 'sm' : 'xs'}
+            {/* Floating Embers around leaderboard Dragon Badge */}
+            <div className="absolute -inset-x-[3%] -inset-y-[18%] z-[25] pointer-events-none overflow-visible" aria-hidden="true">
+              <span
+                className="dragon-spark absolute bottom-[22%] left-[18%] w-1 h-1 rounded-full bg-fuchsia-300 shadow-[0_0_5px_#e879f9]"
+                style={{ ['--ember-x' as string]: '-5px', animationDelay: '0s' }}
+              />
+              <span
+                className="dragon-spark absolute bottom-[22%] right-[18%] w-1 h-1 rounded-full bg-amber-200 shadow-[0_0_5px_#fbbf24]"
+                style={{ ['--ember-x' as string]: '6px', animationDelay: '0.9s' }}
               />
             </div>
 
-            {/* Frameless Dragon Chamber */}
-            <div
-              className={`relative flex-1 min-w-0 overflow-visible ${
-                isPodium
-                  ? 'h-[44px] sm:h-[48px] lg:h-[68px] xl:h-[74px]'
-                  : isSelf
-                  ? 'h-[62px] sm:h-[66px] lg:h-[78px]'
-                  : 'h-[48px] lg:h-[56px]'
-              }`}
-            >
+            <div className="relative z-20 flex items-center gap-1.5 lg:gap-2 min-w-0 flex-1">
               <div
-                className="absolute z-[2] overflow-hidden pointer-events-none dragon-eclipse-sweep"
-                style={{
-                  left: '1%',
-                  right: isPodium ? '7%' : '9%',
-                  top: '33%',
-                  bottom: '26%',
-                  background:
-                    'linear-gradient(135deg, rgba(18,6,28,0.97) 0%, rgba(38,9,34,0.94) 50%, rgba(16,4,22,0.97) 100%)',
-                }}
-                aria-hidden="true"
-              />
-              <img
-                src={CARD_ART_MAP.card_celestial_monarch}
-                alt=""
-                aria-hidden="true"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full object-fill pixelated pointer-events-none select-none z-10 animate-dragon-eclipse-glow"
-              />
-              <div
-                className="absolute -inset-x-[3%] -inset-y-[18%] z-[18] pointer-events-none overflow-visible"
-                aria-hidden="true"
+                className={`shrink-0 ${
+                  isPodium ? 'scale-[0.76] sm:scale-[0.82] lg:scale-100 -my-1.5 -ml-1' : ''
+                }`}
               >
-                <span
-                  className="dragon-spark absolute bottom-[22%] left-[18%] w-1 h-1 rounded-full bg-fuchsia-300 shadow-[0_0_5px_#e879f9]"
-                  style={{ ['--ember-x' as string]: '-5px', animationDelay: '0s' }}
-                />
-                <span
-                  className="dragon-spark absolute bottom-[22%] right-[18%] w-1 h-1 rounded-full bg-amber-200 shadow-[0_0_5px_#fbbf24]"
-                  style={{ ['--ember-x' as string]: '6px', animationDelay: '0.9s' }}
+                <AvatarWithFrame
+                  avatarType={aType}
+                  avatarHeroKey={aHero}
+                  avatarCustomDataUrl={aCustom}
+                  frameId={entryFrameId}
+                  name={entry.displayName}
+                  size={isSelf ? 'sm' : 'xs'}
                 />
               </div>
 
-              {/* Crisp solid typography centered inside chamber (no bg-clip-text smearing!) */}
-              <div
-                className={`absolute z-20 flex items-center min-w-0 ${
-                  isPodium ? 'justify-center pl-2 pr-0.5' : 'justify-between gap-1.5 pl-4 sm:pl-5 pr-2'
-                }`}
-                style={{
-                  left: '1%',
-                  right: isPodium ? '7%' : '13%',
-                  top: isSelf ? '35%' : '33%',
-                  bottom: '27%',
-                }}
-              >
-                <div className={`min-w-0 flex-1 flex flex-col justify-center w-full ${isPodium ? 'items-center' : ''}`}>
-                  {isSelf && options.rankLabel && (
-                    <div
-                      className="text-[8.5px] lg:text-[10.5px] font-heading font-extrabold text-amber-200 leading-none truncate mb-0.5"
-                      style={{ textShadow: '0 1px 2px #000, 0 0 4px #000' }}
-                    >
-                      {options.rankLabel}
-                    </div>
-                  )}
-                  <div className={`flex items-center gap-1 min-w-0 ${isPodium ? 'justify-center w-full' : ''}`}>
-                    {!isPodium && <Crown className="w-2.5 h-2.5 lg:w-3.5 lg:h-3.5 text-amber-300 shrink-0" />}
-                    <span
-                      className={`font-heading font-extrabold text-white truncate leading-none ${
-                        isPodium
-                          ? 'text-[9.5px] sm:text-[10.5px] lg:text-[14px] xl:text-[15.5px]'
-                          : isSelf
-                          ? 'text-[11px] lg:text-[15px]'
-                          : 'text-[10px] lg:text-sm'
-                      }`}
-                      style={{ textShadow: '0 1px 2px #000, 0 0 5px rgba(0,0,0,0.98)' }}
-                    >
-                      {entry.displayName}
-                    </span>
-                    {isMe && !isSelf && !isPodium && (
-                      <span className="bg-amber-300 text-[#110b02] font-pixel text-[5.5px] px-1 py-0.2 shrink-0">
-                        ВЫ
-                      </span>
-                    )}
-                  </div>
-                </div>
-                {!isPodium && (
+              <div className="min-w-0 flex-1 flex flex-col justify-center">
+                {isSelf && options.rankLabel && (
                   <div
-                    className="flex items-center gap-1 font-heading font-extrabold text-[10px] lg:text-xs text-amber-100 shrink-0 tabular-nums"
+                    className="text-[8.5px] lg:text-[10.5px] font-heading font-extrabold text-amber-200 leading-none truncate mb-0.5"
                     style={{ textShadow: '0 1px 2px #000, 0 0 4px #000' }}
                   >
-                    <Swords className="w-2.5 h-2.5 lg:w-3.5 lg:h-3.5 text-amber-300 shrink-0" />
-                    <span>{powerVal}</span>
+                    {options.rankLabel}
                   </div>
                 )}
+                <div className="flex items-center gap-1 min-w-0">
+                  {!isPodium && <Crown className="w-2.5 h-2.5 lg:w-3.5 lg:h-3.5 text-amber-300 shrink-0" />}
+                  <span
+                    className={`font-heading font-extrabold text-white truncate leading-none ${
+                      isPodium
+                        ? 'text-[9.5px] sm:text-[10.5px] lg:text-[13px]'
+                        : isSelf
+                        ? 'text-[11px] lg:text-[15px]'
+                        : 'text-[10px] lg:text-sm'
+                    }`}
+                    style={{ textShadow: '0 1px 2px #000, 0 0 5px rgba(0,0,0,0.98)' }}
+                  >
+                    {entry.displayName}
+                  </span>
+                  {isMe && !isSelf && !isPodium && (
+                    <span className="bg-amber-300 text-[#110b02] font-pixel text-[5.5px] px-1 py-0.2 shrink-0">
+                      ВЫ
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="relative z-20 flex items-center gap-1.5 shrink-0">
+              {!isPodium && (
+                <div
+                  className="flex items-center gap-1 font-heading font-extrabold text-[10px] lg:text-xs text-amber-100 shrink-0 tabular-nums"
+                  style={{ textShadow: '0 1px 2px #000, 0 0 4px #000' }}
+                >
+                  <Swords className="w-2.5 h-2.5 lg:w-3.5 lg:h-3.5 text-amber-300 shrink-0" />
+                  <span>{powerVal}</span>
+                </div>
+              )}
+
+              {/* Original Dragon Eclipse Crest */}
+              <div
+                className={`aspect-square shrink-0 overflow-hidden flex items-center justify-center ${
+                  isPodium
+                    ? 'w-[28px] h-[28px] lg:w-[40px] lg:h-[40px]'
+                    : isSelf
+                    ? 'w-[42px] h-[42px] lg:w-[52px] lg:h-[52px]'
+                    : 'w-[34px] h-[34px] lg:w-[42px] lg:h-[42px]'
+                }`}
+              >
+                <img
+                  src={UI_CREST_MAP.dragonEclipse256}
+                  alt="Дракон Затмения"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-contain pointer-events-none select-none animate-dragon-eclipse-glow"
+                />
               </div>
             </div>
           </div>
 
-          {/* Crisp separate Power pill beneath podium nameplate so nickname never collides with ornate edges */}
           {isPodium && (
             <div
               className={`relative z-30 -mt-1.5 inline-flex items-center gap-1 px-2 py-[2px] bg-[#12081c]/95 border border-amber-400/80 shadow-[0_2px_6px_rgba(0,0,0,0.9)] font-heading font-extrabold text-[9px] sm:text-[9.5px] lg:text-[11.5px] tabular-nums leading-none ${

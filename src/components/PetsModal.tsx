@@ -41,10 +41,10 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
           <PixelEgg size={22} />
           <div>
             <h2 className="font-heading font-bold text-sm lg:text-xl text-white pixel-text-shadow leading-tight">
-              Питомцы ({unlockedCount}/{pets.length})
+              Петы ({unlockedCount}/{pets.length})
             </h2>
             <p className="hidden lg:block text-[11px] text-slate-200">
-              Нажмите на любого питомца, чтобы открыть его способности и характеристики справа.
+              Нажмите на любого пета, чтобы открыть его способности и характеристики справа.
             </p>
           </div>
         </div>
@@ -52,7 +52,7 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
           onClick={onOpenShopPets}
           className="frost-btn bg-emerald-600 px-3 lg:px-4 py-1.5 text-[11px] lg:text-xs font-bold text-white cursor-pointer"
         >
-          Сундук питомцев
+          Сундук петов
         </button>
       </div>
 

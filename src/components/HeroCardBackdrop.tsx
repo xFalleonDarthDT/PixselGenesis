@@ -226,6 +226,15 @@ const HERO_BACKDROPS: Record<HeroSpriteKey, BackdropSpec> = {
     rings: true,
     particles: 'petals',
   },
+  xmas_crimson_valkyrie: {
+    bg: 'radial-gradient(circle at 50% 32%, #be123c 0%, #4c0519 44%, #080b18 100%)',
+    accent: '#38bdf8',
+    accent2: '#f43f5e',
+    horizonGlow: 'rgba(56, 189, 248, 0.58)',
+    rays: true,
+    rings: true,
+    particles: 'snow',
+  },
 };
 
 const PARTICLE_SEEDS = [

@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Quest } from '../types';
 import { ACHIEVEMENTS_POOL, getAchievementProgressValue, getNextQuestResetMs } from '../game/combat';
+import { UI_CREST_MAP } from '../assets/sprites';
 import { soundManager } from '../utils/audio';
 import { formatCompactNumber } from '../utils/formatNumber';
-import { CheckCircle2, Clock, Trophy } from 'lucide-react';
-import { PixelScroll, PixelDiamond, PixelCoin } from './PixelArt';
+import { CheckCircle2, Clock } from 'lucide-react';
+import { PixelDiamond, PixelCoin, PixelRuby } from './PixelArt';
 import { ScreenBackdrop } from './ScreenBackdrop';
 
 interface QuestsModalProps {
@@ -59,55 +60,67 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({
   ).length;
 
   return (
-    <ScreenBackdrop theme="guild" className="p-2 lg:p-5 overflow-y-auto gap-2 lg:gap-3.5">
-      <div className="frost-panel px-3 lg:px-4 py-2 lg:py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 lg:gap-3">
-          {activeTab === 'daily' ? <PixelScroll size={24} /> : <Trophy className="w-5 h-5 text-amber-300" />}
+    <ScreenBackdrop theme="guild" className="p-2 lg:p-5 overflow-y-auto gap-2.5 lg:gap-4">
+      <div className="frost-panel px-3 lg:px-4 py-2 lg:py-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2.5 lg:gap-3">
+          <div className="w-10 h-10 lg:w-12 lg:h-12 aspect-square border-2 border-amber-400/80 bg-[#080d1e] flex items-center justify-center shrink-0">
+            <img
+              src={UI_CREST_MAP.questScroll}
+              alt="Свиток заданий"
+              className="w-8 h-8 lg:w-10 lg:h-10 object-contain pixelated"
+            />
+          </div>
           <div>
             <h2 className="font-heading font-extrabold text-sm lg:text-xl text-white pixel-text-shadow leading-tight">
-              {activeTab === 'daily' ? `Ежедневные задания (${quests.length})` : `Постоянные достижения (${ACHIEVEMENTS_POOL.length})`}
+              {activeTab === 'daily' ? `Ежедневные задания (${quests.length})` : `Достижения (${ACHIEVEMENTS_POOL.length})`}
             </h2>
             <p className="hidden lg:block text-[11px] text-sky-100/85">
               {activeTab === 'daily'
-                ? 'Выполняйте цели и забирайте награды — все квесты сбрасываются каждый день в полночь.'
-                : 'Постоянные вехи приключений: открывайте героев, покоряйте этажи и забирайте сокровища.'}
+                ? 'Выполняйте поручения и забирайте алмазы с золотом каждый день.'
+                : 'Постоянные вехи приключений: открывайте героев, покоряйте башню и получайте рубины.'}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="flex bg-[#0a1024] border border-[#5673ad] p-0.5 rounded-lg">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex bg-[#090f22] border-2 border-[#5673ad] p-0.5">
             <button
-              onClick={() => setActiveTab('daily')}
-              className={`px-2.5 py-1 font-pixel text-[9px] lg:text-[10px] rounded-md transition-colors cursor-pointer ${
+              type="button"
+              onClick={() => {
+                soundManager.playClick();
+                setActiveTab('daily');
+              }}
+              className={`px-3 py-1 font-pixel text-[9px] lg:text-[10px] transition-colors cursor-pointer ${
                 activeTab === 'daily' ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-[#070b14] font-bold' : 'text-sky-100/80 hover:text-white'
               }`}
             >
-              Ежедневные ({readyCount > 0 ? readyCount : claimedCount + '/' + quests.length})
+              Ежедневные ({readyCount > 0 ? readyCount : `${claimedCount}/${quests.length}`})
             </button>
             <button
-              onClick={() => setActiveTab('achievements')}
-              className={`px-2.5 py-1 font-pixel text-[9px] lg:text-[10px] rounded-md transition-colors cursor-pointer ${
+              type="button"
+              onClick={() => {
+                soundManager.playClick();
+                setActiveTab('achievements');
+              }}
+              className={`px-3 py-1 font-pixel text-[9px] lg:text-[10px] transition-colors cursor-pointer ${
                 activeTab === 'achievements' ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-[#070b14] font-bold' : 'text-sky-100/80 hover:text-white'
               }`}
             >
-              Достижения ({readyAchCount > 0 ? readyAchCount : claimedAchCount + '/' + ACHIEVEMENTS_POOL.length})
+              Достижения ({readyAchCount > 0 ? readyAchCount : `${claimedAchCount}/${ACHIEVEMENTS_POOL.length}`})
             </button>
           </div>
 
           {activeTab === 'daily' && (
-            <div className="hidden sm:flex items-center gap-1.5 text-[10px] font-pixel tabular-nums">
-              <span className="bg-[#0b1228] text-amber-200 border border-amber-400/75 px-2.5 py-1 flex items-center gap-1 rounded-md">
-                <Clock className="w-3 h-3 text-amber-300" />
-                <span>{resetText}</span>
-              </span>
+            <div className="pixel-rpg-box bg-[#0b1228] text-amber-200 border-amber-400/75 px-2.5 py-1 flex items-center gap-1 text-[10px] font-pixel tabular-nums">
+              <Clock className="w-3 h-3 text-amber-300" />
+              <span>{resetText}</span>
             </div>
           )}
         </div>
       </div>
 
       {activeTab === 'daily' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 lg:gap-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 lg:gap-3.5 max-w-6xl w-full mx-auto">
           {quests.map((q) => {
             const current = Math.min(q.target, progress[q.progressKey] ?? 0);
             const pct = Math.min(100, Math.round((current / q.target) * 100));
@@ -116,35 +129,45 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({
             return (
               <div
                 key={q.id}
-                className={`p-2.5 lg:p-3.5 rounded-lg flex flex-col justify-between gap-2 lg:gap-3 transition-transform ${
+                className={`pixel-rpg-box p-3 lg:p-4 flex flex-col justify-between gap-2.5 transition-all ${
                   ready
-                    ? 'frost-panel-amber shadow-[0_0_16px_rgba(245,158,11,0.28)]'
+                    ? 'bg-gradient-to-b from-[#2b1f0d]/95 to-[#161209]/95 border-amber-300 shadow-[0_0_16px_rgba(245,158,11,0.3)]'
                     : q.claimed
-                    ? 'frost-panel opacity-80'
-                    : 'frost-panel'
+                    ? 'bg-[#0b1122]/80 opacity-80'
+                    : 'bg-[#0d152c]/95'
                 }`}
               >
-                <div>
-                  <div className="flex items-center justify-between gap-1.5">
-                    <h3 className="font-heading font-bold text-xs lg:text-base text-white leading-tight truncate">{q.title}</h3>
-                    <span className="font-pixel text-[8px] lg:text-[9px] text-amber-200 bg-[#080d1e]/90 border border-[#4f6ba3] px-1.5 py-0.5 tabular-nums shrink-0">
-                      {current}/{q.target}
-                    </span>
-                  </div>
-                  <p className="text-[10px] lg:text-xs text-sky-100/85 mt-1 leading-snug line-clamp-2">{q.description}</p>
-
-                  <div className="w-full h-2 lg:h-2.5 bg-[#080e1f] border border-[#5673ad] p-[1px] mt-2 rounded-xs">
-                    <div
-                      className={`h-full transition-all duration-300 rounded-xs ${
-                        ready ? 'bg-gradient-to-r from-amber-300 to-yellow-200' : 'bg-gradient-to-r from-cyan-400 to-sky-300'
-                      }`}
-                      style={{ width: `${pct}%` }}
+                <div className="flex items-start gap-2.5">
+                  <div className="w-10 h-10 aspect-square bg-[#080d1e] border-2 border-[#4d669f] flex items-center justify-center shrink-0">
+                    <img
+                      src={UI_CREST_MAP.questScroll}
+                      alt=""
+                      aria-hidden="true"
+                      className="w-8 h-8 object-contain pixelated"
                     />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <h3 className="font-heading font-bold text-xs lg:text-base text-white leading-tight truncate">{q.title}</h3>
+                      <span className="font-pixel text-[8px] lg:text-[9px] text-amber-200 bg-[#080d1e] border border-[#4f6ba3] px-1.5 py-0.5 tabular-nums shrink-0">
+                        {current}/{q.target}
+                      </span>
+                    </div>
+                    <p className="text-[10px] lg:text-xs text-sky-100/85 mt-1 leading-snug line-clamp-2">{q.description}</p>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-[#455c94]/60">
-                  <div className="flex items-center gap-2 text-[9px] lg:text-[10px] font-pixel tabular-nums">
+                <div className="w-full h-2.5 bg-[#080e1f] border border-[#5673ad] p-[1px]">
+                  <div
+                    className={`h-full transition-all duration-300 ${
+                      ready ? 'bg-gradient-to-r from-amber-300 to-yellow-200' : 'bg-gradient-to-r from-cyan-400 to-sky-300'
+                    }`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t-2 border-[#364a7a]/65">
+                  <div className="flex items-center gap-2.5 text-[9px] lg:text-[10px] font-pixel tabular-nums">
                     <span className="flex items-center gap-1 text-cyan-200">
                       <PixelDiamond size={11} /> +{formatCompactNumber(q.rewardDiamonds)}
                     </span>
@@ -160,12 +183,13 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({
                     </div>
                   ) : (
                     <button
+                      type="button"
                       disabled={!ready}
                       onClick={() => {
                         soundManager.playVictory();
                         onClaimQuest(q.id);
                       }}
-                      className={`frost-btn px-2.5 lg:px-3.5 py-1 text-[10px] lg:text-xs font-bold cursor-pointer ${
+                      className={`frost-btn px-3 lg:px-4 py-1 text-[10px] lg:text-xs font-bold cursor-pointer ${
                         ready
                           ? 'bg-gradient-to-r from-emerald-400 to-teal-300 text-[#041812]'
                           : 'bg-[#1c2644] text-slate-300/75 cursor-not-allowed'
@@ -180,7 +204,7 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({
           })}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 lg:gap-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 lg:gap-3.5 max-w-6xl w-full mx-auto">
           {ACHIEVEMENTS_POOL.map((ach) => {
             const current = Math.min(ach.target, getAchievementProgressValue(ach, achievementStats));
             const pct = Math.min(100, Math.round((current / ach.target) * 100));
@@ -190,36 +214,48 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({
             return (
               <div
                 key={ach.id}
-                className={`p-2.5 lg:p-3.5 rounded-lg flex flex-col justify-between gap-2 lg:gap-3 ${
-                  ready ? 'frost-panel-amber shadow-[0_0_16px_rgba(245,158,11,0.28)]' : 'frost-panel'
+                className={`pixel-rpg-box p-3 lg:p-4 flex flex-col justify-between gap-2.5 ${
+                  ready
+                    ? 'bg-gradient-to-b from-[#2b1f0d]/95 to-[#161209]/95 border-amber-300 shadow-[0_0_16px_rgba(245,158,11,0.3)]'
+                    : 'bg-[#0d152c]/95'
                 }`}
               >
-                <div>
-                  <div className="flex items-center justify-between gap-1.5">
-                    <h3 className="font-heading font-bold text-xs lg:text-base text-amber-200 leading-tight truncate">{ach.title}</h3>
-                    <span className="font-pixel text-[8px] lg:text-[9px] text-amber-200 bg-[#080d1e]/90 border border-[#4f6ba3] px-1.5 py-0.5 tabular-nums shrink-0">
-                      {current}/{ach.target}
-                    </span>
-                  </div>
-                  <p className="text-[10px] lg:text-xs text-sky-100/85 mt-1 leading-snug line-clamp-2">{ach.description}</p>
-
-                  <div className="w-full h-2 lg:h-2.5 bg-[#080e1f] border border-[#5673ad] p-[1px] mt-2 rounded-xs">
-                    <div
-                      className={`h-full transition-all duration-300 rounded-xs ${
-                        ready ? 'bg-gradient-to-r from-amber-300 to-yellow-200' : 'bg-gradient-to-r from-emerald-400 to-teal-300'
-                      }`}
-                      style={{ width: `${pct}%` }}
+                <div className="flex items-start gap-2.5">
+                  <div className="w-10 h-10 aspect-square bg-[#080d1e] border-2 border-[#4d669f] flex items-center justify-center shrink-0">
+                    <img
+                      src={UI_CREST_MAP.profileCrown}
+                      alt=""
+                      aria-hidden="true"
+                      className="w-8 h-8 object-contain pixelated"
                     />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <h3 className="font-heading font-bold text-xs lg:text-base text-amber-200 leading-tight truncate">{ach.title}</h3>
+                      <span className="font-pixel text-[8px] lg:text-[9px] text-amber-200 bg-[#080d1e] border border-[#4f6ba3] px-1.5 py-0.5 tabular-nums shrink-0">
+                        {current}/{ach.target}
+                      </span>
+                    </div>
+                    <p className="text-[10px] lg:text-xs text-sky-100/85 mt-1 leading-snug line-clamp-2">{ach.description}</p>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-[#455c94]/60">
+                <div className="w-full h-2.5 bg-[#080e1f] border border-[#5673ad] p-[1px]">
+                  <div
+                    className={`h-full transition-all duration-300 ${
+                      ready ? 'bg-gradient-to-r from-amber-300 to-yellow-200' : 'bg-gradient-to-r from-emerald-400 to-teal-300'
+                    }`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t-2 border-[#364a7a]/65">
                   <div className="flex items-center gap-2 text-[8.5px] lg:text-[9.5px] font-pixel tabular-nums">
                     <span className="flex items-center gap-0.5 text-cyan-200">
                       <PixelDiamond size={10} /> +{formatCompactNumber(ach.rewardDiamonds)}
                     </span>
                     <span className="flex items-center gap-0.5 text-rose-300">
-                      ♦ +{ach.rewardRubies}
+                      <PixelRuby size={11} /> +{ach.rewardRubies}
                     </span>
                     <span className="flex items-center gap-0.5 text-amber-200">
                       <PixelCoin size={10} /> +{formatCompactNumber(ach.rewardGold)}
@@ -233,12 +269,13 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({
                     </div>
                   ) : (
                     <button
+                      type="button"
                       disabled={!ready}
                       onClick={() => {
                         soundManager.playVictory();
                         onClaimAchievement?.(ach.id);
                       }}
-                      className={`frost-btn px-2.5 lg:px-3.5 py-1 text-[10px] lg:text-xs font-bold cursor-pointer ${
+                      className={`frost-btn px-3 lg:px-4 py-1 text-[10px] lg:text-xs font-bold cursor-pointer ${
                         ready
                           ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-[#09111e]'
                           : 'bg-[#1c2644] text-slate-300/75 cursor-not-allowed'

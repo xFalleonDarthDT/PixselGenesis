@@ -6,6 +6,7 @@ import { PlayerProfile, TabType } from '../types';
 import { AvatarWithFrame } from './ProfileCosmetics';
 import { CARD_ART_MAP } from '../assets/sprites';
 import {
+  HeroSprite,
   PixelDiamond,
   PixelCoin,
   PixelRuby,
@@ -54,9 +55,9 @@ export const Header: React.FC<HeaderProps> = ({
   const xpPct = Math.min(100, Math.max(0, Math.round((playerXp / Math.max(1, playerXpRequired)) * 100)));
 
   return (
-    <header className="bg-gradient-to-r from-[#0c1224] via-[#17213e] to-[#0c1224] border-b-2 border-[#647fb8] px-2.5 lg:px-4 h-[52px] lg:h-[64px] flex items-center justify-between gap-2 z-40 relative shrink-0 shadow-[0_4px_20px_rgba(4,8,20,0.68)]">
+    <header className="bg-gradient-to-r from-[#0c1224] via-[#17213e] to-[#0c1224] border-b-2 border-[#647fb8] px-1.5 sm:px-2.5 lg:px-4 h-[42px] sm:h-[50px] lg:h-[64px] flex items-center justify-between gap-1 sm:gap-2 z-40 relative shrink-0 shadow-[0_4px_20px_rgba(4,8,20,0.68)]">
       {/* Left: Clickable Player Avatar in Frame + Name & Accessories */}
-      <div className="flex items-center gap-1.5 shrink-0">
+      <div className="flex items-center gap-1 shrink-0">
         {isDragonCard ? (
           <button
             type="button"
@@ -67,90 +68,95 @@ export const Header: React.FC<HeaderProps> = ({
             aria-label="Открыть профиль игрока"
             className="relative overflow-visible cursor-pointer transition-transform hover:scale-[1.03] text-left shrink-0 flex items-center z-50"
           >
-
-            {/* Player's REAL Equipped Frame (VIP or none) overlapping the left edge cleanly */}
-            <div className="relative z-30 shrink-0 -mr-3 sm:-mr-3.5 overflow-visible">
-              <AvatarWithFrame
-                avatarType={profile.avatarType}
-                avatarHeroKey={profile.avatarHeroKey}
-                avatarCustomDataUrl={profile.avatarCustomDataUrl}
-                frameId={profile.equippedFrameId}
-                name={playerName}
-                size="xs"
-              />
-            </div>
-
-            {/* Frameless Dragon Chamber Banner (true alpha PNG — zero built-in left frame!) */}
+            {/* Original Winged Dragon Eclipse Title Banner (exact unstretched 760:255 ratio) */}
             <div
-              className="relative overflow-visible h-[52px] sm:h-[60px] lg:h-[68px] w-[142px] sm:w-[168px] lg:w-[196px] shrink-0"
+              className="relative h-[38px] sm:h-[44px] lg:h-[56px] overflow-visible shrink-0"
+              style={{ aspectRatio: '760 / 255' }}
             >
-              {/* Solid Obsidian-Violet Chamber Backing + Animated Shimmer Sweep */}
+              {/* Animated Cosmic Eclipse Aurora Glow behind the banner */}
               <div
-                className="absolute z-[2] overflow-hidden pointer-events-none dragon-eclipse-sweep"
-                style={{
-                  left: '1%',
-                  right: '9%',
-                  top: '34%',
-                  bottom: '28%',
-                  background:
-                    'linear-gradient(135deg, rgba(22,7,32,0.95) 0%, rgba(40,10,36,0.9) 50%, rgba(20,5,24,0.95) 100%)',
-                }}
+                className="absolute inset-x-[4%] inset-y-[14%] dragon-aurora-backdrop blur-[6px] opacity-85 pointer-events-none"
                 aria-hidden="true"
               />
-
-              <img
-                src={CARD_ART_MAP.card_celestial_monarch}
-                alt=""
-                aria-hidden="true"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full object-fill pixelated pointer-events-none select-none z-10 animate-dragon-eclipse-glow"
-              />
-
-              {/* Floating Embers extending outside the header banner */}
-              <div className="absolute -inset-x-[4%] -inset-y-[18%] z-[18] pointer-events-none overflow-visible" aria-hidden="true">
+              {/* Floating Embers around the Dragon Card */}
+              <div className="absolute -inset-x-[4%] -inset-y-[18%] z-[25] pointer-events-none overflow-visible" aria-hidden="true">
                 <span
-                  className="dragon-spark absolute bottom-[22%] left-[12%] w-1 h-1 rounded-full bg-fuchsia-300 shadow-[0_0_6px_#e879f9]"
-                  style={{ ['--ember-x' as string]: '-6px', animationDelay: '0s' }}
+                  className="dragon-spark absolute bottom-[18%] left-[12%] w-1 h-1 rounded-full bg-fuchsia-300 shadow-[0_0_6px_#e879f9]"
+                  style={{ ['--ember-x' as string]: '-5px', animationDelay: '0s' }}
                 />
                 <span
-                  className="dragon-spark absolute bottom-[24%] left-[52%] w-1 h-1 rounded-full bg-amber-200 shadow-[0_0_6px_#fbbf24]"
-                  style={{ ['--ember-x' as string]: '6px', animationDelay: '0.7s' }}
+                  className="dragon-spark absolute bottom-[22%] left-[52%] w-1 h-1 rounded-full bg-amber-200 shadow-[0_0_6px_#fbbf24]"
+                  style={{ ['--ember-x' as string]: '5px', animationDelay: '0.7s' }}
                 />
                 <span
-                  className="dragon-spark absolute bottom-[20%] right-[14%] w-1 h-1 rounded-full bg-rose-400 shadow-[0_0_6px_#ef4444]"
+                  className="dragon-spark absolute bottom-[16%] right-[10%] w-1 h-1 rounded-full bg-rose-400 shadow-[0_0_6px_#ef4444]"
                   style={{ ['--ember-x' as string]: '5px', animationDelay: '1.3s' }}
                 />
               </div>
 
-              {/* Player Name + XP Bar + Level aligned cleanly inside the obsidian chamber */}
+              {/* Player avatar aligned neatly behind the winged gold window */}
               <div
-                className="absolute z-20 flex flex-col justify-center gap-0.5 pl-4 pr-1 min-w-0"
+                className="absolute z-[5] bg-[#0e071a] overflow-hidden flex items-center justify-center"
                 style={{
-                  left: '2%',
-                  right: '14%',
-                  top: '36%',
-                  bottom: '29%',
+                  left: '11.6%',
+                  top: '29.2%',
+                  width: '15.6%',
+                  height: '45.2%',
                 }}
               >
-                <div className="flex items-center gap-1 min-w-0">
-                  <Crown className="w-2.5 h-2.5 lg:w-3 lg:h-3 text-amber-300 drop-shadow-[0_0_5px_#f59e0b] shrink-0" />
+                {profile.avatarType === 'custom' && profile.avatarCustomDataUrl ? (
+                  <img
+                    src={profile.avatarCustomDataUrl}
+                    alt={playerName}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <HeroSprite
+                    spriteKey={profile.avatarHeroKey}
+                    name={playerName}
+                    size={28}
+                    className="w-[90%] h-[90%] object-contain"
+                  />
+                )}
+              </div>
+
+              <img
+                src={CARD_ART_MAP.card_celestial_monarch}
+                alt="Дракон Затмения"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="relative z-10 w-full h-full object-contain pointer-events-none select-none animate-dragon-eclipse-glow"
+              />
+
+              {/* Compact player nameplate inside the gilded central channel */}
+              <div
+                className="absolute z-20 flex flex-col justify-center gap-0.5 min-w-0 pointer-events-none"
+                style={{
+                  left: '31%',
+                  right: '24%',
+                  top: '35%',
+                  bottom: '24%',
+                }}
+              >
+                <div className="flex items-center gap-0.5 min-w-0">
+                  <Crown className="w-2 h-2 lg:w-2.5 lg:h-2.5 text-amber-300 shrink-0" />
                   <span
-                    className="font-heading font-extrabold text-[10px] sm:text-[11px] lg:text-xs text-white truncate leading-none"
-                    style={{ textShadow: '0 1px 2px #000, 0 0 4px rgba(0,0,0,0.95)' }}
+                    className="font-heading font-extrabold text-[8px] sm:text-[9.5px] lg:text-[11px] text-white truncate leading-none"
+                    style={{ textShadow: '0 1px 2px #000, 0 0 4px rgba(0,0,0,0.98)' }}
                   >
                     {playerName}
                   </span>
                 </div>
                 <div className="flex items-center gap-1">
-                  <div className="flex-1 max-w-[60px] h-1 lg:h-1.5 bg-[#0b0d14] rounded-xs overflow-hidden border border-amber-400/50">
+                  <div className="flex-1 min-w-[24px] h-1 bg-[#0b0d14] overflow-hidden border border-amber-400/60">
                     <div
                       className="h-full bg-gradient-to-r from-amber-300 to-yellow-200 transition-all duration-300"
                       style={{ width: `${xpPct}%` }}
                     />
                   </div>
-                  <span className="text-[7px] lg:text-[8px] font-pixel text-amber-200 tabular-nums shrink-0 leading-none">
-                    Ур.{playerLevel}
+                  <span className="text-[6px] lg:text-[7.5px] font-pixel text-amber-200 tabular-nums shrink-0 leading-none">
+                    {playerLevel}
                   </span>
                 </div>
               </div>
@@ -236,7 +242,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Right: Currencies, Sound, Settings — royal jewel pill styling */}
-      <div className="flex items-center gap-1.5 lg:gap-2 shrink-0">
+      <div className="mobile-dock-zoom flex items-center gap-1 lg:gap-2 shrink-0">
         <div className="frost-panel bg-gradient-to-r from-[#141d38] via-[#1c284b] to-[#141d38] border-[#6082c4] h-[32px] lg:h-[38px] px-2.5 lg:px-3.5 flex items-center gap-2 lg:gap-3 tabular-nums">
           <button
             type="button"

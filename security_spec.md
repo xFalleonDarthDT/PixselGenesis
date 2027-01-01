@@ -9,6 +9,7 @@
 - Both `createdAt` (on create) and `updatedAt` (on create/update) must equal `request.time`.
 - Strict `hasAll`/`hasOnly` on create and `affectedKeys().hasOnly(...)` on update block shadow fields.
 - `test/connection` allows read-only connectivity check (`allow get: if true; allow write: if false;`).
+- `/supportThreads/{userId}` and `/supportThreads/{userId}/messages/{messageId}` store support messages isolated to the verified thread owner (`request.auth.uid == userId`) and the verified admin (`xdarthwaider@gmail.com`).
 - Global default-deny catch-all closes all other paths.
 
 ## 2. Dirty Dozen Payloads (Must All Return PERMISSION_DENIED)
