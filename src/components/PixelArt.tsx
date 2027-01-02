@@ -49,7 +49,8 @@ export const HeroSprite: React.FC<{
       alt={name}
       width={size}
       height={size}
-      decoding="async"
+      loading="eager"
+      decoding="sync"
       referrerPolicy="no-referrer"
       className={`pixelated object-contain select-none pointer-events-none drop-shadow-[0_4px_0_rgba(7,13,24,0.85)] ${className}`}
       style={{ width: size, height: size }}
@@ -121,7 +122,8 @@ export const EnemySprite: React.FC<{
       alt={name}
       width={width}
       height={size}
-      decoding="async"
+      loading="eager"
+      decoding="sync"
       referrerPolicy="no-referrer"
       className={`pixelated object-contain object-bottom select-none pointer-events-none drop-shadow-[0_4px_0_rgba(7,13,24,0.85)] ${
         flipLeft ? '-scale-x-100' : ''
@@ -531,6 +533,8 @@ export const PetSprite: React.FC<{
       alt={name ?? 'Питомец'}
       width={size}
       height={size}
+      loading="eager"
+      decoding="sync"
       referrerPolicy="no-referrer"
       className={`pixelated object-contain select-none pointer-events-none ${
         isDivine

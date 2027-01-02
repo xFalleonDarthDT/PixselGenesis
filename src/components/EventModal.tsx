@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { WINTER_CALENDAR } from '../data/heroesData';
-import { BG_LILY_CRIMSON_ICE, BG_XMAS_EVENT_BANNER, UI_CREST_MAP } from '../assets/sprites';
+import { BG_XMAS_EVENT_BANNER, UI_CREST_MAP, VFX_SPRITE_MAP } from '../assets/sprites';
 import {
   EVENT_SHOP_OFFERS,
   EVENT_SHOP_VALKYRIE_COST,
@@ -28,6 +28,7 @@ import { ScreenBackdrop } from './ScreenBackdrop';
 import { HeroCardBackdrop } from './HeroCardBackdrop';
 import { IceTowerGame } from './IceTowerGame';
 import { SummonRevealStage } from './SummonRevealStage';
+import { LilyAnimatedShowcase } from './LilyAnimatedShowcase';
 import { CheckCircle2, Clock, Lock, Sparkles, Castle, Calendar, Store, Info, X, Sword, Shield, Heart, Zap } from 'lucide-react';
 
 interface EventModalProps {
@@ -102,9 +103,11 @@ export const EventModal: React.FC<EventModalProps> = ({
   const [showLilyDossier, setShowLilyDossier] = useState(false);
 
   useEffect(() => {
+    if (subTab !== 'calendar') return;
+    setNow(Date.now());
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [subTab]);
 
   const currentDayNum = claimedDay >= WINTER_CALENDAR.length ? WINTER_CALENDAR.length : claimedDay + 1;
   const remainingMs = Math.max(0, nextClaimAt - now);
@@ -537,178 +540,59 @@ export const EventModal: React.FC<EventModalProps> = ({
             </div>
           </div>
 
-          {/* Exclusive Mythic Hero Banner: Лилия Багрового Льда */}
-          <div className="lily-mythic-card">
-            <div className="lily-mythic-card-inner lily-shimmer-sweep p-3 lg:p-5">
-              {/* Full-bleed scenic cathedral backdrop */}
-              <img
-                src={BG_LILY_CRIMSON_ICE}
-                alt=""
-                aria-hidden="true"
-                decoding="async"
-                className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
-              />
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background:
-                    'linear-gradient(90deg, rgba(14,4,16,0.28) 0%, rgba(10,12,28,0.68) 42%, rgba(6,10,24,0.86) 100%)',
-                }}
-                aria-hidden="true"
-              />
-              {/* Ambient drifting frost shards & crimson embers */}
-              <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-                <span className="lily-aura-orb absolute -left-8 top-1/2 -translate-y-1/2 w-52 h-52 rounded-full bg-gradient-to-tr from-rose-600/35 via-cyan-400/20 to-amber-300/15" />
-                <span className="lily-aura-orb absolute right-4 -bottom-10 w-44 h-44 rounded-full bg-sky-500/20" style={{ animationDelay: '1.2s' }} />
-                <span className="lily-frost-shard absolute bottom-3 left-[10%] w-2 h-2 rotate-45 bg-cyan-200 shadow-[0_0_8px_#38bdf8]" style={{ ['--shard-x' as string]: '18px', animationDelay: '0s' }} />
-                <span className="lily-frost-shard absolute bottom-6 left-[24%] w-1.5 h-1.5 rotate-45 bg-rose-400 shadow-[0_0_8px_#f43f5e]" style={{ ['--shard-x' as string]: '-14px', animationDelay: '0.7s' }} />
-                <span className="lily-frost-shard absolute bottom-4 left-[48%] w-1.5 h-1.5 rotate-45 bg-sky-200 shadow-[0_0_8px_#7dd3fc]" style={{ ['--shard-x' as string]: '12px', animationDelay: '1.3s' }} />
-                <span className="lily-frost-shard absolute bottom-5 left-[74%] w-2 h-2 rotate-45 bg-amber-200 shadow-[0_0_8px_#fbbf24]" style={{ ['--shard-x' as string]: '-16px', animationDelay: '1.9s' }} />
-                <span className="lily-frost-shard absolute bottom-2 right-[10%] w-1.5 h-1.5 rotate-45 bg-rose-300 shadow-[0_0_7px_#fb7185]" style={{ ['--shard-x' as string]: '10px', animationDelay: '0.4s' }} />
+          {/* Exclusive Mythic Hero Showcase: Spacious zero-text articulated animated card */}
+          <div className="flex flex-col gap-2">
+            <LilyAnimatedShowcase
+              onOpenDossier={() => {
+                soundManager.playBell();
+                setShowLilyDossier(true);
+              }}
+            />
+
+            {/* Clean Purchase Bar strictly outside the artwork card */}
+            <div className="pixel-rpg-box bg-[#0c1328] border-2 border-rose-500/60 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 tabular-nums">
+                <span className="pixel-rpg-box bg-[#080e1f] px-2.5 py-1 flex items-center gap-1 font-pixel text-[10px] text-sky-200">
+                  <PixelIceCrystal size={12} />
+                  <span>{formatCompactNumber(EVENT_SHOP_VALKYRIE_COST.ice)} Льда</span>
+                </span>
+                <span className="pixel-rpg-box bg-[#080e1f] px-2.5 py-1 flex items-center gap-1 font-pixel text-[10px] text-cyan-100">
+                  <PixelSnowflake size={12} />
+                  <span>{formatCompactNumber(EVENT_SHOP_VALKYRIE_COST.snowflakes)} Снеж.</span>
+                </span>
               </div>
 
-              <div className="relative z-10 flex flex-col lg:flex-row items-center gap-3.5 lg:gap-6">
-                {/* Animated Portrait Stage */}
+              {valkyrieUnlocked ? (
+                <div className="inline-flex items-center gap-1.5 bg-emerald-900/95 border-2 border-emerald-300 px-4 py-1.5 text-xs font-bold text-emerald-100">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-300" />
+                  <span>Получена в отряд</span>
+                </div>
+              ) : (
                 <button
                   type="button"
+                  disabled={
+                    ice < EVENT_SHOP_VALKYRIE_COST.ice ||
+                    snowflakes < EVENT_SHOP_VALKYRIE_COST.snowflakes
+                  }
                   onClick={() => {
-                    soundManager.playBell();
-                    setShowLilyDossier(true);
+                    const res = onBuyCrimsonValkyrie();
+                    if (res.ok) {
+                      soundManager.playVictory();
+                      setNotice('Мифическая Лилия Багрового Льда добавлена в ваш отряд!');
+                    } else {
+                      setNotice(res.error ?? 'Недостаточно ресурсов события.');
+                    }
                   }}
-                  className="relative w-32 h-36 lg:w-44 lg:h-48 shrink-0 overflow-visible flex flex-col items-center justify-center group cursor-pointer transition-transform hover:scale-105"
-                  aria-label="Открыть характеристики Лилии Багрового Льда"
+                  className={`frost-btn px-5 lg:px-7 py-2 font-heading font-bold text-xs lg:text-sm cursor-pointer ${
+                    ice >= EVENT_SHOP_VALKYRIE_COST.ice &&
+                    snowflakes >= EVENT_SHOP_VALKYRIE_COST.snowflakes
+                      ? 'bg-gradient-to-r from-rose-600 to-amber-500 text-white'
+                      : 'bg-[#262b38] text-slate-400 cursor-not-allowed'
+                  }`}
                 >
-                  {/* Rotating crystalline rune ring behind Lily */}
-                  <div
-                    className="absolute inset-2 rounded-full border border-dashed border-cyan-300/60 animate-spin pointer-events-none"
-                    style={{ animationDuration: '12s' }}
-                    aria-hidden="true"
-                  />
-                  <div
-                    className="absolute inset-5 rounded-full border border-rose-400/50 animate-spin pointer-events-none"
-                    style={{ animationDuration: '9s', animationDirection: 'reverse' }}
-                    aria-hidden="true"
-                  />
-                  <div className="relative z-10 lily-float-grace">
-                    <HeroSprite
-                      spriteKey="xmas_crimson_valkyrie"
-                      name="Лилия Багрового Льда"
-                      size={168}
-                      className="!w-28 !h-28 lg:!w-40 lg:!h-40 drop-shadow-[0_0_16px_rgba(244,63,94,0.85)]"
-                    />
-                  </div>
-                  <span className="relative z-20 mt-1 px-2 py-0.5 text-[8px] font-bold text-center bg-[#060b1a]/88 text-cyan-200 border border-cyan-300/55 uppercase tracking-wide group-hover:text-amber-200 transition-colors">
-                    Подробнее
-                  </span>
+                  Призвать в отряд
                 </button>
-
-                {/* Hero Stats & Purchase Block */}
-                <div className="flex-1 min-w-0 flex flex-col gap-2 text-center lg:text-left">
-                  <div>
-                    <div className="flex items-center justify-center lg:justify-start gap-2 flex-wrap">
-                      <h4 className="font-heading font-extrabold text-xl lg:text-3xl text-transparent bg-clip-text bg-gradient-to-r from-cyan-200 via-white to-rose-300 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
-                        Лилия Багрового Льда
-                      </h4>
-                      <span className="pixel-rpg-box px-2 py-0.5 text-[9px] lg:text-[10px] font-bold text-cyan-200 border-cyan-400/70">
-                        ЭКСКЛЮЗИВ ЛАВКИ
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          soundManager.playBell();
-                          setShowLilyDossier(true);
-                        }}
-                        className="frost-btn px-2.5 py-1 text-[10px] font-bold bg-gradient-to-r from-sky-600 via-rose-600 to-amber-500 text-white border border-amber-200 flex items-center gap-1 cursor-pointer hover:brightness-110"
-                      >
-                        <Sparkles className="w-3 h-3 text-yellow-200" />
-                        <span>Характеристики и навыки</span>
-                      </button>
-                    </div>
-                    <p className="text-[11px] lg:text-xs text-rose-200/95 font-semibold mt-0.5">
-                      Валькирия Ледяного Затмения · Стихия Воды · Воин
-                    </p>
-                  </div>
-
-                {/* Real Combat Stats Grid (Exact 68.0K / 16.5K / 4.2K / 205) */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[10px] lg:text-xs tabular-nums">
-                  <div className="pixel-rpg-box bg-[#0c1328] px-2 py-1.5 flex items-center justify-center lg:justify-start gap-1.5 text-emerald-300 font-bold border-emerald-500/50">
-                    <Heart className="w-3.5 h-3.5 shrink-0 text-emerald-400" />
-                    <span>HP 68.0K</span>
-                  </div>
-                  <div className="pixel-rpg-box bg-[#0c1328] px-2 py-1.5 flex items-center justify-center lg:justify-start gap-1.5 text-amber-300 font-bold border-amber-500/50">
-                    <Sword className="w-3.5 h-3.5 shrink-0 text-amber-400" />
-                    <span>АТК 16.5K</span>
-                  </div>
-                  <div className="pixel-rpg-box bg-[#0c1328] px-2 py-1.5 flex items-center justify-center lg:justify-start gap-1.5 text-sky-300 font-bold border-sky-500/50">
-                    <Shield className="w-3.5 h-3.5 shrink-0 text-sky-400" />
-                    <span>ЗАЩ 4.2K</span>
-                  </div>
-                  <div className="pixel-rpg-box bg-[#0c1328] px-2 py-1.5 flex items-center justify-center lg:justify-start gap-1.5 text-cyan-200 font-bold border-cyan-500/50">
-                    <Zap className="w-3.5 h-3.5 shrink-0 text-cyan-300" />
-                    <span>СКР 205</span>
-                  </div>
-                </div>
-
-                <div className="pixel-rpg-box bg-[#0c1328] px-3 py-2 text-[10px] lg:text-xs text-slate-100 leading-snug flex flex-col gap-1 border-rose-500/50">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-amber-300">
-                      Навык «Ледяной Приговор: Раскол Реальности»
-                    </span>
-                    <span className="text-[9px] font-pixel text-cyan-300 uppercase">
-                      Ледяной Разлом (8с)
-                    </span>
-                  </div>
-                  <p className="text-slate-200 text-[10.5px]">
-                    Она ставит на поле «Ледяной Разлом» (8с): враги скованы льдом без движения, удары рикошетят веером, стихия поля меняется на Воду (герои Воды атакуют дважды), а «Багровый Резонанс» обращает урон в заряды с гарантированным критом и заморозкой времени.
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-center lg:justify-between gap-2 pt-1">
-                  <div className="flex items-center gap-2 tabular-nums">
-                    <span className="pixel-rpg-box bg-[#0c1328] px-2.5 py-1 flex items-center gap-1 font-pixel text-[10px] text-sky-200">
-                      <PixelIceCrystal size={12} />
-                      <span>{formatCompactNumber(EVENT_SHOP_VALKYRIE_COST.ice)} Льда</span>
-                    </span>
-                    <span className="pixel-rpg-box bg-[#0c1328] px-2.5 py-1 flex items-center gap-1 font-pixel text-[10px] text-cyan-100">
-                      <PixelSnowflake size={12} />
-                      <span>{formatCompactNumber(EVENT_SHOP_VALKYRIE_COST.snowflakes)} Снеж.</span>
-                    </span>
-                  </div>
-
-                  {valkyrieUnlocked ? (
-                    <div className="inline-flex items-center gap-1.5 bg-emerald-900/95 border-2 border-emerald-300 px-4 py-1.5 text-xs font-bold text-emerald-100">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-300" />
-                      <span>Получена в отряд</span>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={
-                        ice < EVENT_SHOP_VALKYRIE_COST.ice ||
-                        snowflakes < EVENT_SHOP_VALKYRIE_COST.snowflakes
-                      }
-                      onClick={() => {
-                        const res = onBuyCrimsonValkyrie();
-                        if (res.ok) {
-                          soundManager.playVictory();
-                          setNotice('Мифическая Лилия Багрового Льда добавлена в ваш отряд!');
-                        } else {
-                          setNotice(res.error ?? 'Недостаточно ресурсов события.');
-                        }
-                      }}
-                      className={`frost-btn px-4 lg:px-6 py-2 font-heading font-bold text-xs lg:text-sm cursor-pointer ${
-                        ice >= EVENT_SHOP_VALKYRIE_COST.ice &&
-                        snowflakes >= EVENT_SHOP_VALKYRIE_COST.snowflakes
-                          ? 'bg-gradient-to-r from-rose-600 to-amber-500 text-white'
-                          : 'bg-[#262b38] text-slate-400 cursor-not-allowed'
-                      }`}
-                    >
-                      Призвать в отряд
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
+              )}
             </div>
           </div>
 
@@ -852,7 +736,7 @@ export const EventModal: React.FC<EventModalProps> = ({
       {showLilyDossier &&
         createPortal(
           <div
-            className="fixed inset-0 z-[99995] bg-black/88 flex items-center justify-center p-3 sm:p-5 backdrop-blur-sm"
+            className="fixed inset-0 z-[99995] bg-black/90 flex items-center justify-center p-2 sm:p-5"
             role="dialog"
             aria-modal="true"
             aria-label="Досье героини Лилия Багрового Льда"
@@ -863,7 +747,7 @@ export const EventModal: React.FC<EventModalProps> = ({
             }
           }}
         >
-          <div className="pixel-rpg-window relative w-full max-w-2xl max-h-[84dvh] flex flex-col bg-[#0b1226] text-white border-2 border-rose-400 overflow-hidden shadow-[0_0_35px_rgba(244,63,94,0.5)]">
+          <div className="pixel-rpg-window relative w-full max-w-2xl max-h-[88dvh] flex flex-col bg-[#0b1226] text-white border-2 border-rose-400 overflow-hidden">
             {/* Header */}
             <div className="relative z-10 flex items-center justify-between gap-3 px-4 py-2.5 border-b-2 border-rose-500/70 bg-gradient-to-r from-[#2a0b18] via-[#1a1738] to-[#0c152a] shrink-0">
               <div className="flex items-center gap-2.5">
@@ -942,74 +826,74 @@ export const EventModal: React.FC<EventModalProps> = ({
               </div>
 
               {/* Skill 1: Ледяной Приговор: Раскол Реальности */}
-              <div className="pixel-rpg-box bg-[#0c142b] border-2 border-cyan-400/70 p-3.5 flex flex-col gap-2">
-                <div className="flex items-center justify-between border-b border-cyan-500/40 pb-1.5">
-                  <span className="font-heading font-bold text-sm text-cyan-200 flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-cyan-300" />
-                    Навык «Ледяной Приговор: Раскол Реальности»
-                  </span>
-                  <span className="text-[9px] font-pixel px-2 py-0.5 bg-cyan-900 border border-cyan-300 text-cyan-100">
+              <div className="pixel-rpg-box bg-[#0c142b] border-2 border-cyan-400/70 p-3 flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-2 border-b border-cyan-500/40 pb-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <img
+                      src={VFX_SPRITE_MAP.lily_frost_rift_256}
+                      alt="Ледяной Разлом"
+                      className="w-14 h-14 object-contain pixelated shrink-0 bg-[#070b18] border border-cyan-400/60 p-0.5"
+                    />
+                    <span className="font-heading font-bold text-sm text-cyan-200 leading-tight">
+                      Навык «Ледяной Приговор: Раскол Реальности»
+                    </span>
+                  </div>
+                  <span className="text-[9px] font-pixel px-2 py-0.5 bg-cyan-900 border border-cyan-300 text-cyan-100 shrink-0">
                     АКТИВНЫЙ
                   </span>
                 </div>
                 <div className="flex flex-col gap-1.5 text-[11px] text-slate-200 leading-snug">
-                  <p>
-                    • <strong className="text-cyan-300">Ледяной Разлом (8 секунд):</strong> Она не просто бьёт — она ставит на поле ледяную арену разлома.
-                  </p>
-                  <p>
-                    • <strong className="text-cyan-300">Блокировка шага:</strong> Внутри разлома враги не могут двигаться (прикованы льдом, но не оглушены — просто не проходят к строю).
-                  </p>
-                  <p>
-                    • <strong className="text-cyan-300">Цепной рикошет:</strong> Все удары Лилии внутри разлома отскакивают к соседним врагам как «рикошет» (цепной осколок).
-                  </p>
-                  <p>
-                    • <strong className="text-cyan-300">Водная синхрония:</strong> Разлом меняет стихию поля на Воду — все союзные герои стихии Воды внутри него получают двойной ход (атакуют дважды за ход).
-                  </p>
+                  <p>• <strong className="text-cyan-300">Ледяной Разлом (8 секунд):</strong> Она не просто бьёт — она ставит на поле ледяную арену разлома.</p>
+                  <p>• <strong className="text-cyan-300">Блокировка шага:</strong> Внутри разлома враги не могут двигаться (прикованы льдом, но не оглушены — просто не проходят к строю).</p>
+                  <p>• <strong className="text-cyan-300">Цепной рикошет:</strong> Все удары Лилии внутри разлома отскакивают к соседним врагам как «рикошет» (цепной осколок).</p>
+                  <p>• <strong className="text-cyan-300">Водная синхрония:</strong> Разлом меняет стихию поля на Воду — все союзные герои стихии Воды внутри него получают двойной ход (атакуют дважды за ход).</p>
                 </div>
               </div>
 
               {/* Skill 2: Багровый Резонанс */}
-              <div className="pixel-rpg-box bg-[#150a18] border-2 border-rose-500/70 p-3.5 flex flex-col gap-2">
-                <div className="flex items-center justify-between border-b border-rose-500/40 pb-1.5">
-                  <span className="font-heading font-bold text-sm text-rose-200 flex items-center gap-1.5">
-                    <Heart className="w-4 h-4 text-rose-400" />
-                    Уникальная механика: «Багровый Резонанс»
-                  </span>
-                  <span className="text-[9px] font-pixel px-2 py-0.5 bg-rose-900 border border-rose-300 text-rose-100">
+              <div className="pixel-rpg-box bg-[#150a18] border-2 border-rose-500/70 p-3 flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-2 border-b border-rose-500/40 pb-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <img
+                      src={VFX_SPRITE_MAP.lily_crimson_shatter_256}
+                      alt="Багровый Резонанс"
+                      className="w-14 h-14 object-contain pixelated shrink-0 bg-[#100612] border border-rose-400/60 p-0.5"
+                    />
+                    <span className="font-heading font-bold text-sm text-rose-200 leading-tight">
+                      Уникальная механика: «Багровый Резонанс»
+                    </span>
+                  </div>
+                  <span className="text-[9px] font-pixel px-2 py-0.5 bg-rose-900 border border-rose-300 text-rose-100 shrink-0">
                     КРИСТАЛЛЫ ЛЬДА
                   </span>
                 </div>
                 <div className="flex flex-col gap-1.5 text-[11px] text-slate-200 leading-snug">
-                  <p>
-                    • Лилия не лечится сама от урона. Вместо этого она кристаллизует полученный урон в <strong className="text-rose-300">«Багровые Льдинки»</strong> (до 10 шт.).
-                  </p>
-                  <p>
-                    • Каждая льдинка — это заряд. В любой момент она может разбить все льдинки одним ударом: это создаёт сокрушительную волну, которая отбрасывает врагов назад и накладывает на них <strong className="text-amber-300">«Хрупкость»</strong> (любой удар союзника становится критическим).
-                  </p>
-                  <p>
-                    • <strong className="text-yellow-300">При 10 льдинках:</strong> Замораживает время на 1 ход (все враги пропускают ход, отряд действует беспрепятственно).
-                  </p>
+                  <p>• Лилия не лечится сама от урона. Вместо этого она кристаллизует полученный урон в <strong className="text-rose-300">«Багровые Льдинки»</strong> (до 10 шт.).</p>
+                  <p>• Каждая льдинка — это заряд. В любой момент она может разбить все льдинки одним ударом: это создаёт сокрушительную волну, которая отбрасывает врагов назад и накладывает на них <strong className="text-amber-300">«Хрупкость»</strong> (любой удар союзника становится критическим).</p>
+                  <p>• <strong className="text-yellow-300">При 10 льдинках:</strong> Замораживает время на 1 ход (все враги пропускают ход, отряд действует беспрепятственно).</p>
                 </div>
               </div>
 
               {/* Skill 3: Тишина Мороза */}
-              <div className="pixel-rpg-box bg-[#0c142b] border-2 border-indigo-400/70 p-3.5 flex flex-col gap-2">
-                <div className="flex items-center justify-between border-b border-indigo-500/40 pb-1.5">
-                  <span className="font-heading font-bold text-sm text-indigo-200 flex items-center gap-1.5">
-                    <Shield className="w-4 h-4 text-indigo-300" />
-                    Пассивка «Тишина Мороза»
-                  </span>
-                  <span className="text-[9px] font-pixel px-2 py-0.5 bg-indigo-900 border border-indigo-300 text-indigo-100">
+              <div className="pixel-rpg-box bg-[#0c142b] border-2 border-indigo-400/70 p-3 flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-2 border-b border-indigo-500/40 pb-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <img
+                      src={VFX_SPRITE_MAP.lily_frost_silence_256}
+                      alt="Тишина Мороза"
+                      className="w-14 h-14 object-contain pixelated shrink-0 bg-[#070b18] border border-indigo-400/60 p-0.5"
+                    />
+                    <span className="font-heading font-bold text-sm text-indigo-200 leading-tight">
+                      Пассивка «Тишина Мороза»
+                    </span>
+                  </div>
+                  <span className="text-[9px] font-pixel px-2 py-0.5 bg-indigo-900 border border-indigo-300 text-indigo-100 shrink-0">
                     ПАССИВНЫЙ
                   </span>
                 </div>
                 <div className="flex flex-col gap-1.5 text-[11px] text-slate-200 leading-snug">
-                  <p>
-                    • <strong className="text-indigo-300">Снятие стихии:</strong> Враги, атаковавшие Лилию, теряют свою стихийную принадлежность на 2 хода (перестают получать стихийные бонусы и становятся нейтральными).
-                  </p>
-                  <p>
-                    • <strong className="text-indigo-300">Пробитие барьеров:</strong> Лилия полностью игнорирует любые эффекты «щита» и «барьера» врагов — её секира проходит сквозь любую магическую защиту.
-                  </p>
+                  <p>• <strong className="text-indigo-300">Снятие стихии:</strong> Враги, атаковавшие Лилию, теряют свою стихийную принадлежность на 2 хода (перестают получать стихийные бонусы и становятся нейтральными).</p>
+                  <p>• <strong className="text-indigo-300">Пробитие барьеров:</strong> Лилия полностью игнорирует любые эффекты «щита» и «барьера» врагов — её секира проходит сквозь любую магическую защиту.</p>
                 </div>
               </div>
             </div>

@@ -456,7 +456,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[9990] bg-black/85 flex items-center justify-center p-2 sm:p-4"
+      className="fixed inset-0 z-[99990] bg-black/90 flex items-center justify-center p-1.5 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Настройки игры"
@@ -464,7 +464,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="mobile-panel-zoom pixel-rpg-window relative w-full max-w-3xl max-h-[94dvh] flex flex-col bg-[#0a1022] overflow-hidden text-slate-100">
+      <div className="pixel-rpg-window relative w-[96vw] h-[94dvh] sm:max-w-3xl lg:max-w-4xl sm:h-[90dvh] flex flex-col bg-[#0a1022] overflow-hidden text-slate-100">
         {/* Royal Sanctuary 128px Pixel Backdrop */}
         <img
           src={BG_ROYAL_SANCTUARY}
@@ -487,7 +487,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <img
               src={UI_CREST_MAP.settingsGear}
               alt="Настройки"
-              decoding="async"
+              loading="eager"
+              decoding="sync"
               referrerPolicy="no-referrer"
               className="w-11 h-11 sm:w-14 sm:h-14 object-contain pixelated shrink-0 drop-shadow-[0_0_12px_rgba(56,189,248,0.4)]"
             />
@@ -508,9 +509,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               onClose();
             }}
             aria-label="Закрыть настройки"
-            className="frost-btn w-8 h-8 bg-[#1d284b] hover:bg-[#2a3966] border-2 border-[#6082c4] flex items-center justify-center text-slate-200 hover:text-white cursor-pointer"
+            className="frost-btn w-10 h-10 bg-[#1d284b] hover:bg-[#2a3966] border-2 border-[#6082c4] flex items-center justify-center text-slate-200 hover:text-white cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 

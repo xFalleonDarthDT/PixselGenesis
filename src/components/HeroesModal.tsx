@@ -18,6 +18,7 @@ import {
 } from './PixelArt';
 import { ScreenBackdrop } from './ScreenBackdrop';
 import { HeroCardBackdrop } from './HeroCardBackdrop';
+import { VFX_SPRITE_MAP } from '../assets/sprites';
 import { Lock, ArrowUpCircle, Check, Sparkles, X, Heart, Sword, Shield, Zap } from 'lucide-react';
 
 interface HeroesModalProps {
@@ -404,7 +405,7 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
       {showLilyDossier &&
         createPortal(
           <div
-            className="fixed inset-0 z-[99995] bg-black/88 flex items-center justify-center p-3 sm:p-5 backdrop-blur-sm"
+            className="fixed inset-0 z-[99995] bg-black/90 flex items-center justify-center p-2 sm:p-5"
             role="dialog"
             aria-modal="true"
             aria-label="Досье героини Лилия Багрового Льда"
@@ -415,7 +416,7 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
             }
           }}
         >
-          <div className="pixel-rpg-window relative w-full max-w-2xl max-h-[84dvh] flex flex-col bg-[#0b1226] text-white border-2 border-rose-400 overflow-hidden shadow-[0_0_35px_rgba(244,63,94,0.5)]">
+          <div className="pixel-rpg-window relative w-full max-w-2xl max-h-[88dvh] flex flex-col bg-[#0b1226] text-white border-2 border-rose-400 overflow-hidden">
             {/* Header */}
             <div className="relative z-10 flex items-center justify-between gap-3 px-4 py-2.5 border-b-2 border-rose-500/70 bg-gradient-to-r from-[#2a0b18] via-[#1a1738] to-[#0c152a] shrink-0">
               <div className="flex items-center gap-2.5">
@@ -497,74 +498,74 @@ export const HeroesModal: React.FC<HeroesModalProps> = ({
               </div>
 
               {/* Skill 1: Ледяной Приговор: Раскол Реальности */}
-              <div className="pixel-rpg-box bg-[#0c142b] border-2 border-cyan-400/70 p-3.5 flex flex-col gap-2">
-                <div className="flex items-center justify-between border-b border-cyan-500/40 pb-1.5">
-                  <span className="font-heading font-bold text-sm text-cyan-200 flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-cyan-300" />
-                    Навык «Ледяной Приговор: Раскол Реальности»
-                  </span>
-                  <span className="text-[9px] font-pixel px-2 py-0.5 bg-cyan-900 border border-cyan-300 text-cyan-100">
+              <div className="pixel-rpg-box bg-[#0c142b] border-2 border-cyan-400/70 p-3 flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-2 border-b border-cyan-500/40 pb-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <img
+                      src={VFX_SPRITE_MAP.lily_frost_rift_256}
+                      alt="Ледяной Разлом"
+                      className="w-14 h-14 object-contain pixelated shrink-0 bg-[#070b18] border border-cyan-400/60 p-0.5"
+                    />
+                    <span className="font-heading font-bold text-sm text-cyan-200 leading-tight">
+                      Навык «Ледяной Приговор: Раскол Реальности»
+                    </span>
+                  </div>
+                  <span className="text-[9px] font-pixel px-2 py-0.5 bg-cyan-900 border border-cyan-300 text-cyan-100 shrink-0">
                     АКТИВНЫЙ
                   </span>
                 </div>
                 <div className="flex flex-col gap-1.5 text-[11px] text-slate-200 leading-snug">
-                  <p>
-                    • <strong className="text-cyan-300">Ледяной Разлом (8 секунд):</strong> Она не просто бьёт — она ставит на поле ледяную арену разлома.
-                  </p>
-                  <p>
-                    • <strong className="text-cyan-300">Блокировка шага:</strong> Внутри разлома враги не могут двигаться (прикованы льдом, но не оглушены — просто не проходят к строю).
-                  </p>
-                  <p>
-                    • <strong className="text-cyan-300">Цепной рикошет:</strong> Все удары Лилии внутри разлома отскакивают к соседним врагам как «рикошет» (цепной осколок).
-                  </p>
-                  <p>
-                    • <strong className="text-cyan-300">Водная синхрония:</strong> Разлом меняет стихию поля на Воду — все союзные герои стихии Воды внутри него получают двойной ход (атакуют дважды за ход).
-                  </p>
+                  <p>• <strong className="text-cyan-300">Ледяной Разлом (8 секунд):</strong> Она не просто бьёт — она ставит на поле ледяную арену разлома.</p>
+                  <p>• <strong className="text-cyan-300">Блокировка шага:</strong> Внутри разлома враги не могут двигаться (прикованы льдом, но не оглушены — просто не проходят к строю).</p>
+                  <p>• <strong className="text-cyan-300">Цепной рикошет:</strong> Все удары Лилии внутри разлома отскакивают к соседним врагам как «рикошет» (цепной осколок).</p>
+                  <p>• <strong className="text-cyan-300">Водная синхрония:</strong> Разлом меняет стихию поля на Воду — все союзные герои стихии Воды внутри него получают двойной ход (атакуют дважды за ход).</p>
                 </div>
               </div>
 
               {/* Skill 2: Багровый Резонанс */}
-              <div className="pixel-rpg-box bg-[#150a18] border-2 border-rose-500/70 p-3.5 flex flex-col gap-2">
-                <div className="flex items-center justify-between border-b border-rose-500/40 pb-1.5">
-                  <span className="font-heading font-bold text-sm text-rose-200 flex items-center gap-1.5">
-                    <Heart className="w-4 h-4 text-rose-400" />
-                    Уникальная механика: «Багровый Резонанс»
-                  </span>
-                  <span className="text-[9px] font-pixel px-2 py-0.5 bg-rose-900 border border-rose-300 text-rose-100">
+              <div className="pixel-rpg-box bg-[#150a18] border-2 border-rose-500/70 p-3 flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-2 border-b border-rose-500/40 pb-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <img
+                      src={VFX_SPRITE_MAP.lily_crimson_shatter_256}
+                      alt="Багровый Резонанс"
+                      className="w-14 h-14 object-contain pixelated shrink-0 bg-[#100612] border border-rose-400/60 p-0.5"
+                    />
+                    <span className="font-heading font-bold text-sm text-rose-200 leading-tight">
+                      Уникальная механика: «Багровый Резонанс»
+                    </span>
+                  </div>
+                  <span className="text-[9px] font-pixel px-2 py-0.5 bg-rose-900 border border-rose-300 text-rose-100 shrink-0">
                     КРИСТАЛЛЫ ЛЬДА
                   </span>
                 </div>
                 <div className="flex flex-col gap-1.5 text-[11px] text-slate-200 leading-snug">
-                  <p>
-                    • Лилия не лечится сама от урона. Вместо этого она кристаллизует полученный урон в <strong className="text-rose-300">«Багровые Льдинки»</strong> (до 10 шт.).
-                  </p>
-                  <p>
-                    • Каждая льдинка — это заряд. В любой момент она может разбить все льдинки одним ударом: это создаёт сокрушительную волну, которая отбрасывает врагов назад и накладывает на них <strong className="text-amber-300">«Хрупкость»</strong> (любой удар союзника становится критическим).
-                  </p>
-                  <p>
-                    • <strong className="text-yellow-300">При 10 льдинках:</strong> Замораживает время на 1 ход (все враги пропускают ход, отряд действует беспрепятственно).
-                  </p>
+                  <p>• Лилия не лечится сама от урона. Вместо этого она кристаллизует полученный урон в <strong className="text-rose-300">«Багровые Льдинки»</strong> (до 10 шт.).</p>
+                  <p>• Каждая льдинка — это заряд. В любой момент она может разбить все льдинки одним ударом: это создаёт сокрушительную волну, которая отбрасывает врагов назад и накладывает на них <strong className="text-amber-300">«Хрупкость»</strong> (любой удар союзника становится критическим).</p>
+                  <p>• <strong className="text-yellow-300">При 10 льдинках:</strong> Замораживает время на 1 ход (все враги пропускают ход, отряд действует беспрепятственно).</p>
                 </div>
               </div>
 
               {/* Skill 3: Тишина Мороза */}
-              <div className="pixel-rpg-box bg-[#0c142b] border-2 border-indigo-400/70 p-3.5 flex flex-col gap-2">
-                <div className="flex items-center justify-between border-b border-indigo-500/40 pb-1.5">
-                  <span className="font-heading font-bold text-sm text-indigo-200 flex items-center gap-1.5">
-                    <Shield className="w-4 h-4 text-indigo-300" />
-                    Пассивка «Тишина Мороза»
-                  </span>
-                  <span className="text-[9px] font-pixel px-2 py-0.5 bg-indigo-900 border border-indigo-300 text-indigo-100">
+              <div className="pixel-rpg-box bg-[#0c142b] border-2 border-indigo-400/70 p-3 flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-2 border-b border-indigo-500/40 pb-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <img
+                      src={VFX_SPRITE_MAP.lily_frost_silence_256}
+                      alt="Тишина Мороза"
+                      className="w-14 h-14 object-contain pixelated shrink-0 bg-[#070b18] border border-indigo-400/60 p-0.5"
+                    />
+                    <span className="font-heading font-bold text-sm text-indigo-200 leading-tight">
+                      Пассивка «Тишина Мороза»
+                    </span>
+                  </div>
+                  <span className="text-[9px] font-pixel px-2 py-0.5 bg-indigo-900 border border-indigo-300 text-indigo-100 shrink-0">
                     ПАССИВНЫЙ
                   </span>
                 </div>
                 <div className="flex flex-col gap-1.5 text-[11px] text-slate-200 leading-snug">
-                  <p>
-                    • <strong className="text-indigo-300">Снятие стихии:</strong> Враги, атаковавшие Лилию, теряют свою стихийную принадлежность на 2 хода (перестают получать стихийные бонусы и становятся нейтральными).
-                  </p>
-                  <p>
-                    • <strong className="text-indigo-300">Пробитие барьеров:</strong> Лилия полностью игнорирует любые эффекты «щита» и «барьера» врагов — её секира проходит сквозь любую магическую защиту.
-                  </p>
+                  <p>• <strong className="text-indigo-300">Снятие стихии:</strong> Враги, атаковавшие Лилию, теряют свою стихийную принадлежность на 2 хода (перестают получать стихийные бонусы и становятся нейтральными).</p>
+                  <p>• <strong className="text-indigo-300">Пробитие барьеров:</strong> Лилия полностью игнорирует любые эффекты «щита» и «барьера» врагов — её секира проходит сквозь любую магическую защиту.</p>
                 </div>
               </div>
             </div>

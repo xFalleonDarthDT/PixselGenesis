@@ -276,7 +276,8 @@ export const HeroCardBackdrop: React.FC<HeroCardBackdropProps> = ({
             src={BG_LILY_CRIMSON_ICE}
             alt=""
             aria-hidden="true"
-            decoding="async"
+            loading="eager"
+            decoding="sync"
             className="absolute inset-0 w-full h-full object-cover object-center scale-105"
           />
           <div

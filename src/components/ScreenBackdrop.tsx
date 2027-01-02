@@ -75,10 +75,10 @@ const THEME_CONFIG: Record<
   },
   leaderboard: {
     image: BG_LEADERBOARD_HALL,
-    imgFilter: 'brightness(0.9) saturate(1.05)',
+    imgFilter: 'brightness(1.05) saturate(1.08)',
     overlayGradient:
-      'linear-gradient(180deg, rgba(10, 11, 20, 0.78) 0%, rgba(9, 11, 20, 0.85) 55%, rgba(6, 7, 15, 0.92) 100%)',
-    topAccent: 'radial-gradient(ellipse at 50% 0%, rgba(253, 224, 71, 0.15), transparent 64%)',
+      'linear-gradient(180deg, rgba(16, 8, 28, 0.28) 0%, rgba(18, 9, 32, 0.36) 55%, rgba(12, 6, 22, 0.62) 100%)',
+    topAccent: 'radial-gradient(ellipse at 50% 0%, rgba(251, 191, 36, 0.22), transparent 64%)',
   },
 };
 
@@ -95,12 +95,11 @@ export const ScreenBackdrop: React.FC<ScreenBackdropProps> = ({
       <img
         src={cfg.image}
         alt=""
-        decoding="async"
+        decoding="sync"
         loading="eager"
         referrerPolicy="no-referrer"
         aria-hidden="true"
         className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none pixelated"
-        style={{ filter: cfg.imgFilter }}
       />
 
       {/* Neutral subtle vignette so hall artwork shows natural gold/stone/snow hues */}

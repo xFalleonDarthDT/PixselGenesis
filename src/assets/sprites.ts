@@ -122,7 +122,31 @@ export const VFX_SPRITE_MAP = {
   crimson_ice_scythe_256: new URL('./vfx/vfx_crimson_ice_scythe_256.png', import.meta.url).href,
   golden_gauntlet_256: new URL('./vfx/vfx_golden_gauntlet_impact_256.png', import.meta.url).href,
   arcane_plasma_beam_256: new URL('./vfx/vfx_arcane_plasma_beam_256.png', import.meta.url).href,
+  lily_frost_rift_256: new URL('./vfx/lily_skill_frost_rift_256.png', import.meta.url).href,
+  lily_crimson_shatter_256: new URL('./vfx/lily_skill_crimson_shatter_256.png', import.meta.url).href,
+  lily_frost_silence_256: new URL('./vfx/lily_skill_frost_silence_256.png', import.meta.url).href,
 } as const;
+
+export const LILY_SCYTHE_WEAPON_256 = new URL(
+  './sprites/lily_scythe_weapon_256.png',
+  import.meta.url
+).href;
+export const LILY_ANIM_FRAMES = {
+  idle: new URL('./sprites/hero_xmas_valkyrie.png', import.meta.url).href,
+  cast: new URL('./sprites/lily_frame_cast_256.png', import.meta.url).href,
+  rise: new URL('./sprites/lily_frame_rise_256.png', import.meta.url).href,
+  windup: new URL('./sprites/lily_frame_windup_256.png', import.meta.url).href,
+  slash: new URL('./sprites/lily_frame_slash_256.png', import.meta.url).href,
+  follow: new URL('./sprites/lily_frame_follow_256.png', import.meta.url).href,
+} as const;
+export const LB_PIXEL_CROWN_CREST_256 = new URL(
+  './sprites/lb_pixel_crown_crest_256.png',
+  import.meta.url
+).href;
+export const LB_PIXEL_HALL_PODIUM_256 = new URL(
+  './sprites/lb_pixel_hall_podium_256.png',
+  import.meta.url
+).href;
 
 export const LB_HEADER_BANNER = new URL(
   './images/lb_header_alpha.png',

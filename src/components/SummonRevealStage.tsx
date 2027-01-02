@@ -91,7 +91,7 @@ export const SummonRevealStage: React.FC<SummonRevealStageProps> = ({
     <div
       data-testid="summon-fullscreen-stage"
       data-phase={phase}
-      className="fixed inset-0 z-[99999] w-screen h-dvh max-h-dvh overflow-hidden select-none bg-[#030510] flex flex-col"
+      className="fixed inset-0 z-[99999] w-screen h-[100dvh] overflow-hidden select-none bg-[#030510]"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -101,7 +101,8 @@ export const SummonRevealStage: React.FC<SummonRevealStageProps> = ({
         src={BG_SUMMON_PORTAL_EPIC}
         alt=""
         aria-hidden="true"
-        decoding="async"
+        loading="eager"
+        decoding="sync"
         referrerPolicy="no-referrer"
         className={`absolute inset-0 w-full h-full object-cover object-center pointer-events-none ${
           phase === 'opening' ? 'animate-summon-portal-zoom' : 'scale-105'
@@ -155,7 +156,7 @@ export const SummonRevealStage: React.FC<SummonRevealStageProps> = ({
         <button
           type="button"
           onClick={onSkip}
-          className="relative z-10 flex-1 w-full flex flex-col items-center justify-center gap-6 cursor-pointer overflow-hidden"
+          className="absolute inset-0 z-10 w-full h-full flex flex-col items-center justify-center gap-6 cursor-pointer overflow-hidden"
           aria-label="Нажмите, чтобы пропустить анимацию призыва"
         >
           {/* Central Portal Ritual Arena */}
@@ -292,8 +293,8 @@ export const SummonRevealStage: React.FC<SummonRevealStageProps> = ({
           />
         </button>
       ) : (
-        /* ---------- PHASE 2: FULLSCREEN HERO / ITEM MATERIALIZATION OVER COSMIC ALTAR ---------- */
-        <div className="relative z-10 flex-1 min-h-0 w-full flex flex-col justify-between px-3 sm:px-10 py-3 sm:py-6 overflow-hidden">
+        /* ---------- PHASE 2: SEAMLESS EDGE-TO-EDGE FULLSCREEN REVEAL (ZERO INNER WINDOWS) ---------- */
+        <div className="absolute inset-0 z-10 w-full h-full overflow-hidden">
           {/* Brief Burst Flash as Portal Opens */}
           <div
             className="animate-summon-reveal-flash fixed inset-0 pointer-events-none z-40"
@@ -303,15 +304,15 @@ export const SummonRevealStage: React.FC<SummonRevealStageProps> = ({
             aria-hidden="true"
           />
 
-          {/* Floating Header directly over cosmic sky (generous right padding for close X) */}
-          <div className="text-center shrink-0 pt-1 px-14">
+          {/* Floating Title anchored directly over cosmic sky */}
+          <div className="pointer-events-none fixed top-2.5 sm:top-4 inset-x-14 z-30 text-center">
             <h2
-              className={`font-heading font-extrabold text-xl sm:text-5xl tracking-wide uppercase pixel-text-shadow ${highestMeta.textClass}`}
-              style={{ textShadow: `0 2px 10px #000, 0 0 28px ${highestMeta.color}` }}
+              className={`font-heading font-extrabold text-xl sm:text-4xl lg:text-5xl tracking-wide uppercase pixel-text-shadow leading-none ${highestMeta.textClass}`}
+              style={{ textShadow: `0 2px 8px #000` }}
             >
               {title}
             </h2>
-            <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:text-sm font-bold text-slate-100 tabular-nums">
+            <div className="mt-1 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 text-[11px] sm:text-sm font-bold text-slate-100 tabular-nums">
               <span style={{ textShadow: '0 1px 4px #000' }}>
                 Всего: {result.items.length}
                 {isGrouped ? ` (${displayPulls.length} уник.)` : ''}
@@ -333,10 +334,10 @@ export const SummonRevealStage: React.FC<SummonRevealStageProps> = ({
             </div>
           </div>
 
-          {/* Floating Heroes / Pets / Relics emerging on Light Pillars & Floor Runes */}
-          <div className="flex-1 min-h-0 overflow-y-auto flex items-center justify-center py-4 sm:py-6">
+          {/* Full-Viewport Open Cosmic Altar holding revealed Heroes / Pets / Relics */}
+          <div className="absolute inset-0 overflow-y-auto flex items-center justify-center px-3 sm:px-8 pt-16 sm:pt-24 pb-20 sm:pb-24">
             <div
-              className={`w-full max-w-6xl mx-auto grid gap-x-3 gap-y-6 sm:gap-x-6 sm:gap-y-8 items-end justify-items-center ${
+              className={`w-full max-w-6xl mx-auto grid gap-x-3 gap-y-5 sm:gap-x-6 sm:gap-y-7 items-end justify-items-center ${
                 displayPulls.length === 1
                   ? 'grid-cols-1'
                   : displayPulls.length <= 5
@@ -480,12 +481,12 @@ export const SummonRevealStage: React.FC<SummonRevealStageProps> = ({
             </div>
           </div>
 
-          {/* Floating Bottom Claim CTA (Completely unobstructed by any bottom dock) */}
-          <div className="shrink-0 flex items-center justify-center pb-2">
+          {/* Floating Bottom Claim CTA anchored directly over open cosmic floor */}
+          <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-30">
             <button
               type="button"
               onClick={onClose}
-              className="frost-btn px-10 sm:px-14 py-2.5 sm:py-3 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-[#140b02] font-heading font-extrabold text-base sm:text-xl tracking-wide uppercase shadow-[0_0_28px_rgba(251,191,36,0.65)] cursor-pointer hover:brightness-110 transition-all"
+              className="frost-btn px-10 sm:px-14 py-2.5 sm:py-3 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-[#140b02] font-heading font-extrabold text-sm sm:text-lg tracking-wide uppercase cursor-pointer hover:brightness-110 whitespace-nowrap"
             >
               Забрать награду
             </button>

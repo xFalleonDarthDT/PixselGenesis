@@ -1009,7 +1009,8 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
               ? 'Площадь зимнего фестиваля'
               : 'Ночной храм'
           }
-          decoding="async"
+          loading="eager"
+          decoding="sync"
           fetchPriority="high"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover object-center lg:scale-[1.14] lg:origin-[50%_72%] pixelated select-none pointer-events-none transition-opacity duration-500"
@@ -1052,32 +1053,34 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
 
         <SnowOverlay density={isBossWave ? 'off' : snowDensity} />
 
-        {/* Frost Rift: Reality Cleave Active Elemental Domain + Animated Floor Fissures */}
+        {/* Frost Rift: Reality Cleave Active Elemental Domain + 256x256 Pixel-Art Crystal Rift */}
         {isFrostRiftActive && (
           <>
             <div
-              className="absolute inset-0 pointer-events-none z-15 animate-pulse"
+              className="absolute inset-0 pointer-events-none z-15"
               style={{
-                boxShadow: 'inset 0 0 70px rgba(56,189,248,0.48), inset 0 0 24px rgba(244,63,94,0.38)',
-                background: 'radial-gradient(ellipse at 50% 80%, rgba(14,165,233,0.18) 0%, rgba(244,63,94,0.08) 50%, transparent 80%)',
+                background: 'radial-gradient(ellipse at 50% 80%, rgba(14,165,233,0.16) 0%, rgba(244,63,94,0.08) 50%, transparent 80%)',
               }}
             />
-            {/* Animated Glacial-Crimson Ground Fissure Arena under Combatants */}
+            {/* Crisp 256x256 Pixel-Art Frost Rift Arena Emblem anchored behind combatants */}
+            <div className="pointer-events-none absolute left-1/2 bottom-[2%] -translate-x-1/2 w-[320px] sm:w-[420px] lg:w-[500px] h-[150px] sm:h-[190px] z-15 flex items-end justify-center opacity-90">
+              <img
+                src={VFX_SPRITE_MAP.lily_frost_rift_256}
+                alt=""
+                aria-hidden="true"
+                loading="eager"
+                decoding="sync"
+                className="lily-rift-breathe w-full h-full object-contain pixelated"
+              />
+            </div>
+            {/* Crisp Pixel-Art Fissure Lines under Combatants */}
             <svg
               viewBox="0 0 800 220"
               preserveAspectRatio="none"
-              className="animate-frost-rift-floor absolute inset-x-[6%] bottom-[1%] h-[42%] w-[88%] pointer-events-none z-15"
+              className="animate-frost-rift-floor absolute inset-x-[6%] bottom-[1%] h-[38%] w-[88%] pointer-events-none z-15"
               aria-hidden="true"
             >
-              <defs>
-                <radialGradient id="frostRiftFloorGlow" cx="50%" cy="55%" r="55%">
-                  <stop offset="0%" stopColor="rgba(56,189,248,0.42)" />
-                  <stop offset="55%" stopColor="rgba(244,63,94,0.22)" />
-                  <stop offset="100%" stopColor="transparent" />
-                </radialGradient>
-              </defs>
-              <ellipse cx="400" cy="135" rx="370" ry="74" fill="url(#frostRiftFloorGlow)" />
-              <ellipse cx="400" cy="135" rx="350" ry="66" fill="none" stroke="rgba(125,211,252,0.55)" strokeWidth="2.5" strokeDasharray="18 10" />
+              <ellipse cx="400" cy="135" rx="350" ry="66" fill="none" stroke="rgba(125,211,252,0.72)" strokeWidth="2.5" strokeDasharray="18 10" />
               <path
                 d="M110 142 L240 120 L315 152 L420 112 L525 148 L630 118 L705 140 M315 152 L290 188 M420 112 L455 76 M525 148 L562 184"
                 fill="none"
@@ -1090,17 +1093,22 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 d="M240 120 L315 152 L420 112 L525 148"
                 fill="none"
                 stroke="#fb7185"
-                strokeWidth="1.6"
+                strokeWidth="2"
                 strokeDasharray="10 6"
               />
             </svg>
-            <div className="absolute top-12 left-1/2 -translate-x-1/2 z-35 flex items-center gap-1.5 px-3 py-1 bg-[#061426]/95 border-2 border-cyan-400 shadow-[0_0_24px_rgba(56,189,248,0.7)]">
-              <span className="w-2 h-2 bg-cyan-400 rounded-full animate-ping" />
+            <div className="absolute top-12 left-1/2 -translate-x-1/2 z-35 flex items-center gap-1.5 px-3 py-1 bg-[#061426]/95 border-2 border-cyan-400">
+              <img
+                src={VFX_SPRITE_MAP.lily_frost_rift_256}
+                alt=""
+                aria-hidden="true"
+                className="w-4 h-4 object-contain pixelated shrink-0"
+              />
               <span className="font-heading font-extrabold text-[9px] sm:text-xs text-cyan-200 tracking-wider uppercase pixel-text-shadow">
-                ❄️ Ледяной Разлом · Водная синхрония x2
+                Ледяной Разлом · Водная синхрония x2
               </span>
               {lilyCrystals > 0 && (
-                <span className="ml-1 px-1.5 py-0.2 bg-rose-600/90 text-[8px] sm:text-[9px] font-pixel text-white border border-rose-300">
+                <span className="ml-1 px-1.5 py-0.2 bg-rose-600/95 text-[8px] sm:text-[9px] font-pixel text-white border border-rose-300">
                   {lilyCrystals}/10 Льдинок
                 </span>
               )}
@@ -1108,18 +1116,21 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           </>
         )}
 
-        {/* Lily Crimson Shatter Shockwave across Enemy Ranks */}
+        {/* Lily Crimson Shatter 256x256 Pixel-Art Crystal Burst across Enemy Ranks */}
         {lilyShatterWaveKey && (
           <div
             key={lilyShatterWaveKey}
-            className="animate-lily-shatter-wave absolute right-[6%] bottom-[10%] w-[46%] h-[58%] rounded-full pointer-events-none z-38"
-            style={{
-              border: '3px solid rgba(244,63,94,0.9)',
-              background: 'radial-gradient(circle, rgba(244,63,94,0.34) 0%, rgba(56,189,248,0.22) 55%, transparent 76%)',
-              boxShadow: '0 0 38px rgba(244,63,94,0.75)',
-            }}
+            className="animate-lily-shatter-wave absolute right-[8%] bottom-[12%] w-[240px] h-[240px] sm:w-[320px] sm:h-[320px] pointer-events-none z-38 flex items-center justify-center"
             aria-hidden="true"
-          />
+          >
+            <img
+              src={VFX_SPRITE_MAP.lily_crimson_shatter_256}
+              alt=""
+              loading="eager"
+              decoding="sync"
+              className="w-full h-full object-contain pixelated"
+            />
+          </div>
         )}
 
         {/* 10-Crystal Time Freeze Vignette */}
@@ -1691,13 +1702,13 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
               <div
                 key={p.id}
                 style={{ left: `${p.toX - 8}%`, top: `${p.toY - 12}%` }}
-                className="absolute animate-scythe-sweep pointer-events-none z-35 drop-shadow-[0_0_34px_#f43f5e]"
+                className="absolute animate-scythe-sweep pointer-events-none z-35"
               >
                 <img
-                  src={VFX_SPRITE_MAP.crimson_ice_scythe_256}
+                  src={VFX_SPRITE_MAP.lily_crimson_shatter_256}
                   alt=""
                   aria-hidden="true"
-                  className="relative w-36 h-36 lg:w-56 lg:h-56 object-contain mix-blend-screen brightness-125"
+                  className="relative w-32 h-32 lg:w-48 lg:h-48 object-contain pixelated"
                 />
               </div>
             );
@@ -1845,15 +1856,16 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
             );
           }
 
-          // Hero-Style-Matched Epic 256x256 Ultimate Burst!
-          const ultSprite =
-            p.heroSpriteKey === 'xmas_crimson_valkyrie' || p.style === 'scythe_sweep'
-              ? VFX_SPRITE_MAP.crimson_ice_scythe_256
-              : p.style === 'gauntlet' || p.style === 'shield_bash'
-              ? VFX_SPRITE_MAP.golden_gauntlet_256
-              : p.style === 'lightning' || p.style === 'frost_beam' || p.style === 'bullet_volley'
-              ? VFX_SPRITE_MAP.arcane_plasma_beam_256
-              : VFX_SPRITE_MAP.realistic_fire_256;
+          // Hero-Style-Matched Crisp 256x256 Ultimate Burst (no blurry mix-blend wash!)
+          const isLilyUlt =
+            p.heroSpriteKey === 'xmas_crimson_valkyrie' || p.style === 'scythe_sweep';
+          const ultSprite = isLilyUlt
+            ? VFX_SPRITE_MAP.lily_frost_rift_256
+            : p.style === 'gauntlet' || p.style === 'shield_bash'
+            ? VFX_SPRITE_MAP.golden_gauntlet_256
+            : p.style === 'lightning' || p.style === 'frost_beam' || p.style === 'bullet_volley'
+            ? VFX_SPRITE_MAP.arcane_plasma_beam_256
+            : VFX_SPRITE_MAP.realistic_fire_256;
 
           return (
             <div
@@ -1865,8 +1877,9 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 src={ultSprite}
                 alt=""
                 aria-hidden="true"
-                className="relative w-48 h-48 lg:w-72 lg:h-72 object-contain mix-blend-screen brightness-125"
-                style={{ filter: `drop-shadow(0 0 36px ${p.color || '#f59e0b'})` }}
+                className={`relative w-44 h-44 lg:w-64 lg:h-64 object-contain ${
+                  isLilyUlt ? 'pixelated' : 'mix-blend-screen brightness-115'
+                }`}
               />
             </div>
           );

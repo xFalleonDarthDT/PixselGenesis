@@ -127,9 +127,18 @@ export const IceTowerGame: React.FC<IceTowerGameProps> = ({
   const shrineCdSec = nowTs < shrineCooldownUntil ? Math.max(0, Math.ceil((shrineCooldownUntil - nowTs) / 1000)) : 0;
 
   useEffect(() => {
-    const id = window.setInterval(() => setNowTs(Date.now()), 250);
+    const hasTimer = Date.now() < shrineActiveUntil || Date.now() < shrineCooldownUntil;
+    if (!hasTimer) return;
+    setNowTs(Date.now());
+    const id = window.setInterval(() => {
+      const t = Date.now();
+      setNowTs(t);
+      if (t >= shrineActiveUntil && t >= shrineCooldownUntil) {
+        window.clearInterval(id);
+      }
+    }, 1000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [shrineActiveUntil, shrineCooldownUntil]);
 
   useEffect(() => {
     mountedRef.current = true;
