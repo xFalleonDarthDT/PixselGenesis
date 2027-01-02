@@ -380,80 +380,157 @@ export const RanksModal: React.FC<RanksModalProps> = ({
   };
 
   return (
-    <ScreenBackdrop theme="leaderboard" className="p-1.5 sm:p-2.5 lg:p-3 overflow-hidden flex flex-col">
+    <ScreenBackdrop theme="leaderboard" className="p-1 sm:p-2 lg:p-3 overflow-hidden flex flex-col">
       {/* Rich Royal Plum-Obsidian & Antique Gold Shell letting the Citadel Backdrop Shine Through */}
-      <div className="relative flex-1 min-h-0 flex flex-col border-2 border-[#e0ab38] bg-[#160b26]/38 overflow-hidden">
-        {/* Royal Crest Header */}
-        <div className="relative shrink-0 px-3 sm:px-4 py-1.5 sm:py-2 border-b-2 border-[#e0ab38] bg-gradient-to-r from-[#24113b]/92 via-[#331546]/90 to-[#24113b]/92 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
+      <div className="relative flex-1 min-h-0 flex flex-col border-2 border-[#e0ab38] bg-[#160b26]/42 overflow-hidden">
+        {/* Royal Crest Header — compact on phones so podium + table stay tall and readable */}
+        <div className="relative shrink-0 px-2.5 sm:px-4 py-1 sm:py-1.5 lg:py-2 border-b-2 border-[#e0ab38] bg-gradient-to-r from-[#24113b]/92 via-[#331546]/90 to-[#24113b]/92 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <img
               src={LB_PIXEL_CROWN_CREST_256}
               alt="Зал Славы"
               loading="eager"
               decoding="sync"
               referrerPolicy="no-referrer"
-              className="w-9 h-9 sm:w-11 sm:h-11 object-contain pixelated shrink-0"
+              className="w-7 h-7 sm:w-9 sm:h-9 lg:w-11 lg:h-11 object-contain pixelated shrink-0"
             />
             <div className="min-w-0">
-              <h2 className="font-heading font-extrabold text-base sm:text-xl lg:text-2xl text-amber-200 tracking-tight truncate pixel-text-shadow leading-tight">
+              <h2 className="font-heading font-extrabold text-sm sm:text-lg lg:text-2xl text-amber-200 tracking-tight truncate pixel-text-shadow leading-tight">
                 Таблица лидеров
               </h2>
-              <p className="text-[10px] sm:text-xs text-amber-100/80 truncate leading-tight">
+              <p className="hidden lg:block text-xs text-amber-100/80 truncate leading-tight">
                 Зал Чемпионов · Сила и пройденная волна
               </p>
             </div>
           </div>
 
-          <div className="hidden sm:flex items-center gap-2 shrink-0">
-            <div className="bg-[#180a2b]/90 border-2 border-[#c8962e] px-2.5 py-1 text-[11px] font-bold text-amber-200 tabular-nums">
-              {myRank ? `Ваше место: #${myRank}` : isExcludedOwner ? 'Вне рейтинга' : 'Рейтинг'}
+          <div className="flex items-center gap-1.5 shrink-0">
+            <div className="bg-[#180a2b]/90 border-2 border-[#c8962e] px-2 py-0.5 sm:px-2.5 sm:py-1 text-[10px] sm:text-[11px] font-bold text-amber-200 tabular-nums whitespace-nowrap">
+              {myRank ? `Место: #${myRank}` : isExcludedOwner ? 'Вне рейтинга' : 'Рейтинг'}
             </div>
           </div>
         </div>
 
         {errorMsg && (
-          <div className="mx-2 mt-2 text-xs font-bold text-rose-100 bg-[#471625]/92 border-2 border-rose-400 px-3 py-1.5 shrink-0">
+          <div className="mx-2 mt-1.5 text-[11px] sm:text-xs font-bold text-rose-100 bg-[#471625]/92 border-2 border-rose-400 px-2.5 py-1 shrink-0">
             {errorMsg}
           </div>
         )}
 
-        {/* Balanced 2-Column Layout from md (768px+) so ~960px Preview stays crisp side-by-side */}
-        <div className="flex-1 min-h-0 flex flex-col md:grid md:grid-cols-12 gap-2 sm:gap-2.5 p-2 sm:p-2.5 overflow-hidden">
-          {/* LEFT: Transparent Podium Stage over Royal Sunset Citadel + Self Card Banner */}
-          <div className="md:col-span-5 shrink-0 md:shrink flex flex-col justify-between gap-2 min-h-0">
+        {/* Balanced 2-Column Layout from 560px+ so ALL landscape phones stay crisp side-by-side */}
+        <div className="flex-1 min-h-0 flex flex-col min-[560px]:grid min-[560px]:grid-cols-12 gap-1.5 sm:gap-2 lg:gap-2.5 p-1.5 sm:p-2 lg:p-2.5 overflow-hidden">
+          {/* LEFT: Podium Stage + Self Card Banner */}
+          <div className="min-[560px]:col-span-5 shrink-0 min-[560px]:shrink flex flex-col gap-1.5 min-h-0">
             <div
               data-testid="podium-stage-box"
-              className="relative border-2 border-[#c8962e]/75 bg-[#120720]/16 flex flex-col items-center justify-end overflow-hidden h-[250px] sm:h-[275px] md:h-auto md:flex-1 md:min-h-[260px]"
+              className="relative border-2 border-[#c8962e]/75 bg-[#120720]/35 flex flex-col items-center justify-end overflow-hidden flex-1 min-h-[108px]"
             >
               {loading && entries.length === 0 ? (
                 <div className="m-auto flex flex-col items-center gap-2 text-amber-100">
-                  <PixelSnowflake size={22} />
+                  <PixelSnowflake size={20} />
                   <span className="text-xs font-bold">Загрузка...</span>
                 </div>
               ) : mergedEntries.length === 0 ? (
-                <div className="m-auto text-center text-xs sm:text-sm font-bold text-amber-100 bg-[#190c2c]/80 border border-[#c8962e] px-4 py-3 mx-3">
+                <div className="m-auto text-center text-xs font-bold text-amber-100 bg-[#190c2c]/80 border border-[#c8962e] px-3 py-2 mx-2">
                   Пока нет записей в рейтинге. Войдите в Настройках!
                 </div>
               ) : (
-                <div className="relative w-[212px] sm:w-[238px] md:w-[242px] lg:w-[296px] aspect-square -mb-2 sm:-mb-3">
-                  {/* 256x256 Pixel-Art Temple Podium sitting cleanly over sunset citadel */}
-                  <img
-                    src={LB_PIXEL_HALL_PODIUM_256}
-                    alt="Пьедестал чемпионов"
-                    loading="eager"
-                    decoding="sync"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-contain pixelated pointer-events-none select-none"
-                  />
-                  {/* Champions mounted on flat pedestals with generous top sky headroom */}
-                  {renderPodiumChampion(2, secondEntry)}
-                  {renderPodiumChampion(1, firstEntry)}
-                  {renderPodiumChampion(3, thirdEntry)}
-                </div>
+                <>
+                  {/* Compact Phone Landscape Podium (zero overlap or clipping on short screens <=540px) */}
+                  <div className="hidden [@media(max-height:540px)]:grid grid-cols-3 items-end gap-1.5 w-full h-full px-1.5 py-1">
+                    {([2, 1, 3] as const).map((tierRank) => {
+                      const entry =
+                        tierRank === 1 ? firstEntry : tierRank === 2 ? secondEntry : thirdEntry;
+                      const cos = entry ? getEntryCosmetics(entry) : null;
+                      const barCls =
+                        tierRank === 1
+                          ? 'bg-gradient-to-b from-[#693f06] to-[#2c1904] border-[#ffd45c] h-[54px]'
+                          : tierRank === 2
+                          ? 'bg-gradient-to-b from-[#234366] to-[#112033] border-[#a7c6e8] h-[46px]'
+                          : 'bg-gradient-to-b from-[#5d2a12] to-[#241108] border-[#e08f54] h-[42px]';
+                      return (
+                        <button
+                          key={tierRank}
+                          type="button"
+                          disabled={!entry}
+                          onClick={() => {
+                            if (entry) {
+                              soundManager.playClick();
+                              setInspectedEntry(entry);
+                            }
+                          }}
+                          className={`flex flex-col items-center justify-end gap-0.5 min-w-0 ${entry ? 'cursor-pointer' : 'cursor-default'}`}
+                        >
+                          <div className="relative shrink-0">
+                            {tierRank === 1 && (
+                              <Crown className="w-3 h-3 text-amber-300 fill-amber-400/80 mx-auto -mb-0.5" />
+                            )}
+                            <div
+                              className={`w-8 h-8 bg-[#120820] border-2 flex items-center justify-center overflow-hidden ${
+                                tierRank === 1
+                                  ? 'border-[#ffd45c]'
+                                  : tierRank === 2
+                                  ? 'border-[#a7c6e8]'
+                                  : 'border-[#e08f54]'
+                              }`}
+                            >
+                              {entry && cos ? (
+                                cos.avatarType === 'custom' && cos.avatarCustomDataUrl ? (
+                                  <img
+                                    src={cos.avatarCustomDataUrl}
+                                    alt={entry.displayName}
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  <HeroSprite
+                                    spriteKey={cos.avatarHeroKey}
+                                    name={entry.displayName}
+                                    size={26}
+                                    className="w-full h-full object-contain pixelated"
+                                  />
+                                )
+                              ) : (
+                                <span className="font-pixel text-[9px] text-amber-100/60">?</span>
+                              )}
+                            </div>
+                          </div>
+                          <div className={`w-full border-2 ${barCls} px-1 py-0.5 flex flex-col items-center justify-center text-center min-w-0`}>
+                            <span className="font-pixel text-[6.5px] text-amber-200 leading-none">
+                              #{tierRank}
+                            </span>
+                            <span className="font-heading font-extrabold text-[9.5px] text-white truncate w-full leading-tight mt-[1px]">
+                              {entry ? entry.displayName : 'Свободно'}
+                            </span>
+                            {entry && (
+                              <span className="font-heading font-bold text-[8.5px] text-amber-200 tabular-nums leading-none">
+                                {formatCompactNumber(getDisplayPower(entry))}
+                              </span>
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Full 256x256 Pixel-Art Temple Podium for taller screens (>540px height) */}
+                  <div className="[@media(max-height:540px)]:hidden relative h-full max-h-[280px] lg:max-h-[340px] max-w-full aspect-square -mb-1 sm:-mb-2">
+                    <img
+                      src={LB_PIXEL_HALL_PODIUM_256}
+                      alt="Пьедестал чемпионов"
+                      loading="eager"
+                      decoding="sync"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-contain pixelated pointer-events-none select-none"
+                    />
+                    {renderPodiumChampion(2, secondEntry)}
+                    {renderPodiumChampion(1, firstEntry)}
+                    {renderPodiumChampion(3, thirdEntry)}
+                  </div>
+                </>
               )}
             </div>
 
-            {/* Your Real Equipped Card Banner (shows full winged Dragon Eclipse card & live fire!) */}
+            {/* Your Real Equipped Card Banner (compact on short phones so zero clipping!) */}
             <button
               type="button"
               data-testid="self-rank-bar"
@@ -469,16 +546,16 @@ export const RanksModal: React.FC<RanksModalProps> = ({
               {renderPlayerCardRow(currentPlayerEntry, {
                 isSelf: true,
                 rankLabel: isExcludedOwner
-                  ? 'Вне публичного рейтинга'
+                  ? 'Вне рейтинга'
                   : `Ваш ранг: ${myRank ? `#${myRank}` : `>${LEADERBOARD_MAX_RANK}`}`,
               })}
             </button>
           </div>
 
           {/* RIGHT: Rich Royal Plum Table (#4..#300) displaying Players' Real Cards & Frames */}
-          <div className="flex-1 md:col-span-7 min-h-[160px] flex flex-col bg-[#160b28]/78 border-2 border-[#c8962e]/85 overflow-hidden">
-            <div className="flex items-center justify-between px-3 py-2 bg-gradient-to-r from-[#2c1545]/95 to-[#221036]/95 border-b-2 border-[#a87c2d] text-[11px] sm:text-xs font-heading font-extrabold text-amber-200 shrink-0">
-              <div className="flex items-center gap-3">
+          <div className="flex-1 min-[560px]:col-span-7 min-h-0 flex flex-col bg-[#160b28]/82 border-2 border-[#c8962e]/85 overflow-hidden">
+            <div className="flex items-center justify-between px-2.5 sm:px-3 py-1.5 sm:py-2 bg-gradient-to-r from-[#2c1545]/95 to-[#221036]/95 border-b-2 border-[#a87c2d] text-[11px] sm:text-xs font-heading font-extrabold text-amber-200 shrink-0">
+              <div className="flex items-center gap-2.5 sm:gap-3">
                 <span className="w-8 sm:w-9 text-center">#</span>
                 <span>Игрок и карточка</span>
               </div>

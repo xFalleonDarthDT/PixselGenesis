@@ -5,6 +5,7 @@ import { formatCompactNumber } from '../utils/formatNumber';
 import { PlayerProfile, TabType } from '../types';
 import { AvatarWithFrame, DragonAvatarFire } from './ProfileCosmetics';
 import { CARD_ART_MAP } from '../assets/sprites';
+import { useI18n } from '../i18n';
 import {
   HeroSprite,
   PixelDiamond,
@@ -49,15 +50,19 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenProfile,
   onOpenSettings,
 }) => {
+  const { t } = useI18n();
   const isVipCard = profile.equippedCardId === 'card_vip_emperor';
   const isDragonCard = profile.equippedCardId === 'card_celestial_monarch';
   const hasBannerCard = isVipCard || isDragonCard;
   const xpPct = Math.min(100, Math.max(0, Math.round((playerXp / Math.max(1, playerXpRequired)) * 100)));
 
   return (
-    <header className="bg-gradient-to-r from-[#0c1224] via-[#17213e] to-[#0c1224] border-b-2 border-[#647fb8] px-1.5 sm:px-2.5 lg:px-4 h-[42px] sm:h-[50px] lg:h-[64px] flex items-center justify-between gap-1 sm:gap-2 z-40 relative shrink-0 shadow-[0_4px_20px_rgba(4,8,20,0.68)]">
-      {/* Left: Clickable Player Avatar in Frame + Name & Accessories */}
-      <div className="flex items-center gap-1 shrink-0">
+    <header
+      data-testid="floating-corner-hud"
+      className="fixed top-1.5 left-1.5 right-1.5 lg:top-2.5 lg:left-2.5 lg:right-2.5 flex items-start justify-between gap-2 z-40 pointer-events-none bg-transparent border-0 shadow-none"
+    >
+      {/* Left: Compact floating Player Avatar Badge */}
+      <div className="flex items-center gap-1 shrink-0 pointer-events-auto">
         {isDragonCard ? (
           <button
             type="button"
@@ -65,7 +70,7 @@ export const Header: React.FC<HeaderProps> = ({
               soundManager.playClick();
               onOpenProfile();
             }}
-            aria-label="Открыть профиль игрока"
+            aria-label={t.header_open_profile}
             className="relative overflow-visible cursor-pointer transition-transform hover:scale-[1.03] text-left shrink-0 flex items-center z-50"
           >
             {/* Original Winged Dragon Eclipse Title Banner (exact unstretched 760:255 ratio) */}
@@ -169,7 +174,7 @@ export const Header: React.FC<HeaderProps> = ({
               soundManager.playClick();
               onOpenProfile();
             }}
-            aria-label="Открыть профиль игрока"
+            aria-label={t.header_open_profile}
             className={`relative overflow-hidden px-2 lg:px-3 py-1 flex items-center gap-2 lg:gap-2.5 cursor-pointer transition-all text-left ${
               isVipCard
                 ? 'border-2 border-amber-400 shadow-[0_0_18px_rgba(239,68,68,0.7),0_0_12px_rgba(251,191,36,0.6)] iridescent-sweep'
@@ -232,7 +237,7 @@ export const Header: React.FC<HeaderProps> = ({
                     />
                   </div>
                   <span className="text-[8px] lg:text-[9px] font-pixel text-amber-200 tabular-nums">
-                    Ур.{playerLevel}
+                    {t.header_level}{playerLevel}
                   </span>
                 </div>
               </div>
@@ -241,8 +246,8 @@ export const Header: React.FC<HeaderProps> = ({
         )}
       </div>
 
-      {/* Right: Currencies, Sound, Settings — royal jewel pill styling */}
-      <div className="mobile-dock-zoom flex items-center gap-1 lg:gap-2 shrink-0">
+      {/* Right: Currencies, Sound, Settings — compact floating corner pill */}
+      <div className="mobile-dock-zoom flex items-center gap-1 lg:gap-2 shrink-0 pointer-events-auto">
         <div className="frost-panel bg-gradient-to-r from-[#141d38] via-[#1c284b] to-[#141d38] border-[#6082c4] h-[32px] lg:h-[38px] px-2.5 lg:px-3.5 flex items-center gap-2 lg:gap-3 tabular-nums">
           <button
             type="button"
@@ -251,13 +256,13 @@ export const Header: React.FC<HeaderProps> = ({
               setActiveTab('event');
             }}
             className="flex items-center gap-1 cursor-pointer hover:brightness-125"
-            title="Лёд (Новогоднее событие)"
+            title={t.header_ice}
           >
             <PixelIceCrystal size={14} />
             <span className="font-pixel text-[9px] lg:text-[10px] text-sky-200">{formatCompactNumber(ice)}</span>
           </button>
           <div className="w-[1px] h-3.5 bg-[#475569]" />
-          <div className="flex items-center gap-1" title="Рубины">
+          <div className="flex items-center gap-1" title={t.header_rubies}>
             <PixelRuby size={13} />
             <span className="font-pixel text-[9px] lg:text-[10px] text-rose-100">{formatCompactNumber(rubies)}</span>
           </div>
@@ -269,7 +274,7 @@ export const Header: React.FC<HeaderProps> = ({
               setActiveTab('store');
             }}
             className="flex items-center gap-1 cursor-pointer hover:brightness-125"
-            title="Кристаллы — открыть Магазин"
+            title={t.header_diamonds}
           >
             <PixelDiamond size={13} />
             <span className="font-pixel text-[9px] lg:text-[10px] text-cyan-100">
@@ -284,7 +289,7 @@ export const Header: React.FC<HeaderProps> = ({
               setActiveTab('store');
             }}
             className="hidden sm:flex items-center gap-1 cursor-pointer hover:brightness-125"
-            title="Золото — открыть Магазин"
+            title={t.header_gold}
           >
             <PixelCoin size={14} />
             <span className="font-pixel text-[9px] lg:text-[10px] text-amber-100">
@@ -299,8 +304,8 @@ export const Header: React.FC<HeaderProps> = ({
             onToggleSound();
           }}
           className="frost-btn bg-[#1c2747] hover:bg-[#25345e] h-[32px] w-[32px] lg:h-[38px] lg:w-[38px] flex items-center justify-center cursor-pointer"
-          aria-label={soundEnabled ? 'Выключить звук' : 'Включить звук'}
-          title={soundEnabled ? 'Выключить звук' : 'Включить звук'}
+          aria-label={soundEnabled ? t.header_sound_off : t.header_sound_on}
+          title={soundEnabled ? t.header_sound_off : t.header_sound_on}
         >
           {soundEnabled ? (
             <Volume2 className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-emerald-300" />
@@ -317,11 +322,11 @@ export const Header: React.FC<HeaderProps> = ({
               onOpenSettings();
             }}
             className="frost-btn bg-gradient-to-r from-red-700 to-amber-600 border-amber-300 h-[32px] lg:h-[38px] px-2.5 lg:px-3 flex items-center gap-1 text-white text-[10px] lg:text-xs font-extrabold cursor-pointer shadow-[0_0_10px_rgba(245,158,11,0.45)]"
-            title="Админ-панель владельца"
-            aria-label="Открыть админ-панель"
+            title={t.header_admin}
+            aria-label={t.header_admin}
           >
             <ShieldCheck className="w-3.5 h-3.5 text-amber-200 shrink-0" />
-            <span className="hidden md:inline">АДМИН</span>
+            <span className="hidden md:inline">{t.header_admin}</span>
           </button>
         )}
 
@@ -331,10 +336,10 @@ export const Header: React.FC<HeaderProps> = ({
             onOpenSettings();
           }}
           className="frost-panel frost-btn bg-[#1c2747] hover:bg-[#25345e] h-[32px] lg:h-[38px] px-2 lg:px-3.5 flex items-center justify-center gap-1.5 text-white text-xs font-bold cursor-pointer"
-          aria-label="Настройки"
+          aria-label={t.header_settings}
         >
           <PixelGear size={15} />
-          <span className="hidden lg:inline">Настройки</span>
+          <span className="hidden lg:inline">{t.header_settings}</span>
         </button>
       </div>
     </header>

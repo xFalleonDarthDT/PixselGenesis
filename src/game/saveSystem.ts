@@ -147,7 +147,20 @@ export function restoreItemsFromSave(
       });
     }
   }
-  return result;
+  // Enforce max 3 equipped accessories, keeping highest-rarity items first
+  const rarityRank: Record<Item['rarity'], number> = {
+    divine: 6,
+    mythic: 5,
+    legendary: 4,
+    epic: 3,
+    rare: 2,
+    common: 1,
+  };
+  const equippedSorted = result
+    .filter((it) => it.equipped)
+    .sort((a, b) => rarityRank[b.rarity] - rarityRank[a.rarity]);
+  const allowedIds = new Set(equippedSorted.slice(0, 3).map((it) => it.id));
+  return result.map((it) => (it.equipped && !allowedIds.has(it.id) ? { ...it, equipped: false } : it));
 }
 
 export function restoreQuestsFromSave(

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChestPullResult, HeroSpriteKey, ShopCategory } from '../types';
 import {
   ACCESSORY_CHEST_RATES,
@@ -14,6 +14,7 @@ import { getRubySummonCost, getSummonCost } from '../game/combat';
 import { BG_CRIMSON_APOCALYPSE, BG_PET_SANCTUM, BG_RELIC_FORGE } from '../assets/sprites';
 import { soundManager } from '../utils/audio';
 import { formatCompactNumber } from '../utils/formatNumber';
+import { useI18n } from '../i18n';
 import {
   HeroSprite,
   ItemSprite,
@@ -126,6 +127,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   onOpenPetChest,
   onOpenAccessoryChest,
 }) => {
+  const { t } = useI18n();
   const [category, setCategory] = useState<ShopCategory>('heroes');
   const [skipAnimation, setSkipAnimation] = useState(false);
   const [showRatesDrawer, setShowRatesDrawer] = useState(false);
@@ -136,11 +138,20 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     typeof window !== 'undefined' ? window.innerWidth < 640 : false
   );
   const [waveBurst, setWaveBurst] = useState<{ btn: string; key: number } | null>(null);
+  const waveBurstTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth < 640);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (waveBurstTimerRef.current !== null) {
+        window.clearTimeout(waveBurstTimerRef.current);
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -165,8 +176,15 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     btnId?: string
   ) => {
     if (btnId) {
-      setWaveBurst({ btn: btnId, key: Date.now() });
-      window.setTimeout(() => setWaveBurst(null), 540);
+      const burstKey = Date.now();
+      setWaveBurst({ btn: btnId, key: burstKey });
+      if (waveBurstTimerRef.current !== null) {
+        window.clearTimeout(waveBurstTimerRef.current);
+      }
+      waveBurstTimerRef.current = window.setTimeout(() => {
+        waveBurstTimerRef.current = null;
+        setWaveBurst((cur) => (cur?.key === burstKey ? null : cur));
+      }, 540);
     }
     const res = fn();
     if (!res) {
@@ -195,7 +213,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               Призыв героев и сундуки
             </h2>
             <p className="hidden lg:block text-[11px] text-slate-200">
-              Все 18 героев, петы и аксессуары. Золото и скорость теперь в разделе «Магазин».
+              Все 27 героев, петы и аксессуары. Золото и скорость теперь в разделе «Магазин».
             </p>
           </div>
         </div>
@@ -717,14 +735,14 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               <div className="relative z-10 flex flex-wrap items-start justify-between gap-2">
                 <div className="bg-[#1b082e]/88 border border-purple-300/75 px-2.5 lg:px-3.5 py-1 iridescent-sweep">
                   <div className="font-heading font-extrabold text-sm lg:text-2xl text-purple-100 pixel-text-shadow leading-none">
-                    КУЗНИЦА РЕЛИКВИЙ
+                    {t.shop_accessory_title}
                   </div>
                   <div className="text-[9px] lg:text-xs text-amber-100/90 mt-0.5">
-                    Боевое снаряжение отряда · Бонусы атаки, крита и брони в «Сумке»
+                    {t.shop_accessory_subtitle}
                   </div>
                 </div>
                 <span className="bg-[#230b3b]/90 border border-amber-300/70 px-2 py-0.5 font-pixel text-[8px] lg:text-[9px] text-amber-200">
-                  9 АРТЕФАКТОВ
+                  {t.shop_accessory_count}
                 </span>
               </div>
 
@@ -772,7 +790,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   triggerChest(
                     'accessory',
                     () => onOpenAccessoryChest(1),
-                    'Недостаточно алмазов (нужно 280).',
+                    `${t.shop_not_enough_diamonds} (280).`,
                     'acc1'
                   )
                 }
@@ -780,14 +798,14 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 className="store-btn-3d store-btn-blue py-2 lg:py-3 px-3 flex items-center justify-center gap-2 font-heading font-extrabold text-sm lg:text-lg cursor-pointer tabular-nums"
               >
                 <PixelDiamond size={16} />
-                <span>КОВАТЬ x1 · 280</span>
+                <span>{t.shop_summon_x1}</span>
               </button>
               <button
                 onClick={() =>
                   triggerChest(
                     'accessory',
                     () => onOpenAccessoryChest(5),
-                    'Недостаточно алмазов (нужно 1250).',
+                    `${t.shop_not_enough_diamonds} (1250).`,
                     'acc5'
                   )
                 }
@@ -795,7 +813,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 className="store-btn-3d store-btn-gold py-2 lg:py-3 px-3 flex items-center justify-center gap-2 font-heading font-extrabold text-sm lg:text-lg cursor-pointer tabular-nums"
               >
                 <PixelDiamond size={16} />
-                <span>КОВАТЬ x5 · 1.25K</span>
+                <span>{t.shop_summon_x5}</span>
               </button>
             </div>
           </div>
@@ -807,7 +825,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
         <SummonRevealStage
           result={chestResult}
           phase={openingPhase === 'closed' ? 'opening' : 'revealed'}
-          title="ПРИЗЫВ ЗАВЕРШЁН"
+          title={t.shop_summon_done}
           onSkip={() => setOpeningPhase('revealed')}
           onClose={() => setChestResult(null)}
         />

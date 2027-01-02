@@ -6,11 +6,12 @@ import {
   FloatingText,
   Hero,
   ImpactSpark,
+  Pet,
   PlayerProfile,
   Projectile,
   SnowDensity,
 } from '../types';
-import { BG_WINTER_FESTIVAL, BATTLE_BG_SHRINE, BG_BOSS_CRIMSON_RIFT, VFX_SPRITE_MAP } from '../assets/sprites';
+import { BG_WINTER_FESTIVAL, BATTLE_BG_SHRINE, BG_BOSS_CRIMSON_RIFT, PET_ABILITY_ART_MAP, VFX_SPRITE_MAP } from '../assets/sprites';
 import {
   areWaveEnemiesDefeated,
   calculateAttackDamage,
@@ -23,7 +24,9 @@ import {
   shouldLilySkipHealing,
   stripEnemyElementOnHit,
 } from '../game/combat';
-import { RARITY_META } from '../game/rarity';
+import { RARITY_META, RARITY_ORDER } from '../game/rarity';
+import { getHeroSkillConfig } from '../game/heroSkills';
+import { useI18n } from '../i18n';
 import { soundManager } from '../utils/audio';
 import { formatCompactNumber } from '../utils/formatNumber';
 import { SnowOverlay } from './SnowOverlay';
@@ -31,6 +34,7 @@ import { BossIntroOverlay } from './BossIntroOverlay';
 import {
   HeroSprite,
   EnemySprite,
+  PetSprite,
   GIANT_BOSS_KEYS,
   PixelElementIcon,
   PixelGiftBox,
@@ -99,6 +103,7 @@ interface BattleArenaProps {
   speed4xUnlocked: boolean;
   eqBonus: EquipmentBonuses;
   petBonus: PetBonuses;
+  pets?: Pet[];
   guildAtkPct: number;
   guildCritPct?: number;
   isBattleVisible?: boolean;
@@ -128,6 +133,18 @@ const HERO_POSITIONS_MOBILE = [
   { left: 12, bottom: 20 },
   { left: 21, bottom: 5 },
   { left: 6, bottom: 6 },
+];
+
+const COMPANION_PET_POSITIONS = [
+  { left: 4, bottom: 26 },
+  { left: 11, bottom: 38 },
+  { left: 32, bottom: 52 },
+];
+
+const COMPANION_PET_POSITIONS_MOBILE = [
+  { left: 3, bottom: 34 },
+  { left: 10, bottom: 45 },
+  { left: 30, bottom: 54 },
 ];
 
 const ENEMY_POSITIONS = [
@@ -212,6 +229,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
   speed4xUnlocked,
   eqBonus,
   petBonus,
+  pets = [],
   guildAtkPct,
   guildCritPct = 0,
   isBattleVisible = true,
@@ -227,6 +245,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
   onTreeClick,
   onOpenProfile: _onOpenProfile,
 }) => {
+  const { locale, t } = useI18n();
   const [speed, setSpeed] = useState<1 | 2 | 4>(1);
   const [autoMode, setAutoMode] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
@@ -259,6 +278,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
   const [sparks, setSparks] = useState<ImpactSpark[]>([]);
   const [activeAttackHero, setActiveAttackHero] = useState<string | null>(null);
   const [activeAttackStyle, setActiveAttackStyle] = useState<AttackStyle>('slash');
+  const [activeAttackAnimClass, setActiveAttackAnimClass] = useState<string>('animate-lunge-slash');
   const [activeEnemyAttackerId, setActiveEnemyAttackerId] = useState<string | null>(null);
   const [hitEnemyId, setHitEnemyId] = useState<string | null>(null);
   const [hitHeroId, setHitHeroId] = useState<string | null>(null);
@@ -299,6 +319,15 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
   const [lilyShatterWaveKey, setLilyShatterWaveKey] = useState<number | null>(null);
   const [isTimeFrozen, setIsTimeFrozen] = useState(false);
   const timeoutIdsRef = useRef<number[]>([]);
+  const attackTokenRef = useRef(0);
+  const hitEnemyTokenRef = useRef(0);
+  const hitHeroTokenRef = useRef(0);
+  const enemyAttackTokenRef = useRef(0);
+  const shakeTokenRef = useRef(0);
+  const zoomTokenRef = useRef(0);
+  const knockbackTokenRef = useRef(0);
+  const timeFreezeTokenRef = useRef(0);
+  const treeBounceTokenRef = useRef(0);
 
   // Live refs so the battle tick loop NEVER gets killed/restarted on state updates
   const heroesRef = useRef(heroStates);
@@ -363,6 +392,15 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
       victoryTimerRef.current = null;
     }
     victoryTriggeredRef.current = false;
+    attackTokenRef.current += 1;
+    hitEnemyTokenRef.current += 1;
+    hitHeroTokenRef.current += 1;
+    enemyAttackTokenRef.current += 1;
+    shakeTokenRef.current += 1;
+    zoomTokenRef.current += 1;
+    knockbackTokenRef.current += 1;
+    timeFreezeTokenRef.current += 1;
+    treeBounceTokenRef.current += 1;
     fragileEnemiesRef.current = {};
     strippedEnemiesRef.current = {};
     setEnemyStates(enemies);
@@ -373,6 +411,9 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     setHitHeroId(null);
     setActiveAttackHero(null);
     setActiveEnemyAttackerId(null);
+    setShaking(false);
+    setZoomPunch(false);
+    setTreeBounce(false);
     setFragileEnemies({});
     setStrippedEnemies({});
     setKnockbackIds([]);
@@ -449,14 +490,20 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
 
   const triggerShake = () => {
     if (!screenShake) return;
+    const token = ++shakeTokenRef.current;
     setShaking(true);
-    schedule(() => setShaking(false), 260);
+    schedule(() => {
+      if (shakeTokenRef.current === token) setShaking(false);
+    }, 260);
   };
 
   const triggerZoomPunch = () => {
     if (!screenShake) return;
+    const token = ++zoomTokenRef.current;
     setZoomPunch(true);
-    schedule(() => setZoomPunch(false), 300);
+    schedule(() => {
+      if (zoomTokenRef.current === token) setZoomPunch(false);
+    }, 300);
   };
 
   const triggerUltBanner = (heroName: string, skillName: string, color: string) => {
@@ -496,93 +543,115 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
       : ENEMY_POSITIONS;
     const ePos = posList[targetPosIdx] || posList[0];
 
+    const skillCfg = getHeroSkillConfig(hero.spriteKey);
+    const attackToken = ++attackTokenRef.current;
     setActiveAttackHero(hero.id);
     setActiveAttackStyle(hero.attackStyle);
-    schedule(() => setActiveAttackHero(null), Math.max(115, Math.round(440 / spd)));
+    setActiveAttackAnimClass(skillCfg.heroAnimClass);
+    schedule(() => {
+      if (attackTokenRef.current === attackToken) setActiveAttackHero(null);
+    }, Math.max(115, Math.round(440 / spd)));
 
     const fromX = hPos.left + 7;
     const fromY = 100 - hPos.bottom - 14;
     const toX = 100 - ePos.right - 5;
     const toY = 100 - ePos.bottom - 14;
 
-    let sparkColor = '#fde047';
+    let sparkColor = skillCfg.primaryColor;
 
-    // Distinct animated weapon projectile & sound per hero (unique VFX per style/hero)
+    // Play each hero's unique sound cue
     if (isUlt) {
       soundManager.playSummon();
       triggerShake();
       triggerZoomPunch();
       sparkColor = RARITY_META[hero.rarity].color;
       triggerUltBanner(hero.name, hero.skillName, sparkColor);
-      addProjectile({ fromX, fromY, toX, toY, kind: 'ult', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
-      addSparks(toX + 2, toY + 2, '#fef08a');
-    } else if (hero.attackStyle === 'frost_beam') {
-      soundManager.playFrost();
-      sparkColor = '#7dd3fc';
-      addProjectile({ fromX, fromY, toX, toY, kind: 'frost_beam', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
-    } else if (hero.attackStyle === 'frost_slash') {
-      soundManager.playFrost();
-      sparkColor = '#38bdf8';
-      addProjectile({ fromX, fromY, toX, toY, kind: 'frost_slash', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
-    } else if (hero.attackStyle === 'wind_arrow') {
-      soundManager.playSlash();
-      sparkColor = '#4ade80';
-      addProjectile({ fromX, fromY: fromY - 2, toX, toY: toY - 2, kind: 'wind_arrow', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
-      addProjectile({ fromX, fromY: fromY + 3, toX, toY: toY + 2, kind: 'wind_arrow', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
-    } else if (hero.attackStyle === 'fireball') {
-      soundManager.playPunch();
-      triggerShake();
-      sparkColor = '#fb923c';
-      addProjectile({ fromX, fromY, toX, toY, kind: 'fireball', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
-    } else if (hero.attackStyle === 'lightning') {
-      soundManager.playFrost();
-      triggerShake();
-      sparkColor = '#facc15';
-      addProjectile({ fromX, fromY, toX, toY, kind: 'lightning', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
-    } else if (hero.attackStyle === 'scythe_sweep') {
-      soundManager.playSlash();
-      triggerShake();
-      sparkColor = '#ef4444';
-      addProjectile({ fromX, fromY, toX, toY, kind: 'scythe_sweep', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
-    } else if (hero.attackStyle === 'gauntlet') {
-      soundManager.playPunch();
-      triggerShake();
-      sparkColor = '#f59e0b';
-      addProjectile({ fromX, fromY, toX, toY, kind: 'gauntlet', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
-    } else if (hero.attackStyle === 'bullet_volley') {
-      soundManager.playSlash();
-      sparkColor = '#38bdf8';
-      addProjectile({ fromX, fromY: fromY - 2, toX, toY: toY - 2, kind: 'beam', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
-      addProjectile({ fromX, fromY: fromY + 3, toX, toY: toY + 3, kind: 'beam', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: '#c084fc' });
-    } else if (hero.attackStyle === 'bomb') {
-      soundManager.playPunch();
-      sparkColor = '#fb923c';
-      addProjectile({ fromX, fromY, toX, toY, kind: 'bomb', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
-    } else if (hero.attackStyle === 'shadow_dash') {
-      soundManager.playSlash();
-      sparkColor = '#c084fc';
-      addProjectile({ fromX, fromY, toX, toY, kind: 'shadow_dash', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
-    } else if (hero.attackStyle === 'sakura_heal' || hero.attackStyle === 'shield_bash') {
-      soundManager.playBell();
-      sparkColor = hero.attackStyle === 'shield_bash' ? '#38bdf8' : '#f9a8d4';
-      addProjectile({ fromX, fromY, toX, toY, kind: hero.attackStyle, heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
-      const healAmt = Math.round(getEffMaxHp(hero) * 0.08);
-      setHeroStates((prev) =>
-        prev.map((h) =>
-          h.hp > 0 && !shouldLilySkipHealing(h.spriteKey)
-            ? { ...h, hp: Math.min(getEffMaxHp(h), h.hp + healAmt) }
-            : h
-        )
-      );
-      addFloat(`+${healAmt}`, fromX, fromY - 6, '#f9a8d4', false);
-      addProjectile({ fromX: fromX - 2, fromY, toX: fromX + 2, toY: fromY, kind: 'heal', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: '#f9a8d4' });
+      addProjectile({
+        fromX,
+        fromY,
+        toX,
+        toY,
+        kind: 'ult',
+        heroSpriteKey: hero.spriteKey,
+        style: hero.attackStyle,
+        color: skillCfg.primaryColor,
+        vfxSprite: skillCfg.vfxSprite,
+        vfxAnimClass: skillCfg.vfxAnimClass,
+        vfxFilter: skillCfg.spriteFilter,
+        glowFilter: skillCfg.glowFilter,
+        vfxScale: skillCfg.scale * 1.35,
+      });
+      addSparks(toX + 2, toY + 2, skillCfg.secondaryColor);
     } else {
-      soundManager.playSlash();
-      sparkColor = '#fb923c';
-      addProjectile({ fromX, fromY, toX, toY, kind: 'slash', heroSpriteKey: hero.spriteKey, style: hero.attackStyle, color: sparkColor });
+      if (skillCfg.sound === 'frost') soundManager.playFrost();
+      else if (skillCfg.sound === 'punch') soundManager.playPunch();
+      else if (skillCfg.sound === 'bell') soundManager.playBell();
+      else if (skillCfg.sound === 'summon') soundManager.playSummon();
+      else soundManager.playSlash();
+
+      if (skillCfg.shake) triggerShake();
+
+      const strikes = skillCfg.strikeCount;
+      for (let sIdx = 0; sIdx < strikes; sIdx += 1) {
+        const offsetPct = (sIdx - (strikes - 1) / 2) * 3.2;
+        const rotDeg = (sIdx - (strikes - 1) / 2) * skillCfg.spreadDeg;
+        const delayMs = sIdx * Math.max(35, Math.round(70 / spd));
+        const fire = () => {
+          addProjectile({
+            fromX,
+            fromY: fromY + offsetPct * 0.6,
+            toX: toX + offsetPct * 0.4,
+            toY: toY + offsetPct,
+            kind: hero.attackStyle === 'frost_beam' || hero.attackStyle === 'bullet_volley' ? 'beam' : hero.attackStyle,
+            heroSpriteKey: hero.spriteKey,
+            style: hero.attackStyle,
+            color: sIdx % 2 === 0 ? skillCfg.primaryColor : skillCfg.secondaryColor,
+            vfxSprite: skillCfg.vfxSprite,
+            vfxAnimClass: skillCfg.vfxAnimClass,
+            vfxFilter: skillCfg.spriteFilter,
+            glowFilter: skillCfg.glowFilter,
+            vfxScale: skillCfg.scale,
+            angleOffsetDeg: rotDeg,
+            isBeamStyle:
+              skillCfg.id === 'twin_tracer' ||
+              skillCfg.id === 'blizzard_beam' ||
+              skillCfg.id === 'seraph_grace' ||
+              skillCfg.id === 'diamond_spire',
+          });
+        };
+        if (delayMs === 0) fire();
+        else schedule(fire, delayMs);
+      }
+
+      if (skillCfg.healsAllies) {
+        const healAmt = Math.round(getEffMaxHp(hero) * 0.08);
+        setHeroStates((prev) =>
+          prev.map((h) =>
+            h.hp > 0 && !shouldLilySkipHealing(h.spriteKey)
+              ? { ...h, hp: Math.min(getEffMaxHp(h), h.hp + healAmt) }
+              : h
+          )
+        );
+        addFloat(`+${healAmt}`, fromX, fromY - 6, skillCfg.primaryColor, false);
+        addProjectile({
+          fromX: fromX - 2,
+          fromY,
+          toX: fromX + 2,
+          toY: fromY,
+          kind: 'heal',
+          heroSpriteKey: hero.spriteKey,
+          style: hero.attackStyle,
+          color: skillCfg.primaryColor,
+          vfxSprite: skillCfg.vfxSprite,
+          vfxAnimClass: 'animate-skill-petal-spiral',
+          vfxFilter: skillCfg.spriteFilter,
+          glowFilter: skillCfg.glowFilter,
+          vfxScale: 0.9,
+        });
+      }
     }
 
-    // Crisp elemental impact sparks (zero generic circle rings!)
+    // Crisp elemental impact sparks matching each hero's unique color palette
     addSparks(toX + 2, toY + 2, sparkColor);
 
     const lowestHpRatio = curHeroes.reduce((minRatio, h) => {
@@ -627,8 +696,11 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
         critChance = 1.0;
         baseAtk *= Math.max(1.25, shatter.damageMultiplier);
         setLilyShatterWaveKey(Date.now());
+        const kbToken = ++knockbackTokenRef.current;
         setKnockbackIds(livingEnemies.map((e) => e.id));
-        schedule(() => setKnockbackIds([]), Math.max(180, Math.round(380 / spd)));
+        schedule(() => {
+          if (knockbackTokenRef.current === kbToken) setKnockbackIds([]);
+        }, Math.max(180, Math.round(380 / spd)));
 
         const nextFragile = { ...fragileEnemiesRef.current };
         livingEnemies.forEach((e) => {
@@ -639,9 +711,12 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
 
         if (shatter.didFreezeTime) {
           const freezeMs = Math.max(1300, Math.round(2500 / spd));
+          const freezeToken = ++timeFreezeTokenRef.current;
           enemyStunnedUntilRef.current = Date.now() + freezeMs;
           setIsTimeFrozen(true);
-          schedule(() => setIsTimeFrozen(false), freezeMs);
+          schedule(() => {
+            if (timeFreezeTokenRef.current === freezeToken) setIsTimeFrozen(false);
+          }, freezeMs);
           addFloat('ВРЕМЯ ЗАМОРОЖЕНО! (10 ЛЬДИНОК)', 50, 18, '#38bdf8', true);
           triggerShake();
         }
@@ -696,8 +771,11 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
       });
     }
 
+    const hitEnemyToken = ++hitEnemyTokenRef.current;
     setHitEnemyId(target.id);
-    schedule(() => setHitEnemyId(null), Math.max(90, Math.round(280 / spd)));
+    schedule(() => {
+      if (hitEnemyTokenRef.current === hitEnemyToken) setHitEnemyId(null);
+    }, Math.max(90, Math.round(280 / spd)));
 
     setEnemyStates((prev) =>
       prev.map((e) =>
@@ -813,10 +891,16 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
             const victimIdx = Math.floor(Math.random() * curHeroes.length);
             const victim = curHeroes[victimIdx];
             if (attacker && victim) {
+              const enemyAttackToken = ++enemyAttackTokenRef.current;
+              const hitHeroToken = ++hitHeroTokenRef.current;
               setActiveEnemyAttackerId(attacker.id);
-              schedule(() => setActiveEnemyAttackerId(null), Math.max(100, Math.round(360 / spd)));
+              schedule(() => {
+                if (enemyAttackTokenRef.current === enemyAttackToken) setActiveEnemyAttackerId(null);
+              }, Math.max(100, Math.round(360 / spd)));
               setHitHeroId(victim.id);
-              schedule(() => setHitHeroId(null), Math.max(90, Math.round(260 / spd)));
+              schedule(() => {
+                if (hitHeroTokenRef.current === hitHeroToken) setHitHeroId(null);
+              }, Math.max(90, Math.round(260 / spd)));
 
               const strippedTurns = strippedEnemiesRef.current[attacker.id] ?? 0;
               const stripOutcome = consumeStrippedElementTurn(strippedTurns);
@@ -910,8 +994,11 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
 
   const handleTreeClick = () => {
     soundManager.playBell();
+    const token = ++treeBounceTokenRef.current;
     setTreeBounce(true);
-    schedule(() => setTreeBounce(false), 320);
+    schedule(() => {
+      if (treeBounceTokenRef.current === token) setTreeBounce(false);
+    }, 320);
     onTreeClick();
     addFloat('+15 / +1', 6, 56, '#7dd3fc', true);
   };
@@ -1145,70 +1232,72 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           />
         )}
 
-        {/* Battle Controls: neatly anchored top-left on both mobile & desktop */}
-        <div className="mobile-dock-zoom absolute top-1.5 left-1.5 lg:top-3 lg:left-3 z-40 flex items-center gap-1 lg:gap-1.5">
-          <button
-            onClick={() => {
-              soundManager.playClick();
-              setIsPaused((p) => !p);
-            }}
-            aria-label={isPaused ? 'Продолжить бой' : 'Пауза'}
-            className={`frost-btn h-[28px] lg:h-[36px] px-2 lg:px-3.5 flex items-center gap-1 lg:gap-1.5 font-heading font-bold text-[10px] lg:text-xs cursor-pointer ${
-              isPaused ? 'bg-[#e5a93c] text-[#09111e]' : 'bg-[#171c29]/95 text-white'
-            }`}
-          >
-            {isPaused ? <Play className="w-3 h-3 lg:w-3.5 lg:h-3.5" /> : <Pause className="w-3 h-3 lg:w-3.5 lg:h-3.5" />}
-            <span className="hidden lg:inline">{isPaused ? 'СТАРТ' : 'ПАУЗА'}</span>
-          </button>
+        {/* Battle Controls: neatly anchored below floating top-left avatar badge */}
+        <div className="absolute top-[62px] left-1.5 sm:top-[64px] lg:top-[76px] lg:left-2.5 z-40">
+          <div className="mobile-dock-zoom flex items-center gap-1 lg:gap-1.5">
+            <button
+              onClick={() => {
+                soundManager.playClick();
+                setIsPaused((p) => !p);
+              }}
+              aria-label={isPaused ? 'Продолжить бой' : 'Пауза'}
+              className={`frost-btn h-[28px] lg:h-[36px] px-2 lg:px-3.5 flex items-center gap-1 lg:gap-1.5 font-heading font-bold text-[10px] lg:text-xs cursor-pointer ${
+                isPaused ? 'bg-[#e5a93c] text-[#09111e]' : 'bg-[#171c29]/95 text-white'
+              }`}
+            >
+              {isPaused ? <Play className="w-3 h-3 lg:w-3.5 lg:h-3.5" /> : <Pause className="w-3 h-3 lg:w-3.5 lg:h-3.5" />}
+              <span className="hidden lg:inline">{isPaused ? t.battle_start : t.battle_pause}</span>
+            </button>
 
-          <button
-            onClick={() => {
-              soundManager.playClick();
-              if (!speed2xUnlocked && !speed4xUnlocked) {
-                onOpenStore();
-                return;
+            <button
+              onClick={() => {
+                soundManager.playClick();
+                if (!speed2xUnlocked && !speed4xUnlocked) {
+                  onOpenStore();
+                  return;
+                }
+                setSpeed((s) => {
+                  if (s === 1) return speed2xUnlocked ? 2 : speed4xUnlocked ? 4 : 1;
+                  if (s === 2) return speed4xUnlocked ? 4 : 1;
+                  return 1;
+                });
+              }}
+              aria-label={`Скорость боя ${speed}x`}
+              title={
+                !speed2xUnlocked && !speed4xUnlocked
+                  ? 'Откройте скорость x2 / x4 в Магазине'
+                  : 'Переключить скорость боя'
               }
-              setSpeed((s) => {
-                if (s === 1) return speed2xUnlocked ? 2 : speed4xUnlocked ? 4 : 1;
-                if (s === 2) return speed4xUnlocked ? 4 : 1;
-                return 1;
-              });
-            }}
-            aria-label={`Скорость боя ${speed}x`}
-            title={
-              !speed2xUnlocked && !speed4xUnlocked
-                ? 'Откройте скорость x2 / x4 в Магазине'
-                : 'Переключить скорость боя'
-            }
-            className={`frost-btn h-[28px] lg:h-[36px] px-2 lg:px-3.5 flex items-center gap-1 lg:gap-1.5 font-heading font-bold text-[10px] lg:text-xs text-white cursor-pointer tabular-nums ${
-              speed === 4
-                ? 'bg-gradient-to-r from-rose-600 to-amber-500 shadow-[0_0_14px_rgba(251,191,36,0.5)]'
-                : speed === 2
-                ? 'bg-sky-500'
-                : 'bg-[#0284c7]'
-            }`}
-          >
-            {!speed2xUnlocked && !speed4xUnlocked ? (
-              <Lock className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-amber-200" />
-            ) : (
-              <FastForward className="w-3 h-3 lg:w-3.5 lg:h-3.5" />
-            )}
-            <span>{speed}x</span>
-          </button>
+              className={`frost-btn h-[28px] lg:h-[36px] px-2 lg:px-3.5 flex items-center gap-1 lg:gap-1.5 font-heading font-bold text-[10px] lg:text-xs text-white cursor-pointer tabular-nums ${
+                speed === 4
+                  ? 'bg-gradient-to-r from-rose-600 to-amber-500 shadow-[0_0_14px_rgba(251,191,36,0.5)]'
+                  : speed === 2
+                  ? 'bg-sky-500'
+                  : 'bg-[#0284c7]'
+              }`}
+            >
+              {!speed2xUnlocked && !speed4xUnlocked ? (
+                <Lock className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-amber-200" />
+              ) : (
+                <FastForward className="w-3 h-3 lg:w-3.5 lg:h-3.5" />
+              )}
+              <span>{speed}x</span>
+            </button>
 
-          <button
-            onClick={() => {
-              soundManager.playClick();
-              setAutoMode((a) => !a);
-            }}
-            aria-label={autoMode ? 'Автоматический бой' : 'Ручной бой'}
-            className={`frost-btn h-[28px] lg:h-[36px] px-2 lg:px-3.5 flex items-center gap-1 lg:gap-1.5 font-heading font-bold text-[10px] lg:text-xs cursor-pointer ${
-              autoMode ? 'bg-[#16a34a] text-white' : 'bg-[#253247] text-slate-200'
-            }`}
-          >
-            <Sparkles className="w-3 h-3 lg:w-3.5 lg:h-3.5" />
-            <span>{autoMode ? 'Авто' : 'Руч.'}</span>
-          </button>
+            <button
+              onClick={() => {
+                soundManager.playClick();
+                setAutoMode((a) => !a);
+              }}
+              aria-label={autoMode ? 'Автоматический бой' : 'Ручной бой'}
+              className={`frost-btn h-[28px] lg:h-[36px] px-2 lg:px-3.5 flex items-center gap-1 lg:gap-1.5 font-heading font-bold text-[10px] lg:text-xs cursor-pointer ${
+                autoMode ? 'bg-[#16a34a] text-white' : 'bg-[#253247] text-slate-200'
+              }`}
+            >
+              <Sparkles className="w-3 h-3 lg:w-3.5 lg:h-3.5" />
+              <span>{autoMode ? t.battle_auto : locale === 'en' ? 'Man.' : 'Руч.'}</span>
+            </button>
+          </div>
         </div>
 
         {/* Clean Stylized Wave Crest (Zero Рекорд or БОСС countdown clutter) */}
@@ -1229,7 +1318,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 <PixelSnowflake size={isMobile ? 10 : 12} />
               )}
               <span className={isBossWave ? 'text-amber-200' : 'text-amber-300'}>
-                ВОЛНА {wave}
+                {t.battle_wave} {wave}
               </span>
             </span>
             <span className="w-1.5 h-1.5 rotate-45 bg-amber-300 shadow-[0_0_8px_#fbbf24] shrink-0" />
@@ -1298,41 +1387,45 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           </div>
         )}
 
-        {/* Right Festive Event + Compact Summon Button (no overlap on mobile or desktop) */}
-        <div className="mobile-dock-zoom absolute top-1.5 right-1.5 lg:top-auto lg:right-3 lg:bottom-4 z-40 flex flex-col items-end gap-2">
-          <button
-            onClick={() => {
-              soundManager.playClick();
-              onOpenShop();
-            }}
-            aria-label="Призыв героев"
-            className="hidden lg:flex frost-panel-amber frost-btn px-3.5 py-2 items-center gap-2 cursor-pointer transition-transform hover:scale-105"
-          >
-            <PixelChest variant="hero" size={24} />
-            <span className="font-heading font-extrabold text-xs text-amber-100 pixel-text-shadow leading-none">
-              Призыв
-            </span>
-          </button>
+        {/* Right Festive Event + Compact Summon Button (clears floating top-right HUD pill) */}
+        <div className="absolute top-[40px] right-1.5 sm:top-[42px] lg:top-auto lg:right-3 lg:bottom-4 z-40">
+          <div className="mobile-dock-zoom flex flex-col items-end gap-2">
+            <button
+              onClick={() => {
+                soundManager.playClick();
+                onOpenShop();
+              }}
+              aria-label="Призыв героев"
+              className="hidden lg:flex frost-panel-amber frost-btn px-3.5 py-2 items-center gap-2 cursor-pointer transition-transform hover:scale-105"
+            >
+              <PixelChest variant="hero" size={24} />
+              <span className="font-heading font-extrabold text-xs text-amber-100 pixel-text-shadow leading-none">
+                {t.battle_summon}
+              </span>
+            </button>
 
-          <button
-            onClick={() => {
-              soundManager.playBell();
-              onOpenEvent();
-            }}
-            aria-label="Новый год — Пикселмас"
-            className="frost-panel-amber bg-[#181922]/95 hover:bg-[#232635] px-2 py-1 lg:px-3 lg:py-2 flex flex-row lg:flex-col items-center gap-1.5 lg:gap-1 cursor-pointer transition-transform hover:scale-105"
-          >
-            <div className="hidden lg:flex items-center gap-1">
-              <PixelOrnament color="red" size={14} />
-              <span className="text-[10px] font-bold text-amber-300 whitespace-nowrap">Новый год</span>
-              <PixelOrnament color="gold" size={14} />
-            </div>
-            <PixelGiftBox size={isMobile ? 20 : 38} />
-            <div className="flex flex-col items-start lg:items-center leading-tight">
-              <span className="font-heading font-bold text-[10px] lg:text-sm text-white leading-none">Пикселмас</span>
-              <span className="text-[7px] lg:text-[9px] font-pixel text-rose-300 mt-0.5">ИВЕНТ!</span>
-            </div>
-          </button>
+            <button
+              onClick={() => {
+                soundManager.playBell();
+                onOpenEvent();
+              }}
+              aria-label={t.battle_new_year}
+              className="frost-panel-amber bg-[#181922]/95 hover:bg-[#232635] px-2 py-1 lg:px-3 lg:py-2 flex flex-row lg:flex-col items-center gap-1.5 lg:gap-1 cursor-pointer transition-transform hover:scale-105"
+            >
+              <div className="hidden lg:flex items-center gap-1">
+                <PixelOrnament color="red" size={14} />
+                <span className="text-[10px] font-bold text-amber-300 whitespace-nowrap">{t.battle_new_year}</span>
+                <PixelOrnament color="gold" size={14} />
+              </div>
+              <PixelGiftBox size={isMobile ? 20 : 38} />
+              <div className="flex flex-col items-start lg:items-center leading-tight">
+                <span className="font-heading font-bold text-[10px] lg:text-sm text-white leading-none">
+                  {locale === 'en' ? 'Pixelmas' : 'Пикселмас'}
+                </span>
+                <span className="text-[7px] lg:text-[9px] font-pixel text-rose-300 mt-0.5">{t.battle_event}</span>
+              </div>
+            </button>
+          </div>
         </div>
 
         {/* Compact Floating Summon Button on Mobile */}
@@ -1341,14 +1434,108 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
             soundManager.playClick();
             onOpenShop();
           }}
-          aria-label="Призыв героев"
+          aria-label={t.battle_summon}
           className="lg:hidden absolute bottom-2 right-2 z-40 frost-panel-amber frost-btn px-2.5 py-1.5 flex items-center gap-1.5 cursor-pointer"
         >
           <PixelChest variant="hero" size={18} />
           <span className="font-heading font-extrabold text-[10px] text-amber-100 pixel-text-shadow leading-none">
-            Призыв
+            {t.battle_summon}
           </span>
         </button>
+
+        {/* Unlocked Companion Pets fighting live alongside the Squad */}
+        {(() => {
+          const unlockedPets = pets
+            .filter((p) => p.unlocked)
+            .sort((a, b) => RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity));
+          if (unlockedPets.length === 0) return null;
+          const divinePet = unlockedPets.find((p) => p.rarity === 'divine');
+          const companions = unlockedPets.filter((p) => p.rarity !== 'divine').slice(0, 3);
+          const petPosList = isMobile ? COMPANION_PET_POSITIONS_MOBILE : COMPANION_PET_POSITIONS;
+
+          return (
+            <>
+              {divinePet && (
+                <div
+                  data-testid={`battle-pet-${divinePet.id}`}
+                  title={`${divinePet.name} — ${t.battle_pet_active}`}
+                  className="pointer-events-none absolute z-28 flex flex-col items-center select-none"
+                  style={{
+                    left: isMobile ? '16%' : '18%',
+                    top: isMobile ? '19%' : '16%',
+                  }}
+                >
+                  <div className="relative animate-dragon-soar drop-shadow-[0_6px_12px_rgba(0,0,0,0.8)]">
+                    <PetSprite
+                      spriteKey={divinePet.spriteKey}
+                      name={divinePet.name}
+                      size={isMobile ? 54 : 118}
+                    />
+                    {PET_ABILITY_ART_MAP[divinePet.id as keyof typeof PET_ABILITY_ART_MAP] && (
+                      <img
+                        src={PET_ABILITY_ART_MAP[divinePet.id as keyof typeof PET_ABILITY_ART_MAP]}
+                        alt=""
+                        aria-hidden="true"
+                        loading="eager"
+                        decoding="sync"
+                        referrerPolicy="no-referrer"
+                        className="absolute -bottom-1 -right-1 w-5 h-5 lg:w-8 lg:h-8 object-contain pixelated"
+                      />
+                    )}
+                  </div>
+                  <span className="hidden lg:inline-block -mt-1 px-1.5 py-0.5 bg-[#120b24]/90 border border-violet-300/75 font-pixel text-[7.5px] text-amber-200 whitespace-nowrap">
+                    {divinePet.name}
+                  </span>
+                </div>
+              )}
+
+              {companions.map((pet, pIdx) => {
+                const pos = petPosList[pIdx] || petPosList[0];
+                const rm = RARITY_META[pet.rarity];
+                const abArt = PET_ABILITY_ART_MAP[pet.id as keyof typeof PET_ABILITY_ART_MAP];
+                return (
+                  <div
+                    key={pet.id}
+                    data-testid={`battle-pet-${pet.id}`}
+                    title={`${pet.name} — ${t.battle_pet_active}`}
+                    style={{
+                      left: `${pos.left}%`,
+                      bottom: `${pos.bottom}%`,
+                      zIndex: 18 + pIdx,
+                    }}
+                    className="pointer-events-none absolute flex flex-col items-center select-none"
+                  >
+                    <div
+                      className="relative animate-idle-hover drop-shadow-[0_4px_8px_rgba(0,0,0,0.75)]"
+                      style={{ animationDelay: `${pIdx * 320}ms` }}
+                    >
+                      <PetSprite
+                        spriteKey={pet.spriteKey}
+                        name={pet.name}
+                        size={isMobile ? 34 : 74}
+                      />
+                      {abArt && (
+                        <img
+                          src={abArt}
+                          alt=""
+                          aria-hidden="true"
+                          loading="eager"
+                          decoding="sync"
+                          referrerPolicy="no-referrer"
+                          className="absolute -bottom-0.5 -right-1 w-4 h-4 lg:w-6 lg:h-6 object-contain pixelated"
+                        />
+                      )}
+                    </div>
+                    <div
+                      className="w-7 lg:w-14 h-1.5 lg:h-2 -mt-1 rounded-full bg-[#040a14]/65"
+                      style={{ borderBottom: `1px solid ${rm.color}` }}
+                    />
+                  </div>
+                );
+              })}
+            </>
+          );
+        })()}
 
         {/* Heroes Formation (Zoomed-in crisp PC framing + grounded upright animations) */}
         {heroStates.map((hero, idx) => {
@@ -1358,7 +1545,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
           const effMax = getEffMaxHp(hero);
           const hpPct = Math.max(0, Math.min(100, (hero.hp / effMax) * 100));
           const idleClass = getIdleClass(hero.attackStyle);
-          const attackClass = getAttackAnimClass(activeAttackStyle);
+          const attackClass = activeAttackAnimClass || getAttackAnimClass(activeAttackStyle);
           const animClass = isAttacking ? attackClass : isHeroHit ? 'animate-hero-hit' : idleClass;
           const rm = RARITY_META[hero.rarity];
           const showAura =
@@ -1601,6 +1788,84 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 className="absolute h-[3px] lg:h-[4px] origin-left animate-ricochet-arc pointer-events-none z-38"
               />
             );
+          }
+
+          // Unique per-hero skill VFX rendering (all 27 heroes have distinct sprites, tints, motions & scale!)
+          if (p.vfxSprite && p.vfxAnimClass && p.kind !== 'ult') {
+            const spriteSrc = VFX_SPRITE_MAP[p.vfxSprite as keyof typeof VFX_SPRITE_MAP];
+            if (spriteSrc) {
+              const isBeam = Boolean(p.isBeamStyle);
+              const isHeal = p.kind === 'heal';
+              const isTravelling =
+                p.vfxAnimClass.includes('arrow-rain') ||
+                p.vfxAnimClass.includes('bomb-arc') ||
+                p.vfxAnimClass.includes('comet-punch') ||
+                p.vfxAnimClass.includes('aegis-push') ||
+                p.vfxAnimClass.includes('candy-bounce') ||
+                p.vfxAnimClass.includes('saber-thrust') ||
+                p.vfxAnimClass.includes('horn-glide') ||
+                p.vfxAnimClass.includes('ruby-spiral') ||
+                p.vfxAnimClass.includes('fly-weapon');
+              const baseSizePx = isMobile ? 76 : 138;
+              const scaledPx = Math.round(baseSizePx * (p.vfxScale ?? 1));
+              const isScreenBlend =
+                p.vfxSprite === 'realistic_fire_256' ||
+                p.vfxSprite === 'golden_gauntlet_256' ||
+                p.vfxSprite === 'arcane_plasma_beam_256';
+
+              if (isBeam) {
+                return (
+                  <div
+                    key={p.id}
+                    data-hero-vfx={p.heroSpriteKey}
+                    style={{
+                      left: `${p.fromX}%`,
+                      top: `${p.fromY - 7}%`,
+                      width: `${distPct}%`,
+                      filter: [p.vfxFilter, p.glowFilter].filter(Boolean).join(' ') || undefined,
+                      transform: p.angleOffsetDeg ? `rotate(${p.angleOffsetDeg}deg)` : undefined,
+                    }}
+                    className={`absolute h-16 lg:h-24 ${p.vfxAnimClass} pointer-events-none z-35`}
+                  >
+                    <img
+                      src={spriteSrc}
+                      alt=""
+                      aria-hidden="true"
+                      className={`w-full h-full object-fill ${
+                        isScreenBlend ? 'mix-blend-screen brightness-125' : 'pixelated brightness-115'
+                      }`}
+                    />
+                  </div>
+                );
+              }
+
+              return (
+                <div
+                  key={p.id}
+                  data-hero-vfx={p.heroSpriteKey}
+                  style={{
+                    left: `${isHeal ? p.fromX - 6 : isTravelling ? p.fromX - 2 : p.toX - 7}%`,
+                    top: `${isHeal ? p.fromY - 7 : isTravelling ? p.fromY - 6 : p.toY - 9}%`,
+                    width: `${scaledPx}px`,
+                    height: `${scaledPx}px`,
+                    ['--fly-dx' as string]: dxPx,
+                    ['--fly-dy' as string]: dyPx,
+                    filter: [p.vfxFilter, p.glowFilter].filter(Boolean).join(' ') || undefined,
+                  }}
+                  className={`absolute ${p.vfxAnimClass} pointer-events-none z-35 flex items-center justify-center`}
+                >
+                  <img
+                    src={spriteSrc}
+                    alt=""
+                    aria-hidden="true"
+                    style={p.angleOffsetDeg ? { transform: `rotate(${p.angleOffsetDeg}deg)` } : undefined}
+                    className={`w-full h-full object-contain ${
+                      isScreenBlend ? 'mix-blend-screen brightness-120' : 'pixelated brightness-115'
+                    }`}
+                  />
+                </div>
+              );
+            }
           }
 
           if (p.kind === 'wind_arrow') {
@@ -1957,7 +2222,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                   className="font-pixel text-[8px] lg:text-[11px] uppercase tracking-wider px-1.5 py-0.5 text-[#090d1a]"
                   style={{ backgroundColor: ultBanner.color }}
                 >
-                  УЛЬТА
+                  {t.battle_ult}
                 </span>
                 <span className="font-heading font-extrabold text-xs lg:text-lg text-white uppercase tracking-wide pixel-text-shadow">
                   {ultBanner.heroName}

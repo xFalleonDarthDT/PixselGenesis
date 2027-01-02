@@ -76,6 +76,7 @@ import {
   pickFromPoolByRarity,
   rollRarity,
   shouldResetDailyQuests,
+  toggleEquipItemWithLimit,
   upgradeHeroStats,
 } from './game/combat';
 import {
@@ -120,6 +121,7 @@ import { deleteCloudSave, loadCloudSave, saveCloudSave } from './services/cloudS
 import { deleteLeaderboardEntry, getLeaderboardCycleId, publishPlayerScore } from './services/leaderboard';
 import { soundManager } from './utils/audio';
 import { formatCompactNumber } from './utils/formatNumber';
+import { warmTabAssets } from './utils/preloadAssets';
 import { Header } from './components/Header';
 import { BottomDock } from './components/BottomDock';
 import { BattleArena } from './components/BattleArena';
@@ -127,6 +129,7 @@ import { ShaderOverlay } from './components/ShaderOverlay';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LandscapeGate } from './components/LandscapeGate';
 import { PixelPreloader } from './components/PixelPreloader';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { HeroesModal } from './components/HeroesModal';
 import { InventoryModal } from './components/InventoryModal';
 import { PetsModal } from './components/PetsModal';
@@ -276,6 +279,9 @@ export default function App() {
   const initialSave = initialSaveRef.current;
 
   const [activeTab, setActiveTab] = useState<TabType>('battle');
+  useEffect(() => {
+    warmTabAssets(activeTab);
+  }, [activeTab]);
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
   const [showSettings, setShowSettings] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
@@ -945,10 +951,13 @@ export default function App() {
     });
   };
 
-  const handleToggleEquip = (itemId: string) => {
-    setItems((prev) =>
-      prev.map((it) => (it.id === itemId ? { ...it, equipped: !it.equipped } : it))
-    );
+  const handleToggleEquip = (itemId: string): boolean => {
+    const result = toggleEquipItemWithLimit(items, itemId);
+    if (result.blocked) {
+      return false;
+    }
+    setItems(result.items);
+    return true;
   };
 
   const handleOpenHeroChest = (
@@ -1650,6 +1659,7 @@ export default function App() {
     <div className="flex flex-col h-dvh w-screen overflow-hidden bg-[#11131a] text-slate-100">
       {!isPreloaded && <PixelPreloader onLoaded={() => setIsPreloaded(true)} />}
       <LandscapeGate />
+      <OfflineIndicator />
 
       <Header
         playerName={settings.playerName}
@@ -1684,6 +1694,7 @@ export default function App() {
             screenShake={settings.screenShake}
             eqBonus={eqBonus}
             petBonus={petBonus}
+            pets={pets}
             guildAtkPct={totalGuildCombatAtkPct + permAtkPct + frostResonanceAtkPct}
             guildCritPct={guildBlessingBonuses.critPct}
             isBattleVisible={activeTab === 'battle'}
@@ -1708,8 +1719,8 @@ export default function App() {
             activeTab === 'battle'
               ? 'hidden'
               : activeTab === 'ranks' || activeTab === 'event'
-              ? 'flex-1 flex flex-col overflow-hidden min-h-0'
-              : 'mobile-tab-zoom flex-1 flex flex-col overflow-hidden min-h-0'
+              ? 'flex-1 flex flex-col overflow-hidden min-h-0 pt-[52px] sm:pt-[56px] lg:pt-[68px]'
+              : 'mobile-tab-zoom flex-1 flex flex-col overflow-hidden min-h-0 pt-[68px] sm:pt-[70px] lg:pt-[68px]'
           }
         >
         <ErrorBoundary key={activeTab} onReset={() => setActiveTab('battle')}>

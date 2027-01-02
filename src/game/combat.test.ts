@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { HERO_SKILL_CONFIGS } from './heroSkills.ts';
 import {
   ACHIEVEMENTS_POOL,
   areWaveEnemiesDefeated,
@@ -38,6 +41,8 @@ import {
   shouldLilySkipHealing,
   shouldResetDailyQuests,
   stripEnemyElementOnHit,
+  toggleEquipItemWithLimit,
+  MAX_EQUIPPED_ACCESSORIES,
   upgradeHeroStats,
 } from './combat';
 import {
@@ -46,8 +51,10 @@ import {
   encodeSaveCode,
   mergeSaveSnapshots,
   restoreHeroesFromSave,
+  restoreItemsFromSave,
   sanitizeSnapshot,
 } from './saveSystem';
+import { detectDefaultLocale } from '../i18n';
 import { formatCompactNumber } from '../utils/formatNumber';
 import {
   ACCESSORY_CHEST_RATES,
@@ -868,5 +875,99 @@ test('Lily Crimson Ice zero self-heal, crystal cap at 10, shatter knockback/crit
   assert.equal(t3.atkMultiplier, 1);
 });
 
+test('max 3 equipped accessories enforced in toggleEquipItemWithLimit, bonuses, and save restore', () => {
+  assert.equal(MAX_EQUIPPED_ACCESSORIES, 3);
 
+  const sampleItems: Item[] = ACCESSORY_POOL.slice(0, 5).map((acc) => ({
+    ...acc,
+    count: 1,
+    equipped: false,
+  }));
 
+  let cur = sampleItems;
+  for (let i = 0; i < 3; i++) {
+    const res = toggleEquipItemWithLimit(cur, cur[i].id);
+    assert.equal(res.blocked, false);
+    cur = res.items;
+  }
+  assert.equal(cur.filter((x) => x.equipped).length, 3);
+
+  // Attempting to equip a 4th item must be blocked cleanly
+  const blockedRes = toggleEquipItemWithLimit(cur, cur[3].id);
+  assert.equal(blockedRes.blocked, true);
+  assert.equal(blockedRes.items.filter((x) => x.equipped).length, 3);
+
+  // Unequipping one allows equipping the 4th item
+  const unequipRes = toggleEquipItemWithLimit(cur, cur[0].id);
+  assert.equal(unequipRes.blocked, false);
+  const swapInRes = toggleEquipItemWithLimit(unequipRes.items, cur[3].id);
+  assert.equal(swapInRes.blocked, false);
+  assert.equal(swapInRes.items.filter((x) => x.equipped).length, 3);
+
+  // computeEquipmentBonuses caps at 3 even if corrupted save had 5 equipped
+  const allFiveEquipped = sampleItems.map((it) => ({ ...it, equipped: true }));
+  const topThreeExpected = computeEquipmentBonuses(allFiveEquipped.slice(0, 3));
+  assert.deepEqual(computeEquipmentBonuses(allFiveEquipped), topThreeExpected);
+
+  // restoreItemsFromSave clamps 5 equipped items down to 3 highest-rarity ones
+  const savedItems: Record<string, { count: number; equipped: boolean }> = {};
+  for (const acc of ACCESSORY_POOL.slice(0, 5)) {
+    savedItems[acc.id] = { count: 1, equipped: true };
+  }
+  const restored = restoreItemsFromSave(savedItems, ACCESSORY_POOL);
+  const equippedRestored = restored.filter((it) => it.equipped);
+  assert.equal(equippedRestored.length, 3);
+  assert.ok(equippedRestored.every((it) => it.rarity !== 'common'), 'Lower rarity item should be unequipped first');
+});
+
+test('detectDefaultLocale maps Russia/CIS to ru, Americas/en to en, and honors saved override', () => {
+  assert.equal(detectDefaultLocale({ timeZone: 'Europe/Moscow', languages: ['en-US'] }), 'ru');
+  assert.equal(detectDefaultLocale({ timeZone: 'Asia/Vladivostok', languages: [] }), 'ru');
+  assert.equal(detectDefaultLocale({ timeZone: 'America/New_York', languages: ['ru-RU'] }), 'en');
+  assert.equal(detectDefaultLocale({ timeZone: 'America/Los_Angeles', languages: [] }), 'en');
+  assert.equal(detectDefaultLocale({ timeZone: 'Europe/London', languages: ['en-GB'] }), 'en');
+  assert.equal(detectDefaultLocale({ timeZone: 'Europe/London', languages: ['ru-RU'] }), 'ru');
+  assert.equal(detectDefaultLocale({ saved: 'en', timeZone: 'Europe/Moscow', languages: ['ru-RU'] }), 'en');
+  assert.equal(detectDefaultLocale({ saved: 'ru', timeZone: 'America/New_York', languages: ['en-US'] }), 'ru');
+});
+
+test('all 27 heroes have unique skill motion IDs and VFX signatures', () => {
+  assert.equal(INITIAL_HEROES.length, 27);
+  const motionIds = new Set<string>();
+  const signatures = new Set<string>();
+  for (const hero of INITIAL_HEROES) {
+    const cfg = HERO_SKILL_CONFIGS[hero.spriteKey];
+    assert.ok(cfg, `Missing skill VFX config for ${hero.spriteKey}`);
+    assert.ok(!motionIds.has(cfg.id), `Duplicate skill motion id ${cfg.id} on ${hero.spriteKey}`);
+    motionIds.add(cfg.id);
+    const sig = `${cfg.vfxSprite}|${cfg.vfxAnimClass}|${cfg.primaryColor}|${cfg.strikeCount}`;
+    assert.ok(!signatures.has(sig), `Duplicate VFX signature ${sig} on ${hero.spriteKey}`);
+    signatures.add(sig);
+  }
+  assert.equal(motionIds.size, 27);
+  assert.equal(signatures.size, 27);
+});
+
+test('all hero, Lily animation, pet, and accessory PNG models are strictly 416x416', () => {
+  const spritesDir = path.resolve(process.cwd(), 'src/assets/sprites');
+  const files = fs.readdirSync(spritesDir);
+  const modelFiles = files.filter(
+    (f) =>
+      f.endsWith('.png') &&
+      (f.startsWith('hero_') ||
+        f.startsWith('lily_frame_') ||
+        f === 'lily_scythe_weapon_256.png' ||
+        f.startsWith('pet_') ||
+        f.startsWith('acc_') ||
+        f.startsWith('relic_'))
+  );
+  // 27 heroes + 5 lily frames + 1 lily weapon + 7 pets + 10 accessories + 3 shop relics = 53
+  assert.equal(modelFiles.length, 53);
+  for (const file of modelFiles) {
+    const buf = fs.readFileSync(path.join(spritesDir, file));
+    const width = buf.readUInt32BE(16);
+    const height = buf.readUInt32BE(20);
+    assert.equal(width, 416, `${file} width must be 416, got ${width}`);
+    assert.equal(height, 416, `${file} height must be 416, got ${height}`);
+  }
+});

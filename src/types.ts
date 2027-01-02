@@ -284,6 +284,13 @@ export interface Projectile {
   heroSpriteKey?: HeroSpriteKey;
   style?: AttackStyle;
   color?: string;
+  vfxSprite?: string;
+  vfxAnimClass?: string;
+  vfxFilter?: string;
+  glowFilter?: string;
+  vfxScale?: number;
+  angleOffsetDeg?: number;
+  isBeamStyle?: boolean;
 }
 
 export type ShopCategory = 'heroes' | 'pets' | 'accessories';

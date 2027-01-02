@@ -1,6 +1,7 @@
 import React from 'react';
 import { TabType } from '../types';
 import { soundManager } from '../utils/audio';
+import { useI18n } from '../i18n';
 import {
   PixelDualSwords,
   PixelBannerUsers,
@@ -27,6 +28,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
   hasUpgradeAlert = false,
   hasQuestAlert = false,
 }) => {
+  const { t } = useI18n();
   const menuItems: Array<{
     id: TabType;
     label: string;
@@ -35,16 +37,16 @@ export const BottomDock: React.FC<BottomDockProps> = ({
     dimAccent: string;
     badge?: boolean;
   }> = [
-    { id: 'battle', label: 'Бой', icon: <PixelDualSwords size={18} />, accent: 'from-[#0ea5e9] to-[#0284c7]', dimAccent: 'from-[#102e4d] to-[#0a1d35] border-[#38bdf8]/60 hover:border-[#38bdf8]' },
-    { id: 'heroes', label: 'Герои', icon: <PixelBannerUsers size={18} />, accent: 'from-[#3b82f6] to-[#1d4ed8]', dimAccent: 'from-[#1a2f63] to-[#101e45] border-[#60a5fa]/60 hover:border-[#60a5fa]', badge: hasUpgradeAlert },
-    { id: 'inventory', label: 'Сумка', icon: <PixelBackpack size={18} />, accent: 'from-[#f59e0b] to-[#d97706]', dimAccent: 'from-[#4a2b0d] to-[#2c1907] border-[#fbbf24]/60 hover:border-[#fbbf24]' },
-    { id: 'pets', label: 'Петы', icon: <PixelEgg size={18} />, accent: 'from-[#06b6d4] to-[#0e7490]', dimAccent: 'from-[#0c3f4d] to-[#072630] border-[#22d3ee]/60 hover:border-[#22d3ee]' },
-    { id: 'guild', label: 'Гильдия', icon: <PixelGuildCastle size={18} />, accent: 'from-[#22c55e] to-[#15803d]', dimAccent: 'from-[#124227] to-[#092917] border-[#4ade80]/60 hover:border-[#4ade80]' },
-    { id: 'quests', label: 'Квесты', icon: <PixelScroll size={18} />, accent: 'from-[#eab308] to-[#ca8a04]', dimAccent: 'from-[#47380b] to-[#2b2006] border-[#facc15]/60 hover:border-[#facc15]', badge: hasQuestAlert },
-    { id: 'ranks', label: 'Топ', icon: <PixelTrophy size={18} />, accent: 'from-[#f97316] to-[#b45309]', dimAccent: 'from-[#4d230c] to-[#2e1306] border-[#fb923c]/60 hover:border-[#fb923c]' },
-    { id: 'shop', label: 'Призыв', icon: <PixelShopStall size={18} />, accent: 'from-[#f43f5e] to-[#be123c]', dimAccent: 'from-[#521327] to-[#310a16] border-[#fb7185]/60 hover:border-[#fb7185]' },
-    { id: 'store', label: 'Шоп', icon: <PixelDiamond size={16} />, accent: 'from-[#6366f1] to-[#2563eb]', dimAccent: 'from-[#1e265c] to-[#11173b] border-[#818cf8]/60 hover:border-[#818cf8]' },
-    { id: 'event', label: 'Ивент', icon: <PixelChristmasTree size={18} />, accent: 'from-[#16a34a] to-[#0f766e]', dimAccent: 'from-[#0d4239] to-[#072923] border-[#34d399]/60 hover:border-[#34d399]' },
+    { id: 'battle', label: t.nav_battle, icon: <PixelDualSwords size={18} />, accent: 'from-[#0ea5e9] to-[#0284c7]', dimAccent: 'from-[#102e4d] to-[#0a1d35] border-[#38bdf8]/60 hover:border-[#38bdf8]' },
+    { id: 'heroes', label: t.nav_heroes, icon: <PixelBannerUsers size={18} />, accent: 'from-[#3b82f6] to-[#1d4ed8]', dimAccent: 'from-[#1a2f63] to-[#101e45] border-[#60a5fa]/60 hover:border-[#60a5fa]', badge: hasUpgradeAlert },
+    { id: 'inventory', label: t.nav_inventory, icon: <PixelBackpack size={18} />, accent: 'from-[#f59e0b] to-[#d97706]', dimAccent: 'from-[#4a2b0d] to-[#2c1907] border-[#fbbf24]/60 hover:border-[#fbbf24]' },
+    { id: 'pets', label: t.nav_pets, icon: <PixelEgg size={18} />, accent: 'from-[#06b6d4] to-[#0e7490]', dimAccent: 'from-[#0c3f4d] to-[#072630] border-[#22d3ee]/60 hover:border-[#22d3ee]' },
+    { id: 'guild', label: t.nav_guild, icon: <PixelGuildCastle size={18} />, accent: 'from-[#22c55e] to-[#15803d]', dimAccent: 'from-[#124227] to-[#092917] border-[#4ade80]/60 hover:border-[#4ade80]' },
+    { id: 'quests', label: t.nav_quests, icon: <PixelScroll size={18} />, accent: 'from-[#eab308] to-[#ca8a04]', dimAccent: 'from-[#47380b] to-[#2b2006] border-[#facc15]/60 hover:border-[#facc15]', badge: hasQuestAlert },
+    { id: 'ranks', label: t.nav_ranks, icon: <PixelTrophy size={18} />, accent: 'from-[#f97316] to-[#b45309]', dimAccent: 'from-[#4d230c] to-[#2e1306] border-[#fb923c]/60 hover:border-[#fb923c]' },
+    { id: 'shop', label: t.nav_shop, icon: <PixelShopStall size={18} />, accent: 'from-[#f43f5e] to-[#be123c]', dimAccent: 'from-[#521327] to-[#310a16] border-[#fb7185]/60 hover:border-[#fb7185]' },
+    { id: 'store', label: t.nav_store, icon: <PixelDiamond size={16} />, accent: 'from-[#6366f1] to-[#2563eb]', dimAccent: 'from-[#1e265c] to-[#11173b] border-[#818cf8]/60 hover:border-[#818cf8]' },
+    { id: 'event', label: t.nav_event, icon: <PixelChristmasTree size={18} />, accent: 'from-[#16a34a] to-[#0f766e]', dimAccent: 'from-[#0d4239] to-[#072923] border-[#34d399]/60 hover:border-[#34d399]' },
   ];
 
   return (

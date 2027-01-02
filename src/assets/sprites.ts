@@ -127,6 +127,28 @@ export const VFX_SPRITE_MAP = {
   lily_frost_silence_256: new URL('./vfx/lily_skill_frost_silence_256.png', import.meta.url).href,
 } as const;
 
+export const PET_ABILITY_ART_MAP = {
+  pet_snow_spirit: new URL('./vfx/pet_skill_frost_dew_256.png', import.meta.url).href,
+  pet_ice_owl: new URL('./vfx/pet_skill_owl_gaze_256.png', import.meta.url).href,
+  pet_samurai_cat: new URL('./vfx/pet_skill_ronin_blade_256.png', import.meta.url).href,
+  pet_flame_fox: new URL('./vfx/pet_skill_kitsune_flame_256.png', import.meta.url).href,
+  pet_dragon: new URL('./vfx/pet_skill_crystal_breath_256.png', import.meta.url).href,
+  pet_celestial_wolf: new URL('./vfx/pet_skill_eclipse_howl_256.png', import.meta.url).href,
+  pet_divine_dragon: new URL('./vfx/pet_skill_heavenly_smite_256.png', import.meta.url).href,
+} as const;
+
+export const RELIC_ABILITY_ART_MAP = {
+  acc_pine_charm: new URL('./vfx/rel_skill_pine_ward_256.png', import.meta.url).href,
+  acc_iron_blade: new URL('./vfx/rel_skill_dagger_crit_256.png', import.meta.url).href,
+  acc_storm_amulet: new URL('./vfx/rel_skill_storm_spark_256.png', import.meta.url).href,
+  acc_mithril_plate: new URL('./vfx/rel_skill_mithril_bastion_256.png', import.meta.url).href,
+  acc_winter_cloak: new URL('./vfx/rel_skill_starlit_veil_256.png', import.meta.url).href,
+  acc_flame_edge: new URL('./vfx/rel_skill_dragonflame_cleave_256.png', import.meta.url).href,
+  acc_aurora_crown: new URL('./vfx/rel_skill_aurora_halo_256.png', import.meta.url).href,
+  acc_frost_rel: new URL('./vfx/rel_skill_zero_shatter_256.png', import.meta.url).href,
+  acc_ruby_ring: new URL('./vfx/rel_skill_eclipse_seal_256.png', import.meta.url).href,
+} as const;
+
 export const LILY_SCYTHE_WEAPON_256 = new URL(
   './sprites/lily_scythe_weapon_256.png',
   import.meta.url
@@ -239,6 +261,19 @@ export const PET_IMAGE_MAP = {
   dragon: new URL('./sprites/pet_snow_dragon.png', import.meta.url).href,
   celestial_wolf: new URL('./sprites/pet_celestial_wolf.png', import.meta.url).href,
   divine_dragon: new URL('./sprites/pet_divine_dragon.png', import.meta.url).href,
+};
+
+export const ITEM_SPRITE_MAP = {
+  pine_charm: new URL('./sprites/acc_pine_charm.png', import.meta.url).href,
+  iron_dagger: new URL('./sprites/acc_iron_dagger.png', import.meta.url).href,
+  flame_sword: new URL('./sprites/acc_flame_sword.png', import.meta.url).href,
+  mithril_armor: new URL('./sprites/acc_mithril_armor.png', import.meta.url).href,
+  mana_crystal: new URL('./sprites/acc_mana_crystal.png', import.meta.url).href,
+  frost_blade: new URL('./sprites/acc_frost_blade.png', import.meta.url).href,
+  winter_coat: new URL('./sprites/acc_winter_coat.png', import.meta.url).href,
+  ruby_ring: new URL('./sprites/acc_ruby_ring.png', import.meta.url).href,
+  aurora_crown: new URL('./sprites/acc_aurora_crown.png', import.meta.url).href,
+  storm_amulet: new URL('./sprites/acc_storm_amulet.png', import.meta.url).href,
 };
 
 export const ENEMY_SPRITE_MAP = {

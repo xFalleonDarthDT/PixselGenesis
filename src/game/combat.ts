@@ -131,9 +131,35 @@ export interface PetBonuses {
   hasDivineDragon: boolean;
 }
 
+export const MAX_EQUIPPED_ACCESSORIES = 3;
+
+export function toggleEquipItemWithLimit(
+  items: Item[],
+  itemId: string,
+  maxEquipped: number = MAX_EQUIPPED_ACCESSORIES
+): { items: Item[]; blocked: boolean } {
+  const target = items.find((it) => it.id === itemId);
+  if (!target) return { items, blocked: false };
+  if (target.equipped) {
+    return {
+      items: items.map((it) => (it.id === itemId ? { ...it, equipped: false } : it)),
+      blocked: false,
+    };
+  }
+  const equippedCount = items.filter((it) => it.equipped).length;
+  if (equippedCount >= maxEquipped) {
+    return { items, blocked: true };
+  }
+  return {
+    items: items.map((it) => (it.id === itemId ? { ...it, equipped: true } : it)),
+    blocked: false,
+  };
+}
+
 export function computeEquipmentBonuses(items: Item[]): EquipmentBonuses {
   return items
     .filter((it) => it.equipped)
+    .slice(0, MAX_EQUIPPED_ACCESSORIES)
     .reduce(
       (acc, it) => ({
         atk: acc.atk + (it.stats.atk ?? 0),

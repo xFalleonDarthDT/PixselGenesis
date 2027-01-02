@@ -42,9 +42,12 @@ import {
   RotateCcw,
   Image as ImageIcon,
   Plus,
+  Globe,
 } from 'lucide-react';
 import { PixelDiamond, PixelRuby } from './PixelArt';
 import { formatCompactNumber } from '../utils/formatNumber';
+import { useI18n } from '../i18n';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface SettingsModalProps {
   settings: GameSettings;
@@ -182,8 +185,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onAdminResetProgress,
   onClose,
 }) => {
+  const { locale, setLocale, t } = useI18n();
   const [activeTab, setActiveTab] = useState<SettingsTab>('general');
   const [isFullscreen, setIsFullscreen] = useState(Boolean(document.fullscreenElement));
+  const [fullscreenNotice, setFullscreenNotice] = useState<string | null>(null);
+  const lastVolBeepRef = useRef(0);
   const [exportedCode, setExportedCode] = useState('');
   const [copiedCode, setCopiedCode] = useState(false);
   const [importDraft, setImportDraft] = useState('');
@@ -302,14 +308,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const toggleFullscreen = async () => {
     soundManager.playClick();
+    setFullscreenNotice(null);
     try {
       if (!document.fullscreenElement) {
+        if (!document.documentElement.requestFullscreen) {
+          throw new Error('unsupported');
+        }
         await document.documentElement.requestFullscreen();
       } else {
         await document.exitFullscreen();
       }
     } catch {
-      // Browser iframe may restrict fullscreen
+      setFullscreenNotice(
+        locale === 'en'
+          ? 'Fullscreen is blocked inside this browser window. Install the app below to play fullscreen.'
+          : 'Полный экран заблокирован этим окном браузера. Установите игру ниже, чтобы играть во весь экран.'
+      );
     }
   };
 
@@ -431,19 +445,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const adminUnreadCount = adminThreads.filter((t) => t.unreadByAdmin).length;
 
   const tabs: Array<{ id: SettingsTab; label: string; icon: React.ReactNode; badge?: boolean }> = [
-    { id: 'general', label: 'Основные', icon: <SlidersHorizontal className="w-3.5 h-3.5" /> },
-    { id: 'graphics', label: 'Графика', icon: <Sparkles className="w-3.5 h-3.5" /> },
-    { id: 'account', label: 'Аккаунт', icon: <UserCheck className="w-3.5 h-3.5" /> },
+    { id: 'general', label: t.settings_tab_general, icon: <SlidersHorizontal className="w-3.5 h-3.5" /> },
+    { id: 'graphics', label: t.settings_tab_graphics, icon: <Sparkles className="w-3.5 h-3.5" /> },
+    { id: 'account', label: t.settings_tab_account, icon: <UserCheck className="w-3.5 h-3.5" /> },
     {
       id: 'support',
-      label: 'Поддержка',
+      label: t.settings_tab_support,
       icon: <MessageSquare className="w-3.5 h-3.5" />,
     },
     ...(isAdmin && onAdminGrantResources
       ? [
           {
             id: 'admin' as SettingsTab,
-            label: 'Админ',
+            label: t.settings_tab_admin,
             icon: <ShieldCheck className="w-3.5 h-3.5" />,
             badge: adminUnreadCount > 0,
           },
@@ -464,7 +478,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="pixel-rpg-window relative w-[96vw] h-[94dvh] sm:max-w-3xl lg:max-w-4xl sm:h-[90dvh] flex flex-col bg-[#0a1022] overflow-hidden text-slate-100">
+      <div className="pixel-rpg-window relative w-[98vw] h-[96dvh] sm:w-[95vw] sm:max-w-4xl sm:h-[92dvh] flex flex-col bg-[#0a1022] overflow-hidden text-slate-100">
         {/* Royal Sanctuary 128px Pixel Backdrop */}
         <img
           src={BG_ROYAL_SANCTUARY}
@@ -482,22 +496,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         />
 
         {/* Crisp 128x128 Pixel Header */}
-        <div className="relative z-10 flex items-center justify-between gap-3 px-3.5 sm:px-5 py-2.5 sm:py-3.5 border-b-2 border-amber-400/60 bg-gradient-to-r from-[#111a3a] via-[#1c2a57] to-[#111a3a] shrink-0">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div className="relative z-10 flex items-center justify-between gap-2.5 px-3 sm:px-5 py-1.5 sm:py-2.5 lg:py-3 border-b-2 border-amber-400/60 bg-gradient-to-r from-[#111a3a] via-[#1c2a57] to-[#111a3a] shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <img
               src={UI_CREST_MAP.settingsGear}
               alt="Настройки"
               loading="eager"
               decoding="sync"
               referrerPolicy="no-referrer"
-              className="w-11 h-11 sm:w-14 sm:h-14 object-contain pixelated shrink-0 drop-shadow-[0_0_12px_rgba(56,189,248,0.4)]"
+              className="w-8 h-8 sm:w-11 sm:h-11 lg:w-14 lg:h-14 object-contain pixelated shrink-0 drop-shadow-[0_0_12px_rgba(56,189,248,0.4)]"
             />
             <div className="min-w-0">
-              <h2 className="font-heading font-extrabold text-base sm:text-xl text-amber-100 tracking-tight pixel-text-shadow">
-                Настройки
+              <h2 className="font-heading font-extrabold text-base sm:text-xl text-amber-100 tracking-tight pixel-text-shadow leading-tight">
+                {t.settings_title}
               </h2>
-              <p className="text-[10px] sm:text-xs text-sky-200/85 mt-0.5 tabular-nums hidden sm:block">
-                Автосохранение · Волна {saveSummary.wave} · Герои {saveSummary.unlockedHeroes}/{saveSummary.totalHeroes}
+              <p className="text-[11px] text-sky-200/85 tabular-nums hidden lg:block">
+                {locale === 'en'
+                  ? `Autosave · Wave ${saveSummary.wave} · Heroes ${saveSummary.unlockedHeroes}/${saveSummary.totalHeroes}`
+                  : `Автосохранение · Волна ${saveSummary.wave} · Герои ${saveSummary.unlockedHeroes}/${saveSummary.totalHeroes}`}
               </p>
             </div>
           </div>
@@ -509,14 +525,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               onClose();
             }}
             aria-label="Закрыть настройки"
-            className="frost-btn w-10 h-10 bg-[#1d284b] hover:bg-[#2a3966] border-2 border-[#6082c4] flex items-center justify-center text-slate-200 hover:text-white cursor-pointer"
+            className="frost-btn w-9 h-9 sm:w-10 sm:h-10 bg-[#1d284b] hover:bg-[#2a3966] border-2 border-[#6082c4] flex items-center justify-center text-slate-200 hover:text-white cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Pixel Tab Strip */}
-        <div className="relative z-10 px-4 sm:px-6 py-2 border-b-2 border-[#3a4e82]/80 bg-[#0d142c]/95 shrink-0 overflow-x-auto">
+        <div className="relative z-10 px-3 sm:px-5 py-1.5 border-b-2 border-[#3a4e82]/80 bg-[#0d142c]/95 shrink-0 overflow-x-auto">
           <div className="inline-flex items-center gap-1 p-1 bg-[#070b18] border-2 border-[#4a649c]">
             {tabs.map((tab) => {
               const active = activeTab === tab.id;
@@ -528,7 +544,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     soundManager.playClick();
                     setActiveTab(tab.id);
                   }}
-                  className={`relative flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`relative flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? tab.id === 'admin'
                         ? 'bg-rose-600 text-white'
@@ -548,9 +564,51 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Scrollable Content */}
-        <div className="relative z-10 flex-1 overflow-y-auto p-4 sm:p-5 flex flex-col gap-3.5">
+        <div className="relative z-10 flex-1 overflow-y-auto overscroll-contain touch-pan-y p-3 sm:p-4 lg:p-5 flex flex-col gap-3">
           {activeTab === 'general' && (
             <>
+              <div className="pixel-rpg-box bg-[#0f1733]/95 p-4 flex flex-col gap-3">
+                <div className="flex items-center gap-2.5">
+                  <Globe className="w-4 h-4 text-sky-300 shrink-0" />
+                  <div>
+                    <div className="text-sm font-semibold text-white">{t.settings_language}</div>
+                    <p className="text-xs text-sky-200/80">{t.settings_language_desc}</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    data-testid="lang-ru"
+                    onClick={() => {
+                      soundManager.playClick();
+                      setLocale('ru');
+                    }}
+                    className={`py-2.5 px-3 border-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                      locale === 'ru'
+                        ? 'bg-gradient-to-r from-amber-400 to-yellow-300 border-amber-100 text-[#120c04]'
+                        : 'bg-[#090f22]/90 border-[#3c5084] text-slate-100 hover:border-[#6888c7]'
+                    }`}
+                  >
+                    {t.settings_lang_ru}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="lang-en"
+                    onClick={() => {
+                      soundManager.playClick();
+                      setLocale('en');
+                    }}
+                    className={`py-2.5 px-3 border-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                      locale === 'en'
+                        ? 'bg-gradient-to-r from-amber-400 to-yellow-300 border-amber-100 text-[#120c04]'
+                        : 'bg-[#090f22]/90 border-[#3c5084] text-slate-100 hover:border-[#6888c7]'
+                    }`}
+                  >
+                    {t.settings_lang_en}
+                  </button>
+                </div>
+              </div>
+
               <div className="pixel-rpg-box bg-[#0f1733]/95 p-4 flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
@@ -560,9 +618,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       <VolumeX className="w-4 h-4 text-slate-400 shrink-0" />
                     )}
                     <div>
-                      <div className="text-sm font-semibold text-white">Звуковые эффекты</div>
+                      <div className="text-sm font-semibold text-white">{t.settings_sound}</div>
                       <p className="text-xs text-slate-300 tabular-nums">
-                        {settings.soundEnabled ? `Громкость ${Math.round(settings.sfxVolume * 100)}%` : 'Звук выключен'}
+                        {settings.soundEnabled
+                          ? locale === 'en'
+                            ? `Volume ${Math.round(settings.sfxVolume * 100)}%`
+                            : `Громкость ${Math.round(settings.sfxVolume * 100)}%`
+                          : t.settings_sound_off}
                       </p>
                     </div>
                   </div>
@@ -572,7 +634,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       soundManager.playClick();
                       onChange({ soundEnabled: !settings.soundEnabled });
                     }}
-                    label="Переключить звук"
+                    label={t.settings_sound}
                   />
                 </div>
                 <input
@@ -582,18 +644,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   value={Math.round(settings.sfxVolume * 100)}
                   onChange={(e) => {
                     const vol = Number(e.target.value) / 100;
+                    soundManager.volume = vol;
+                    soundManager.soundEnabled = vol > 0;
                     onChange({ sfxVolume: vol, soundEnabled: vol > 0 });
+                    const now = Date.now();
+                    if (vol > 0 && now - lastVolBeepRef.current > 140) {
+                      lastVolBeepRef.current = now;
+                      soundManager.playClick();
+                    }
                   }}
-                  className="w-full accent-amber-400 cursor-pointer"
-                  aria-label="Громкость звуковых эффектов"
+                  className="w-full accent-amber-400 cursor-pointer h-2"
+                  aria-label={t.settings_sound}
                 />
               </div>
 
               <div className="pixel-rpg-box bg-[#0f1733]/95 divide-y-2 divide-[#3c5084]/60">
                 <div className="p-4 flex items-center justify-between gap-3">
                   <div>
-                    <div className="text-sm font-semibold text-white">Тряска экрана</div>
-                    <p className="text-xs text-sky-200/80">Отдача при критических ударах и атаках боссов</p>
+                    <div className="text-sm font-semibold text-white">{t.settings_shake}</div>
+                    <p className="text-xs text-sky-200/80">{t.settings_shake_desc}</p>
                   </div>
                   <ToggleSwitch
                     checked={settings.screenShake}
@@ -601,28 +670,41 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       soundManager.playClick();
                       onChange({ screenShake: !settings.screenShake });
                     }}
-                    label="Тряска экрана"
+                    label={t.settings_shake}
                   />
                 </div>
 
-                <div className="p-4 flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-sm font-semibold text-white">Полный экран</div>
-                    <p className="text-xs text-sky-200/80">Удобнее играть на весь дисплей без рамок браузера</p>
+                <div className="p-4 flex flex-col gap-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <div className="text-sm font-semibold text-white">{t.settings_fullscreen}</div>
+                      <p className="text-xs text-sky-200/80">{t.settings_fullscreen_desc}</p>
+                    </div>
+                    <button
+                      type="button"
+                      data-testid="fullscreen-toggle-btn"
+                      onClick={toggleFullscreen}
+                      className="frost-btn inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#1d284b] hover:bg-[#2a3966] border-2 border-[#5b79ba] text-xs font-medium text-white whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                      <span>{isFullscreen ? t.settings_collapse : t.settings_expand}</span>
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={toggleFullscreen}
-                    className="frost-btn inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#1d284b] hover:bg-[#2a3966] border-2 border-[#5b79ba] text-xs font-medium text-white whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-                    <span>{isFullscreen ? 'Свернуть' : 'Развернуть'}</span>
-                  </button>
+                  {fullscreenNotice && (
+                    <div
+                      data-testid="fullscreen-notice"
+                      className="bg-amber-950/85 border border-amber-400/70 px-3 py-1.5 text-xs text-amber-200"
+                    >
+                      {fullscreenNotice}
+                    </div>
+                  )}
                 </div>
               </div>
 
+              <PWAInstallButton />
+
               <div className="pixel-rpg-box bg-[#0f1733]/95 p-4 flex flex-col gap-3">
-                <div className="text-sm font-semibold text-white">Арена сражений</div>
+                <div className="text-sm font-semibold text-white">{t.settings_arena}</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {ARENA_OPTIONS.map((opt) => {
                     const active = settings.arenaTheme === opt.id;
@@ -640,8 +722,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             : 'bg-[#090f22]/90 border-[#3c5084] hover:border-[#6888c7]'
                         }`}
                       >
-                        <div className="text-sm font-semibold text-white">{opt.label}</div>
-                        <div className="text-xs text-sky-200/75 mt-0.5">{opt.desc}</div>
+                        <div className="text-sm font-semibold text-white">
+                          {locale === 'en'
+                            ? opt.id === 'winter'
+                              ? 'Winter Festival'
+                              : 'Night Shrine'
+                            : opt.label}
+                        </div>
+                        <div className="text-xs text-sky-200/75 mt-0.5">
+                          {locale === 'en'
+                            ? opt.id === 'winter'
+                              ? 'Christmas tree, snowman & warm light'
+                              : 'Quiet evening & starry sky'
+                            : opt.desc}
+                        </div>
                       </button>
                     );
                   })}
@@ -656,19 +750,40 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div className="flex items-center gap-2">
                   <Monitor className="w-4 h-4 text-amber-300 shrink-0" />
                   <div>
-                    <div className="text-sm font-bold text-white">Качество графики</div>
+                    <div className="text-sm font-bold text-white">
+                      {locale === 'en' ? 'Graphics Quality' : 'Качество графики'}
+                    </div>
                     <p className="text-xs text-amber-100/80 mt-0.5">
-                      Текущий режим: {settings.graphicsQuality === 'ultra' ? 'Ультра' : settings.graphicsQuality === 'high' ? 'Высокое' : 'Стандарт'}
+                      {locale === 'en'
+                        ? `Current mode: ${settings.graphicsQuality === 'ultra' ? 'Ultra' : settings.graphicsQuality === 'high' ? 'High' : 'Standard'}`
+                        : `Текущий режим: ${settings.graphicsQuality === 'ultra' ? 'Ультра' : settings.graphicsQuality === 'high' ? 'Высокое' : 'Стандарт'}`}
                     </p>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   {GRAPHICS_QUALITY_OPTIONS.map((q) => {
                     const active = settings.graphicsQuality === q.id;
+                    const qLabel =
+                      locale === 'en'
+                        ? q.id === 'ultra'
+                          ? 'Ultra'
+                          : q.id === 'high'
+                            ? 'High'
+                            : 'Standard'
+                        : q.label;
+                    const qDesc =
+                      locale === 'en'
+                        ? q.id === 'ultra'
+                          ? 'Epic arena depth, double bloom & max contrast'
+                          : q.id === 'high'
+                            ? 'Vibrant colors, smooth combat glow & balanced detail'
+                            : 'Max FPS on any phone, crisp image with low load'
+                        : q.desc;
                     return (
                       <button
                         key={q.id}
                         type="button"
+                        data-testid={`graphics-quality-${q.id}`}
                         onClick={() => {
                           soundManager.playClick();
                           onChange({ graphicsQuality: q.id });
@@ -680,12 +795,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1">
-                          <span className="text-xs sm:text-sm font-bold text-white">{q.label}</span>
+                          <span className="text-xs sm:text-sm font-bold text-white">{qLabel}</span>
                           {active && (
-                            <span className="text-[9px] font-pixel text-amber-300">ВКЛ</span>
+                            <span className="text-[9px] font-pixel text-amber-300">
+                              {locale === 'en' ? 'ON' : 'ВКЛ'}
+                            </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-sky-100/75 mt-1 leading-snug">{q.desc}</p>
+                        <p className="text-[11px] text-sky-100/75 mt-1 leading-snug">{qDesc}</p>
                       </button>
                     );
                   })}
@@ -695,8 +812,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <div className="pixel-rpg-box bg-[#0f1733]/95 p-4 flex flex-col gap-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <div className="text-sm font-semibold text-white">Шейдеры арены</div>
-                    <p className="text-xs text-sky-200/75 mt-0.5">{activePresetMeta.desc}</p>
+                    <div className="text-sm font-semibold text-white">
+                      {locale === 'en' ? 'Arena Shaders' : 'Шейдеры арены'}
+                    </div>
+                    <p className="text-xs text-sky-200/75 mt-0.5">
+                      {locale === 'en'
+                        ? activePresetMeta.id === 'bsl'
+                          ? 'Warm lantern glow & crisp arena contrast'
+                          : activePresetMeta.id === 'aurora'
+                            ? 'Polar lights, magic glow & frost mist'
+                            : 'Clean color grading without heavy filters'
+                        : activePresetMeta.desc}
+                    </p>
                   </div>
                   <ToggleSwitch
                     checked={settings.shaderEnabled}
@@ -704,7 +831,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       soundManager.playClick();
                       onChange({ shaderEnabled: !settings.shaderEnabled });
                     }}
-                    label="Включить шейдеры"
+                    label={locale === 'en' ? 'Enable shaders' : 'Включить шейдеры'}
                   />
                 </div>
 
@@ -713,10 +840,27 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       {SHADER_PRESETS.map((preset) => {
                         const active = settings.shaderPreset === preset.id;
+                        const pLabel =
+                          locale === 'en'
+                            ? preset.id === 'bsl'
+                              ? 'BSL Classic'
+                              : preset.id === 'aurora'
+                                ? 'Night Aurora'
+                                : 'Ultra Vanilla'
+                            : preset.label;
+                        const pDesc =
+                          locale === 'en'
+                            ? preset.id === 'bsl'
+                              ? 'Warm firelight & crisp contrast'
+                              : preset.id === 'aurora'
+                                ? 'Aurora shifts & frost haze'
+                                : 'Clean neutral lighting'
+                            : preset.desc;
                         return (
                           <button
                             key={preset.id}
                             type="button"
+                            data-testid={`shader-preset-${preset.id}`}
                             onClick={() => {
                               soundManager.playClick();
                               onChange({ shaderPreset: preset.id });
@@ -727,8 +871,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 : 'bg-[#090f22] border-[#3c5084] hover:border-[#6888c7]'
                             }`}
                           >
-                            <div className="text-xs font-semibold text-white">{preset.label}</div>
-                            <div className="text-[11px] text-slate-300 mt-1 leading-snug">{preset.desc}</div>
+                            <div className="text-xs font-semibold text-white">{pLabel}</div>
+                            <div className="text-[11px] text-slate-300 mt-1 leading-snug">{pDesc}</div>
                           </button>
                         );
                       })}
@@ -736,7 +880,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                     <div className="flex flex-col gap-1.5 pt-2 border-t-2 border-[#3a4e82]/60">
                       <div className="flex items-center justify-between text-xs text-slate-200">
-                        <span>Интенсивность эффекта</span>
+                        <span>{locale === 'en' ? 'Effect Intensity' : 'Интенсивность эффекта'}</span>
                         <span className="font-semibold text-amber-300 tabular-nums">
                           {Math.round(settings.shaderIntensity * 100)}%
                         </span>
@@ -748,7 +892,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         value={Math.round(settings.shaderIntensity * 100)}
                         onChange={(e) => onChange({ shaderIntensity: Number(e.target.value) / 100 })}
                         className="w-full accent-amber-400 cursor-pointer"
-                        aria-label="Интенсивность шейдера"
+                        aria-label={locale === 'en' ? 'Shader intensity' : 'Интенсивность шейдера'}
                       />
                     </div>
                   </>
@@ -757,16 +901,33 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               <div className="pixel-rpg-box bg-[#0f1733]/95 p-4 flex flex-col gap-3">
                 <div>
-                  <div className="text-sm font-semibold text-white">Плотность снегопада</div>
-                  <p className="text-xs text-sky-200/75 mt-0.5">Снизьте для максимальной плавности на телефоне</p>
+                  <div className="text-sm font-semibold text-white">
+                    {locale === 'en' ? 'Snowfall Density' : 'Плотность снегопада'}
+                  </div>
+                  <p className="text-xs text-sky-200/75 mt-0.5">
+                    {locale === 'en'
+                      ? 'Lower for smoother FPS on phones (boss waves use rising embers)'
+                      : 'Снизьте для плавности на телефоне (на волне босса снег заменяется искрами)'}
+                  </p>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {SNOW_OPTIONS.map((opt) => {
                     const active = settings.snowDensity === opt.id;
+                    const sLabel =
+                      locale === 'en'
+                        ? opt.id === 'off'
+                          ? 'Off'
+                          : opt.id === 'light'
+                            ? 'Light'
+                            : opt.id === 'medium'
+                              ? 'Snowfall'
+                              : 'Blizzard'
+                        : opt.label;
                     return (
                       <button
                         key={opt.id}
                         type="button"
+                        data-testid={`snow-density-${opt.id}`}
                         onClick={() => {
                           soundManager.playClick();
                           onChange({ snowDensity: opt.id });
@@ -777,7 +938,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             : 'bg-[#090f22] border-[#3c5084] text-slate-200 hover:border-[#6888c7]'
                         }`}
                       >
-                        {opt.label}
+                        {sLabel}
                       </button>
                     );
                   })}

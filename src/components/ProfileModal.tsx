@@ -112,7 +112,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="pixel-rpg-window relative w-[96vw] h-[94dvh] sm:max-w-3xl lg:max-w-4xl sm:h-[90dvh] flex flex-col bg-[#0a1022] overflow-hidden text-slate-100">
+      <div className="pixel-rpg-window relative w-[98vw] h-[96dvh] sm:w-[95vw] sm:max-w-4xl sm:h-[92dvh] flex flex-col bg-[#0a1022] overflow-hidden text-slate-100">
         {/* Vibrant Royal Aurora Starlight Sanctuary Backdrop */}
         <img
           src={BG_PROFILE_SANCTUARY}
@@ -138,28 +138,28 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
 
         {/* Crisp Pixel-RPG Header with 128x128 Crest */}
-        <div className="relative z-10 flex items-center justify-between gap-3 px-3.5 sm:px-5 py-2.5 sm:py-3.5 border-b-2 border-amber-400/60 bg-gradient-to-r from-[#111a3a] via-[#1c2a57] to-[#111a3a] shrink-0">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div className="relative z-10 flex items-center justify-between gap-2.5 px-3 sm:px-5 py-1.5 sm:py-2.5 lg:py-3 border-b-2 border-amber-400/60 bg-gradient-to-r from-[#111a3a] via-[#1c2a57] to-[#111a3a] shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <img
               src={UI_CREST_MAP.profileCrown}
               alt="Эмблема профиля"
               loading="eager"
               decoding="sync"
               referrerPolicy="no-referrer"
-              className="w-11 h-11 sm:w-14 sm:h-14 object-contain pixelated shrink-0 drop-shadow-[0_0_12px_rgba(245,158,11,0.45)]"
+              className="w-8 h-8 sm:w-11 sm:h-11 lg:w-14 lg:h-14 object-contain pixelated shrink-0 drop-shadow-[0_0_12px_rgba(245,158,11,0.45)]"
             />
             <div className="min-w-0">
-              <h2 className="font-heading font-extrabold text-base sm:text-xl text-amber-100 tracking-tight truncate pixel-text-shadow">
+              <h2 className="font-heading font-extrabold text-base sm:text-xl text-amber-100 tracking-tight truncate pixel-text-shadow leading-tight">
                 Профиль Хранителя
               </h2>
-              <p className="text-[10px] sm:text-xs text-sky-200/85 tabular-nums mt-0.5 hidden sm:block">
+              <p className="text-[11px] text-sky-200/85 tabular-nums hidden lg:block">
                 Паспорт воина · рамки и карточки Зала Славы
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            <div className="pixel-rpg-box flex items-center gap-2 px-2.5 py-1 bg-[#090f22] text-xs font-semibold tabular-nums text-slate-100">
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="pixel-rpg-box flex items-center gap-2 px-2 sm:px-2.5 py-1 bg-[#090f22] text-xs font-semibold tabular-nums text-slate-100">
               <span className="flex items-center gap-1 text-rose-200">
                 <PixelRuby size={12} />
                 {formatCompactNumber(rubies)}
@@ -178,61 +178,16 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 onClose();
               }}
               aria-label="Закрыть профиль"
-              className="frost-btn w-10 h-10 bg-[#1d284b] hover:bg-[#2a3966] border-2 border-[#6082c4] flex items-center justify-center text-slate-200 hover:text-white cursor-pointer"
+              className="frost-btn w-9 h-9 sm:w-10 sm:h-10 bg-[#1d284b] hover:bg-[#2a3966] border-2 border-[#6082c4] flex items-center justify-center text-slate-200 hover:text-white cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
         </div>
 
-        {/* Live Card Preview Stage */}
-        <div
-          className={`relative z-10 px-3 sm:px-6 border-b-2 border-amber-400/50 bg-[#0b1330]/75 shrink-0 overflow-visible ${
-            profile.equippedCardId === 'card_celestial_monarch' ? 'py-3 sm:py-4' : 'py-2.5 sm:py-4'
-          }`}
-        >
-          <div className="sm:hidden">
-            <ProfileCardBanner
-              cardId={profile.equippedCardId}
-              frameId={profile.equippedFrameId}
-              avatarType={profile.avatarType}
-              avatarHeroKey={profile.avatarHeroKey}
-              avatarCustomDataUrl={profile.avatarCustomDataUrl}
-              displayName={nameDraft.trim() || playerName}
-              bio={bioDraft}
-              subtitle={`Ур.${playerLevel} · Волна ${Math.max(1, bestWave)} · ${formatCompactNumber(squadPower)}`}
-              compact
-            />
-          </div>
-          <div className="hidden sm:block">
-            <ProfileCardBanner
-              cardId={profile.equippedCardId}
-              frameId={profile.equippedFrameId}
-              avatarType={profile.avatarType}
-              avatarHeroKey={profile.avatarHeroKey}
-              avatarCustomDataUrl={profile.avatarCustomDataUrl}
-              displayName={nameDraft.trim() || playerName}
-              bio={bioDraft}
-              subtitle={`Ур.${playerLevel} · Волна ${Math.max(1, bestWave)} · Сила ${formatCompactNumber(squadPower)}`}
-            />
-          </div>
-
-          {feedback && (
-            <div
-              className={`mt-2.5 px-3 py-1.5 text-xs font-semibold border-2 ${
-                feedback.tone === 'ok'
-                  ? 'bg-emerald-950/90 border-emerald-400/75 text-emerald-200'
-                  : 'bg-amber-950/90 border-amber-400/75 text-amber-200'
-              }`}
-            >
-              {feedback.text}
-            </div>
-          )}
-        </div>
-
         {/* Pixel Tab Navigation */}
-        <div className="relative z-10 px-4 sm:px-6 py-2 border-b-2 border-[#3a4e82]/80 bg-[#0d142c]/95 shrink-0 flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-1 p-1 bg-[#070b18] border-2 border-[#4a649c]">
+        <div className="relative z-10 px-3 sm:px-5 py-1.5 border-b-2 border-[#3a4e82]/80 bg-[#0d142c]/95 shrink-0 flex items-center justify-between gap-2 overflow-x-auto">
+          <div className="inline-flex items-center gap-1 p-1 bg-[#070b18] border-2 border-[#4a649c] shrink-0">
             {tabs.map((tab) => {
               const active = section === tab.id;
               return (
@@ -244,7 +199,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     setSection(tab.id);
                     setFeedback(null);
                   }}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`flex items-center gap-1.5 px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-[#120c04]'
                       : 'text-sky-100/80 hover:text-white hover:bg-[#1a2548]'
@@ -258,28 +213,68 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </div>
 
           {/* Pixel Stat Boxes */}
-          <div className="flex items-center gap-1.5 text-[11px] font-bold tabular-nums">
-            <span className="pixel-rpg-box inline-flex items-center gap-1 px-2.5 py-1 bg-[#162144] text-amber-200">
+          <div className="flex items-center gap-1.5 text-[11px] font-bold tabular-nums shrink-0">
+            <span className="pixel-rpg-box inline-flex items-center gap-1 px-2 py-1 bg-[#162144] text-amber-200">
               <Star className="w-3 h-3 text-amber-300" />
               Ур.{playerLevel}
             </span>
-            <span className="pixel-rpg-box inline-flex items-center gap-1 px-2.5 py-1 bg-[#162144] text-cyan-200">
+            <span className="pixel-rpg-box inline-flex items-center gap-1 px-2 py-1 bg-[#162144] text-cyan-200">
               <Shield className="w-3 h-3 text-cyan-300" />
               Волна {Math.max(1, bestWave)}
             </span>
-            <span className="pixel-rpg-box inline-flex items-center gap-1 px-2.5 py-1 bg-[#162144] text-rose-200">
+            <span className="pixel-rpg-box inline-flex items-center gap-1 px-2 py-1 bg-[#162144] text-rose-200">
               <Swords className="w-3 h-3 text-rose-300" />
               {formatCompactNumber(squadPower)}
             </span>
           </div>
         </div>
 
-        {/* Scrollable Body */}
-        <div className="relative z-10 flex-1 overflow-y-auto p-4 sm:p-5">
+        {/* Scrollable Body (Live Card Preview sits cleanly inside so short phone screens stay spacious) */}
+        <div className="relative z-10 flex-1 overflow-y-auto overscroll-contain touch-pan-y p-3 sm:p-4 lg:p-5 flex flex-col gap-3">
+          <div className="overflow-visible shrink-0">
+            <div className="sm:hidden">
+              <ProfileCardBanner
+                cardId={profile.equippedCardId}
+                frameId={profile.equippedFrameId}
+                avatarType={profile.avatarType}
+                avatarHeroKey={profile.avatarHeroKey}
+                avatarCustomDataUrl={profile.avatarCustomDataUrl}
+                displayName={nameDraft.trim() || playerName}
+                bio={bioDraft}
+                subtitle={`Ур.${playerLevel} · Волна ${Math.max(1, bestWave)} · ${formatCompactNumber(squadPower)}`}
+                compact
+              />
+            </div>
+            <div className="hidden sm:block">
+              <ProfileCardBanner
+                cardId={profile.equippedCardId}
+                frameId={profile.equippedFrameId}
+                avatarType={profile.avatarType}
+                avatarHeroKey={profile.avatarHeroKey}
+                avatarCustomDataUrl={profile.avatarCustomDataUrl}
+                displayName={nameDraft.trim() || playerName}
+                bio={bioDraft}
+                subtitle={`Ур.${playerLevel} · Волна ${Math.max(1, bestWave)} · Сила ${formatCompactNumber(squadPower)}`}
+              />
+            </div>
+          </div>
+
+          {feedback && (
+            <div
+              className={`px-3 py-1.5 text-xs font-semibold border-2 shrink-0 ${
+                feedback.tone === 'ok'
+                  ? 'bg-emerald-950/90 border-emerald-400/75 text-emerald-200'
+                  : 'bg-amber-950/90 border-amber-400/75 text-amber-200'
+              }`}
+            >
+              {feedback.text}
+            </div>
+          )}
+
           {section === 'general' && (
-            <div className="max-w-xl mx-auto flex flex-col gap-4 pixel-rpg-box bg-[#0f1733]/95 p-4 sm:p-5">
+            <div className="w-full max-w-2xl mx-auto flex flex-col gap-3.5 pixel-rpg-box bg-[#0f1733]/95 p-3.5 sm:p-5">
               {/* Avatar Photo Upload */}
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3.5 sm:gap-4">
                 <div className="shrink-0">
                   <AvatarWithFrame
                     avatarType={profile.avatarType}

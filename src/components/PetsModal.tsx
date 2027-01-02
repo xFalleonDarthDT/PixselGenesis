@@ -4,7 +4,8 @@ import { RARITY_META } from '../game/rarity';
 import { soundManager } from '../utils/audio';
 import { PetSprite, PixelEgg, PixelLightningVfx } from './PixelArt';
 import { ScreenBackdrop } from './ScreenBackdrop';
-import { BG_DIVINE_DRAGON_STORM } from '../assets/sprites';
+import { BG_DIVINE_DRAGON_STORM, PET_ABILITY_ART_MAP } from '../assets/sprites';
+import { PET_ABILITY_META, useI18n } from '../i18n';
 import { CheckCircle2, Flame, Lock, Shield, Sparkles, Zap } from 'lucide-react';
 
 interface PetsModalProps {
@@ -23,6 +24,7 @@ const SPARKLE_POSITIONS = [
 ];
 
 export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) => {
+  const { locale, t } = useI18n();
   const divinePets = pets.filter((p) => p.rarity === 'divine');
   const otherPets = pets.filter((p) => p.rarity !== 'divine');
   const [selectedId, setSelectedId] = useState<string>(
@@ -31,6 +33,10 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
 
   const selectedPet = pets.find((p) => p.id === selectedId) ?? divinePets[0] ?? pets[0];
   const selectedMeta = selectedPet ? RARITY_META[selectedPet.rarity] : RARITY_META.common;
+  const selectedAbArt = selectedPet
+    ? PET_ABILITY_ART_MAP[selectedPet.id as keyof typeof PET_ABILITY_ART_MAP]
+    : undefined;
+  const selectedAbMeta = selectedPet ? PET_ABILITY_META[selectedPet.id] : undefined;
   const unlockedCount = pets.filter((p) => p.unlocked).length;
 
   return (
@@ -41,10 +47,10 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
           <PixelEgg size={22} />
           <div>
             <h2 className="font-heading font-bold text-sm lg:text-xl text-white pixel-text-shadow leading-tight">
-              Петы ({unlockedCount}/{pets.length})
+              {t.pets_title} ({unlockedCount}/{pets.length})
             </h2>
             <p className="hidden lg:block text-[11px] text-slate-200">
-              Нажмите на любого пета, чтобы открыть его способности и характеристики справа.
+              {t.pets_subtitle}
             </p>
           </div>
         </div>
@@ -52,7 +58,7 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
           onClick={onOpenShopPets}
           className="frost-btn bg-emerald-600 px-3 lg:px-4 py-1.5 text-[11px] lg:text-xs font-bold text-white cursor-pointer"
         >
-          Сундук петов
+          {t.pets_chest_btn}
         </button>
       </div>
 
@@ -172,22 +178,33 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
                   {pet.name}
                 </h3>
 
-                {/* Ability + Fury Square Tiles */}
+                {/* Ability + Fury Square Tiles with 256x256 Skill Model */}
                 <div className="grid grid-cols-2 gap-1.5 lg:gap-2">
-                  <div className="border border-cyan-400/60 lg:border-2 bg-[#071124]/88 p-1.5 lg:p-2.5 flex flex-col gap-0.5 lg:gap-1">
-                    <div className="flex items-center gap-1 text-[10px] lg:text-[11px] font-heading font-bold text-cyan-200">
-                      <Zap className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-amber-300 shrink-0" />
-                      <span>{pet.abilityName}</span>
+                  <div className="border border-cyan-400/60 lg:border-2 bg-[#071124]/88 p-1.5 lg:p-2.5 flex items-start gap-2">
+                    <img
+                      src={PET_ABILITY_ART_MAP.pet_divine_dragon}
+                      alt=""
+                      aria-hidden="true"
+                      loading="eager"
+                      decoding="sync"
+                      referrerPolicy="no-referrer"
+                      className="w-10 h-10 lg:w-14 lg:h-14 object-contain pixelated shrink-0"
+                    />
+                    <div className="min-w-0 flex flex-col gap-0.5 lg:gap-1">
+                      <div className="flex items-center gap-1 text-[10px] lg:text-[11px] font-heading font-bold text-cyan-200">
+                        <Zap className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-amber-300 shrink-0" />
+                        <span>{locale === 'en' ? PET_ABILITY_META.pet_divine_dragon.nameEn : pet.abilityName}</span>
+                      </div>
+                      <p className="text-[9px] lg:text-[11px] text-sky-100/90 leading-snug line-clamp-2 lg:line-clamp-none">
+                        {locale === 'en' ? PET_ABILITY_META.pet_divine_dragon.descEn : pet.abilityDescription}
+                      </p>
                     </div>
-                    <p className="text-[9px] lg:text-[11px] text-sky-100/90 leading-snug line-clamp-2 lg:line-clamp-none">
-                      {pet.abilityDescription}
-                    </p>
                   </div>
 
                   <div className="border border-rose-400/60 lg:border-2 bg-[#1a0b1e]/88 p-1.5 lg:p-2.5 flex flex-col gap-0.5 lg:gap-1">
                     <div className="flex items-center gap-1 text-[10px] lg:text-[11px] font-heading font-bold text-rose-200">
                       <Flame className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-rose-400 shrink-0" />
-                      <span>Ярость (&lt;30% ХП)</span>
+                      <span>{t.pets_rage_title}</span>
                     </div>
                     <p className="text-[9px] lg:text-[11px] text-rose-100/90 leading-snug line-clamp-2 lg:line-clamp-none">
                       {pet.rageDescription}
@@ -254,14 +271,25 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
                     {rm.shortLabel}
                   </span>
                   {pet.unlocked ? (
-                    <span className="text-emerald-300 font-bold">Откр.</span>
+                    <span className="text-emerald-300 font-bold">{t.pets_unlocked}</span>
                   ) : (
-                    <span className="text-slate-300 font-bold">Закр.</span>
+                    <span className="text-slate-300 font-bold">{t.pets_locked}</span>
                   )}
                 </div>
 
                 <div className="w-16 h-16 lg:w-24 lg:h-24 flex items-center justify-center relative">
                   <PetSprite spriteKey={pet.spriteKey} name={pet.name} size={76} className="!w-14 !h-14 lg:!w-[76px] lg:!h-[76px] drop-shadow-[0_4px_8px_rgba(0,0,0,0.75)]" />
+                  {PET_ABILITY_ART_MAP[pet.id as keyof typeof PET_ABILITY_ART_MAP] && (
+                    <img
+                      src={PET_ABILITY_ART_MAP[pet.id as keyof typeof PET_ABILITY_ART_MAP]}
+                      alt=""
+                      aria-hidden="true"
+                      loading="eager"
+                      decoding="sync"
+                      referrerPolicy="no-referrer"
+                      className="w-7 h-7 lg:w-9 lg:h-9 object-contain pixelated absolute -bottom-1 -right-1 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]"
+                    />
+                  )}
                   {!pet.unlocked && (
                     <div className="absolute top-0 right-0 bg-[#0a0c12]/90 p-0.5">
                       <Lock className="w-2.5 h-2.5 text-slate-100" />
@@ -312,7 +340,7 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
               {!selectedPet.unlocked && (
                 <div className="absolute top-1.5 right-1.5 bg-[#0a192e]/90 px-1.5 py-0.5 text-[9px] lg:text-[10px] font-bold text-slate-100 flex items-center gap-1">
                   <Lock className="w-2.5 h-2.5 lg:w-3 lg:h-3" />
-                  <span>Закрыт</span>
+                  <span>{t.pets_locked}</span>
                 </div>
               )}
             </div>
@@ -327,14 +355,37 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
             </div>
 
             {selectedPet.abilityDescription && (
-              <div className="bg-[#0e1118] border border-cyan-400/55 p-2 lg:p-3 flex flex-col gap-0.5 lg:gap-1">
-                <div className="flex items-center gap-1 text-[10px] lg:text-xs font-heading font-bold text-cyan-200">
-                  <Zap className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-amber-300" />
-                  <span>{selectedPet.abilityName ?? 'Особый дар'}</span>
+              <div className="bg-[#0e1118] border-2 border-cyan-400/65 p-2 lg:p-3 flex items-start gap-2.5">
+                {selectedAbArt && (
+                  <img
+                    src={selectedAbArt}
+                    alt=""
+                    aria-hidden="true"
+                    loading="eager"
+                    decoding="sync"
+                    referrerPolicy="no-referrer"
+                    className="w-12 h-12 lg:w-16 lg:h-16 object-contain pixelated shrink-0"
+                  />
+                )}
+                <div className="min-w-0 flex flex-col gap-0.5 lg:gap-1">
+                  <div className="flex items-center gap-1 text-[10px] lg:text-xs font-heading font-bold text-cyan-200">
+                    <Zap className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-amber-300 shrink-0" />
+                    <span>
+                      {selectedAbMeta
+                        ? locale === 'en'
+                          ? selectedAbMeta.nameEn
+                          : selectedAbMeta.nameRu
+                        : selectedPet.abilityName ?? 'Особый дар'}
+                    </span>
+                  </div>
+                  <p className="text-[9.5px] lg:text-[11px] text-slate-200/90 leading-snug">
+                    {selectedAbMeta
+                      ? locale === 'en'
+                        ? selectedAbMeta.descEn
+                        : selectedAbMeta.descRu
+                      : selectedPet.abilityDescription}
+                  </p>
                 </div>
-                <p className="text-[9.5px] lg:text-[11px] text-slate-200/90 leading-snug">
-                  {selectedPet.abilityDescription}
-                </p>
               </div>
             )}
 
@@ -342,7 +393,7 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
               <div className="bg-[#211126] border border-rose-400/55 p-2 lg:p-3 flex flex-col gap-0.5 lg:gap-1">
                 <div className="flex items-center gap-1 text-[10px] lg:text-xs font-heading font-bold text-rose-200">
                   <Flame className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-rose-400" />
-                  <span>Ярость (ХП ниже 30%)</span>
+                  <span>{t.pets_rage_title}</span>
                 </div>
                 <p className="text-[9.5px] lg:text-[11px] text-rose-100/90 leading-snug">
                   {selectedPet.rageDescription}
@@ -368,21 +419,21 @@ export const PetsModal: React.FC<PetsModalProps> = ({ pets, onOpenShopPets }) =>
             ) : (
               <div className="bg-[#0e1118] border border-violet-400/50 p-2 flex items-center gap-1.5 text-[10px] lg:text-[11px] text-violet-100 font-bold">
                 <Shield className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
-                <span>Костяные крылья отражают 20% входящего урона врагу</span>
+                <span>{t.pets_dragon_reflect}</span>
               </div>
             )}
 
             {selectedPet.unlocked ? (
               <div className="flex items-center justify-center gap-1.5 text-emerald-300 text-[10px] lg:text-xs font-bold bg-emerald-950/70 border border-emerald-400/60 py-1.5 lg:py-2">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Питомец активен в отряде</span>
+                <span>{t.pets_active_squad}</span>
               </div>
             ) : (
               <button
                 onClick={onOpenShopPets}
                 className="frost-btn w-full py-1.5 lg:py-2.5 bg-emerald-600 text-white text-[11px] lg:text-xs font-bold cursor-pointer"
               >
-                Открыть Сундук Питомцев
+                {t.pets_open_chest}
               </button>
             )}
           </aside>

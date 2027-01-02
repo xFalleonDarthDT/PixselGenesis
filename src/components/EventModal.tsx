@@ -109,6 +109,25 @@ export const EventModal: React.FC<EventModalProps> = ({
     return () => window.clearInterval(id);
   }, [subTab]);
 
+  useEffect(() => {
+    if (!pullResult) {
+      setRevealing(false);
+      return;
+    }
+    if (skipAnim) {
+      setRevealing(false);
+      soundManager.playVictory();
+      return;
+    }
+    setRevealing(true);
+    soundManager.playSummon();
+    const id = window.setTimeout(() => {
+      setRevealing(false);
+      soundManager.playVictory();
+    }, 1850);
+    return () => window.clearTimeout(id);
+  }, [pullResult, skipAnim]);
+
   const currentDayNum = claimedDay >= WINTER_CALENDAR.length ? WINTER_CALENDAR.length : claimedDay + 1;
   const remainingMs = Math.max(0, nextClaimAt - now);
   const canClaimToday = claimedDay < WINTER_CALENDAR.length && remainingMs === 0;
@@ -143,18 +162,7 @@ export const EventModal: React.FC<EventModalProps> = ({
     const res = onOpenXmasChest(count);
     if (!res) return;
     setNotice(null);
-    if (skipAnim) {
-      soundManager.playVictory();
-      setPullResult(res);
-      return;
-    }
-    soundManager.playSummon();
     setPullResult(res);
-    setRevealing(true);
-    window.setTimeout(() => {
-      setRevealing(false);
-      soundManager.playVictory();
-    }, 1850);
   };
 
   const subTabs: Array<{ id: EventSubTab; label: string; icon: React.ReactNode }> = [
